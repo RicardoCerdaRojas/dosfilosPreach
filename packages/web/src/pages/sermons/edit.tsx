@@ -3,6 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { SermonForm, SermonFormData } from '@/components/sermons/sermon-form';
 import { useSermon, useUpdateSermon } from '@/hooks/use-sermons';
+import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
+import { SermonPublishDialogs } from '@/components/sermons/SermonPublishDialogs';
+import type { SermonEntity } from '@dosfilos/domain';
 import { SermonTutorPanel } from '@/components/sermons/tutor/SermonTutorPanel';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { useDefaultLayout } from 'react-resizable-panels';
@@ -14,8 +17,23 @@ export function SermonEditPage() {
   const { t } = useTranslation('sermonDetail');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { sermon, loading: loadingSermon } = useSermon(id);
+  const { sermon: cargado, loading: loadingSermon } = useSermon(id);
   const { updateSermon, loading: updating } = useUpdateSermon();
+  // Lo último guardado desde aquí, mientras la revisión decide si se publica.
+  const [guardado, setGuardado] = useState<SermonEntity | null>(null);
+  const sermon = guardado ?? cargado;
+  // Volver a montar el formulario con lo guardado: si el pastor cancela la
+  // revisión, el selector no puede seguir diciendo «Publicado».
+  const [formKey, setFormKey] = useState(0);
+  const publishFlow = useSermonPublishFlow({
+    // Lo guardado, ya publicado. Sin volver a leer: si esa lectura fallara,
+    // el formulario volvería al sermón de antes de las ediciones y el próximo
+    // «Guardar» lo pisaría (revisión adversarial).
+    onPublished: () => {
+      setGuardado((g) => (g ? g.publish() : g));
+      setFormKey((k) => k + 1);
+    },
+  });
 
   // The tutor panel is available for every sermon. It auto-opens once for
   // sermons that already carry a study conversation (origin or a previous
@@ -37,13 +55,22 @@ export function SermonEditPage() {
   });
 
   const handleSubmit = async (data: SermonFormData) => {
-    if (!id) return;
+    if (!id || !sermon) return;
+    // Elegir «Publicado» en Detalles es PUBLICAR: pasa por la misma revisión
+    // que el botón «Publicar» (posturas contrarias, citas) y deja la fecha de
+    // publicación. Antes el selector escribía el estado directo y se saltaba
+    // las dos. Se guarda primero con el estado de antes; publica la revisión.
+    const quierePublicar = data.status === 'published' && sermon.status !== 'published';
+    let actualizado: SermonEntity;
     try {
-      await updateSermon(id, data);
-      // Removed navigation to stay in edit mode after saving
+      actualizado = await updateSermon(id, quierePublicar ? { ...data, status: sermon.status } : data);
     } catch {
-      // Error already handled by hook with toast
+      return; // El hook ya avisó con un toast.
     }
+    setGuardado(actualizado);
+    if (!quierePublicar) return;
+    setFormKey((k) => k + 1);
+    await publishFlow.publish(actualizado);
   };
 
   if (loadingSermon) {
@@ -88,8 +115,17 @@ export function SermonEditPage() {
     </Button>
   );
 
+  // Mientras busca posturas contrarias (más de 8 s) el formulario no se toca:
+  // lo que se escribiera ahí se perdería al volver a montarlo con lo publicado.
+  const bloqueado = publishFlow.busy;
   const formNode = (
+    <div
+      className={cn('h-full', bloqueado && 'cursor-wait opacity-60')}
+      aria-busy={bloqueado}
+      {...(bloqueado ? { inert: '' } : {})}
+    >
     <SermonForm
+      key={formKey}
       defaultValues={{
         title: sermon.title,
         category: sermon.category,
@@ -101,10 +137,11 @@ export function SermonEditPage() {
       }}
       onSubmit={handleSubmit}
       submitLabel={t('form.save')}
-      loading={updating}
+      loading={updating || publishFlow.busy}
       onBack={() => navigate(`/dashboard/sermons/${id}`)}
       headerActions={tutorToggle}
     />
+    </div>
   );
 
   return (
@@ -131,6 +168,7 @@ export function SermonEditPage() {
       ) : (
         <div className="flex-1 min-w-0 overflow-y-auto">{formNode}</div>
       )}
+      <SermonPublishDialogs flow={publishFlow} />
     </div>
   );
 }

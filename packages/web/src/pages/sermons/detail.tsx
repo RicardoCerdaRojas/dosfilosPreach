@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
     Archive, ArrowLeft, Trash2, FileText,
     BookOpen, History, Plus,
-    Share2, MoreVertical, Download, Globe, Eye, CheckCircle,
+    Share2, MoreVertical, Download, Globe, Eye, CopyPlus,
     Type, Minus, PenTool, PenLine,
 } from 'lucide-react';
 import { useRef } from 'react';
@@ -36,8 +36,9 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useSermon, useDeleteSermon, useArchiveSermon } from '@/hooks/use-sermons';
-import { useSermonPublishGate } from '@/hooks/useSermonPublishGate';
-import { useSermonContraScan } from '@/hooks/useSermonContraScan';
+import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
+import { useCreateVersionFlow } from './hooks/useCreateVersionFlow';
+import { CreateVersionDialog } from './components/list/CreateVersionDialog';
 import { useState, useEffect } from 'react';
 import { exportService, sermonService, seriesService } from '@dosfilos/application';
 import { SermonSeriesEntity, PreachingLog, sermonFileName, sermonPrintAuthor, type SermonPrintOptions } from '@dosfilos/domain';
@@ -51,8 +52,7 @@ import { SermonAttributionsSection } from '@/components/sermons/SermonAttributio
 import { PastoralSeedAuditPanel } from '@/components/sermons/PastoralSeedAuditPanel';
 import { SermonVersionBanner } from './components/detail/SermonVersionBanner';
 import { FidelityReviewPanel } from '@/components/sermons/FidelityReviewPanel';
-import { PrePublishFidelityModal } from '@/components/sermons/PrePublishFidelityModal';
-import { ContraScanModal } from '@/components/sermons/ContraScanModal';
+import { SermonPublishDialogs } from '@/components/sermons/SermonPublishDialogs';
 import { useTranslation } from 'react-i18next';
 import { ShareSermonDialog } from './components/detail/ShareSermonDialog';
 import { LogPreachingDialog } from './components/detail/LogPreachingDialog';
@@ -73,14 +73,12 @@ export function SermonDetailPage() {
   const { sermon, loading, mutate } = useSermon(id);
   const { deleteSermon, loading: deleting } = useDeleteSermon();
   const { archiveSermon, loading: archiving } = useArchiveSermon();
-  const publishGate = useSermonPublishGate({ onPublished: () => mutate() });
-  // Phase 4 PR 1 (ADR-033) — contra-scan wraps publish as the first
-  // confrontation: once it clears, the fidelity publish gate runs.
-  const contraScan = useSermonContraScan({
-    onCleared: (sermonId) => publishGate.attemptPublish(sermonId, sermon?.fidelityReport),
-  });
-  const publishing =
-    publishGate.preparing || publishGate.publishing || contraScan.scanning || contraScan.persisting;
+  // Posturas contrarias (ADR-033) y después citas: el mismo camino que el editor.
+  const publishFlow = useSermonPublishFlow({ onPublished: () => mutate() });
+  const publishing = publishFlow.busy;
+  // «Duplicar» crea una versión editable (la misma acción que la lista) y la abre.
+  const { sermonToVersion, setSermonToVersion, creating: creatingVersion, confirmCreateVersion } =
+    useCreateVersionFlow((version) => navigate(`/dashboard/sermons/${version.id}`));
   const fidelityPanelRef = useRef<HTMLDivElement>(null);
 
   // Sidebar control
@@ -102,7 +100,6 @@ export function SermonDetailPage() {
   const [logNotes, setLogNotes] = useState('');
   const [logging, setLogging] = useState(false);
 
-  const [markingComplete, setMarkingComplete] = useState(false);
   const [fontSize, setFontSize] = useState(18);
 
   const [showHistory, setShowHistory] = useState(false);
@@ -154,9 +151,13 @@ export function SermonDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (sermon?.seriesId) {
-      loadSeries(sermon.seriesId);
+    // «Duplicar» navega a la copia en la misma página: sin serie, no puede
+    // quedar la del original (portada del PDF, historial).
+    if (!sermon?.seriesId) {
+      setSeries(null);
+      return;
     }
+    loadSeries(sermon.seriesId);
   }, [sermon?.seriesId]);
 
   const loadSeries = async (seriesId: string) => {
@@ -175,16 +176,8 @@ export function SermonDetailPage() {
   };
 
   const handlePublish = async () => {
-    if (!id || !sermon) return;
-    // Contra-scan (P3, ADR-033) runs first. With the `contra_scan` flag off it
-    // calls onCleared directly, so this stays equivalent to the prior flow. The
-    // central idea is the pastor's own (AI-forbidden) seed thesis; fall back to
-    // the title when a sermon predates the structured seed.
-    const centralIdea =
-      sermon.wizardProgress?.draft?.pastoralSeed?.centralIdea?.trim() ||
-      sermon.wizardProgress?.draft?.title?.trim() ||
-      sermon.title;
-    await contraScan.attempt(id, centralIdea);
+    if (!sermon) return;
+    await publishFlow.publish(sermon);
   };
 
   const handleReviewMarkers = () => {
@@ -298,26 +291,6 @@ export function SermonDetailPage() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     toast.success(t('toast.copied'));
-  };
-
-  const handleMarkComplete = async () => {
-    if (!id || !sermon) return;
-    setMarkingComplete(true);
-    try {
-      await sermonService.updateSermon(id, {
-        wizardProgress: {
-          currentStep: 4,
-          lastSaved: new Date()
-        }
-      } as any);
-      toast.success(t('toast.completeSuccess'));
-      mutate();
-    } catch (error) {
-      console.error('Error marking sermon as complete:', error);
-      toast.error(t('toast.completeError'));
-    } finally {
-      setMarkingComplete(false);
-    }
   };
 
   if (loading) {
@@ -470,12 +443,10 @@ export function SermonDetailPage() {
                     {t('actions.archive')}
                   </DropdownMenuItem>
                 )}
-                {sermon.status === 'draft' && (!sermon.wizardProgress || (sermon.wizardProgress.currentStep ?? 0) < 4) && (
-                  <DropdownMenuItem onClick={handleMarkComplete} disabled={markingComplete}>
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    {markingComplete ? t('actions.markingComplete') : t('actions.markComplete')}
-                  </DropdownMenuItem>
-                )}
+                <DropdownMenuItem onClick={() => setSermonToVersion(sermon.id)} disabled={creatingVersion}>
+                  <CopyPlus className="mr-2 h-4 w-4" />
+                  {t('actions.duplicateVersion')}
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onClick={() => setShowDeleteDialog(true)} 
@@ -644,24 +615,13 @@ export function SermonDetailPage() {
         onAddLog={() => setShowLogDialog(true)}
       />
 
-      <PrePublishFidelityModal
-        open={publishGate.modalOpen}
-        onOpenChange={publishGate.setModalOpen}
-        report={publishGate.report}
-        publishing={publishGate.publishing}
-        onConfirmOverride={(reason) => id && publishGate.confirmOverride(id, reason)}
-        onReviewMarkers={handleReviewMarkers}
-      />
+      <SermonPublishDialogs flow={publishFlow} onReviewMarkers={handleReviewMarkers} />
 
-      <ContraScanModal
-        open={contraScan.modalOpen}
-        onOpenChange={contraScan.setModalOpen}
-        centralIdea={contraScan.centralIdea}
-        dissentingChunks={contraScan.dissentingChunks}
-        publishing={contraScan.persisting || publishGate.preparing || publishGate.publishing}
-        onProceed={contraScan.confirmProceed}
-        onConsider={contraScan.confirmConsideration}
-        onOverride={contraScan.confirmOverride}
+      <CreateVersionDialog
+        sermon={sermonToVersion ? sermon : null}
+        creating={creatingVersion}
+        onClose={() => setSermonToVersion(null)}
+        onConfirm={confirmCreateVersion}
       />
     </div>
   );

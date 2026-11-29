@@ -5,6 +5,13 @@ import type { ILlmClient } from '../llm/LlmClient';
 import { GeminiLlmClient } from '../llm/GeminiLlmClient';
 import { embedQuery } from '../library/retrieveChunks';
 import { sanitizeExtractedTextOnly } from '../library/sanitizeExtractedText';
+import {
+    CONTRA_SCAN_SYSTEM,
+    buildClassifyPrompt,
+    dissentingFromRows,
+    type ContraScanCandidate as Candidate,
+    type DissentingChunkPayload,
+} from './contraScanClassify';
 
 /**
  * Pastoral Fidelity — Phase 4 PR 1 (ADR-033) — contra-scan retrieval +
@@ -41,60 +48,6 @@ const MAX_CANDIDATES = 12;
 interface FindDissentingRequest {
     /** The pastor's central idea — the thesis the scan looks to challenge. */
     centralIdea: string;
-}
-
-interface DissentingChunkPayload {
-    chunkId: string;
-    resourceId: string;
-    resourceTitle: string;
-    resourceAuthor: string;
-    page?: number;
-    excerpt: string;
-    tension: string;
-    score: number;
-    fromPersonalLibrary: boolean;
-}
-
-interface Candidate {
-    chunkId: string;
-    resourceId: string;
-    resourceTitle: string;
-    resourceAuthor: string;
-    page?: number;
-    text: string;
-    score: number;
-    fromPersonalLibrary: boolean;
-}
-
-const SYSTEM = `Eres un revisor teológico riguroso y honesto. Tu tarea: dada una IDEA CENTRAL de un sermón y una lista de fragmentos de la biblioteca del pastor, identificar cuáles fragmentos presentan una POSICIÓN CONTRARIA, una OBJECIÓN, una MATIZACIÓN seria o una TENSIÓN real frente a esa idea central.
-
-Reglas inviolables:
-- Clasificas SOLO los fragmentos provistos. NUNCA inventas una posición contraria que no esté en el texto del fragmento.
-- Un fragmento que simplemente repite o apoya la idea central NO es disenso: descártalo.
-- Disenso real = el fragmento empujaría al pastor a defender mejor, reformular o reconocer un límite de su idea.
-- Para cada fragmento disidente, redacta UNA frase ("tension") en español neutral, "tú", que nombre con justicia en qué disiente del pastor. No exageres ni fabriques.
-- Si NINGÚN fragmento disiente de verdad, devuelve lista vacía. Es legítimo y preferible a inventar.`;
-
-function buildClassifyPrompt(centralIdea: string, candidates: Candidate[]): string {
-    const list = candidates
-        .map(
-            (c, i) =>
-                `[${i}] (${c.resourceAuthor} — «${c.resourceTitle}»)\n"""${c.text.slice(0, 900)}"""`,
-        )
-        .join('\n\n');
-    return `IDEA CENTRAL DEL SERMÓN:
-"""${centralIdea}"""
-
-FRAGMENTOS DE LA BIBLIOTECA (cada uno con su índice):
-${list}
-
-Devuelve SIEMPRE JSON válido (sin Markdown), con SOLO los fragmentos que disienten de verdad:
-{
-  "dissenting": [
-    { "index": <número del fragmento>, "tension": "<una frase: en qué disiente de la idea central>" }
-  ]
-}
-Si ninguno disiente, devuelve {"dissenting": []}.`;
 }
 
 function safeParseJson(text: string): Record<string, unknown> {
@@ -197,7 +150,7 @@ export const findDissentingChunks = onCall<FindDissentingRequest>(
                 userId: request.auth?.uid,
             });
             const raw = await llm.generate({
-                system: SYSTEM,
+                system: CONTRA_SCAN_SYSTEM,
                 prompt: buildClassifyPrompt(centralIdea, candidates),
                 temperature: 0.2,
                 responseMimeType: 'application/json',
@@ -205,26 +158,7 @@ export const findDissentingChunks = onCall<FindDissentingRequest>(
             const parsed = safeParseJson(raw);
             const rows = Array.isArray(parsed.dissenting) ? parsed.dissenting : [];
 
-            const dissenting: DissentingChunkPayload[] = [];
-            for (const row of rows) {
-                const idx = Number((row as any)?.index);
-                const tension = String((row as any)?.tension ?? '').trim();
-                if (!Number.isInteger(idx) || idx < 0 || idx >= candidates.length) continue;
-                if (!tension) continue;
-                const c = candidates[idx];
-                dissenting.push({
-                    chunkId: c.chunkId,
-                    resourceId: c.resourceId,
-                    resourceTitle: c.resourceTitle,
-                    resourceAuthor: c.resourceAuthor,
-                    page: c.page,
-                    excerpt: c.text.slice(0, 280),
-                    tension,
-                    score: c.score,
-                    fromPersonalLibrary: c.fromPersonalLibrary,
-                });
-            }
-            return { dissenting };
+            return { dissenting: dissentingFromRows(rows, candidates) };
         } catch (err: any) {
             console.error('[findDissentingChunks] classification failed:', err?.message ?? err);
             // Classifier failure → no dissent surfaced; publish proceeds (soft).
