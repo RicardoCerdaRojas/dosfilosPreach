@@ -37,6 +37,24 @@ interface Props {
 }
 
 /**
+ * La revisión se cierra SOLO con sus botones (o Escape, que es «Cancelar»).
+ * Llega más de 8 segundos después del clic: un clic afuera en ese momento —o
+ * volver a abrir el menú— la cerraba antes de que el pastor la leyera, y
+ * «Publicar» parecía no hacer nada (fundador, 2026-11-29). Mientras publica,
+ * tampoco Escape.
+ */
+function soloConSusBotones(publishing: boolean) {
+    return {
+        // La ✕ del diálogo también cierra: mientras publica, no se ofrece.
+        showCloseButton: !publishing,
+        onInteractOutside: (e: Event) => e.preventDefault(),
+        onEscapeKeyDown: (e: KeyboardEvent) => {
+            if (publishing) e.preventDefault();
+        },
+    };
+}
+
+/**
  * Phase 4 PR 1 (ADR-033) — pre-publish contra-scan confrontation (P3, Acts
  * 20:27). Surfaces library chunks that DISSENT from the pastor's central idea
  * so he engages the opposing position before preaching.
@@ -72,7 +90,7 @@ export function ContraScanModal({
     if (!hasDissent) {
         return (
             <Dialog open={open} onOpenChange={onOpenChange}>
-                <DialogContent className="sm:max-w-lg">
+                <DialogContent className="sm:max-w-lg" {...soloConSusBotones(publishing)}>
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <ShieldQuestion className="h-5 w-5 text-muted-foreground" />
@@ -106,7 +124,7 @@ export function ContraScanModal({
     // ── Dissent mode ─────────────────────────────────────────────────────
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="sm:max-w-2xl" {...soloConSusBotones(publishing)}>
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Scale className="h-5 w-5 text-primary" />

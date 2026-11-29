@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { sermonService } from '@dosfilos/application';
@@ -55,13 +55,23 @@ export function useSermonContraScan({ onCleared }: Options) {
     const [modalOpen, setModalOpen] = useState(false);
     const [pending, setPending] = useState<Pending | null>(null);
 
+    // Un segundo «Publicar» mientras la búsqueda sigue no abre otra.
+    const enCurso = useRef(false);
+
     const attempt = useCallback(
         async (sermonId: string, centralIdea: string) => {
             if (!gate.enabled) {
                 await onCleared(sermonId);
                 return;
             }
+            if (enCurso.current) return;
+            enCurso.current = true;
             setScanning(true);
+            // LA BÚSQUEDA TARDA Y TIENE QUE VERSE. Con el servidor en frío son
+            // más de 8 segundos (fundador, 2026-11-29), y el menú que la lanzó
+            // ya se cerró: sin este aviso la página quedaba quieta y
+            // «Publicar» parecía no hacer nada.
+            const aviso = toast.loading(t('contraScan.toast.scanning'));
             try {
                 const chunks = await scan(centralIdea);
                 setPending({ sermonId, centralIdea, chunks });
@@ -82,13 +92,16 @@ export function useSermonContraScan({ onCleared }: Options) {
                 // equivocado, y es el mismo criterio con que el verificador de
                 // citas deja publicar cuando él mismo no puede correr.
                 console.error('[contraScan] el escaneo falló — se avisa y se continúa', err);
+                toast.dismiss(aviso);
                 toast.error(t('contraScan.toast.scanFailed'));
                 await onCleared(sermonId);
             } finally {
+                toast.dismiss(aviso);
+                enCurso.current = false;
                 setScanning(false);
             }
         },
-        [gate.enabled, scan, onCleared],
+        [gate.enabled, scan, onCleared, t],
     );
 
     /** Persist the report, close the modal, and chain the downstream publish. */

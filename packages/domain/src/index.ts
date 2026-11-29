@@ -67,6 +67,7 @@ export * from './services/computePluralityCheck'; // 🌱 Pastoral Fidelity Phas
 export * from './services/computeAttributionCheck'; // 🌱 Pastoral Fidelity Phase 3 PR 5 — attribution check (ADR-006 / ADR-029 Q7)
 export * from './entities/ContraScanReport'; // 🌱 Pastoral Fidelity Phase 4 PR 1 — contra-scan confrontation report (ADR-033)
 export * from './services/evaluateContraScanGate'; // 🌱 Pastoral Fidelity Phase 4 PR 1 — contra-scan gate decision (ADR-033)
+export * from './services/sermonCentralIdea'; // La idea central que busca la revisión de posturas contrarias
 export * from './ports/ILlmClient'; // 🌱 Pastoral Fidelity Phase 2.5 — thin LLM provider port (Q7/ADR-025)
 export * from './ports/IFidelityEvaluator'; // 🌱 Pastoral Fidelity Phase 3 PR 1 — claim/source evaluator port (ADR-029)
 export * from './ports/ICoverageEngagementJudge'; // 🌱 Pastoral Fidelity ADR-035 CA1 — engagement judge port (D)
@@ -120,6 +121,7 @@ export * from './shared/spanishRegister';
 export * from './drafting/sermonManuscriptStyle';
 export * from './drafting/sermonDocument';
 export * from './drafting/sermonPrint';
+export * from './drafting/sermonPrintLayout';
 export * from './drafting/buildConsultPrompt';
 export * from './drafting/attachMainPassageRefs';
 export * from './drafting/buildSectionProsePrompt';

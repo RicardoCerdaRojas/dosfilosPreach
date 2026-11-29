@@ -15,13 +15,12 @@
     "export": "Exportar",
     "share": "Compartir",
     "duplicate": "Duplicar",
+    "duplicateVersion": "Duplicar…",
     "back": "Volver a Sermones",
     "preach": "Predicar",
     "viewPublic": "Ver Público",
     "publish": "Publicar",
     "archive": "Archivar",
-    "markComplete": "Marcar Completado",
-    "markingComplete": "Marcando...",
     "exportPdf": "Exportar PDF",
     "exportDocx": "Exportar Word (.docx)",
     "history": "Historial",
@@ -94,8 +93,6 @@
     "shareError": "Error al cambiar estado de compartir",
     "logSuccess": "Predicación registrada",
     "logError": "Error al registrar predicación",
-    "completeSuccess": "Sermón marcado como completado",
-    "completeError": "Error al marcar como completado",
     "copied": "Enlace copiado al portapapeles"
   },
   "form": {
@@ -245,6 +242,7 @@
       "publish": "Publicar de todos modos"
     },
     "toast": {
+      "scanning": "Buscando posturas contrarias en tu biblioteca…",
       "error": "No pudimos registrar la revisión. Intenta de nuevo.",
       "gateError": "Debes considerar una posición contraria o justificar tu decisión antes de publicar.",
       "scanFailed": "No pudimos revisar tu biblioteca en busca de posiciones contrarias. Puedes continuar publicando."
