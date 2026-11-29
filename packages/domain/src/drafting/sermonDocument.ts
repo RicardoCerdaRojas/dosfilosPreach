@@ -90,7 +90,13 @@ function parseInlineLine(fuente: string): InlineRun[] {
     // asteriscos sueltos.
     // Al final, las etiquetas de formato del editor (`INLINE_FORMAT_RULE`):
     // el subrayado llega como `<u>…</u>`, y si alguien pega HTML, `<b>` o `<i>`.
-    const re = /(\*\*\*|___)(?=\S)([\s\S]+?)(?<=\S)\1|(\*\*|__)(?=\S)([\s\S]+?)(?<=\S)\3|(?<![*\w])([*_])(?=\S)([^*_]+?)(?<=\S)\5(?![*\w])|(?<!\\)<(u|b|strong|i|em)>([\s\S]*?)<\/\7>/gi;
+    // Un asterisco escapado (`\*`) es texto: no abre ni cierra formato, y
+    // puede ir DENTRO de una cursiva (`*\* La primera…*`, el renglón de una
+    // transición). Sin esto, `\*\*` se leía como «cursiva de una barra» y el
+    // Word imprimía «\\» (sermón de Juan 14, 2026-11-29).
+    // «Escapado» es una barra que no está a su vez escapada: `\\*a*` es una
+    // barra literal seguida de una cursiva.
+    const re = /(?<!(?<!\\)\\)(\*\*\*|___)(?=\S)([\s\S]+?)(?<=[^\s\\]|(?<!\\)\\\\)\1|(?<!(?<!\\)\\)(\*\*|__)(?=\S)([\s\S]+?)(?<=[^\s\\]|(?<!\\)\\\\)\3|(?<![*\w])(?<!(?<!\\)\\)([*_])(?=\S)((?:\\[\s\S]|[^*_\\])+?)(?<=\S)\5(?![*\w])|(?<!\\)<(u|b|strong|i|em)>([\s\S]*?)<\/\7>/gi;
     let ultimo = 0;
     for (const m of fuente.matchAll(re)) {
         const i = m.index ?? 0;

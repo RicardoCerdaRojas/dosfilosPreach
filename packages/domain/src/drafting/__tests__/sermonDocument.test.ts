@@ -69,6 +69,23 @@ describe('parseInline', () => {
         expect(runsText(parseInline('3 * 4 = 12'))).toBe('3 * 4 = 12');
         expect(parseInline('3 * 4 = 12')).toHaveLength(1);
     });
+    it('REGRESIÓN: los asteriscos escapados son texto, no formato (nota de Ro 8:32)', () => {
+        expect(parseInline('\\*\\* Es verdad')).toEqual([{ text: '** Es verdad' }]);
+        expect(parseInline('a \\*b\\* c')).toEqual([{ text: 'a *b* c' }]);
+        // Escapar sólo el cierre tampoco forma negrita.
+        expect(runsText(parseInline('**a\\**'))).not.toContain('\\');
+        // Un asterisco escapado no abre una cursiva con el siguiente.
+        expect(parseInline('\\*a*')).toEqual([{ text: '*a*' }]);
+        // Una barra escapada (`\\`) no escapa al asterisco que sigue (revisión adversarial).
+        expect(parseInline('**negrita\\\\**')).toEqual([{ text: 'negrita\\', bold: true }]);
+        expect(parseInline('C:\\\\*archivo*')).toEqual([{ text: 'C:\\' }, { text: 'archivo', italic: true }]);
+    });
+    it('REGRESIÓN: un asterisco escapado dentro de una cursiva (renglón de la transición)', () => {
+        expect(parseInline('*\\* La primera: confiar.*')).toEqual([{ text: '* La primera: confiar.', italic: true }]);
+        expect(parseInline('*Repasemos.* \\\n*\\* La segunda.*')).toEqual([
+            { text: 'Repasemos.', italic: true }, { text: ' ' }, { text: '', lineBreak: true }, { text: '* La segunda.', italic: true },
+        ]);
+    });
 });
 
 describe('parseSermonDocument — revisión adversarial de R2', () => {

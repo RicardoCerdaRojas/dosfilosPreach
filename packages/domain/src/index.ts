@@ -120,6 +120,7 @@ export * from './shared/spanishRegister';
 export * from './drafting/sermonManuscriptStyle';
 export * from './drafting/sermonDocument';
 export * from './drafting/sermonPrint';
+export * from './drafting/sermonPrintLayout';
 export * from './drafting/buildConsultPrompt';
 export * from './drafting/attachMainPassageRefs';
 export * from './drafting/buildSectionProsePrompt';
