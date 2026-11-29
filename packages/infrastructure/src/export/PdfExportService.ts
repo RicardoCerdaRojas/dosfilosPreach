@@ -2,29 +2,31 @@ import { jsPDF } from 'jspdf';
 import anclas from './hebrewMarkAnchors.json';
 import {
     IExportService,
+    SERMON_PRINT_COLORS,
     SermonEntity,
-    aggregateRequiredAttributions,
-    parseSermonDocument,
-    sermonBibliographyEntries,
+    announcesNext,
     sermonFileName,
-    type InlineRun,
+    sermonPrintDocument,
+    sermonPrintUnits,
+    type PrintRun,
+    type SermonPrintBlock,
+    type SermonPrintCover,
     type SermonPrintOptions,
 } from '@dosfilos/domain';
 
 /**
- * El sermón en PDF, con fuentes incrustadas, compuesto como un libro.
+ * El sermón en PDF, con fuentes incrustadas.
  *
- * El exportador anterior imprimía el markdown crudo (`**Puntos:**`, `* I.`,
- * `<br />`), adivinaba los títulos por el largo de la línea y usaba las fuentes
- * estándar de jsPDF, que no tienen hebreo: las etiquetas salían como
- * «™,¾ê°ä…» (sermón 6 de Jonás, 2026-10-03). Ahora dibuja el mismo modelo que
- * el Word (`parseSermonDocument`).
+ * Diseño aprobado por el fundador el 2026-11-29 (muestra v4): el de los
+ * trabajos exegéticos —Times New Roman, carta, portada en hoja propia— con
+ * los títulos en el dorado del logo. Times New Roman no se puede incrustar
+ * (su licencia no lo permite): va Tinos (Apache 2.0), con las mismas medidas
+ * letra por letra, recortada a latín, griego y puntuación. El hebreo va en
+ * Noto Serif Hebrew. El modelo (qué es cada bloque) es el del dominio
+ * (`sermonPrintDocument`), el mismo que dibuja el Word.
  *
- * El diseño es para imprimir (pedido del fundador, 2026-10-03: «más premium»,
- * sin los títulos azules de documento de oficina): EB Garamond (latín y
- * griego), tinta cálida y un solo acento color vino; portada con serie, pasaje,
- * florón y autor; versalitas espaciadas para las secciones; cornisa con título
- * y autor desde la segunda página. El hebreo va en Noto Serif Hebrew.
+ * El PDF pagina midiendo: cada unidad se dibuja «en seco» antes, y las reglas
+ * de página son las de `sermonPagePlan` (dominio) con el alto real.
  *
  * jsPDF no ordena de derecha a izquierda ni aplica el posicionamiento de
  * marcas: el hebreo se invierte aquí por grupos (letra + sus vocales) y cada
@@ -41,15 +43,14 @@ const ANCLAS = anclas as unknown as {
 /** Las cinco fuentes, en base64. Inyectable: el navegador las pide, la prueba las lee del disco. */
 export type PdfFontLoader = (file: string) => Promise<string>;
 
-/** «bold» es la seminegrita: la negrita plena de Garamond pesa demasiado en la página. */
 const FUENTES = {
-    normal: 'EBGaramond-Regular.ttf',
-    bold: 'EBGaramond-SemiBold.ttf',
-    italic: 'EBGaramond-Italic.ttf',
-    bolditalic: 'EBGaramond-SemiBoldItalic.ttf',
+    normal: 'Tinos-Regular.ttf',
+    bold: 'Tinos-Bold.ttf',
+    italic: 'Tinos-Italic.ttf',
+    bolditalic: 'Tinos-BoldItalic.ttf',
     hebreo: 'NotoSerifHebrew-Regular.ttf',
 } as const;
-const SERIF = 'EBGaramond';
+const SERIF = 'Tinos';
 
 /** Las pide al sitio la primera vez que se exporta; quedan en memoria. */
 const cache = new Map<string, Promise<string>>();
@@ -93,6 +94,13 @@ export function visualHebrew(word: string): string {
     return grupos.reverse().join('');
 }
 
+type RGB = [number, number, number];
+const rgb = (hex: string): RGB => [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+const ORO_TEXTO = rgb(SERMON_PRINT_COLORS.accentText);
+const ORO = rgb(SERMON_PRINT_COLORS.accentRule);
+const GRIS = rgb(SERMON_PRINT_COLORS.muted);
+const TINTA = rgb(SERMON_PRINT_COLORS.ink);
+
 interface Pieza {
     text: string; font: 'serif' | 'hebreo'; bold: boolean; italic: boolean; hebreo: boolean; espacio: boolean;
     /** Sigue pegada a la próxima pieza (misma palabra): no se corta la línea entre ellas. */
@@ -101,6 +109,9 @@ interface Pieza {
     salto?: boolean;
     /** Subrayado del editor (`INLINE_FORMAT_RULE`): jsPDF no lo tiene, se dibuja. */
     underline?: boolean;
+    color?: RGB;
+    /** Más chica y en alto: el número de un versículo. */
+    alto?: boolean;
 }
 
 /**
@@ -113,15 +124,15 @@ function sinGlifo(t: string): string {
 }
 
 /** Palabras y espacios con su fuente, en orden lógico. */
-function piezasDe(runs: ReadonlyArray<InlineRun>): Pieza[] {
+function piezasDe(runs: ReadonlyArray<PrintRun>): Pieza[] {
     const out: Pieza[] = [];
     for (const r of runs) {
-        // El salto que puso el pastor dentro del párrafo (LINE_BREAK_RULE):
-        // una pieza propia que corta la línea.
+        // El salto que puso el pastor dentro del párrafo (LINE_BREAK_RULE).
         if (r.lineBreak) {
             out.push({ text: '', font: 'serif', bold: false, italic: false, hebreo: false, espacio: false, salto: true });
             continue;
         }
+        const color = r.accent ? ORO_TEXTO : r.muted ? GRIS : undefined;
         for (const parte of r.text.split(/(\s+)/)) {
             if (!parte) continue;
             if (/^\s+$/.test(parte)) {
@@ -129,12 +140,14 @@ function piezasDe(runs: ReadonlyArray<InlineRun>): Pieza[] {
                 continue;
             }
             // Dentro de una palabra, el hebreo y lo demás van por separado: la
-            // fuente hebrea no tiene paréntesis, comillas, comas ni dígitos, y
-            // «(חֶסֶד)» salía con huecos (revisión adversarial de R2).
-            for (const trozo of parte.split(/([\u0590-\u05FF\uFB1D-\uFB4F]+)/)) {
+            // fuente hebrea no tiene paréntesis, comillas, comas ni dígitos.
+            for (const trozo of parte.split(/([֐-׿יִ-ﭏ]+)/)) {
                 if (!trozo) continue;
                 const hebreo = HEBREO.test(trozo);
-                out.push({ text: hebreo ? trozo : sinGlifo(trozo), font: hebreo ? 'hebreo' : 'serif', bold: !!r.bold, italic: !!r.italic, hebreo, espacio: false, pegado: true, underline: !!r.underline });
+                out.push({
+                    text: hebreo ? trozo : sinGlifo(trozo), font: hebreo ? 'hebreo' : 'serif', bold: !!r.bold, italic: !!r.italic,
+                    hebreo, espacio: false, pegado: true, underline: !!r.underline, color, alto: r.superscript,
+                });
             }
             out[out.length - 1]!.pegado = false;
         }
@@ -150,8 +163,7 @@ function ordenVisual(linea: Pieza[]): Pieza[] {
         if (!linea[i]!.hebreo) { out.push(linea[i]!); i++; continue; }
         let j = i;
         while (j + 1 < linea.length && (linea[j + 1]!.hebreo || (linea[j + 1]!.espacio && linea[j + 2]?.hebreo))) j++;
-        const tramo = linea.slice(i, j + 1).reverse().map(p => (p.hebreo ? { ...p, text: visualHebrew(p.text) } : p));
-        out.push(...tramo);
+        out.push(...linea.slice(i, j + 1).reverse().map(p => (p.hebreo ? { ...p, text: visualHebrew(p.text) } : p)));
         i = j + 1;
     }
     return out;
@@ -161,7 +173,7 @@ export class PdfExportService implements IExportService {
     constructor(
         private loadFont: PdfFontLoader = fetchPdfFont,
         /** Inyectable para que una prueba observe lo que se dibuja. */
-        private crearDoc: () => jsPDF = () => new jsPDF({ unit: 'mm', format: 'a4' }),
+        private crearDoc: () => jsPDF = () => new jsPDF({ unit: 'mm', format: 'letter' }),
     ) { }
 
     /** Arma el PDF sin descargarlo (lo usan las pruebas). */
@@ -173,7 +185,7 @@ export class PdfExportService implements IExportService {
             else doc.addFont(file, SERIF, estilo, 'Identity-H');
         }
         doc.setProperties({ title: sermon.title, author: opciones.author ?? '', creator: 'Preach' });
-        new Dibujo(doc).sermon(sermon, opciones);
+        new Dibujo(doc).sermon(sermonPrintDocument(sermon, opciones));
         return doc;
     }
 
@@ -198,17 +210,13 @@ export function desplazamientoDeMarca(letra: string, marca: string): { dx: numbe
     }
     return null;
 }
-type RGB = [number, number, number];
-/** Tinta cálida, gris piedra y un solo acento color vino: nada de azul de oficina. */
-const TINTA: RGB = [33, 29, 26];
-const GRIS: RGB = [118, 110, 103];
-const ACENTO: RGB = [124, 38, 38];
-const FILETE: RGB = [205, 196, 186];
-const CITA: RGB = [72, 64, 58];
-/** Noto Hebrew se ve más grande que Garamond al mismo cuerpo. */
+/** Noto Hebrew se ve más grande que Tinos al mismo cuerpo. */
 const HEBREO_CUERPO = 0.88;
-/** Cuerpo 12 y márgenes de 28 mm: ~85 caracteres por línea, legible desde el atril. */
-const CUERPO = 12;
+/** Cuerpo de 14 pt a 1,35 con márgenes laterales de 1,25": ~75 letras por renglón (medido en la muestra v4). */
+const CUERPO = 14;
+const INTERLINEA = 1.35;
+/** Sangría de los versículos y los extractos: 0,5". */
+const BLOQUE = 12.7;
 
 interface OpcionesParrafo {
     size: number;
@@ -218,23 +226,36 @@ interface OpcionesParrafo {
     despues?: number;
     interlinea?: number;
     forzar?: { bold?: boolean; italic?: boolean };
-    /** Viñeta, número o `[n]`, alineado a la derecha en la sangría. */
+    /** Viñeta o número, alineado a la derecha en la sangría. */
     marca?: string;
     colorMarca?: RGB;
+    marcaNegrita?: boolean;
+    /** La barra dorada de un pasaje, a la izquierda de cada renglón. */
     barra?: boolean;
+    /** La barra sigue por el espacio de después (entre versículos). */
+    barraSigue?: boolean;
     centrar?: boolean;
+    derecha?: boolean;
     /** Espacio entre letras, en mm: las versalitas lo piden. */
     espaciado?: number;
 }
 
-const enVersalitas = (runs: ReadonlyArray<InlineRun>): InlineRun[] =>
-    runs.map(r => ({ ...r, text: r.text.toLocaleUpperCase('es') }));
+/** Un bloque con lo que va pegado a él: el título con su primer bloque, lo que anuncia «…:» con lo que sigue. */
+function grupoDesde(bloques: ReadonlyArray<SermonPrintBlock>, i: number): SermonPrintBlock[] {
+    let j = i;
+    while (j + 1 < bloques.length && (bloques[j]!.kind === 'heading' || announcesNext(bloques[j]!))) j++;
+    return bloques.slice(i, j + 1);
+}
 
 class Dibujo {
     private y: number;
+    /** En seco: avanza `y` sin dibujar ni saltar de página. Sirve para medir. */
+    private seco = false;
+    /** El espacio después del último párrafo: al pie de una página no ocupa nada. */
+    private cola = 0;
     private readonly ancho: number;
     private readonly alto: number;
-    private readonly m = { izq: 28, der: 28, sup: 27, inf: 25 };
+    private readonly m = { izq: 31.75, der: 31.75, sup: 25.4, inf: 25.4 };
 
     constructor(private doc: jsPDF) {
         this.ancho = doc.internal.pageSize.getWidth();
@@ -243,6 +264,14 @@ class Dibujo {
     }
 
     private get util() { return this.ancho - this.m.izq - this.m.der; }
+    private get arriba() { return this.y <= this.m.sup + 0.5; }
+    private get resta() { return this.alto - this.m.inf - this.y; }
+    private get pagina() { return this.alto - this.m.sup - this.m.inf; }
+
+    private nuevaPagina() {
+        this.doc.addPage();
+        this.y = this.m.sup;
+    }
 
     private fuente(p: Pick<Pieza, 'font' | 'bold' | 'italic'>, size: number) {
         if (p.font === 'hebreo') {
@@ -254,33 +283,21 @@ class Dibujo {
         this.doc.setFontSize(size);
     }
 
+    private cuerpoDe(p: Pieza, size: number) { return p.alto ? size * 0.62 : size; }
+
     private ancho_(p: Pieza, size: number, espaciado = 0) {
-        this.fuente(p, size);
+        this.fuente(p, this.cuerpoDe(p, size));
         if (p.font === 'hebreo') return this.doc.getTextWidth(visualHebrew(p.text));
         return this.doc.getTextWidth(p.text) + espaciado * Array.from(p.text).length;
     }
 
     private salto(necesita: number) {
-        if (this.y + necesita > this.alto - this.m.inf) {
-            this.doc.addPage();
-            this.y = this.m.sup;
-        }
+        if (this.seco) return;
+        if (this.y + necesita > this.alto - this.m.inf) this.nuevaPagina();
     }
 
-    /**
-     * Un párrafo con estilos mezclados, palabra por palabra. `forzar` aplica
-     * negrita/cursiva a todo (títulos, notas).
-     */
-    private parrafo(runs: ReadonlyArray<InlineRun>, o: OpcionesParrafo) {
-        const izq = this.m.izq + (o.izq ?? 0);
-        const util = this.util - (o.izq ?? 0) - (o.der ?? 0);
-        const alto = o.size * PT * (o.interlinea ?? 1.5);
-        const esp = o.espaciado ?? 0;
-        const piezas = piezasDe(runs).map(p => ({ ...p, bold: p.bold || !!o.forzar?.bold, italic: p.italic || !!o.forzar?.italic }));
-
-        // Palabras = piezas pegadas (hebreo + su puntuación); la línea se
-        // corta sólo entre palabras. Una palabra más ancha que la línea (una
-        // URL) se parte por letras: antes se salía de la página.
+    /** Las líneas de un párrafo: se corta entre palabras; una palabra más ancha que la línea, por letras. */
+    private lineasDe(piezas: Pieza[], util: number, size: number, esp: number): Pieza[][] {
         const palabras: Pieza[][] = [];
         let abierta: Pieza[] = [];
         for (const p of piezas) {
@@ -292,89 +309,103 @@ class Dibujo {
 
         const lineas: Pieza[][] = [[]];
         let usado = 0;
+        const actual = () => lineas[lineas.length - 1]!;
         const cortar = () => {
-            const actual = lineas[lineas.length - 1]!;
-            while (actual.length && actual[actual.length - 1]!.espacio) actual.pop();
+            while (actual().length && actual()[actual().length - 1]!.espacio) actual().pop();
             lineas.push([]);
             usado = 0;
         };
         for (const palabra of palabras) {
-            const actual = () => lineas[lineas.length - 1]!;
-            if (palabra[0]!.salto) {
-                cortar();
-                continue;
-            }
+            if (palabra[0]!.salto) { cortar(); continue; }
             if (palabra.length === 1 && palabra[0]!.espacio) {
-                if (actual().length > 0) { actual().push(palabra[0]!); usado += this.ancho_(palabra[0]!, o.size, esp); }
+                if (actual().length > 0) { actual().push(palabra[0]!); usado += this.ancho_(palabra[0]!, size, esp); }
                 continue;
             }
-            const w = palabra.reduce((n, p) => n + this.ancho_(p, o.size, esp), 0);
+            const w = palabra.reduce((n, p) => n + this.ancho_(p, size, esp), 0);
             if (usado + w > util && actual().length > 0) cortar();
-            if (w <= util) {
-                actual().push(...palabra);
-                usado += w;
-                continue;
-            }
+            if (w <= util) { actual().push(...palabra); usado += w; continue; }
             for (const p of palabra) {
                 for (const letra of p.hebreo ? [p.text] : Array.from(p.text)) {
                     const trozo = { ...p, text: letra };
-                    const wl = this.ancho_(trozo, o.size, esp);
+                    const wl = this.ancho_(trozo, size, esp);
                     if (usado + wl > util && actual().length > 0) cortar();
                     actual().push(trozo);
                     usado += wl;
                 }
             }
         }
-        if (lineas.length > 1 && lineas[lineas.length - 1]!.length === 0) lineas.pop();
+        if (lineas.length > 1 && actual().length === 0) lineas.pop();
+        return lineas;
+    }
 
+    private barra(x: number, desde: number, hasta: number) {
+        this.doc.setDrawColor(...ORO);
+        this.doc.setLineWidth(0.8);
+        this.doc.line(x, desde, x, hasta);
+    }
+
+    /** Un párrafo con estilos mezclados, palabra por palabra. */
+    private parrafo(runs: ReadonlyArray<PrintRun>, o: OpcionesParrafo) {
+        const izq = this.m.izq + (o.izq ?? 0);
+        const util = this.util - (o.izq ?? 0) - (o.der ?? 0);
+        const alto = o.size * PT * (o.interlinea ?? INTERLINEA);
+        const esp = o.espaciado ?? 0;
+        const piezas = piezasDe(runs).map(p => ({ ...p, bold: p.bold || !!o.forzar?.bold, italic: p.italic || !!o.forzar?.italic }));
+        const lineas = this.lineasDe(piezas, util, o.size, esp);
+        this.cola = o.despues ?? 0;
+        if (this.seco) { this.y += lineas.length * alto + this.cola; return; }
+
+        // Un párrafo más alto que lo que queda (sólo pasa si es más largo que
+        // una página): ni una línea sola al pie ni una sola arriba.
+        const caben = Math.floor(this.resta / alto);
+        if (lineas.length >= 2 && caben === 1) this.nuevaPagina();
+        const cortarAntesDe = lineas.length >= 3 && caben === lineas.length - 1 ? lineas.length - 2 : -1;
+        const xBarra = izq - 4;
         lineas.forEach((linea, n) => {
+            if (n === cortarAntesDe) this.nuevaPagina();
             this.salto(alto);
             const base = this.y + o.size * PT;
             if (n === 0 && o.marca) {
-                this.fuente({ font: 'serif', bold: false, italic: false }, o.size);
+                this.fuente({ font: 'serif', bold: !!o.marcaNegrita, italic: false }, o.size);
                 this.doc.setTextColor(...(o.colorMarca ?? o.color ?? TINTA));
                 this.doc.text(o.marca, izq - 1.8, base, { align: 'right' });
             }
-            if (o.barra) {
-                // La barra de la cita, línea por línea: un párrafo que cruza de
-                // página la conserva en las dos.
-                this.doc.setDrawColor(...ACENTO);
-                this.doc.setLineWidth(0.3);
-                this.doc.line(this.m.izq + 3, this.y + 0.6, this.m.izq + 3, this.y + alto + 0.6);
-            }
+            // La barra, línea por línea: un pasaje que cruza de página la conserva en las dos.
+            if (o.barra) this.barra(xBarra, this.y + 0.4, this.y + alto + 0.4);
             const visual = ordenVisual(linea);
             let x = izq;
-            if (o.centrar) {
+            if (o.centrar || o.derecha) {
                 const w = visual.reduce((t, p) => t + this.ancho_(p, o.size, esp), 0);
-                x = izq + Math.max(0, (util - w) / 2);
+                x = izq + Math.max(0, o.centrar ? (util - w) / 2 : util - w);
             }
-            this.doc.setTextColor(...(o.color ?? TINTA));
             for (const p of visual) {
-                this.fuente(p, o.size);
+                this.fuente(p, this.cuerpoDe(p, o.size));
+                this.doc.setTextColor(...(p.color ?? o.color ?? TINTA));
                 const desde = x;
-                if (p.hebreo) x = this.hebreo(p.text, x, base);
+                const b = p.alto ? base - o.size * PT * 0.33 : base;
+                if (p.hebreo) x = this.hebreo(p.text, x, b);
                 else {
-                    this.doc.text(p.text, x, base, esp ? { charSpace: esp } : undefined);
+                    this.doc.text(p.text, x, b, esp ? { charSpace: esp } : undefined);
                     x += this.doc.getTextWidth(p.text) + esp * Array.from(p.text).length;
                 }
                 // El subrayado, del color del texto, bajo la línea de base.
                 if (p.underline && x > desde) {
                     const bajo = base + o.size * PT * 0.14;
-                    this.doc.setDrawColor(...(o.color ?? TINTA));
+                    this.doc.setDrawColor(...(p.color ?? o.color ?? TINTA));
                     this.doc.setLineWidth(o.size * PT * 0.055);
                     this.doc.line(desde, bajo, x, bajo);
                 }
             }
             this.y += alto;
         });
+        if (o.barra && o.barraSigue && o.despues) this.barra(xBarra, this.y + 0.4, this.y + o.despues + 0.4);
         this.y += o.despues ?? 0;
     }
 
     /**
      * Una palabra hebrea ya en orden visual, letra por letra. jsPDF no aplica
      * el posicionamiento de marcas (GPOS) y cada vocal caía sobre la letra
-     * vecina: cada marca va en «ancla de la letra − ancla de la marca», con
-     * las anclas de la fuente (`hebrewMarkAnchors.json`).
+     * vecina: cada marca va en «ancla de la letra − ancla de la marca».
      */
     private hebreo(texto: string, x: number, base: number): number {
         const escala = this.doc.getFontSize() * PT / ANCLAS.upm;
@@ -390,144 +421,173 @@ class Dibujo {
         return x;
     }
 
-    /** Dos filetes y un florón al centro: separa la portada y cierra el sermón. */
-    private ornamento(despues = 7) {
+    /** Filete centrado del dorado del logo. */
+    private filete(y: number, ancho: number, grosor = 0.35) {
+        if (this.seco) return;
         const cx = this.ancho / 2;
-        const y = this.y + 2.2;
-        this.doc.setDrawColor(...FILETE);
-        this.doc.setLineWidth(0.25);
-        this.doc.line(cx - 30, y, cx - 5.5, y);
-        this.doc.line(cx + 5.5, y, cx + 30, y);
-        this.fuente({ font: 'serif', bold: false, italic: false }, 13);
-        this.doc.setTextColor(...ACENTO);
-        this.doc.text('❦', cx, y + 1.6, { align: 'center' });
-        this.y += 4.4 + despues;
+        this.doc.setDrawColor(...ORO);
+        this.doc.setLineWidth(grosor);
+        this.doc.line(cx - ancho / 2, y, cx + ancho / 2, y);
     }
 
-    /** Título de sección en versalitas espaciadas, color vino. */
-    private rotulo(runs: ReadonlyArray<InlineRun>, o: { centrar?: boolean; antes?: number; despues?: number } = {}) {
-        this.salto(9.5 * PT * 1.3 + 16);
-        this.y += o.antes ?? 4.5;
-        this.parrafo(enVersalitas(runs), {
-            size: 9.5, interlinea: 1.35, espaciado: 0.55, forzar: { bold: true }, color: ACENTO,
-            centrar: o.centrar, despues: o.despues ?? 2,
-        });
+    private portada(c: SermonPrintCover) {
+        this.y = 72;
+        this.parrafo([{ text: c.label.toLocaleUpperCase('es') }], { size: 11, color: GRIS, centrar: true, espaciado: 1, despues: 6 });
+        this.parrafo([{ text: c.title }], { size: 26, color: ORO_TEXTO, forzar: { bold: true }, interlinea: 1.15, centrar: true, izq: 8, der: 8, despues: 5 });
+        this.filete(this.y, 50.8, 0.5);
+        this.y += 7;
+        if (c.passage) this.parrafo([{ text: c.passage }], { size: 14, color: GRIS, forzar: { italic: true }, centrar: true });
+        this.y = Math.max(this.y + 40, 185);
+        if (c.author) this.parrafo([{ text: c.author.toLocaleUpperCase('es') }], { size: 12, espaciado: 0.6, centrar: true, despues: 1 });
+        if (c.date) this.parrafo([{ text: c.date }], { size: 12, color: GRIS, forzar: { italic: true }, centrar: true });
     }
 
-    private portada(sermon: SermonEntity, opciones: SermonPrintOptions) {
-        this.y = 40;
-        const serie = opciones.series?.trim();
-        this.parrafo([{ text: (serie ? `Serie · ${serie}` : 'Sermón').toLocaleUpperCase('es') }], {
-            size: 8.5, color: ACENTO, centrar: true, espaciado: 0.9, interlinea: 1.4, despues: 5, izq: 10, der: 10,
-        });
-        this.parrafo([{ text: sermon.title }], { size: 27, interlinea: 1.12, centrar: true, despues: 3.5, izq: 6, der: 6 });
-        const pasaje = sermon.bibleReferences?.filter(Boolean).join('; ');
-        if (pasaje) this.parrafo([{ text: pasaje }], { size: 13.5, forzar: { italic: true }, centrar: true, color: GRIS, despues: 4 });
-        this.ornamento(5);
-        if (opciones.author) {
-            this.parrafo([{ text: opciones.author.toLocaleUpperCase('es') }], { size: 9.5, espaciado: 0.7, centrar: true, despues: 0.8 });
-        }
-        const dia = sermon.scheduledDate ?? sermon.createdAt;
-        if (dia) {
-            const fecha = new Date(dia).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
-            this.parrafo([{ text: fecha }], { size: 10.5, forzar: { italic: true }, centrar: true, color: GRIS });
-        }
-        this.y += 13;
+    private lista(b: Extract<SermonPrintBlock, { kind: 'list' }>) {
+        const chica = b.style === 'sources' || b.style === 'attributions';
+        b.items.forEach((item, i) => this.parrafo(item, {
+            size: chica ? 12 : CUERPO, interlinea: chica ? 1.3 : INTERLINEA, izq: b.style === 'attributions' ? 0 : BLOQUE, despues: chica ? 2.5 : 1.8,
+            ...(b.style === 'attributions' ? {} : {
+                marca: b.ordered || b.style === 'sources' ? `${b.start + i}.` : '•',
+                colorMarca: b.ordered || b.style === 'sources' ? ORO_TEXTO : ORO,
+                marcaNegrita: true,
+            }),
+        }));
+        this.y += 2;
+        this.cola += 2;
     }
 
-    sermon(sermon: SermonEntity, opciones: SermonPrintOptions = {}) {
-        this.portada(sermon, opciones);
-
-        for (const b of parseSermonDocument(sermon.content)) {
-            switch (b.kind) {
-                case 'heading':
-                    if (b.level === 1) {
-                        // Un punto no queda solo al pie de la página.
-                        this.salto(17 * PT * 1.25 + 24);
-                        this.y += 7;
-                        this.parrafo(b.runs, { size: 17, interlinea: 1.2, despues: 1.8 });
-                        this.doc.setDrawColor(...ACENTO);
-                        this.doc.setLineWidth(0.4);
-                        this.doc.line(this.m.izq, this.y, this.m.izq + 14, this.y);
-                        this.y += 5;
-                    } else if (b.level === 2) {
-                        this.rotulo(b.runs);
-                    } else {
-                        this.salto(12.5 * PT * 1.3 + 14);
-                        this.y += 2;
-                        this.parrafo(b.runs, { size: 12.5, interlinea: 1.3, forzar: { italic: true }, despues: 1.2 });
-                    }
-                    break;
-                case 'paragraph':
-                    this.parrafo(b.runs, { size: CUERPO, interlinea: 1.42, despues: 2.8 });
-                    break;
-                case 'list':
-                    b.items.forEach((item, i) => this.parrafo(item, {
-                        size: CUERPO, interlinea: 1.42, izq: 6.5, despues: 1.4,
-                        marca: b.ordered ? `${b.start + i}.` : '•', colorMarca: ACENTO,
-                    }));
-                    this.y += 1.6;
-                    break;
-                case 'quote':
-                    for (const par of b.paragraphs) {
-                        this.parrafo(par, { size: 11, interlinea: 1.4, izq: 8, der: 4, color: CITA, despues: 2.6, barra: true });
-                    }
-                    this.y += 0.8;
-                    break;
-            }
+    private bloque(b: SermonPrintBlock) {
+        switch (b.kind) {
+            case 'heading':
+                // El aire de arriba se decide DESPUÉS del salto: arriba de una página no va.
+                if (b.level === 1) {
+                    this.salto(16 * PT * 1.25 + 30);
+                    if (!this.arriba) this.y += 7;
+                    this.parrafo(b.runs, { size: 16, color: ORO_TEXTO, forzar: { bold: true }, interlinea: 1.25, centrar: true, despues: 3.5 });
+                } else {
+                    // 18 pt de aire arriba y 4 abajo: el subtítulo se lee pegado a lo que titula.
+                    this.salto(CUERPO * PT * 1.3 + 26);
+                    if (!this.arriba) this.y += 6.3;
+                    this.parrafo(b.runs, { size: CUERPO, color: ORO_TEXTO, forzar: { bold: b.level === 2, italic: b.level === 3 }, interlinea: 1.25, despues: 1.4 });
+                }
+                break;
+            case 'paragraph':
+                // Sin sangría: el párrafo se separa sólo por el espacio (10 pt).
+                this.parrafo(b.runs, { size: CUERPO, despues: 3.5 });
+                break;
+            case 'verses':
+                this.y += 1.5;
+                b.verses.forEach((v, i) => this.parrafo([{ text: `${v.number} `, bold: true, superscript: true, accent: true }, ...v.runs], {
+                    size: CUERPO, interlinea: 1.3, izq: BLOQUE, der: BLOQUE, barra: true,
+                    barraSigue: i < b.verses.length - 1, despues: i === b.verses.length - 1 ? 4.5 : 1.4,
+                }));
+                break;
+            case 'passage':
+                this.y += 1.5;
+                this.parrafo([{ text: b.reference.toLocaleUpperCase('es') }], { size: 10, color: ORO_TEXTO, forzar: { bold: true }, espaciado: 0.3, izq: BLOQUE, der: BLOQUE, barra: true, barraSigue: true, interlinea: 1.4, despues: 0.6 });
+                this.parrafo(b.runs, { size: CUERPO, forzar: { italic: true }, izq: BLOQUE, der: BLOQUE, barra: true, interlinea: 1.3, despues: 4.5 });
+                break;
+            case 'highlight':
+                this.y += 5;
+                this.filete(this.y, 70);
+                this.y += 4;
+                this.parrafo(b.runs, { size: 15, forzar: { italic: true }, centrar: true, izq: 19, der: 19, despues: 3.5 });
+                this.filete(this.y + 1.5, 70);
+                this.y += 7;
+                this.cola = 7;
+                break;
+            case 'excerpt':
+                for (const par of b.paragraphs) this.parrafo(par, { size: 12, color: GRIS, izq: BLOQUE, der: BLOQUE, interlinea: 1.3, despues: 1 });
+                if (b.attribution) this.parrafo(b.attribution, { size: 11, color: GRIS, derecha: true, der: BLOQUE, despues: 4.5 });
+                break;
+            case 'list':
+                this.lista(b);
+                break;
         }
+    }
 
-        // Florón de cierre: el sermón termina aquí; lo que sigue es aparato.
-        this.salto(14);
-        this.y += 5;
-        this.ornamento(4);
-
-        const fuentes = sermonBibliographyEntries(sermon.citationManifest, sermon.bibliography);
-        if (fuentes.length > 0) {
-            this.rotulo([{ text: 'Fuentes consultadas' }], { centrar: true, antes: 4, despues: 4 });
-            fuentes.forEach((f, i) => {
-                const autor = f.author?.trim() ? `, ${f.author}` : '';
-                const pagina = f.page?.trim() ? `, p. ${f.page}` : '';
-                this.parrafo([{ text: f.title, italic: true }, { text: `${autor}${pagina}.` }], {
-                    size: 10.5, interlinea: 1.35, izq: 8, marca: `[${i + 1}]`, colorMarca: GRIS, despues: f.usedFor ? 0.4 : 1.8,
-                });
-                if (f.usedFor) this.parrafo([{ text: f.usedFor }], { size: 9.5, interlinea: 1.35, izq: 8, color: GRIS, despues: 1.8 });
-            });
-        }
-
-        const atribuciones = aggregateRequiredAttributions(sermon.citationManifest);
-        if (atribuciones.length > 0) {
-            this.rotulo([{ text: 'Atribuciones' }], { centrar: true, antes: 6, despues: 3 });
-            for (const a of atribuciones) {
-                this.parrafo([{ text: a.title, bold: true }], { size: 9.5, interlinea: 1.35, despues: 0.5 });
-                for (const l of a.lines) this.parrafo([{ text: l }], { size: 9, interlinea: 1.35, color: GRIS, despues: 0.5 });
-            }
-        }
-
-        this.cornisasYFolios(sermon.title, opciones.author ?? null);
+    /** Alto de unos bloques, medido en seco a media página. */
+    private medir(bloques: ReadonlyArray<SermonPrintBlock>): number {
+        const y0 = this.y;
+        this.seco = true;
+        this.y = this.m.sup + 10;
+        const desde = this.y;
+        bloques.forEach(b => this.bloque(b));
+        const h = this.y - desde - this.cola;
+        this.seco = false;
+        this.y = y0;
+        return h;
     }
 
     /**
-     * Folio al pie de cada página; desde la segunda, cornisa con el título a la
-     * izquierda y el autor a la derecha, sobre un filete.
+     * Las reglas de página de `sermonPagePlan` (dominio), con el alto medido:
+     * una subsección que cabe en una página va entera; en una más larga, el
+     * salto cae entre bloques (el título con su primer bloque, lo que anuncia
+     * «…:» con lo que sigue); una sección principal abre página sólo si la
+     * actual ya está ocupada en más de la mitad.
+     */
+    sermon(d: { cover: SermonPrintCover; blocks: SermonPrintBlock[] }) {
+        this.portada(d.cover);
+        this.nuevaPagina();
+        const bs = d.blocks;
+        const unidades = sermonPrintUnits(bs);
+        unidades.forEach((u, k) => {
+            const propios = bs.slice(u.start, u.end);
+            if (u.main) {
+                // Abre página si la actual está ocupada en más de la mitad, o si
+                // el título no cabe con lo que va con él: no queda solo al pie.
+                const conElTitulo = this.medir(propios) + this.loQueVaConElTitulo(unidades[k + 1], bs);
+                if (!this.arriba && (this.resta < this.pagina / 2 || conElTitulo > this.resta)) this.nuevaPagina();
+                this.bloque(propios[0]!);
+                return;
+            }
+            const h = this.medir(propios);
+            if (h <= this.pagina) {
+                if (h > this.resta) this.nuevaPagina();
+                propios.forEach(b => this.bloque(b));
+                return;
+            }
+            for (let i = 0; i < propios.length;) {
+                const grupo = grupoDesde(propios, i);
+                const hg = this.medir(grupo);
+                if (hg <= this.pagina && hg > this.resta) this.nuevaPagina();
+                grupo.forEach(b => this.bloque(b));
+                i += grupo.length;
+            }
+        });
+        this.cornisasYFolios(d.cover.title, d.cover.author);
+    }
+
+    /** La subsección que sigue a un título principal, si cabe en una página; si no, su primer grupo. */
+    private loQueVaConElTitulo(siguiente: { start: number; end: number; main: boolean } | undefined, bs: SermonPrintBlock[]): number {
+        if (!siguiente || siguiente.main) return 0;
+        const propios = bs.slice(siguiente.start, siguiente.end);
+        const entera = this.medir(propios);
+        return entera <= this.pagina ? entera : this.medir(grupoDesde(propios, 0));
+    }
+
+    /**
+     * La portada no lleva folio ni cornisa. El cuerpo se numera desde 1, al
+     * pie; desde su segunda página, cornisa con el título y el autor sobre un
+     * filete dorado.
      */
     private cornisasYFolios(titulo: string, autor: string | null) {
         const total = this.doc.getNumberOfPages();
         const yCornisa = 15;
-        for (let i = 1; i <= total; i++) {
+        for (let i = 2; i <= total; i++) {
             this.doc.setPage(i);
             this.fuente({ font: 'serif', bold: false, italic: false }, 10);
             this.doc.setTextColor(...GRIS);
-            this.doc.text(String(i), this.ancho / 2, this.alto - 13, { align: 'center' });
-            if (i === 1) continue;
+            this.doc.text(String(i - 1), this.ancho / 2, this.alto - 12.7, { align: 'center' });
+            if (i === 2) continue;
 
             const derecha = autor ?? '';
             this.fuente({ font: 'serif', bold: false, italic: true }, 9);
             const wDerecha = derecha ? this.doc.getTextWidth(derecha) + 6 : 0;
             if (derecha) this.doc.text(derecha, this.ancho - this.m.der, yCornisa, { align: 'right' });
 
-            this.fuente({ font: 'serif', bold: false, italic: false }, 7.5);
-            const esp = 0.45;
+            this.fuente({ font: 'serif', bold: false, italic: false }, 8);
+            const esp = 0.4;
             const cabe = this.util - wDerecha;
             const anchoDe = (t: string) => this.doc.getTextWidth(t) + esp * Array.from(t).length;
             let izquierda = titulo.toLocaleUpperCase('es');
@@ -538,8 +598,8 @@ class Dibujo {
             }
             this.doc.text(izquierda, this.m.izq, yCornisa, { charSpace: esp });
 
-            this.doc.setDrawColor(...FILETE);
-            this.doc.setLineWidth(0.2);
+            this.doc.setDrawColor(...ORO);
+            this.doc.setLineWidth(0.25);
             this.doc.line(this.m.izq, yCornisa + 2.4, this.ancho - this.m.der, yCornisa + 2.4);
         }
     }
