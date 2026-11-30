@@ -1,3 +1,4 @@
+import { fromStoredDate } from '@/lib/dateUtils';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, MapPin, Plus } from 'lucide-react';
@@ -78,7 +79,7 @@ export const SermonHistoryDialog: React.FC<SermonHistoryDialogProps> = ({
                             sermon.preachingHistory.map((log, index) => (
                                 <div key={index} className="text-sm border-l-2 border-primary/30 pl-3 space-y-1 py-1">
                                     <div className="font-medium flex items-center justify-between">
-                                        <span>{new Date(log.date || new Date()).toLocaleDateString(i18n.language)}</span>
+                                        <span>{fromStoredDate(new Date(log.date || new Date())).toLocaleDateString(i18n.language)}</span>
                                         <span className="text-xs bg-muted px-2 py-0.5 rounded-full">{log.durationMinutes} min</span>
                                     </div>
                                     <div className="flex items-center gap-1 text-muted-foreground">

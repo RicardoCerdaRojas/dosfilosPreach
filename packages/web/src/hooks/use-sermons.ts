@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SermonEntity, FindOptions, type PublishOverrideInput } from '@dosfilos/domain';
 import { sermonService, facultyService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
@@ -43,6 +43,16 @@ export function useSermons(options?: FindOptions) {
     };
 }
 
+/**
+ * Marca vieja la lista de sermones. Toda acción que cambia un sermón la llama:
+ * antes solo publicar y duplicar lo hacían, y tras borrar o archivar desde el
+ * detalle la lista mostraba el sermón viejo hasta 60 s (revisión 2026-11-30).
+ */
+export function useInvalidateSermonList() {
+    const queryClient = useQueryClient();
+    return useCallback(() => queryClient.invalidateQueries({ queryKey: ['sermons'] }), [queryClient]);
+}
+
 export function useSermon(id: string | undefined) {
     const [sermon, setSermon] = useState<SermonEntity | null>(null);
     const [loading, setLoading] = useState(true);
@@ -77,6 +87,7 @@ export function useSermon(id: string | undefined) {
 export function useCreateSermon() {
     const { user } = useFirebase();
     const [loading, setLoading] = useState(false);
+    const invalidarLista = useInvalidateSermonList();
 
     const createSermon = async (data: {
         title: string;
@@ -96,6 +107,7 @@ export function useCreateSermon() {
                 userId: user.uid,
                 authorName: user.displayName || 'Pastor',
             });
+            void invalidarLista();
             toast.success('Sermón creado exitosamente');
             return sermon;
         } catch (err: any) {
@@ -111,6 +123,7 @@ export function useCreateSermon() {
 
 export function useUpdateSermon() {
     const [loading, setLoading] = useState(false);
+    const invalidarLista = useInvalidateSermonList();
 
     const updateSermon = async (
         id: string,
@@ -128,6 +141,7 @@ export function useUpdateSermon() {
         setLoading(true);
         try {
             const sermon = await sermonService.updateSermon(id, data);
+            void invalidarLista();
             toast.success('Sermón actualizado exitosamente');
             return sermon;
         } catch (err: any) {
@@ -144,11 +158,13 @@ export function useUpdateSermon() {
 export function useDeleteSermon() {
     const { user } = useFirebase();
     const [loading, setLoading] = useState(false);
+    const invalidarLista = useInvalidateSermonList();
 
     const deleteSermon = async (id: string) => {
         setLoading(true);
         try {
             await sermonService.deleteSermon(id);
+            void invalidarLista();
             // Sermon is canonical, but any Faculty Extraction that
             // linked back via externalRef now points at a missing
             // doc. Null the externalRef on those Extractions so the
@@ -195,11 +211,13 @@ export function usePublishSermon() {
 
 export function useArchiveSermon() {
     const [loading, setLoading] = useState(false);
+    const invalidarLista = useInvalidateSermonList();
 
     const archiveSermon = async (id: string) => {
         setLoading(true);
         try {
             const sermon = await sermonService.archiveSermon(id);
+            void invalidarLista();
             toast.success('Sermón archivado exitosamente');
             return sermon;
         } catch (err: any) {

@@ -23,6 +23,13 @@ export interface BulkSelectionApi {
     allSelected: (pool: string[]) => boolean;
     /** Convenience: toggle "select all / clear" for the given pool. */
     toggleAll: (pool: string[]) => void;
+    /**
+     * Lo marcado que SE VE: la selección cruzada con la lista visible. Un
+     * filtro o una búsqueda puede esconder sermones marcados; el borrado
+     * masivo actúa solo sobre estos (antes borraba también los escondidos;
+     * revisión 2026-11-30).
+     */
+    selectedIn: (pool: readonly string[]) => string[];
 }
 
 export function useBulkSelection(): BulkSelectionApi {
@@ -71,6 +78,11 @@ export function useBulkSelection(): BulkSelectionApi {
         [],
     );
 
+    const selectedIn = useCallback(
+        (pool: readonly string[]) => pool.filter((id) => selected.has(id)),
+        [selected],
+    );
+
     return useMemo(
         () => ({
             selected,
@@ -81,7 +93,8 @@ export function useBulkSelection(): BulkSelectionApi {
             clear,
             allSelected,
             toggleAll,
+            selectedIn,
         }),
-        [selected, isSelected, toggle, selectMany, clear, allSelected, toggleAll],
+        [selected, isSelected, toggle, selectMany, clear, allSelected, toggleAll, selectedIn],
     );
 }
