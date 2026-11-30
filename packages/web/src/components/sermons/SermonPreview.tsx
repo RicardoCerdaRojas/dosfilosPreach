@@ -3,6 +3,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { SermonStatusChip } from './SermonStatusChip';
 import {
   Dialog,
   DialogContent,
@@ -176,21 +177,6 @@ export function SermonPreview({
     },
   };
 
-  const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: any; label: string }> = {
-      draft: { variant: 'secondary', label: t('status.draft') },
-      published: { variant: 'default', label: t('status.published') },
-      archived: { variant: 'outline', label: t('status.archived') },
-    };
-    const config = variants[status] || variants.draft;
-    const safeConfig = config!;
-    return (
-      <Badge variant={safeConfig.variant} className="capitalize">
-        {safeConfig.label}
-      </Badge>
-    );
-  };
-
   return (
     <div className="bg-background min-h-full">
       {/* Floating Controls */}
@@ -213,7 +199,7 @@ export function SermonPreview({
               {title}
             </h1>
             <div className="flex justify-center pt-2">
-              {getStatusBadge(status)}
+              <SermonStatusChip status={status} />
             </div>
           </div>
           

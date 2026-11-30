@@ -1,8 +1,8 @@
-import { Navigate, useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-    Archive, ArrowLeft, Trash2, FileText,
+    ArrowLeft, FileText,
     BookOpen, History, Plus,
-    Share2, MoreVertical, Download, Globe, Eye, CopyPlus,
+    Share2,
     Type, Minus, PenTool, PenLine,
 } from 'lucide-react';
 import { useRef } from 'react';
@@ -17,15 +17,6 @@ import { SermonAnnotator } from '@/components/sermons/SermonAnnotator';
 import { cn } from '@/lib/utils';
 import { parseLocalDate, todayLocalInput } from '@/lib/dateUtils';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -36,7 +27,9 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useSermon, useDeleteSermon, useArchiveSermon, useInvalidateSermonList } from '@/hooks/use-sermons';
+import { useSermon, useDeleteSermon, useSermonStatusAction, useInvalidateSermonList } from '@/hooks/use-sermons';
+import { SermonActionsMenu } from '@/components/sermons/SermonActionsMenu';
+import { SermonStatusChip } from '@/components/sermons/SermonStatusChip';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { useCreateVersionFlow } from './hooks/useCreateVersionFlow';
 import { CreateVersionDialog } from './components/list/CreateVersionDialog';
@@ -78,7 +71,7 @@ function SermonDetail({ id }: { id: string }) {
 
   const { sermon, loading, mutate } = useSermon(id);
   const { deleteSermon, loading: deleting } = useDeleteSermon();
-  const { archiveSermon, loading: archiving } = useArchiveSermon();
+  const { run: cambiarEstado, loading: cambiandoEstado } = useSermonStatusAction();
   // Posturas contrarias (ADR-033) y después citas: el mismo camino que el editor.
   const publishFlow = useSermonPublishFlow({ onPublished: () => mutate() });
   const publishing = publishFlow.busy;
@@ -190,11 +183,29 @@ function SermonDetail({ id }: { id: string }) {
     fidelityPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const handleArchive = async () => {
-    if (!id) return;
-    await archiveSermon(id);
+  const handleStatusAction = async (action: 'unpublish' | 'archive' | 'unarchive') => {
+    try {
+      await cambiarEstado(id, action);
+    } catch {
+      return; // El hook ya avisó.
+    }
     mutate();
   };
+
+  // La lista y el plan abren el detalle con la acción pedida: publicar pasa por
+  // las revisiones (que necesitan el sermón entero) y compartir por su diálogo.
+  const [params, setParams] = useSearchParams();
+  const accionPedida = useRef(false);
+  useEffect(() => {
+    if (!sermon || accionPedida.current) return;
+    const publicar = params.get('publicar') === '1';
+    const compartir = params.get('compartir') === '1';
+    if (!publicar && !compartir) return;
+    accionPedida.current = true;
+    setParams({}, { replace: true });
+    if (publicar && sermon.status !== 'published') void publishFlow.publish(sermon);
+    if (compartir) setShowShareDialog(true);
+  }, [sermon, params, setParams, publishFlow]);
 
   // La portada nombra a quien predica: el nombre que escribió el pastor o, si
   // quedó el «Pastor» de fábrica, el de su cuenta.
@@ -326,21 +337,6 @@ function SermonDetail({ id }: { id: string }) {
     );
   }
 
-  const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: any; label: string }> = {
-      draft: { variant: 'secondary', label: t('status.draft') },
-      published: { variant: 'default', label: t('status.published') },
-      archived: { variant: 'outline', label: t('status.archived') },
-    };
-    const config = variants[status] || variants.draft;
-    const safeConfig = config!;
-    return (
-      <Badge variant={safeConfig.variant} className="capitalize">
-        {safeConfig.label}
-      </Badge>
-    );
-  };
-
   return (
     <div className={cn("bg-background h-full flex flex-col", showAnnotations ? "overflow-hidden" : "overflow-y-auto pb-20")}>
       {/* Header Toolbar */}
@@ -365,7 +361,7 @@ function SermonDetail({ id }: { id: string }) {
               <span className="font-semibold truncate max-w-[300px] xl:max-w-md">
                 {sermon.title}
               </span>
-              {getStatusBadge(sermon.status)}
+              <SermonStatusChip status={sermon.status} />
             </div>
           </div>
 
@@ -418,62 +414,29 @@ function SermonDetail({ id }: { id: string }) {
             <Separator orientation="vertical" className="h-6" />
 
             <Button 
-              onClick={() => navigate(`/preach/${sermon.id}`)}
+              onClick={() => navigate(`/dashboard/sermons/${sermon.id}/preach`)}
               className="bg-primary-solid hover:bg-primary-solid-hover text-primary-foreground shadow-sm"
             >
               <BookOpen className="h-4 w-4 xl:mr-2" />
               <span className="hidden xl:inline">{t('actions.present')}</span>
             </Button>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t('actions.share')}</DropdownMenuLabel>
-                <DropdownMenuItem onClick={handleExport} disabled={exporting}>
-                  <Download className="mr-2 h-4 w-4" />
-                  {t('actions.exportPdf')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleExportDocx} disabled={exporting}>
-                  <Download className="mr-2 h-4 w-4" />
-                  {t('actions.exportDocx')}
-                </DropdownMenuItem>
-                {sermon.isShared && (
-                  <DropdownMenuItem onClick={() => window.open(`/share/${sermon.shareToken}`, '_blank')}>
-                    <Globe className="mr-2 h-4 w-4" />
-                    {t('actions.viewPublic')}
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                {sermon.status === 'draft' && (
-                  <DropdownMenuItem onClick={handlePublish} disabled={publishing}>
-                    <Eye className="mr-2 h-4 w-4" />
-                    {t('actions.publish')}
-                  </DropdownMenuItem>
-                )}
-                {sermon.status === 'published' && (
-                  <DropdownMenuItem onClick={handleArchive} disabled={archiving}>
-                    <Archive className="mr-2 h-4 w-4" />
-                    {t('actions.archive')}
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => setSermonToVersion(sermon.id)} disabled={creatingVersion}>
-                  <CopyPlus className="mr-2 h-4 w-4" />
-                  {t('actions.duplicateVersion')}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem 
-                  onClick={() => setShowDeleteDialog(true)} 
-                  className="text-destructive focus:text-destructive"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  {t('actions.delete')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <SermonActionsMenu
+              sermon={sermon}
+              busy={publishing || cambiandoEstado || exporting || creatingVersion}
+              handlers={{
+                publish: handlePublish,
+                unpublish: () => void handleStatusAction('unpublish'),
+                archive: () => void handleStatusAction('archive'),
+                unarchive: () => void handleStatusAction('unarchive'),
+                newVersion: () => setSermonToVersion(sermon.id),
+                share: () => setShowShareDialog(true),
+                viewPublic: () => window.open(`/share/${sermon.shareToken}`, '_blank', 'noopener'),
+                exportPdf: handleExport,
+                exportDocx: handleExportDocx,
+                delete: () => setShowDeleteDialog(true),
+              }}
+            />
           </div>
         </div>
       </div>

@@ -119,7 +119,7 @@
     "edit": "Editar",
     "preachMode": "Modo predicación",
     "linkToProject": "Vincular a proyecto…",
-    "createVersion": "Crear nueva versión…",
+    "createVersion": "Nueva versión para otra ocasión…",
     "viewProject": "Ver proyecto \"{{title}}\""
   },
   "deleteDialog": {
@@ -179,5 +179,24 @@
       "unarchive": "Sermón desarchivado"
     },
     "failed": "No se pudo cambiar el estado del sermón. Inténtalo de nuevo."
+  },
+  "menu": {
+    "open": "Más acciones",
+    "openFor": "Más acciones para «{{title}}»",
+    "items": {
+      "preach": "Predicar",
+      "edit": "Editar",
+      "publish": "Publicar…",
+      "unpublish": "Volver a borrador",
+      "archive": "Archivar",
+      "unarchive": "Desarchivar",
+      "newVersion": "Nueva versión para otra ocasión…",
+      "linkProject": "Vincular a proyecto…",
+      "share": "Compartir…",
+      "viewPublic": "Ver página pública",
+      "exportPdf": "Exportar PDF",
+      "exportDocx": "Exportar Word",
+      "delete": "Eliminar…"
+    }
   }
 }

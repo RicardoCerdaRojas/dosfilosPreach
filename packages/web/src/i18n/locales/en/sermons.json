@@ -119,7 +119,7 @@
     "edit": "Edit",
     "preachMode": "Preach mode",
     "linkToProject": "Link to project…",
-    "createVersion": "Create new version…",
+    "createVersion": "New version for another occasion…",
     "viewProject": "View project \"{{title}}\""
   },
   "deleteDialog": {
@@ -179,5 +179,24 @@
       "unarchive": "Sermon unarchived"
     },
     "failed": "The sermon status could not be changed. Please try again."
+  },
+  "menu": {
+    "open": "More actions",
+    "openFor": "More actions for “{{title}}”",
+    "items": {
+      "preach": "Preach",
+      "edit": "Edit",
+      "publish": "Publish…",
+      "unpublish": "Back to draft",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "newVersion": "New version for another occasion…",
+      "linkProject": "Link to project…",
+      "share": "Share…",
+      "viewPublic": "View public page",
+      "exportPdf": "Export PDF",
+      "exportDocx": "Export Word",
+      "delete": "Delete…"
+    }
   }
 }

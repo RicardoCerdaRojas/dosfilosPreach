@@ -1,33 +1,31 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Pencil, Presentation, MoreVertical, Trash2, FolderKanban, CopyPlus } from 'lucide-react';
+import { Eye, Pencil, Presentation } from 'lucide-react';
+import type { SermonStatus } from '@dosfilos/domain';
 import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+import { SermonActionsMenu } from '@/components/sermons/SermonActionsMenu';
+import { useSermonStatusAction } from '@/hooks/use-sermons';
 import { useTranslation } from '@/i18n';
 
 interface SermonRowActionsProps {
-    sermonId: string;
+    sermon: { id: string; title: string; status: SermonStatus; isShared?: boolean | undefined };
     onDelete: () => void;
-    /** Optional: when omitted, the link-to-project dropdown item is hidden. */
+    /** Optional: when omitted, the link-to-project item is hidden. */
     onLink?: () => void;
-    /** Optional: when omitted, the "create new version" dropdown item is hidden. */
+    /** Optional: when omitted, the "new version" item is hidden. */
     onCreateVersion?: () => void;
     /** Hover-to-primary tint matches the grid card actions. Defaults to false (table). */
     hoverPrimary?: boolean;
 }
 
 /**
- * Shared row of action buttons used by both grid card footer and table row.
- * View / edit / preach + a dropdown for delete (and optional link-to-project).
+ * Las acciones de un sermón en la tarjeta y en la fila: ver, editar y predicar
+ * a mano, y el MISMO menú que el detalle (fase 2.4). Publicar y compartir
+ * abren el detalle con la acción pedida: publicar pasa por las revisiones, que
+ * necesitan el sermón entero (la lista solo tiene el resumen).
  */
 export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
-    sermonId,
+    sermon,
     onDelete,
     onLink,
     onCreateVersion,
@@ -35,7 +33,9 @@ export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
 }) => {
     const { t } = useTranslation('sermons');
     const navigate = useNavigate();
+    const { run, loading } = useSermonStatusAction();
     const hoverClass = hoverPrimary ? 'hover:text-primary' : '';
+    const estado = (a: 'unpublish' | 'archive' | 'unarchive') => () => void run(sermon.id, a).catch(() => undefined);
 
     return (
         <div className="flex items-center gap-1">
@@ -43,8 +43,9 @@ export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
                 variant="ghost"
                 size="sm"
                 className={`h-8 w-8 p-0 ${hoverClass}`}
-                onClick={() => navigate(`/dashboard/sermons/${sermonId}`)}
+                onClick={() => navigate(`/dashboard/sermons/${sermon.id}`)}
                 title={t('actions.view')}
+                aria-label={t('actions.view')}
             >
                 <Eye className="h-4 w-4" />
             </Button>
@@ -52,8 +53,9 @@ export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
                 variant="ghost"
                 size="sm"
                 className={`h-8 w-8 p-0 ${hoverClass}`}
-                onClick={() => navigate(`/dashboard/sermons/${sermonId}/edit`)}
+                onClick={() => navigate(`/dashboard/sermons/${sermon.id}/edit`)}
                 title={t('actions.edit')}
+                aria-label={t('actions.edit')}
             >
                 <Pencil className="h-4 w-4" />
             </Button>
@@ -61,42 +63,26 @@ export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
                 variant="ghost"
                 size="sm"
                 className={`h-8 w-8 p-0 ${hoverClass}`}
-                onClick={() => navigate(`/dashboard/sermons/${sermonId}/preach`)}
+                onClick={() => navigate(`/dashboard/sermons/${sermon.id}/preach`)}
                 title={t('actions.preachMode')}
+                aria-label={t('actions.preachMode')}
             >
                 <Presentation className="h-4 w-4" />
             </Button>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <MoreVertical className="h-4 w-4" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    {onCreateVersion && (
-                        <DropdownMenuItem onClick={onCreateVersion}>
-                            <CopyPlus className="mr-2 h-4 w-4" />
-                            {t('actions.createVersion')}
-                        </DropdownMenuItem>
-                    )}
-                    {onLink && (
-                        <>
-                            <DropdownMenuItem onClick={onLink}>
-                                <FolderKanban className="mr-2 h-4 w-4" />
-                                {t('actions.linkToProject')}
-                            </DropdownMenuItem>
-                        </>
-                    )}
-                    {(onCreateVersion || onLink) && <DropdownMenuSeparator />}
-                    <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
-                        onClick={onDelete}
-                    >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {t('actions.delete')}
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <SermonActionsMenu
+                sermon={sermon}
+                busy={loading}
+                handlers={{
+                    publish: () => navigate(`/dashboard/sermons/${sermon.id}?publicar=1`),
+                    unpublish: estado('unpublish'),
+                    archive: estado('archive'),
+                    unarchive: estado('unarchive'),
+                    ...(onCreateVersion ? { newVersion: onCreateVersion } : {}),
+                    ...(onLink ? { linkProject: onLink } : {}),
+                    share: () => navigate(`/dashboard/sermons/${sermon.id}?compartir=1`),
+                    delete: onDelete,
+                }}
+            />
         </div>
     );
 };

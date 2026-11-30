@@ -52,6 +52,7 @@ interface SermonFormProps {
 }
 
 import TextareaAutosize from 'react-textarea-autosize';
+import { SermonStatusChip } from './SermonStatusChip';
 
 export function SermonForm({
   defaultValues,
@@ -238,15 +239,7 @@ export function SermonForm({
 
         {/* Right: status + actions, all on one row */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="hidden md:flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span
-              className={cn(
-                'h-2 w-2 rounded-full',
-                status === 'published' ? 'bg-success' : status === 'archived' ? 'bg-muted-foreground' : 'bg-warning',
-              )}
-            />
-            {t(`status.${status === 'working' ? 'draft' : status}`)}
-          </span>
+          <SermonStatusChip status={status} className="hidden md:inline-flex" />
 
           {headerActions}
 

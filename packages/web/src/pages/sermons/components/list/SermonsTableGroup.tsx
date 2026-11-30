@@ -76,7 +76,7 @@ export const SermonsTableGroup: React.FC<SermonsTableGroupProps> = ({
                             </div>
                             <SermonStatusBadge status={version.status} />
                             <SermonRowActions
-                                sermonId={version.id}
+                                sermon={version}
                                 onDelete={() => onDelete(version.id)}
                                 onCreateVersion={() => onCreateVersion(version.id)}
                             />
