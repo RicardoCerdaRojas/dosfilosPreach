@@ -100,24 +100,7 @@ export class FirebaseSermonRepository implements ISermonRepository {
     async findByShareToken(token: string): Promise<SermonEntity | null> {
         const callable = httpsCallable<{ token: string }, { sermon: any | null }>(getFunctions(), 'getSharedSermon');
         const { data } = await callable({ token });
-        const s = data?.sermon;
-        if (!s) return null;
-        return new SermonEntity(
-            s.id,
-            '',
-            s.title ?? '',
-            s.content ?? '',
-            s.bibleReferences ?? [],
-            s.tags ?? [],
-            s.category,
-            'published',
-            new Date(s.createdAt ?? 0),
-            new Date(s.publishedAt ?? s.createdAt ?? 0),
-            s.publishedAt ? new Date(s.publishedAt) : undefined,
-            token,
-            true,
-            s.authorName,
-        );
+        return data?.sermon ? sharedSermonFromPayload(data.sermon, token) : null;
     }
 
     async findByUserId(userId: string, options?: FindOptions): Promise<SermonEntity[]> {
@@ -572,4 +555,32 @@ export class FirebaseSermonRepository implements ISermonRepository {
             tutorSessionId: d.tutorSessionId ?? undefined,
         });
     }
+}
+
+/** Quien abre un enlace compartido no ve el uid del autor: la entidad pide uno, va este. */
+export const SHARED_SERMON_OWNER = 'enlace-compartido';
+
+/**
+ * Lo que devuelve `getSharedSermon` → la entidad que dibuja la página pública.
+ * Antes iba `userId: ''` y la entidad lo rechazaba al validarse: el enlace
+ * abría «Error al cargar el sermón» (fundador, 2026-11-30, en incógnito). Se
+ * arma como resumen para que un sermón compartido sin texto tampoco rompa.
+ */
+export function sharedSermonFromPayload(s: any, token: string): SermonEntity {
+    return SermonEntity.createSummary({
+        id: s.id,
+        userId: SHARED_SERMON_OWNER,
+        title: s.title || 'Sermón compartido',
+        content: s.content ?? '',
+        bibleReferences: s.bibleReferences ?? [],
+        tags: s.tags ?? [],
+        category: s.category,
+        status: 'published',
+        createdAt: new Date(s.createdAt ?? 0),
+        updatedAt: new Date(s.publishedAt ?? s.createdAt ?? 0),
+        publishedAt: s.publishedAt ? new Date(s.publishedAt) : undefined,
+        shareToken: token,
+        isShared: true,
+        ...(s.authorName ? { authorName: s.authorName } : {}),
+    } as any);
 }

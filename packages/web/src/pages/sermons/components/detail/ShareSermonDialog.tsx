@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Copy, Globe } from 'lucide-react';
+import { Check, Copy, Globe, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,12 +45,16 @@ export const ShareSermonDialog: React.FC<ShareSermonDialogProps> = ({
                                 {t('dialogs.share.publicModeDesc')}
                             </span>
                         </Label>
-                        <Switch
-                            id="share-mode"
-                            checked={sermon.isShared}
-                            onCheckedChange={onShareToggle}
-                            disabled={sharing}
-                        />
+                        <div className="flex items-center gap-2">
+                            {sharing && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />}
+                            <Switch
+                                id="share-mode"
+                                checked={sermon.isShared}
+                                onCheckedChange={onShareToggle}
+                                disabled={sharing}
+                                aria-busy={sharing}
+                            />
+                        </div>
                     </div>
 
                     {sermon.isShared && sermon.shareToken && (
