@@ -103,6 +103,12 @@ export interface Sermon {
          * el mapa entero, nunca por ruta de campo.
          */
         sectionProse?: Record<string, string>;
+        /**
+         * La huella del último texto que el asistente escribió en `content`
+         * (`sermonContentFingerprint`). Si `content` ya no la tiene, alguien lo
+         * corrigió en el editor y el asistente pregunta antes de pisarlo.
+         */
+        renderedFingerprint?: string;
         // Track if this draft has been published
         publishedCopyId?: string;  // ID of the most recent published copy
         lastPublishedAt?: Date;    // When it was last published
@@ -200,7 +206,7 @@ export interface Sermon {
      * Sources from the user's library that fed the generation prompt
      * via RAG retrieval. Populated when the wizard's `wizardProgress
      * .draft.ragSources` is copied into the published sermon — see
-     * `publishAsCopy()`. The sermon detail page renders a "📚 Fuentes
+     * `publish()`. The sermon detail page renders a "📚 Fuentes
      * consultadas" section so the pastor can see which library docs
      * shaped the output (transparency + later study). v1 ships the
      * list; v2 will add inline footnote markers (`[^1]`) that tie
@@ -546,70 +552,6 @@ export class SermonEntity implements Sermon {
     /** «Desarchivar»: vuelve a publicado si alguna vez se publicó, si no a borrador. */
     unarchive(): SermonEntity {
         return this.update({ status: this.publishedAt ? 'published' : 'draft' });
-    }
-
-    /**
-     * Creates a published COPY of this sermon with a new ID.
-     * The copy references this sermon as the source (sourceSermonId).
-     * Used when publishing from the wizard without losing the draft.
-     */
-    publishAsCopy(): SermonEntity {
-        // Use draft content from wizardProgress if main content is empty
-        let draftContent = '';
-        if (this.wizardProgress?.draft) {
-            const draft = this.wizardProgress.draft;
-            draftContent = `${draft.title}\n\n${draft.introduction}\n\n`;
-            draft.body.forEach((point) => {
-                draftContent += `${point.point}\n\n${point.content}\n\n`;
-            });
-            draftContent += draft.conclusion;
-        }
-        const contentToPublish = this.content || draftContent || '';
-        const titleToPublish = this.title || this.wizardProgress?.passage || 'Sermón';
-
-        return new SermonEntity(
-            crypto.randomUUID(), // New ID for the copy
-            this.userId,
-            titleToPublish,
-            contentToPublish,
-            this.bibleReferences,
-            this.tags,
-            this.category,
-            'published',
-            new Date(), // New creation date
-            new Date(),
-            new Date(), // Published now
-            undefined, // No share token yet
-            false,
-            this.authorName,
-            undefined, // Don't copy wizardProgress to published version
-            this.seriesId,
-            this.scheduledDate,
-            [],
-            this.id, // Link back to the source draft
-            this.sourceFacultySessionId,
-            this.projectId,
-            this.sourcePaperId,
-            this.bibliography ?? aggregateRagSourcesFlat({
-                exegesisSources: this.wizardProgress?.exegesis?.ragSources,
-                homileticsSources: this.wizardProgress?.homiletics?.ragSources,
-                draftSources: this.wizardProgress?.draft?.ragSources,
-            }),
-            this.citationManifest ?? this.wizardProgress?.draft?.citationManifest,
-            this.studyDepthSnapshot,
-            this.fidelityReport,
-            this.contraScanReport,
-            this.versionOf,
-            this.versionLabel,
-            this.tutorSessionId,
-            // SE CAPTURA ACÁ, no se arrastra. Las decisiones viven en
-            // `wizardProgress`, que la copia publicada NO lleva: si no se
-            // graban en este preciso momento, se pierden y el sermón publicado
-            // quedaría descrito como "sin medir" aunque se armara entero en el
-            // taller. Un sermón sin decisiones devuelve `undefined` — no se
-            // graba una medición en cero.
-            buildSermonAuthorshipSnapshot(this.wizardProgress?.sectionElements)
-        );
     }
 
     /**

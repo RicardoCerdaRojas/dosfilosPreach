@@ -350,7 +350,9 @@
       "undo": "Cambio deshecho",
       "redo": "Cambio rehecho",
       "restored": "Versión restaurada",
-      "updated": "Sección actualizada"
+      "updated": "Sección actualizada",
+      "updatedPublished": "Se actualizó el sermón publicado.",
+      "alreadyPublished": "Este sermón ya está publicado."
     },
     "errors": {
       "noDraft": "No hay borrador para publicar",
@@ -647,11 +649,7 @@
     "emptyDraftTitle": "Todavía no has armado el borrador",
     "emptyDraftDesc": "Decide las secciones en el Taller y pulsa «Armar borrador», o genera el sermón completo desde la banda de arriba.",
     "republish": {
-      "unchanged": "Sin cambios desde la última publicación: no se creó otra copia.",
-      "seePublished": "Ver publicado",
-      "newVersionTitle": "Vas a crear una versión nueva (la {{n}})",
-      "newVersionBody": "Ya publicaste este sermón y cambió desde entonces. La copia anterior se conserva; ésta será la versión {{n}}.",
-      "newVersionConfirm": "Crear la versión {{n}}"
+      "seePublished": "Ver publicado"
     },
     "consult": {
       "open": "Consultar",
@@ -676,6 +674,12 @@
       "error": "No se pudo consultar. Inténtalo de nuevo.",
       "clear": "Empezar de nuevo",
       "verseUnreadable": "No se pudo leer esta referencia: búscala en tu Biblia."
+    },
+    "editedOutside": {
+      "title": "El texto se corrigió en el editor",
+      "body": "El sermón tiene cambios hechos en el editor después de la última vez que lo escribió el asistente. Si lo reemplazas con el texto del asistente, esas correcciones se pierden.",
+      "replace": "Reemplazar con el del asistente",
+      "keep": "Conservar el texto corregido"
     }
   },
   "pastoralContext": {

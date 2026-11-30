@@ -36,6 +36,12 @@ interface SermonsInProgressProps {
     publishingSermonId?: string | null;
 }
 
+/**
+ * Publicado: el mismo sermón (fase 2, D2), o un borrador de antes con su copia
+ * publicada aparte mientras queden pares sin unificar.
+ */
+const estaPublicado = (s: SermonEntity) => s.status === 'published' || !!s.wizardProgress?.publishedCopyId;
+
 export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, onDuplicate, onNewSermon, publishingSermonId }: SermonsInProgressProps) {
     const { t, i18n } = useTranslation('generator');
     const dateLocale = i18n.language === 'es' ? es : enUS;
@@ -90,7 +96,7 @@ export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, o
 
     const getPhaseInfo = (sermon: SermonEntity) => {
         const step = sermon.wizardProgress?.currentStep || 0;
-        const hasPublishedCopy = !!(sermon.wizardProgress?.publishedCopyId && sermon.wizardProgress?.lastPublishedAt);
+        const hasPublishedCopy = estaPublicado(sermon);
         
         // If this draft has a published copy, show as published
         if (hasPublishedCopy) {
@@ -167,10 +173,10 @@ export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, o
         results = results.filter(sermon => {
             // Phase/Status filter
             if (activeFilter === 'published') {
-                return !!(sermon.wizardProgress?.publishedCopyId);
+                return estaPublicado(sermon);
             }
             if (activeFilter === 'draft') {
-                return !sermon.wizardProgress?.publishedCopyId;
+                return !estaPublicado(sermon);
             }
             if (activeFilter === 'exegesis') {
                 return sermon.wizardProgress?.currentStep === 1;
@@ -194,12 +200,12 @@ export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, o
                 case 'oldest':
                     return dateA - dateB;
                 case 'published-first':
-                    const aPublished = a.wizardProgress?.publishedCopyId ? 1 : 0;
-                    const bPublished = b.wizardProgress?.publishedCopyId ? 1 : 0;
+                    const aPublished = estaPublicado(a) ? 1 : 0;
+                    const bPublished = estaPublicado(b) ? 1 : 0;
                     return bPublished - aPublished || dateB - dateA;
                 case 'draft-first':
-                    const aDraft = !a.wizardProgress?.publishedCopyId ? 1 : 0;
-                    const bDraft = !b.wizardProgress?.publishedCopyId ? 1 : 0;
+                    const aDraft = !estaPublicado(a) ? 1 : 0;
+                    const bDraft = !estaPublicado(b) ? 1 : 0;
                     return bDraft - aDraft || dateB - dateA;
                 case 'progress-high':
                     const progressA = getPhaseInfo(a).progress;
@@ -219,7 +225,7 @@ export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, o
 
     // Calculate statistics
     const totalSermons = sermons.length;
-    const publishedCount = sermons.filter(s => s.wizardProgress?.publishedCopyId).length;
+    const publishedCount = sermons.filter(estaPublicado).length;
     const draftCount = totalSermons - publishedCount;
     const avgCompletion = Math.round(
         sermons.reduce((sum, s) => sum + getPhaseInfo(s).progress, 0) / totalSermons
@@ -374,7 +380,9 @@ export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, o
                                             >
                                                 {label}
                                             </Badge>
-                                            {wizardProgress.publishCount && wizardProgress.publishCount > 1 && (
+                                            {/* Copias publicadas de antes de la fase 2: desde D2 publicar no crea
+                                                copias y `publishCount` solo cuenta publicaciones del mismo sermón. */}
+                                            {(versionCounts[sermon.id] ?? 0) > 1 && (
                                                 <Badge 
                                                     variant="outline" 
                                                     className="text-xs px-2 py-0 cursor-pointer hover:bg-primary/10 transition-colors"
@@ -383,7 +391,7 @@ export function SermonsInProgress({ sermons, onContinue, onDiscard, onPublish, o
                                                         setVersionModalSermon(sermon);
                                                     }}
                                                 >
-                                                    {versionCounts[sermon.id] || wizardProgress.publishCount || 0} {t('card.versions')}
+                                                    {versionCounts[sermon.id]} {t('card.versions')}
                                                 </Badge>
                                             )}
                                         </div>

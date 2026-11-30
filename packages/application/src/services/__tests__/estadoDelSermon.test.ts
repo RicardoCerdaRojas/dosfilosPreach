@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { InvalidSermonStatusTransitionError, SermonEntity } from '@dosfilos/domain';
+import { InvalidSermonStatusTransitionError, SermonEntity, sermonContentFingerprint } from '@dosfilos/domain';
 
 const repo = vi.hoisted(() => ({ findById: vi.fn(), update: vi.fn() }));
 vi.mock('@dosfilos/infrastructure', () => ({
@@ -54,5 +54,26 @@ describe('SermonService — el estado cambia solo con sus acciones (fase 2.1)', 
         });
         expect(s.content).toBe('Dos.');
         expect(s.status).toBe('published');
+    });
+});
+
+describe('SermonService.saveWizardRendering — el asistente deja su huella (fase 2.2)', () => {
+    const campos = { title: 'Título del asistente', content: 'Texto del asistente.', bibleReferences: ['Jonás 1:1-3'], tags: ['huida'] };
+
+    it('escribe el texto y la huella, sin tocar el resto de wizardProgress', async () => {
+        repo.findById.mockResolvedValue(sermon({ wizardProgress: { currentStep: 3, passage: 'Jonás 1', lastSaved: new Date() } }));
+        const s = await new SermonService().saveWizardRendering('s1', campos);
+        expect(s.content).toBe('Texto del asistente.');
+        expect(s.wizardProgress?.renderedFingerprint).toBe(sermonContentFingerprint('Texto del asistente.'));
+        expect(s.wizardProgress?.passage).toBe('Jonás 1');
+    });
+
+    it('«Conservar»: ni texto ni título ni huella; sí pasajes y etiquetas', async () => {
+        repo.findById.mockResolvedValue(sermon({ content: 'Corregido.', wizardProgress: { currentStep: 3, lastSaved: new Date() } }));
+        const s = await new SermonService().saveWizardRendering('s1', campos, { keepContent: true });
+        expect(s.content).toBe('Corregido.');
+        expect(s.title).toBe('La huida');
+        expect(s.wizardProgress?.renderedFingerprint).toBeUndefined();
+        expect(s.bibleReferences).toEqual(['Jonás 1:1-3']);
     });
 });

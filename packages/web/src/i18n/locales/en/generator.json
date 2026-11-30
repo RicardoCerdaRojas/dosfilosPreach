@@ -350,7 +350,9 @@
       "undo": "Change undone",
       "redo": "Change redone",
       "restored": "Version restored",
-      "updated": "Section updated"
+      "updated": "Section updated",
+      "updatedPublished": "The published sermon was updated.",
+      "alreadyPublished": "This sermon is already published."
     },
     "errors": {
       "noDraft": "No draft to publish",
@@ -647,11 +649,7 @@
     "emptyDraftTitle": "You have not assembled the draft yet",
     "emptyDraftDesc": "Decide the sections in the Workshop and press “Assemble draft”, or generate the full sermon from the band above.",
     "republish": {
-      "unchanged": "No changes since the last publication: no new copy was created.",
-      "seePublished": "See published",
-      "newVersionTitle": "You are about to create a new version (number {{n}})",
-      "newVersionBody": "You already published this sermon and it has changed since. The previous copy is kept; this will be version {{n}}.",
-      "newVersionConfirm": "Create version {{n}}"
+      "seePublished": "See published"
     },
     "consult": {
       "open": "Ask",
@@ -676,6 +674,12 @@
       "error": "Could not ask. Try again.",
       "clear": "Start over",
       "verseUnreadable": "This reference could not be read: look it up in your Bible."
+    },
+    "editedOutside": {
+      "title": "The text was edited in the editor",
+      "body": "The sermon has changes made in the editor after the assistant last wrote it. If you replace it with the assistant's text, those edits will be lost.",
+      "replace": "Replace with the assistant's text",
+      "keep": "Keep the edited text"
     }
   },
   "pastoralContext": {

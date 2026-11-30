@@ -14,9 +14,10 @@ export * from './services/computeExegesisQuotaState';
 export * from './services/plannedSermonDone';
 export * from './services/sermonEditConflict';
 export * from './services/sermonStatus'; // Tabla única de transiciones de estado del sermón (fase 2)
+export * from './services/sermonWizardRendering'; // El asistente no pisa lo corregido en el editor (fase 2)
+export * from './services/sermonPairUnification'; // Unificar borrador + copias publicadas (migración de la fase 2)
 export * from './services/textContentCompleteness';
 export * from './services/linkableSermons';
-export * from './services/publicationChange';
 export * from './services/aggregateRagSources';
 export * from './services/validateCitations';
 export * from './services/stripSermonCitationMarkers'; // 🌱 ADR-030/031 — sermon prose: strip junk, keep valid [N] anchors

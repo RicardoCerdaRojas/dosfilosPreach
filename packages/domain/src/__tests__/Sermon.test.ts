@@ -43,7 +43,7 @@ describe('SermonEntity', () => {
         expect(sermon.updatedAt).toBeInstanceOf(Date);
     });
 
-    it('preserves sourcePaperId across create / update / publishAsCopy', () => {
+    it('preserves sourcePaperId across create / update / publish', () => {
         const sermon = SermonEntity.create({
             userId: 'user123',
             title: 'Test Sermon',
@@ -55,10 +55,10 @@ describe('SermonEntity', () => {
         const updated = sermon.update({ title: 'Renamed Sermon' });
         expect(updated.sourcePaperId).toBe('paper-abc');
 
-        const copy = sermon.publishAsCopy();
-        expect(copy.sourcePaperId).toBe('paper-abc');
-        // The copy is a fresh sermon (new id), not a mutation.
-        expect(copy.id).not.toBe(sermon.id);
+        // Fase 2 (D2): se publica el MISMO sermón, no una copia.
+        const published = sermon.publish();
+        expect(published.sourcePaperId).toBe('paper-abc');
+        expect(published.id).toBe(sermon.id);
     });
 
     it('preserves citationManifest across create / update / archive', () => {
@@ -113,9 +113,6 @@ describe('SermonEntity', () => {
         const published = sermon.publish();
         expect(published.citationManifest).toEqual(manifest);
         expect(published.status).toBe('published');
-
-        const copy = sermon.publishAsCopy();
-        expect(copy.citationManifest).toEqual(manifest);
     });
 
     describe('createSummary (trimmed list projection)', () => {
@@ -231,10 +228,10 @@ describe('SermonEntity', () => {
                 wizardProgress: { sectionElements: elements } as any,
             });
 
-        it('publicar CAPTURA el snapshot — la copia no lleva wizardProgress', () => {
-            // El eslabón que rompe todo si falta: las decisiones viven en
-            // `wizardProgress`, que la copia publicada NO copia. Sin capturar
-            // acá, un sermón armado entero en el taller se vería "sin medir".
+        it('publicar CAPTURA el snapshot desde las decisiones del taller', () => {
+            // Las decisiones viven en `wizardProgress`; el registro de autoría
+            // se graba al publicar (antes en la copia, desde la fase 2 en el
+            // mismo sermón) para que el sermón no se vea "sin medir".
             const sermon = conDecisiones({
                 introduction: [
                     { id: '1', kind: 'elemento', text: 'a', provenance: 'pastor' },
@@ -242,9 +239,8 @@ describe('SermonEntity', () => {
                 ],
             });
 
-            const copy = sermon.publishAsCopy();
+            const copy = sermon.publish();
 
-            expect(copy.wizardProgress).toBeUndefined();
             expect(copy.authorshipSnapshot?.shape).toBe('mixta');
             expect(copy.authorshipSnapshot?.pastor).toBe(1);
             expect(copy.authorshipSnapshot?.elegido).toBe(1);
@@ -259,13 +255,13 @@ describe('SermonEntity', () => {
                 content: 'Predicado antes de que existiera el taller',
             });
 
-            expect(legacy.publishAsCopy().authorshipSnapshot).toBeUndefined();
+            expect(legacy.publish().authorshipSnapshot).toBeUndefined();
         });
 
         it('los cambios posteriores no pisan el snapshot grabado', () => {
             const copy = conDecisiones({
                 a: [{ id: '1', kind: 'elemento', text: 'a', provenance: 'pastor' }],
-            }).publishAsCopy();
+            }).publish();
 
             const renombrado = copy.update({ title: 'Título nuevo del sermón' });
             const archivado = copy.archive();

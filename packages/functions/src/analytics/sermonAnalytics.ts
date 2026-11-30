@@ -93,8 +93,13 @@ export const onSermonPublished = functions.firestore
             return;
         }
 
-        // Check if sermon was just published
-        const wasPublished = !before.wizardProgress.publishedCopyId && after.wizardProgress.publishedCopyId;
+        // La PRIMERA publicación. Antes el asistente publicaba una copia y la
+        // marca era `publishedCopyId`; desde la fase 2 (D2) se publica el mismo
+        // sermón: pasa a `published` y anota `lastPublishedAt`. Volver a
+        // publicar tras «Volver a borrador» no cuenta otra vez.
+        const yaPublicado = (wp: any) => !!(wp?.publishedCopyId || wp?.lastPublishedAt);
+        const wasPublished = !yaPublicado(before.wizardProgress)
+            && (!!after.wizardProgress.publishedCopyId || (after.status === 'published' && before.status !== 'published'));
 
         if (!wasPublished) {
             return;
@@ -149,7 +154,7 @@ export const onSermonDeleted = functions.firestore
         const batch = db.batch();
         const userId = sermon.userId;
         const today = getTodayString();
-        const isPublished = !!sermon.wizardProgress.publishedCopyId;
+        const isPublished = !!(sermon.wizardProgress.publishedCopyId || sermon.wizardProgress.lastPublishedAt || sermon.status === 'published');
 
         console.log(`Tracking sermon deletion: ${context.params.sermonId} (published: ${isPublished})`);
 

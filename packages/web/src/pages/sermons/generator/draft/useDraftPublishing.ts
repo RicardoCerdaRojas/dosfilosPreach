@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import type { TFunction } from 'i18next';
 import { exegesisService, sermonService, type VerifySermonCitationsOutput } from '@dosfilos/application';
-import { PublicationUnchangedError } from '@dosfilos/domain';
+import { wizardWouldOverwriteEdits } from '@dosfilos/domain';
 import { useSermonContraScan } from '@/hooks/useSermonContraScan';
 import { useConfirm } from '@/hooks/useConfirm';
 
@@ -49,11 +49,6 @@ export function useDraftPublishing(input: DraftPublishingInput) {
     const contraScan = useSermonContraScan({ onCleared: () => verificarCitas() });
     const { confirm, confirmDialog } = useConfirm();
 
-    const avisarSinCambios = (copyId: string | null) =>
-        toast.info(t('drafting.republish.unchanged'), copyId
-            ? { action: { label: t('drafting.republish.seePublished'), onClick: () => navigate(`/dashboard/sermons/${copyId}`) } }
-            : undefined);
-
     /** ¿Hay con qué guardar o publicar? Los cuatro se necesitan siempre. */
     const listo = () => Boolean(input.draft && input.userId && input.exegesis && input.sermonId);
 
@@ -66,15 +61,35 @@ export function useDraftPublishing(input: DraftPublishingInput) {
     });
 
     /**
-     * Guardar y salir escribe el sermón RENDERIZADO en `content`.
+     * Escribe el sermón RENDERIZADO en `content` (el autoguardado solo toca
+     * `wizardProgress.draft`, que la página del sermón no lee).
      *
-     * El autoguardado sólo toca `wizardProgress.draft`, que la página de detalle
-     * no lee: sin esto, un sermón guardado se abría con el cuerpo vacío.
+     * Desde la fase 2 (D2) el asistente y el editor trabajan sobre el MISMO
+     * sermón: si el texto se corrigió en el editor después de la última vez
+     * que lo escribió el asistente, se pregunta antes de reemplazarlo. «Conservar»
+     * deja el texto corregido y sigue. Devuelve si el sermón ya estaba publicado.
      */
+    const escribirTexto = async (): Promise<{ publicado: boolean }> => {
+        const campos = camposDelSermon();
+        const actual = await sermonService.getSermon(input.sermonId!);
+        let conservar = false;
+        if (actual && wizardWouldOverwriteEdits(actual, campos.content)) {
+            conservar = !(await confirm({
+                title: t('drafting.editedOutside.title'),
+                body: t('drafting.editedOutside.body'),
+                confirmLabel: t('drafting.editedOutside.replace'),
+                cancelLabel: t('drafting.editedOutside.keep'),
+                destructive: true,
+            }));
+        }
+        await sermonService.saveWizardRendering(input.sermonId!, campos, { keepContent: conservar });
+        return { publicado: actual?.status === 'published' };
+    };
+
     const guardarYSalir = async () => {
         try {
             if (input.sermonId && input.draft && input.exegesis) {
-                await sermonService.updateSermon(input.sermonId, camposDelSermon());
+                await escribirTexto();
             }
         } catch (error) {
             console.error('[draft] no se pudo persistir al guardar y salir', error);
@@ -93,28 +108,22 @@ export function useDraftPublishing(input: DraftPublishingInput) {
         // sermón no la tiene, el título es lo más cercano que hay.
         const ideaCentral = input.draft.pastoralSeed?.centralIdea?.trim() || input.draft.title;
 
-        // RE-PUBLICAR SÓLO SI CAMBIÓ ALGO (#2 del ejercicio de Jonás). Se
-        // pregunta antes de las compuertas para no correrlas por nada. Si la
-        // consulta falla se sigue: el servicio igual se niega a duplicar.
+        // Se guarda el texto ANTES de las compuertas: revisan lo guardado.
+        let publicado = false;
         try {
-            await sermonService.updateSermon(input.sermonId!, camposDelSermon());
-            const estado = await sermonService.publicationStatus(input.sermonId!);
-            if (estado.change === 'unchanged') {
-                avisarSinCambios(estado.lastCopyId);
-                return;
-            }
-            if (estado.change === 'changed') {
-                const n = estado.version;
-                const ok = await confirm({
-                    title: t('drafting.republish.newVersionTitle', { n }),
-                    body: t('drafting.republish.newVersionBody', { n }),
-                    confirmLabel: t('drafting.republish.newVersionConfirm', { n }),
-                    destructive: false,
-                });
-                if (!ok) return;
-            }
+            ({ publicado } = await escribirTexto());
         } catch (error) {
-            console.warn('[draft] no se pudo saber si cambió desde la última publicación', error);
+            console.error('[draft] no se pudo guardar el texto antes de publicar', error);
+            toast.error(t('drafting.errors.publishing'));
+            return;
+        }
+        // Ya publicado: es el mismo sermón, así que guardar ES actualizar lo
+        // publicado. Antes se creaba otra copia («versión N»).
+        if (publicado) {
+            toast.success(t('drafting.success.updatedPublished'), {
+                action: { label: t('drafting.republish.seePublished'), onClick: () => navigate(`/dashboard/sermons/${input.sermonId}`) },
+            });
+            return;
         }
 
         await contraScan.attempt(input.sermonId!, ideaCentral);
@@ -153,22 +162,17 @@ export function useDraftPublishing(input: DraftPublishingInput) {
         }
     };
 
-    /** Publicación real, tras las compuertas. */
+    /** Publicación real, tras las compuertas: el MISMO sermón (D2). */
     const publicarAhora = async () => {
         if (!listo()) return;
         setVerificationDialogOpen(false);
         setPublishing(true);
         try {
-            await sermonService.updateSermon(input.sermonId!, camposDelSermon());
-            const publicado = await sermonService.publishSermonAsCopy(input.sermonId!);
+            await sermonService.publishSermon(input.sermonId!);
             toast.success(t('drafting.success.published'));
             input.reset();
-            navigate(`/dashboard/sermons/${publicado.id}`);
+            navigate(`/dashboard/sermons/${input.sermonId}`);
         } catch (error) {
-            if (error instanceof PublicationUnchangedError) {
-                avisarSinCambios(error.copyId);
-                return;
-            }
             console.error(error);
             toast.error(t('drafting.errors.publishing'));
         } finally {
