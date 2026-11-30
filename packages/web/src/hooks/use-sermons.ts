@@ -297,3 +297,21 @@ export function useSermonSchedule() {
     };
     return { save, saving };
 }
+
+/**
+ * La familia de versiones del sermón abierto (fase 4): una consulta propia
+ * (`versionOf`), no la lista entera. Si falla, no hay chip de versiones; el
+ * sermón se ve igual. La clave cuelga de `['sermon']`, así que lo que marca
+ * viejo un sermón (publicar, archivar, nueva versión) la marca también.
+ */
+export function useSermonFamily(sermon: SermonEntity | null | undefined) {
+    const rootId = sermon ? sermon.versionOf ?? sermon.id : null;
+    const query = useQuery({
+        queryKey: ['sermon', 'family', rootId],
+        queryFn: () => sermonService.getVersionFamily(sermon!),
+        enabled: !!sermon,
+        staleTime: 60_000,
+        retry: false,
+    });
+    return { family: query.data ?? null, loading: query.isLoading };
+}

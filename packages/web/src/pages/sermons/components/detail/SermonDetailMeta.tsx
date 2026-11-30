@@ -1,34 +1,32 @@
-import React, { useMemo } from 'react';
-import { isHiddenFromSermonList, sermonGaps, type SermonEntity } from '@dosfilos/domain';
+import React from 'react';
+import { sermonGaps, type SermonEntity } from '@dosfilos/domain';
 import { SermonScheduleControl } from '@/components/sermons/SermonScheduleControl';
 import { SermonGapsNote } from '@/components/sermons/SermonGapsNote';
 import { SermonVersionsPopover } from '@/components/sermons/SermonVersionsPopover';
-import { groupSermonVersions } from '../../utils/groupSermonVersions';
+import { SermonOriginLinks } from './SermonOriginLinks';
 
 interface Props {
     sermon: SermonEntity;
-    /** El resumen de la lista (para encontrar las versiones). */
-    list: readonly SermonEntity[];
+    /** La familia de versiones (consulta propia, fase 4); null mientras no llega o si falló. */
+    family: { root: SermonEntity; versions: readonly SermonEntity[] } | null;
 }
 
 /**
- * La franja de arriba del sermón en el detalle (fase 3): la fecha de
- * predicación (editable aquí mismo), las versiones y lo que falta. Antes el
- * detalle no mostraba las versiones: el fundador no encontró las que dejó la
- * unificación de la fase 2 (2026-11-30).
+ * La franja de arriba del sermón en el detalle: la fecha de predicación
+ * (editable aquí mismo), las versiones, lo que falta (fase 3) y de dónde viene
+ * (fase 4.5). Las versiones salen de su propia consulta: antes se leía la
+ * lista entera de sermones para encontrarlas.
  */
-export const SermonDetailMeta: React.FC<Props> = ({ sermon, list }) => {
-    const grupo = useMemo(() => {
-        const visibles = list.filter((s) => !isHiddenFromSermonList(s, false) || s.id === sermon.id);
-        return groupSermonVersions(visibles).find((g) => g.root.id === sermon.id || g.versions.some((v) => v.id === sermon.id)) ?? null;
-    }, [list, sermon.id]);
+export const SermonDetailMeta: React.FC<Props> = ({ sermon, family }) => {
     const gaps = sermonGaps(sermon, new Date());
-
     return (
-        <div className="flex flex-wrap items-center gap-2" data-testid="sermon-detail-meta">
-            <SermonScheduleControl sermonId={sermon.id} scheduledDate={sermon.scheduledDate} />
-            {grupo && <SermonVersionsPopover root={grupo.root} versions={grupo.versions} currentId={sermon.id} />}
-            <SermonGapsNote gaps={gaps} />
+        <div className="space-y-2" data-testid="sermon-detail-meta">
+            <div className="flex flex-wrap items-center gap-2">
+                <SermonScheduleControl sermonId={sermon.id} scheduledDate={sermon.scheduledDate} />
+                {family && <SermonVersionsPopover root={family.root} versions={family.versions} currentId={sermon.id} />}
+                <SermonGapsNote gaps={gaps} />
+            </div>
+            <SermonOriginLinks sermon={sermon} />
         </div>
     );
 };

@@ -52,6 +52,12 @@ export interface ISermonRepository {
      * no es editar el sermón.
      */
     updateScheduledDate(sermonId: string, date: Date | null): Promise<void>;
+    /**
+     * Fase 4 — las versiones de un sermón (`versionOf == rootId`) del
+     * usuario. Lee solo esa familia; antes el detalle leía la lista entera
+     * para encontrarlas.
+     */
+    findVersionsOf(userId: string, rootId: string): Promise<SermonEntity[]>;
 }
 
 export interface FindOptions {

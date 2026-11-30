@@ -241,6 +241,22 @@ export class SermonService {
         return await this.sermonRepository.update(updated);
     }
 
+    /**
+     * La familia de un sermón: el original y sus versiones, de la más vieja a
+     * la más nueva (fase 4). Vale abriendo el original o una versión. Si el
+     * original ya no existe, queda el sermón abierto como raíz.
+     */
+    async getVersionFamily(sermon: SermonEntity): Promise<{ root: SermonEntity; versions: SermonEntity[] }> {
+        const rootId = sermon.versionOf ?? sermon.id;
+        const [root, versions] = await Promise.all([
+            rootId === sermon.id ? Promise.resolve(sermon) : this.sermonRepository.findById(rootId),
+            this.sermonRepository.findVersionsOf(sermon.userId, rootId),
+        ]);
+        const porCreacion = (a: SermonEntity, b: SermonEntity) => a.createdAt.getTime() - b.createdAt.getTime();
+        if (!root) return { root: sermon, versions: versions.filter((v) => v.id !== sermon.id).sort(porCreacion) };
+        return { root, versions: versions.sort(porCreacion) };
+    }
+
     async getSermon(id: string): Promise<SermonEntity | null> {
         try {
             return await this.sermonRepository.findById(id);

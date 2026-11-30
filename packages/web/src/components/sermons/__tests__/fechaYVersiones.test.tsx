@@ -64,13 +64,13 @@ describe('fecha de predicación (fase 3.1)', () => {
     });
 });
 
-describe('versiones en el detalle (fase 3)', () => {
+describe('versiones en el detalle (fase 3; consulta propia en la fase 4)', () => {
     const raiz = s({ id: 'r', title: 'El Dios que persigue al rebelde' });
     const v2 = s({ id: 'v2', versionOf: 'r', status: 'archived', versionLabel: 'Texto del estudio antes de unificar', createdAt: new Date(2026, 10, 30) });
     const otro = s({ id: 'x', title: 'Otro sermón distinto' });
 
     it('REGRESIÓN: el fundador no encontraba las versiones; el original las muestra', async () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={raiz} list={[raiz, v2, otro]} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={raiz} family={{ root: raiz, versions: [v2] }} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-versions-trigger'));
         const lista = screen.getByTestId('sermon-versions-list');
         expect(within(lista).getAllByRole('listitem')).toHaveLength(2);
@@ -80,15 +80,32 @@ describe('versiones en el detalle (fase 3)', () => {
     });
 
     it('desde una versión también se ve la familia, con el original enlazado', async () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={v2} list={[raiz, v2, otro]} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={v2} family={{ root: raiz, versions: [v2] }} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-versions-trigger'));
         const lista = screen.getByTestId('sermon-versions-list');
         expect(within(lista).getByRole('link', { name: /versions\.original/ }).getAttribute('href')).toBe('/dashboard/sermons/r');
     });
 
-    it('sin versiones, no hay chip', () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={otro} list={[raiz, v2, otro]} /></MemoryRouter>);
+    it('sin versiones (o sin respuesta de la consulta), no hay chip', () => {
+        const { unmount } = render(<MemoryRouter><SermonDetailMeta sermon={otro} family={{ root: otro, versions: [] }} /></MemoryRouter>);
         expect(screen.queryByTestId('sermon-versions-trigger')).toBeNull();
+        unmount();
+        render(<MemoryRouter><SermonDetailMeta sermon={otro} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-versions-trigger')).toBeNull();
+    });
+
+    it('4.5: de dónde viene — estudio, trabajo exegético, conversación y borrador anterior', () => {
+        const conOrigen = s({ id: 'o', wizardProgress: { currentStep: 3 }, sourcePaperId: 'p1', sourceFacultySessionId: 'f1', sourceSermonId: 'b1' });
+        render(<MemoryRouter><SermonDetailMeta sermon={conOrigen} family={null} /></MemoryRouter>);
+        expect(screen.getByTestId('sermon-origin-study').getAttribute('href')).toBe('/dashboard/sermons/generate?id=o');
+        expect(screen.getByTestId('sermon-origin-paper').getAttribute('href')).toBe('/dashboard/exegesis/p1');
+        expect(screen.getByTestId('sermon-origin-faculty').getAttribute('href')).toBe('/dashboard/faculty/f1');
+        expect(screen.getByTestId('sermon-origin-draft').getAttribute('href')).toBe('/dashboard/sermons/b1');
+    });
+
+    it('sin origen, no hay renglón', () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={otro} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-origin-links')).toBeNull();
     });
 });
 

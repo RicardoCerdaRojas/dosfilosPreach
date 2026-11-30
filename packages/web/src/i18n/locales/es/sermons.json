@@ -193,7 +193,9 @@
       "exportPdf": "Exportar PDF",
       "exportDocx": "Exportar Word",
       "delete": "Eliminar…",
-      "linkPlan": "Asociar a una serie…"
+      "linkPlan": "Asociar a una serie…",
+      "logPreaching": "Registrar predicación…",
+      "history": "Historial de predicaciones"
     }
   },
   "deleteImpact": {
