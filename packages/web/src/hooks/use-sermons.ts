@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { sermonService, facultyService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { toast } from 'sonner';
+import { parseLocalDate } from '@/lib/dateUtils';
 
 /**
  * La lista de sermones del usuario, en la caché de React Query.
@@ -265,4 +266,25 @@ export function useSermonStatusAction() {
     };
 
     return { run, loading };
+}
+
+/**
+ * Pone o quita la fecha de predicación de un sermón (fase 3.1). Guarda SOLO
+ * ese campo, en el acto: no pasa por el formulario del editor, así no choca
+ * con lo que se esté escribiendo. `day` es «AAAA-MM-DD» (de `<input
+ * type="date">`) y se guarda a medianoche LOCAL; `null` quita la fecha.
+ */
+export function useSermonSchedule() {
+    const [saving, setSaving] = useState(false);
+    const invalidarLista = useInvalidateSermonList();
+    const save = async (id: string, day: string | null) => {
+        setSaving(true);
+        try {
+            await sermonService.updateSermon(id, { scheduledDate: day ? parseLocalDate(day) ?? null : null });
+            await invalidarLista();
+        } finally {
+            setSaving(false);
+        }
+    };
+    return { save, saving };
 }

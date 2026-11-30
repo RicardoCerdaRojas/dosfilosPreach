@@ -27,7 +27,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useSermon, useDeleteSermon, useSermonStatusAction, useInvalidateSermonList } from '@/hooks/use-sermons';
+import { useSermon, useSermons, useDeleteSermon, useSermonStatusAction, useInvalidateSermonList } from '@/hooks/use-sermons';
 import { SermonActionsMenu } from '@/components/sermons/SermonActionsMenu';
 import { SermonStatusChip } from '@/components/sermons/SermonStatusChip';
 import { SermonDeleteImpactList } from '@/components/sermons/SermonDeleteImpactList';
@@ -48,6 +48,7 @@ import { SermonAuthorshipSection } from '@/components/sermons/SermonAuthorshipSe
 import { SermonAttributionsSection } from '@/components/sermons/SermonAttributionsSection';
 import { PastoralSeedAuditPanel } from '@/components/sermons/PastoralSeedAuditPanel';
 import { SermonVersionBanner } from './components/detail/SermonVersionBanner';
+import { SermonDetailMeta } from './components/detail/SermonDetailMeta';
 import { FidelityReviewPanel } from '@/components/sermons/FidelityReviewPanel';
 import { SermonPublishDialogs } from '@/components/sermons/SermonPublishDialogs';
 import { useTranslation } from 'react-i18next';
@@ -73,6 +74,8 @@ function SermonDetail({ id }: { id: string }) {
   const invalidarLista = useInvalidateSermonList();
 
   const { sermon, loading, fresh, mutate } = useSermon(id);
+  // El resumen de la lista (en caché si se viene de ella): versiones y aviso de borrado (fase 3).
+  const { sermons: lista } = useSermons({ orderBy: 'updatedAt', order: 'desc' });
   const { deleteSermon, loading: deleting } = useDeleteSermon();
   const { run: cambiarEstado, loading: cambiandoEstado } = useSermonStatusAction();
   // Posturas contrarias (ADR-033) y después citas: el mismo camino que el editor.
@@ -472,6 +475,7 @@ function SermonDetail({ id }: { id: string }) {
                      {sermon.versionOf && (
                        <SermonVersionBanner versionOf={sermon.versionOf} versionLabel={sermon.versionLabel} />
                      )}
+                     <SermonDetailMeta sermon={sermon} list={lista} onChanged={() => mutate()} />
                      <SermonPreview
                         title={sermon.title}
                         content={sermon.content}
@@ -502,6 +506,7 @@ function SermonDetail({ id }: { id: string }) {
                {sermon.versionOf && (
                  <SermonVersionBanner versionOf={sermon.versionOf} versionLabel={sermon.versionLabel} />
                )}
+               <SermonDetailMeta sermon={sermon} list={lista} onChanged={() => mutate()} />
                {!sermon.content?.trim() && !sermon.wizardProgress?.draft && (
                  <div className="rounded-lg border border-warning/40 bg-warning/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                    <div className="flex-1">
@@ -573,8 +578,7 @@ function SermonDetail({ id }: { id: string }) {
               {t('dialogs.delete.description', { title: sermon.title })}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {/* Las versiones no se cuentan aquí: el detalle no carga la lista (se conservan igual). */}
-          <SermonDeleteImpactList impact={sermonDeleteImpact(sermon)} />
+          <SermonDeleteImpactList impact={sermonDeleteImpact(sermon, lista)} />
           <AlertDialogFooter>
             <AlertDialogCancel>{t('dialogs.delete.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">

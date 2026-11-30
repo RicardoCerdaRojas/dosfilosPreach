@@ -20,6 +20,7 @@ vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate: vi.fn() }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
     useSermonStatusAction: () => ({ run: cambiarEstado, loading: false }),
+    useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
 }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ publish: vi.fn(), busy: false }) }));
 vi.mock('@/components/sermons/SermonPublishDialogs', () => ({ SermonPublishDialogs: () => null }));

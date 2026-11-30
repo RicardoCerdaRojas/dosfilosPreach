@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { SermonForm, SermonFormData } from '@/components/sermons/sermon-form';
+import { SermonScheduleControl } from '@/components/sermons/SermonScheduleControl';
 import { useSermon, useSermonStatusAction, useUpdateSermon } from '@/hooks/use-sermons';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { useFirebase } from '@/context/firebase-context';
@@ -237,7 +238,11 @@ export function SermonEditPage() {
       loading={updating || cambiandoEstado || publishFlow.busy}
       statusOptions={opcionesEstado}
       onBack={() => navigate(`/dashboard/sermons/${id}`)}
-      headerActions={tutorToggle}
+      headerActions={<>
+        {/* La fecha se guarda sola, aparte del formulario (fase 3.1): no choca con lo que se esté escribiendo. */}
+        <SermonScheduleControl sermonId={sermon.id} scheduledDate={sermon.scheduledDate} className="hidden md:inline-flex" />
+        {tutorToggle}
+      </>}
     />
     </div>
     </div>
