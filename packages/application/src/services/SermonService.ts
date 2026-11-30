@@ -10,8 +10,9 @@ import {
     publicationChange,
     PublicationUnchangedError,
     SermonEditConflictError,
-    sermonEditConflicts,
+    mergeSermonEdit,
     sermonEditableSnapshot,
+    SERMON_EDITABLE_FIELDS,
     isDocumentTooLargeError,
     type SermonEditableSnapshot,
     type PreachingLog,
@@ -100,10 +101,13 @@ export class SermonService {
         }>,
         opts: {
             /**
-             * Lo que el editor tenía al abrir. Si en el servidor alguno de esos
-             * campos ya es otro, no se guarda: `SermonEditConflictError`.
+             * Lo que el editor tenía al abrir. Con esto se manda solo lo que el
+             * pastor cambió, y si el mismo campo cambió también en el servidor
+             * no se guarda: `SermonEditConflictError` (fusión a tres vías).
              */
             expected?: SermonEditableSnapshot;
+            /** «Guardar lo mío igual»: sin conflicto, pero igual solo lo que el pastor cambió. */
+            force?: boolean;
         } = {},
     ): Promise<SermonEntity> {
         try {
@@ -111,11 +115,16 @@ export class SermonService {
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
+            let cambios: typeof data = data;
             if (opts.expected) {
-                const cambiados = sermonEditConflicts(sermonEditableSnapshot(sermon), opts.expected);
-                if (cambiados.length > 0) throw new SermonEditConflictError(cambiados, sermon);
+                const { changed, conflicts } = mergeSermonEdit(opts.expected, sermonEditableSnapshot(sermon), data as Partial<SermonEditableSnapshot>);
+                if (conflicts.length > 0 && !opts.force) throw new SermonEditConflictError(conflicts, sermon);
+                const editables = new Set<string>(SERMON_EDITABLE_FIELDS);
+                cambios = Object.fromEntries(
+                    Object.entries(data).filter(([k]) => !editables.has(k) || (changed as string[]).includes(k)),
+                ) as typeof data;
             }
-            const updatedSermon = sermon.update(data);
+            const updatedSermon = sermon.update(cambios);
             return await this.sermonRepository.update(updatedSermon);
         } catch (error: any) {
             if (error instanceof SermonEditConflictError) throw error;

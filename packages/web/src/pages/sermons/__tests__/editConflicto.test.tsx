@@ -50,7 +50,7 @@ describe('editor — otra versión guardada en otro lado (fase 1)', () => {
         localStorage.clear();
         montajes = 0;
         updateSermon.mockReset().mockImplementation(async (_id: string, _d: object, opts?: { expected?: unknown }) => {
-            if (opts?.expected) throw new SermonEditConflictError(['content', 'status'], otra);
+            if (opts?.expected && !(opts as { force?: boolean }).force) throw new SermonEditConflictError(['content', 'status'], otra);
             return { ...cargado, ...mio, updatedAt: new Date('2026-11-30T11:00:00') };
         });
     });
@@ -65,12 +65,12 @@ describe('editor — otra versión guardada en otro lado (fase 1)', () => {
         expect(screen.getByTestId('sermon-conflict-dialog').textContent).toContain('conflict.fields.content, conflict.fields.status');
     });
 
-    it('«Guardar lo mío igual» guarda sin comparar', async () => {
+    it('«Guardar lo mío igual» fuerza, pero sigue mandando lo abierto (solo pisa lo que el pastor cambió)', async () => {
         abrir();
         await act(async () => { await enviar!(mio); });
         await act(async () => { fireEvent.click(screen.getByText('conflict.keepMine')); });
         expect(updateSermon).toHaveBeenCalledTimes(2);
-        expect(updateSermon.mock.calls[1]![2]).toBeUndefined();
+        expect(updateSermon.mock.calls[1]![2]).toEqual({ expected: expect.objectContaining({ content: 'Texto mío al abrir.' }), force: true });
         expect(screen.queryByTestId('sermon-conflict-dialog')).toBeNull();
     });
 
@@ -92,5 +92,15 @@ describe('editor — otra versión guardada en otro lado (fase 1)', () => {
         expect(screen.queryByTestId('sermon-conflict-dialog')).toBeNull();
         expect(updateSermon).toHaveBeenCalledTimes(1);
         expect(screen.getByTestId('texto').textContent).toBe('Texto mío al abrir.|draft');
+    });
+
+    it('REGRESIÓN: lo mío recuperado tras ver la otra versión se guarda contra ESA versión (sin conflicto falso)', async () => {
+        abrir();
+        await act(async () => { await enviar!(mio); });
+        act(() => { fireEvent.click(screen.getByText('conflict.showTheirs')); });
+        act(() => { fireEvent.click(screen.getByText('draftBanner.recover')); });
+        updateSermon.mockClear().mockResolvedValue({ ...otra, ...mio });
+        await act(async () => { await enviar!(mio); });
+        expect(updateSermon.mock.calls[0]![2]).toEqual({ expected: expect.objectContaining({ content: 'Texto de la tablet.', status: 'published' }), force: undefined });
     });
 });

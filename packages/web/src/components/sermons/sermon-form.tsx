@@ -36,6 +36,8 @@ interface SermonFormProps {
   onValuesChange?: (values: SermonFormData, dirty: boolean) => void;
   /** Cuándo se guardó por última vez, para «Guardado hace 2 min». */
   lastSavedAt?: Date | null;
+  /** La página guarda un borrador local de lo no guardado (cambia el aviso al salir). */
+  keepsLocalDraft?: boolean;
   submitLabel?: string;
   loading?: boolean;
   onBack?: () => void;
@@ -51,6 +53,7 @@ export function SermonForm({
   onSubmit,
   onValuesChange,
   lastSavedAt,
+  keepsLocalDraft = false,
   submitLabel = 'Guardar',
   loading = false,
   onBack,
@@ -161,7 +164,20 @@ export function SermonForm({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const { confirmLeave, dialog: avisoSalir } = useUnsavedChangesGuard(dirty, { onSave: () => submitRef.current() });
+  const { confirmLeave, dialog: avisoSalir } = useUnsavedChangesGuard(dirty, {
+    keepsLocalDraft,
+    onSave: async () => {
+      // Ya hay un guardado en curso: otro saldría con lo viejo (y en sermón
+      // nuevo crearía dos). Se queda; el pastor reintenta.
+      if (loadingRef.current) return false;
+      // Elegir «Publicado» abre la revisión de posturas contrarias: salir en
+      // medio dejaría el sermón sin publicar creyendo que sí (revisión
+      // adversarial). Se guarda y se queda para terminar la revisión.
+      const publica = status === 'published' && guardado.status !== 'published';
+      const ok = await submitRef.current();
+      return ok && !publica;
+    },
+  });
 
   const dateLocale = i18n.language?.startsWith('en') ? enUS : es;
   const estadoGuardado = loading
@@ -245,11 +261,13 @@ export function SermonForm({
 
           {estadoGuardado && (
             <span
-              role="status"
-              aria-live="polite"
+              // Solo se anuncia «Sin guardar» / «Guardando…»; «Guardado hace N
+              // min» cambia solo y no debe leerse en voz alta cada minuto.
+              role={dirty || loading ? 'status' : undefined}
+              aria-live={dirty || loading ? 'polite' : 'off'}
               data-testid="sermon-save-state"
               className={cn(
-                'hidden sm:flex items-center gap-1.5 text-xs whitespace-nowrap',
+                'flex items-center gap-1.5 text-xs whitespace-nowrap',
                 dirty && !loading ? 'text-warning-subtle-foreground font-medium' : 'text-muted-foreground',
               )}
             >

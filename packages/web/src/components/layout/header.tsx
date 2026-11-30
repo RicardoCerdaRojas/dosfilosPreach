@@ -15,6 +15,7 @@ import { useFirebase } from '@/context/firebase-context';
 import { authService } from '../../../../application/src/services/AuthService';
 import { LanguageSwitcher } from '@/i18n/components/LanguageSwitcher';
 import { useTranslation } from '@/i18n';
+import { clearAllSermonDrafts } from '@/lib/sermonDraftStore';
 
 export function Header() {
   const { user } = useFirebase();
@@ -24,6 +25,8 @@ export function Header() {
   const handleLogout = async () => {
     try {
       await authService.logout();
+      // En un computador compartido, lo escrito sin guardar no queda para el siguiente.
+      clearAllSermonDrafts();
       toast.success(t('header.logoutSuccess'));
       navigate('/login');
     } catch (error: any) {

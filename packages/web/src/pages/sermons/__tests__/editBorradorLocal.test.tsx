@@ -110,4 +110,45 @@ describe('editor — borrador local (fase 1)', () => {
         act(() => { window.dispatchEvent(new Event('pagehide')); });
         expect(loadSermonDraft('u1', 's1')?.values.content).toBe('Última frase.');
     });
+
+    it('REGRESIÓN: mientras la franja espera, el editor no se puede tocar (ignorarla dejaba a «Recuperar» pisando lo nuevo)', () => {
+        saveSermonDraft('u1', 's1', valores('Viejo borrador.'), cargado.updatedAt);
+        abrir();
+        const zona = screen.getByTestId('texto').closest('[inert]');
+        expect(zona).not.toBeNull();
+        // La franja queda fuera de la zona quieta.
+        expect(screen.getByTestId('sermon-draft-banner').closest('[inert]')).toBeNull();
+        fireEvent.click(screen.getByText('draftBanner.discard'));
+        expect(screen.getByTestId('texto').closest('[inert]')).toBeNull();
+    });
+
+    it('REGRESIÓN: lo escrito MIENTRAS se guardaba queda en el borrador', async () => {
+        abrir();
+        act(() => cambiar!(valores('Texto nuevo.'), true));
+        let pend: Promise<boolean> | undefined;
+        updateSermon.mockImplementationOnce(async (_id: string, d: object) => {
+            // El pastor siguió escribiendo durante el guardado.
+            act(() => cambiar!(valores('Texto nuevo. Y una frase más.'), true));
+            return { ...cargado, ...d, updatedAt: new Date('2026-11-30T11:00:00') };
+        });
+        await act(async () => { pend = enviar!(valores('Texto nuevo.')); await pend; });
+        expect(loadSermonDraft('u1', 's1')?.values.content).toBe('Texto nuevo. Y una frase más.');
+    });
+
+    it('un borrador igual a lo guardado no se ofrece aunque el autor guardado sea el «Pastor» de relleno', () => {
+        const pastor = Object.assign(cargado, { authorName: 'Pastor' });
+        saveSermonDraft('u1', 's1', valores('Texto guardado.'), pastor.updatedAt);
+        abrir();
+        expect(screen.queryByTestId('sermon-draft-banner')).toBeNull();
+        delete (cargado as { authorName?: string }).authorName;
+    });
+
+    it('REGRESIÓN: un borrador recuperado se guarda contra lo que había cuando se escribió (si el sermón cambió después, choca en vez de pisar)', async () => {
+        const base = { title: cargado.title, content: 'Versión de cuando escribí.', bibleReferences: [], tags: [], category: null, authorName: null, status: 'draft' };
+        saveSermonDraft('u1', 's1', valores('Lo mío.'), new Date('2026-11-29T10:00:00'), Date.now(), { base });
+        abrir();
+        fireEvent.click(screen.getByText('draftBanner.recover'));
+        await act(async () => { await enviar!(valores('Lo mío.')); });
+        expect(updateSermon.mock.calls[0]![2]).toEqual({ expected: expect.objectContaining({ content: 'Versión de cuando escribí.' }), force: undefined });
+    });
 });

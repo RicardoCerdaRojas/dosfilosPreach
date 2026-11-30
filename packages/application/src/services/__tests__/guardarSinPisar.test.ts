@@ -23,14 +23,37 @@ beforeEach(() => {
 });
 
 describe('SermonService.updateSermon — no pisar otra versión (fase 1)', () => {
-    it('REGRESIÓN: si en el servidor ya cambió, no guarda y dice qué cambió', async () => {
+    it('REGRESIÓN: si el mismo campo cambió en el servidor, no guarda y dice cuál', async () => {
         const abierto = sermonEditableSnapshot(sermon());
         repo.findById.mockResolvedValue(sermon({ status: 'published', content: 'Jonás huye. Y vuelve.' }));
-        const e = await new SermonService().updateSermon('s1', { content: 'mío' }, { expected: abierto }).catch((x) => x);
+        const e = await new SermonService().updateSermon('s1', { content: 'mío', status: 'draft' }, { expected: abierto }).catch((x) => x);
         expect(e).toBeInstanceOf(SermonEditConflictError);
-        expect(e.fields).toEqual(['content', 'status']);
+        expect(e.fields).toEqual(['content']);
         expect(e.current.content).toBe('Jonás huye. Y vuelve.');
         expect(repo.update).not.toHaveBeenCalled();
+    });
+
+    it('REGRESIÓN: publicado en la tablet + texto corregido aquí → guarda el texto y SIGUE publicado', async () => {
+        repo.findById.mockResolvedValue(sermon({ status: 'published', title: 'Título de la tablet' }));
+        const s = await new SermonService().updateSermon(
+            's1',
+            { title: 'La huida', content: 'Jonás huye. Corregido.', status: 'draft', tags: [] },
+            { expected: sermonEditableSnapshot(sermon()) },
+        );
+        expect(s.content).toBe('Jonás huye. Corregido.');
+        expect(s.status).toBe('published');
+        expect(s.title).toBe('Título de la tablet');
+    });
+
+    it('«Guardar lo mío igual» (force) gana en lo que choca, pero no pisa lo que no toqué', async () => {
+        repo.findById.mockResolvedValue(sermon({ status: 'published', content: 'De la tablet.' }));
+        const s = await new SermonService().updateSermon(
+            's1',
+            { content: 'mío', status: 'draft' },
+            { expected: sermonEditableSnapshot(sermon()), force: true },
+        );
+        expect(s.content).toBe('mío');
+        expect(s.status).toBe('published');
     });
 
     it('igual a lo que se abrió: guarda', async () => {

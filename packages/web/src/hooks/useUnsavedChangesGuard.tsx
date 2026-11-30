@@ -27,7 +27,12 @@ import { Button } from '@/components/ui/button';
  */
 export function useUnsavedChangesGuard(
     dirty: boolean,
-    opts: { onSave?: () => Promise<boolean> } = {},
+    opts: {
+        /** `true` = guardado y se puede salir; `false` = quedarse. */
+        onSave?: () => Promise<boolean>;
+        /** Si lo no guardado queda en un borrador local (cambia lo que dice el aviso). */
+        keepsLocalDraft?: boolean;
+    } = {},
 ): { confirmLeave: (accion: () => void) => void; dialog: ReactNode } {
     const { t } = useTranslation('sermonDetail');
     const navigate = useNavigate();
@@ -35,6 +40,7 @@ export function useUnsavedChangesGuard(
     const [guardando, setGuardando] = useState(false);
     const dirtyRef = useRef(dirty);
     dirtyRef.current = dirty;
+    const paso = useRef(false);
 
     useEffect(() => {
         if (!dirty) return;
@@ -50,7 +56,11 @@ export function useUnsavedChangesGuard(
         const alClic = (e: MouseEvent) => {
             if (!dirtyRef.current || e.defaultPrevented || e.button !== 0) return;
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // abre en otra pestaña: no se sale
-            const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+            if (paso.current) return; // el clic que se repite tras confirmar
+            const el = e.target as Element | null;
+            // Un enlace DENTRO del texto que se edita: el clic es para poner el cursor.
+            if (el?.closest?.('[contenteditable="true"]')) return;
+            const a = el?.closest?.('a[href]') as HTMLAnchorElement | null;
             if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
             const destino = new URL(a.href, window.location.href);
             if (destino.origin !== window.location.origin) return;
@@ -58,7 +68,21 @@ export function useUnsavedChangesGuard(
             e.preventDefault();
             e.stopPropagation();
             const ruta = destino.pathname + destino.search + destino.hash;
-            setPendiente(() => () => navigate(ruta));
+            // Al confirmar se repite el MISMO clic: así corren los onClick del
+            // enlace (cerrar el menú en móvil) y su state/replace. Si el enlace
+            // ya no está, se navega a la ruta.
+            setPendiente(() => () => {
+                if (a.isConnected) {
+                    paso.current = true;
+                    try {
+                        a.click();
+                    } finally {
+                        paso.current = false;
+                    }
+                } else {
+                    navigate(ruta);
+                }
+            });
         };
         document.addEventListener('click', alClic, true);
         return () => document.removeEventListener('click', alClic, true);
@@ -90,7 +114,9 @@ export function useUnsavedChangesGuard(
             <AlertDialogContent data-testid="unsaved-changes-dialog">
                 <AlertDialogHeader>
                     <AlertDialogTitle>{t('leaveDialog.title')}</AlertDialogTitle>
-                    <AlertDialogDescription>{t('leaveDialog.description')}</AlertDialogDescription>
+                    <AlertDialogDescription>
+                        {t(opts.keepsLocalDraft ? 'leaveDialog.description' : 'leaveDialog.descriptionNoDraft')}
+                    </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={guardando}>{t('leaveDialog.stay')}</AlertDialogCancel>

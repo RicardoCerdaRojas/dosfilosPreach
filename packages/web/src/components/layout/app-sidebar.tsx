@@ -37,6 +37,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { Badge } from '@/components/ui/badge';
 import { getPlanLabel } from '@/utils/planLabels';
 import packageJson from '../../../package.json';
+import { clearAllSermonDrafts } from '@/lib/sermonDraftStore';
 
 export function AppSidebar() {
   const location = useLocation();
@@ -207,6 +208,8 @@ export function AppSidebar() {
   const handleLogout = async () => {
     try {
       await authService.logout();
+      // En un computador compartido, lo escrito sin guardar no queda para el siguiente.
+      clearAllSermonDrafts();
       toast.success(t('user.sessionClosed'));
       navigate('/login');
     } catch (error: any) {

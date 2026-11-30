@@ -12,7 +12,9 @@ vi.mock('@/components/ui/RichSermonEditor', () => ({
         return <textarea aria-label="contenido" value={markdown} onChange={(e) => onChange(e.target.value)} />;
     },
 }));
-vi.mock('../SermonSettingsSheet', () => ({ SermonSettingsSheet: () => null }));
+vi.mock('../SermonSettingsSheet', () => ({
+    SermonSettingsSheet: ({ setStatus }: { setStatus: (s: string) => void }) => <button onClick={() => setStatus('published')}>elegir-publicado</button>,
+}));
 vi.mock('../SermonPreview', () => ({ SermonPreview: () => null }));
 
 import { MemoryRouter } from 'react-router-dom';
@@ -35,10 +37,13 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
     });
 
     it('REGRESIÓN: el editor normalizando el texto al cargar NO es una edición', () => {
-        montar(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} />);
-        act(() => normalizar!('Texto.\n'));
-        act(() => normalizar!('Texto. '));
+        montar(<SermonForm defaultValues={{ ...guardado, content: '* uno\n* dos' }} onSubmit={vi.fn()} />);
+        // El editor cambia las viñetas al cargar: no es una edición del pastor.
+        act(() => normalizar!('- uno\n- dos'));
         expect(estado()).toBeNull();
+        // Una edición real después sí cuenta.
+        fireEvent.change(screen.getByLabelText('contenido'), { target: { value: '- uno\n- dos\n- tres' } });
+        expect(estado()).toBe('form.saveState.unsaved');
     });
 
     it('⌘S y Ctrl+S guardan; después ya no dice «sin guardar»', async () => {
@@ -79,5 +84,34 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
         montar(<SermonForm defaultValues={guardado} restoredValues={{ ...guardado, content: 'Lo que escribí ayer.' }} onSubmit={vi.fn()} />);
         expect((screen.getByLabelText('contenido') as HTMLTextAreaElement).value).toBe('Lo que escribí ayer.');
         expect(estado()).toBe('form.saveState.unsaved');
+    });
+
+    it('REGRESIÓN: «Guardar y salir» con «Publicado» elegido guarda pero NO sale (la revisión sigue abierta)', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(true);
+        const onBack = vi.fn();
+        montar(<SermonForm defaultValues={guardado} onSubmit={onSubmit} onBack={onBack} />);
+        fireEvent.click(screen.getByText('elegir-publicado'));
+        fireEvent.click(screen.getByLabelText('actions.back'));
+        await act(async () => { fireEvent.click(screen.getByText('leaveDialog.saveAndLeave')); });
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        expect(onBack).not.toHaveBeenCalled();
+    });
+
+    it('REGRESIÓN: «Guardar y salir» con un guardado en curso no manda otro ni sale', async () => {
+        const onSubmit = vi.fn();
+        const onBack = vi.fn();
+        montar(<SermonForm defaultValues={guardado} onSubmit={onSubmit} onBack={onBack} loading />);
+        fireEvent.change(screen.getByLabelText('contenido'), { target: { value: 'Texto nuevo.' } });
+        fireEvent.click(screen.getByLabelText('actions.back'));
+        await act(async () => { fireEvent.click(screen.getByText('leaveDialog.saveAndLeave')); });
+        expect(onSubmit).not.toHaveBeenCalled();
+        expect(onBack).not.toHaveBeenCalled();
+    });
+
+    it('el aviso al salir dice la verdad: sin borrador local, «se pierden»', () => {
+        montar(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} onBack={vi.fn()} />);
+        fireEvent.change(screen.getByLabelText('contenido'), { target: { value: 'x' } });
+        fireEvent.click(screen.getByLabelText('actions.back'));
+        expect(screen.getByText('leaveDialog.descriptionNoDraft')).toBeTruthy();
     });
 });

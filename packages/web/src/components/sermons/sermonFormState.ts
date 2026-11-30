@@ -1,3 +1,4 @@
+import { sermonPrintAuthor } from '@dosfilos/domain';
 /**
  * El estado del formulario del sermón, sin React: qué valores muestra y si
  * hay algo sin guardar. Separado para probarlo sin montar el editor.
@@ -62,4 +63,14 @@ export function hasUnsavedChanges(actual: SermonFormValues, guardado: SermonForm
         || actual.authorName !== guardado.authorName
         || actual.status !== guardado.status
     );
+}
+
+/**
+ * Lo que el editor muestra de un sermón guardado: el autor de relleno
+ * «Pastor» se ve vacío. Es la misma forma que arma la página de edición; el
+ * borrador local se compara contra esto (si no, un borrador idéntico se
+ * ofrecía por el «Pastor»).
+ */
+export function sermonFormValuesOf(sermon: SermonFormSource): SermonFormValues {
+    return sermonFormValues({ ...sermon, authorName: sermonPrintAuthor(sermon.authorName ?? undefined) ?? '' });
 }

@@ -1,4 +1,4 @@
-import { SermonEditConflictError, sermonEditableSnapshot, sermonPrintAuthor, type SermonEditableField } from '@dosfilos/domain';
+import { SermonEditConflictError, sermonEditConflicts, sermonEditableSnapshot, sermonPrintAuthor, type SermonEditableField } from '@dosfilos/domain';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -82,13 +82,16 @@ export function SermonEditPage() {
     // las dos. Se guarda primero con el estado de antes; publica la revisión.
     const quierePublicar = data.status === 'published' && sermon.status !== 'published';
     let actualizado: SermonEntity;
+    const enviado = quierePublicar ? { ...data, status: sermon.status } : data;
     try {
       actualizado = await updateSermon(
         id,
-        quierePublicar ? { ...data, status: sermon.status } : data,
-        // Lo que había al abrir (o al último guardado de aquí): si en el
-        // servidor ya es otro, no se pisa sin preguntar.
-        opts.force ? undefined : { expected: sermonEditableSnapshot(sermon) },
+        enviado,
+        // Lo que había al abrir (o al último guardado de aquí; o, si se
+        // recuperó un borrador, lo que había cuando se escribió). Con eso se
+        // manda solo lo que el pastor cambió, y un campo que cambió en los dos
+        // lados no se pisa sin preguntar.
+        { expected: borrador.expected ?? sermonEditableSnapshot(sermon), force: opts.force },
       );
     } catch (err) {
       if (err instanceof SermonEditConflictError) {
@@ -98,6 +101,12 @@ export function SermonEditPage() {
     }
     setGuardado(actualizado);
     borrador.onSaved(actualizado);
+    // Si el servidor aportó algo que el pastor no tocó (otra pestaña cambió el
+    // título, o se publicó), el formulario lo muestra: si no, el próximo
+    // guardado lo vería como «lo cambié yo» y lo pisaría.
+    if (!quierePublicar && sermonEditConflicts(sermonEditableSnapshot(actualizado), enviado).length > 0) {
+      setFormKey((k) => k + 1);
+    }
     if (!quierePublicar) return true;
     setFormKey((k) => k + 1);
     await publishFlow.publish(actualizado);
@@ -148,20 +157,20 @@ export function SermonEditPage() {
 
   // Mientras busca posturas contrarias (más de 8 s) el formulario no se toca:
   // lo que se escribiera ahí se perdería al volver a montarlo con lo publicado.
-  const bloqueado = publishFlow.busy;
+  // Y mientras la franja del borrador espera decisión: escribir ignorándola
+  // dejaría a «Recuperar» pisando lo nuevo.
+  const bloqueado = publishFlow.busy || borrador.blocking;
   const formNode = (
-    <div
-      className={cn('h-full', bloqueado && 'cursor-wait opacity-60')}
-      aria-busy={bloqueado}
-      {...(bloqueado ? { inert: '' } : {})}
-    >
+    <div className="h-full flex flex-col">
     {borrador.pending && (
+      // Fuera de la zona quieta: es lo único que se puede tocar mientras espera.
       <div
-        role="status"
+        role="region"
+        aria-labelledby="sermon-draft-banner-msg"
         data-testid="sermon-draft-banner"
         className="mx-4 sm:mx-6 lg:mx-8 mt-3 flex flex-wrap items-center gap-3 rounded-md border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-subtle-foreground"
       >
-        <span className="flex-1 min-w-[14rem]">
+        <span id="sermon-draft-banner-msg" className="flex-1 min-w-[14rem]">
           {t('draftBanner.message', {
             when: format(borrador.pending.savedAt, "d MMM, HH:mm", { locale: i18n.language?.startsWith('en') ? enUS : es }),
           })}
@@ -175,10 +184,16 @@ export function SermonEditPage() {
         </Button>
       </div>
     )}
+    <div
+      className={cn('flex-1 min-h-0', bloqueado && 'opacity-60', publishFlow.busy && 'cursor-wait')}
+      aria-busy={publishFlow.busy}
+      {...(bloqueado ? { inert: '' } : {})}
+    >
     <SermonForm
       key={formKey}
       restoredValues={borrador.restored ?? undefined}
       onValuesChange={borrador.onValuesChange}
+      keepsLocalDraft
       defaultValues={{
         title: sermon.title,
         category: sermon.category,
@@ -197,6 +212,7 @@ export function SermonEditPage() {
       onBack={() => navigate(`/dashboard/sermons/${id}`)}
       headerActions={tutorToggle}
     />
+    </div>
     </div>
   );
 
@@ -244,7 +260,7 @@ export function SermonEditPage() {
               onClick={() => {
                 if (!conflicto) return;
                 // Lo mío queda en este navegador, para recuperarlo si hace falta.
-                borrador.stash(conflicto.data, conflicto.current.updatedAt);
+                borrador.stash(conflicto.data, conflicto.current);
                 setGuardado(conflicto.current);
                 setFormKey((k) => k + 1);
                 setConflicto(null);

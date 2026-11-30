@@ -137,7 +137,7 @@ export function useUpdateSermon() {
             authorName: string | null;
             status: 'working' | 'draft' | 'published' | 'archived';
         }>,
-        opts?: { expected?: SermonEditableSnapshot },
+        opts?: { expected?: SermonEditableSnapshot; force?: boolean },
     ) => {
         setLoading(true);
         try {

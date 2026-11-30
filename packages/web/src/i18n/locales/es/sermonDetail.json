@@ -341,7 +341,8 @@
     "description": "Tienes cambios sin guardar en este sermón. Si sales sin guardar, quedan solo en este navegador y podrás recuperarlos al volver a abrirlo.",
     "stay": "Seguir editando",
     "discard": "Salir sin guardar",
-    "saveAndLeave": "Guardar y salir"
+    "saveAndLeave": "Guardar y salir",
+    "descriptionNoDraft": "Tienes cambios sin guardar en este sermón. Si sales sin guardar, se pierden."
   },
   "draftBanner": {
     "message": "Tienes cambios sin guardar de este sermón, del {{when}}, en este navegador.",

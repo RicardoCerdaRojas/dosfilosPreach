@@ -9,7 +9,14 @@
  *
  * Solo cuentan los campos que el editor escribe. Que el panel del tutor
  * guarde su sesión o que se registre una predicación no es conflicto.
+ *
+ * Fusión a tres vías (revisión adversarial): lo abierto (`expected`), lo del
+ * servidor y lo mío. Solo se ENVÍA lo que yo cambié frente a lo abierto; hay
+ * conflicto solo si el mismo campo cambió en los dos lados. Así, publicar en
+ * la tablet y corregir el texto aquí no choca, y «Guardar lo mío igual» no
+ * despublica ni pisa un título que yo no toqué.
  */
+import { AUTHOR_PLACEHOLDER } from '../drafting/sermonPrint';
 
 export const SERMON_EDITABLE_FIELDS = ['title', 'content', 'bibleReferences', 'tags', 'category', 'authorName', 'status'] as const;
 export type SermonEditableField = (typeof SERMON_EDITABLE_FIELDS)[number];
@@ -36,11 +43,31 @@ export function sermonEditableSnapshot(s: SermonEditableSnapshot): SermonEditabl
     };
 }
 
-const normal = (v: unknown): unknown => (v === undefined || v === '' ? null : Array.isArray(v) ? JSON.stringify(v) : v);
+const normal = (k: SermonEditableField, v: unknown): unknown =>
+    v === undefined || v === '' || (k === 'authorName' && v === AUTHOR_PLACEHOLDER)
+        ? null
+        : Array.isArray(v)
+          ? JSON.stringify(v)
+          : v;
 
-/** Los campos del editor que cambiaron en el servidor desde que se abrió. */
-export function sermonEditConflicts(server: SermonEditableSnapshot, expected: SermonEditableSnapshot): SermonEditableField[] {
-    return SERMON_EDITABLE_FIELDS.filter((k) => normal(server[k]) !== normal(expected[k]));
+/** Los campos del editor en que `a` y `b` difieren (vacío, null, undefined y el autor de relleno son lo mismo). */
+export function sermonEditConflicts(a: Partial<SermonEditableSnapshot>, b: Partial<SermonEditableSnapshot>): SermonEditableField[] {
+    return SERMON_EDITABLE_FIELDS.filter((k) => normal(k, a[k]) !== normal(k, b[k]));
+}
+
+/**
+ * Fusión a tres vías: qué campos mandar (los que yo cambié frente a lo
+ * abierto) y cuáles chocan (los que además cambiaron en el servidor a otra cosa).
+ */
+export function mergeSermonEdit(
+    expected: SermonEditableSnapshot,
+    server: SermonEditableSnapshot,
+    mine: Partial<SermonEditableSnapshot>,
+): { changed: SermonEditableField[]; conflicts: SermonEditableField[] } {
+    const changed = sermonEditConflicts(mine, expected).filter((k) => k in mine);
+    const enServidor = new Set(sermonEditConflicts(server, expected));
+    const conflicts = changed.filter((k) => enServidor.has(k) && sermonEditConflicts({ [k]: mine[k] }, { [k]: server[k] }).length > 0);
+    return { changed, conflicts };
 }
 
 export class SermonEditConflictError extends Error {

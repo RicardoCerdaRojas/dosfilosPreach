@@ -6,11 +6,14 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }
 
 import { useUnsavedChangesGuard } from '../useUnsavedChangesGuard';
 
+const alClicDelLink = vi.fn();
+
 function Editor({ dirty, onSave, onBack }: { dirty: boolean; onSave?: () => Promise<boolean>; onBack?: () => void }) {
     const { confirmLeave, dialog } = useUnsavedChangesGuard(dirty, { onSave });
     return (
         <div>
-            <Link to="/otra">Ir a otra</Link>
+            <Link to="/otra" onClick={() => alClicDelLink()}>Ir a otra</Link>
+            <div contentEditable="true" suppressContentEditableWarning><a href="/otra">en el texto</a></div>
             <a href="https://externo.example/x">Externo</a>
             <button onClick={() => confirmLeave(onBack ?? (() => {}))}>Volver</button>
             {dialog}
@@ -77,11 +80,11 @@ describe('useUnsavedChangesGuard — no perder lo escrito al salir (fase 1)', ()
 
     it('abrir en otra pestaña (⌘ clic) o un enlace externo no se intercepta', () => {
         montar({ dirty: true });
-        const ev = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true });
-        screen.getByText('Ir a otra').dispatchEvent(ev);
+        act(() => { fireEvent.click(screen.getByText('Ir a otra'), { metaKey: true }); });
         expect(screen.queryByTestId('unsaved-changes-dialog')).toBeNull();
-        const ext = new MouseEvent('click', { bubbles: true, cancelable: true });
-        screen.getByText('Externo').dispatchEvent(ext);
+        act(() => { fireEvent.click(screen.getByText('Ir a otra'), { ctrlKey: true }); });
+        expect(screen.queryByTestId('unsaved-changes-dialog')).toBeNull();
+        act(() => { fireEvent.click(screen.getByText('Externo')); });
         expect(screen.queryByTestId('unsaved-changes-dialog')).toBeNull();
     });
 
@@ -95,5 +98,21 @@ describe('useUnsavedChangesGuard — no perder lo escrito al salir (fase 1)', ()
         const ev2 = new Event('beforeunload', { cancelable: true });
         window.dispatchEvent(ev2);
         expect(ev2.defaultPrevented).toBe(false);
+    });
+
+    it('al confirmar se repite el clic: corren los onClick del enlace (p. ej. cerrar el menú en móvil)', () => {
+        alClicDelLink.mockClear();
+        montar({ dirty: true });
+        fireEvent.click(screen.getByText('Ir a otra'));
+        expect(alClicDelLink).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByText('leaveDialog.discard'));
+        expect(alClicDelLink).toHaveBeenCalledTimes(1);
+        expect(screen.getByText('OTRA')).toBeTruthy();
+    });
+
+    it('un enlace DENTRO del texto que se edita no abre el aviso (el clic es para poner el cursor)', () => {
+        montar({ dirty: true });
+        act(() => { fireEvent.click(screen.getByText('en el texto')); });
+        expect(screen.queryByTestId('unsaved-changes-dialog')).toBeNull();
     });
 });

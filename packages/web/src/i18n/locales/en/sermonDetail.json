@@ -340,7 +340,8 @@
     "description": "You have unsaved changes in this sermon. If you leave without saving, they stay only in this browser and you can recover them when you open it again.",
     "stay": "Keep editing",
     "discard": "Leave without saving",
-    "saveAndLeave": "Save and leave"
+    "saveAndLeave": "Save and leave",
+    "descriptionNoDraft": "You have unsaved changes in this sermon. If you leave without saving, they are lost."
   },
   "draftBanner": {
     "message": "You have unsaved changes to this sermon from {{when}} in this browser.",
