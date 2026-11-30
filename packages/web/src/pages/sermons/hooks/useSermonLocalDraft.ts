@@ -85,6 +85,24 @@ export function useSermonLocalDraft(uid: string | undefined, sermon: SermonEntit
         setPendiente(null);
     }, [uid, sermon]);
 
+    /**
+     * Guarda lo escrito YA y lo deja esperando decisión: el pastor pasa a ver
+     * otra versión del sermón y lo suyo se ofrece para recuperar.
+     */
+    const stash = useCallback(
+        (values: SermonFormData, baseUpdatedAt: Date) => {
+            if (!uid || !sermon) return;
+            if (timer.current !== null) window.clearTimeout(timer.current);
+            timer.current = null;
+            decidido.current = false;
+            base.current = baseUpdatedAt;
+            saveSermonDraft(uid, sermon.id, values, baseUpdatedAt);
+            setRecuperado(null);
+            setPendiente(loadSermonDraft(uid, sermon.id));
+        },
+        [uid, sermon],
+    );
+
     /** Tras guardar bien: lo escrito ya está en el servidor. */
     const onSaved = useCallback(
         (guardado: SermonEntity) => {
@@ -107,6 +125,7 @@ export function useSermonLocalDraft(uid: string | undefined, sermon: SermonEntit
         restored: recuperado,
         recover,
         discard,
+        stash,
         onValuesChange,
         onSaved,
     };

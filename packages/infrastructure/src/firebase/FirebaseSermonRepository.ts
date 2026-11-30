@@ -13,10 +13,11 @@ import {
     QueryConstraint,
     serverTimestamp,
     Timestamp,
+    arrayUnion,
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { ISermonRepository, FindOptions } from '@dosfilos/domain';
-import { SermonEntity } from '@dosfilos/domain';
+import { SermonEntity, type PreachingLog } from '@dosfilos/domain';
 import type { FidelityReport, FidelityVerdict, GateOverride } from '@dosfilos/domain';
 import type { ContraScanReport, DissentingChunk } from '@dosfilos/domain';
 import { db } from '../config/firebase';
@@ -45,6 +46,19 @@ export class FirebaseSermonRepository implements ISermonRepository {
         const sermonRef = doc(db, this.collectionName, sermon.id);
         await setDoc(sermonRef, this.sermonToFirestore(sermon), { merge: true });
         return sermon;
+    }
+
+    async appendPreachingLog(sermonId: string, log: PreachingLog): Promise<void> {
+        // arrayUnion agrega sin leer: dos registros desde dos lugares quedan los dos.
+        await updateDoc(doc(db, this.collectionName, sermonId), {
+            // Firestore rechaza `undefined`: se quitan los campos vacíos.
+            preachingHistory: arrayUnion(
+                Object.fromEntries(
+                    Object.entries({ ...log, date: Timestamp.fromDate(log.date) }).filter(([, v]) => v !== undefined),
+                ),
+            ),
+            updatedAt: serverTimestamp(),
+        });
     }
 
     async delete(id: string): Promise<void> {

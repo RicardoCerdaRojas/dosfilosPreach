@@ -348,5 +348,21 @@
     "changedSince": "El sermón se guardó en otro lado después: revísalo antes de guardar.",
     "recover": "Recuperar",
     "discard": "Descartar"
+  },
+  "conflict": {
+    "title": "Este sermón cambió en otro lugar",
+    "description": "Desde que lo abriste se guardó otra versión (cambió: {{fields}}). ¿Qué hacemos con lo tuyo?",
+    "keepEditing": "Seguir editando",
+    "showTheirs": "Ver la otra versión",
+    "keepMine": "Guardar lo mío igual",
+    "fields": {
+      "title": "título",
+      "content": "texto",
+      "bibleReferences": "pasajes",
+      "tags": "etiquetas",
+      "category": "categoría",
+      "authorName": "autor",
+      "status": "estado"
+    }
   }
 }

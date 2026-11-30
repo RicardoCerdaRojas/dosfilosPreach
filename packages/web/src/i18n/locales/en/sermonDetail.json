@@ -347,5 +347,21 @@
     "changedSince": "The sermon was saved elsewhere afterwards: review it before saving.",
     "recover": "Recover",
     "discard": "Discard"
+  },
+  "conflict": {
+    "title": "This sermon changed elsewhere",
+    "description": "Another version was saved since you opened it (changed: {{fields}}). What should we do with yours?",
+    "keepEditing": "Keep editing",
+    "showTheirs": "Show the other version",
+    "keepMine": "Save mine anyway",
+    "fields": {
+      "title": "title",
+      "content": "text",
+      "bibleReferences": "passages",
+      "tags": "tags",
+      "category": "category",
+      "authorName": "author",
+      "status": "status"
+    }
   }
 }

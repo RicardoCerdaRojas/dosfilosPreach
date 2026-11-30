@@ -9,6 +9,12 @@ import {
     ContraScanGateError,
     publicationChange,
     PublicationUnchangedError,
+    SermonEditConflictError,
+    sermonEditConflicts,
+    sermonEditableSnapshot,
+    isDocumentTooLargeError,
+    type SermonEditableSnapshot,
+    type PreachingLog,
     type PublicationChange,
     type GateOverride,
     type PublishOverrideInput,
@@ -91,17 +97,45 @@ export class SermonService {
             tutorSessionId: string;
             /** Phase 2.5 PR C (ADR-027) — gate snapshot embedded at generation time. */
             studyDepthSnapshot: import('@dosfilos/domain').StudyDepthSnapshot;
-        }>
+        }>,
+        opts: {
+            /**
+             * Lo que el editor tenía al abrir. Si en el servidor alguno de esos
+             * campos ya es otro, no se guarda: `SermonEditConflictError`.
+             */
+            expected?: SermonEditableSnapshot;
+        } = {},
     ): Promise<SermonEntity> {
         try {
             const sermon = await this.sermonRepository.findById(id);
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
+            if (opts.expected) {
+                const cambiados = sermonEditConflicts(sermonEditableSnapshot(sermon), opts.expected);
+                if (cambiados.length > 0) throw new SermonEditConflictError(cambiados, sermon);
+            }
             const updatedSermon = sermon.update(data);
             return await this.sermonRepository.update(updatedSermon);
         } catch (error: any) {
+            if (error instanceof SermonEditConflictError) throw error;
+            if (isDocumentTooLargeError(error)) {
+                throw new Error('El sermón es demasiado grande para guardarse (más de 1 MB). Acorta el texto o quita material pegado y vuelve a intentarlo.');
+            }
             throw new Error(error.message || 'Error al actualizar el sermón');
+        }
+    }
+
+    /**
+     * Agrega una predicación al historial SIN reescribirlo: el detalle armaba
+     * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en
+     * dos lugares el último borraba la entrada del otro (revisión 2026-11-30).
+     */
+    async logPreaching(id: string, log: PreachingLog): Promise<void> {
+        try {
+            await this.sermonRepository.appendPreachingLog(id, log);
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al registrar la predicación');
         }
     }
 

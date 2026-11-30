@@ -1,10 +1,12 @@
-import { SermonEntity } from '../entities/Sermon';
+import { PreachingLog, SermonEntity } from '../entities/Sermon';
 import type { FidelityReport } from '../entities/FidelityReport';
 import type { ContraScanReport } from '../entities/ContraScanReport';
 
 export interface ISermonRepository {
     create(sermon: SermonEntity): Promise<SermonEntity>;
     update(sermon: SermonEntity): Promise<SermonEntity>;
+    /** Agrega una predicación al historial sin reescribir las demás (arrayUnion). */
+    appendPreachingLog(sermonId: string, log: PreachingLog): Promise<void>;
     delete(id: string): Promise<void>;
     findById(id: string): Promise<SermonEntity | null>;
     findByShareToken(token: string): Promise<SermonEntity | null>;

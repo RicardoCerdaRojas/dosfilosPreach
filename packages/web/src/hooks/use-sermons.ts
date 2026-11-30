@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { SermonEntity, FindOptions, type PublishOverrideInput } from '@dosfilos/domain';
+import { SermonEntity, FindOptions, SermonEditConflictError, type PublishOverrideInput, type SermonEditableSnapshot } from '@dosfilos/domain';
 import { sermonService, facultyService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { toast } from 'sonner';
@@ -136,16 +136,18 @@ export function useUpdateSermon() {
             category: string | null;
             authorName: string | null;
             status: 'working' | 'draft' | 'published' | 'archived';
-        }>
+        }>,
+        opts?: { expected?: SermonEditableSnapshot },
     ) => {
         setLoading(true);
         try {
-            const sermon = await sermonService.updateSermon(id, data);
+            const sermon = await sermonService.updateSermon(id, data, opts);
             void invalidarLista();
             toast.success('Sermón actualizado exitosamente');
             return sermon;
         } catch (err: any) {
-            toast.error(err.message);
+            // El conflicto lo resuelve quien llama (pregunta al pastor), no un toast.
+            if (!(err instanceof SermonEditConflictError)) toast.error(err.message);
             throw err;
         } finally {
             setLoading(false);

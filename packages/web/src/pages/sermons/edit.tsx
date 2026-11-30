@@ -1,7 +1,16 @@
-import { sermonPrintAuthor } from '@dosfilos/domain';
+import { SermonEditConflictError, sermonEditableSnapshot, sermonPrintAuthor, type SermonEditableField } from '@dosfilos/domain';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { SermonForm, SermonFormData } from '@/components/sermons/sermon-form';
 import { useSermon, useUpdateSermon } from '@/hooks/use-sermons';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
@@ -62,7 +71,10 @@ export function SermonEditPage() {
     storage: typeof window !== 'undefined' ? window.localStorage : undefined,
   });
 
-  const handleSubmit = async (data: SermonFormData): Promise<boolean> => {
+  // Guardar chocó con otra versión (otra pestaña, la tablet): se pregunta.
+  const [conflicto, setConflicto] = useState<{ fields: SermonEditableField[]; current: SermonEntity; data: SermonFormData } | null>(null);
+
+  const handleSubmit = async (data: SermonFormData, opts: { force?: boolean } = {}): Promise<boolean> => {
     if (!id || !sermon) return false;
     // Elegir «Publicado» en Detalles es PUBLICAR: pasa por la misma revisión
     // que el botón «Publicar» (posturas contrarias, citas) y deja la fecha de
@@ -71,9 +83,18 @@ export function SermonEditPage() {
     const quierePublicar = data.status === 'published' && sermon.status !== 'published';
     let actualizado: SermonEntity;
     try {
-      actualizado = await updateSermon(id, quierePublicar ? { ...data, status: sermon.status } : data);
-    } catch {
-      return false; // El hook ya avisó con un toast; lo escrito sigue «sin guardar».
+      actualizado = await updateSermon(
+        id,
+        quierePublicar ? { ...data, status: sermon.status } : data,
+        // Lo que había al abrir (o al último guardado de aquí): si en el
+        // servidor ya es otro, no se pisa sin preguntar.
+        opts.force ? undefined : { expected: sermonEditableSnapshot(sermon) },
+      );
+    } catch (err) {
+      if (err instanceof SermonEditConflictError) {
+        setConflicto({ fields: err.fields, current: err.current as SermonEntity, data });
+      }
+      return false; // Lo escrito sigue «sin guardar» (los demás errores ya avisaron con un toast).
     }
     setGuardado(actualizado);
     borrador.onSaved(actualizado);
@@ -204,6 +225,49 @@ export function SermonEditPage() {
         <div className="flex-1 min-w-0 overflow-y-auto">{formNode}</div>
       )}
       <SermonPublishDialogs flow={publishFlow} />
+
+      <AlertDialog open={!!conflicto} onOpenChange={(open) => { if (!open && !updating) setConflicto(null); }}>
+        <AlertDialogContent data-testid="sermon-conflict-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('conflict.title')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('conflict.description', {
+                fields: (conflicto?.fields ?? []).map((f) => t(`conflict.fields.${f}`)).join(', '),
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={updating}>{t('conflict.keepEditing')}</AlertDialogCancel>
+            <Button
+              variant="outline"
+              disabled={updating}
+              onClick={() => {
+                if (!conflicto) return;
+                // Lo mío queda en este navegador, para recuperarlo si hace falta.
+                borrador.stash(conflicto.data, conflicto.current.updatedAt);
+                setGuardado(conflicto.current);
+                setFormKey((k) => k + 1);
+                setConflicto(null);
+              }}
+            >
+              {t('conflict.showTheirs')}
+            </Button>
+            <Button
+              disabled={updating}
+              onClick={async () => {
+                if (!conflicto) return;
+                const ok = await handleSubmit(conflicto.data, { force: true });
+                if (ok) {
+                  setConflicto(null);
+                  setFormKey((k) => k + 1);
+                }
+              }}
+            >
+              {t('conflict.keepMine')}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
