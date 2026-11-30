@@ -390,7 +390,14 @@ export function SermonDetailPage() {
             
             <Separator orientation="vertical" className="h-6" />
 
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-primary-text bg-primary/10 hover:bg-primary/20"
+              onClick={() => setShowShareDialog(true)}
+              aria-label={t('actions.share')}
+              title={t('actions.share')}
+            >
               <Share2 className="h-4 w-4" />
             </Button>
 

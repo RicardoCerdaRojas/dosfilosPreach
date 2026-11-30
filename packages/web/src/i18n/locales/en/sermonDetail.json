@@ -68,7 +68,8 @@
       "publicModeDesc": "Anyone with the link can view this sermon.",
       "publicLink": "Public link",
       "copyTip": "This link allows viewing the sermon without logging in.",
-      "copied": "Link copied to clipboard"
+      "copied": "Link copied to clipboard",
+      "copyLink": "Copy link"
     },
     "log": {
       "title": "Log Preaching",

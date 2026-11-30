@@ -68,7 +68,8 @@
       "publicModeDesc": "Cualquiera con el enlace podrá ver este sermón.",
       "publicLink": "Enlace público",
       "copyTip": "Este enlace permite ver el sermón sin necesidad de iniciar sesión.",
-      "copied": "Enlace copiado al portapapeles"
+      "copied": "Enlace copiado al portapapeles",
+      "copyLink": "Copiar enlace"
     },
     "log": {
       "title": "Registrar Predicación",

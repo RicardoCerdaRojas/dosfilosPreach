@@ -10,11 +10,13 @@ import {
     Timestamp,
     collection,
     doc,
+    getDoc,
     getDocs,
     limit as fsLimit,
     orderBy,
     query,
     setDoc,
+    updateDoc,
     where,
 } from 'firebase/firestore';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -128,19 +130,19 @@ describe('sermons — list', () => {
         )));
     });
 
-    it('con sesión se abre un sermón compartido por su enlace (findByShareToken)', async () => {
+    it('REGRESIÓN: con sesión NO se listan los sermones compartidos de otros (revisión 2026-11-30)', async () => {
         await sembrar();
         const db = env.authenticatedContext(PASTOR).firestore();
-        const snap = await assertSucceeds(getDocs(query(
+        await assertFails(getDocs(query(collection(db, 'sermons'), where('isShared', '==', true))));
+        await assertFails(getDocs(query(
             collection(db, 'sermons'),
             where('shareToken', '==', 'tok-123'),
             where('isShared', '==', true),
             fsLimit(1),
         )));
-        expect(snap.docs.map(d => d.id)).toEqual(['compartido']);
     });
 
-    it('sin sesión la consulta por enlace sigue rechazada (comportamiento previo, sin ampliar)', async () => {
+    it('sin sesión tampoco (el enlace lo sirve la función getSharedSermon)', async () => {
         await sembrar();
         const db = env.unauthenticatedContext().firestore();
         await assertFails(getDocs(query(
@@ -156,5 +158,39 @@ describe('sermons — list', () => {
         const db = env.authenticatedContext(SUPER_ADMIN).firestore();
         const snap = await assertSucceeds(getDocs(query(collection(db, 'sermons'))));
         expect(snap.size).toBe(3);
+    });
+});
+
+describe('sermons — get', () => {
+    it('REGRESIÓN: un sermón compartido ajeno NO se lee directo, ni con sesión ni sin ella', async () => {
+        await sembrar();
+        await assertFails(getDoc(doc(env.authenticatedContext(PASTOR).firestore(), 'sermons', 'compartido')));
+        await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'sermons', 'compartido')));
+    });
+
+    it('el dueño lee el suyo, compartido o no', async () => {
+        await sembrar();
+        await assertSucceeds(getDoc(doc(env.authenticatedContext(OTRO_PASTOR).firestore(), 'sermons', 'compartido')));
+        await assertSucceeds(getDoc(doc(env.authenticatedContext(PASTOR).firestore(), 'sermons', 'propio')));
+    });
+});
+
+describe('sermons — update', () => {
+    it('REGRESIÓN: el dueño NO puede pasarle su sermón a otro pastor (revisión 2026-11-30)', async () => {
+        await sembrar();
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertFails(updateDoc(doc(db, 'sermons', 'propio'), { userId: OTRO_PASTOR }));
+    });
+
+    it('el dueño sigue editando el suyo', async () => {
+        await sembrar();
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertSucceeds(updateDoc(doc(db, 'sermons', 'propio'), { title: 'Compasión que no se cansa' }));
+    });
+
+    it('nadie edita el ajeno', async () => {
+        await sembrar();
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertFails(updateDoc(doc(db, 'sermons', 'ajeno'), { title: 'Otro título largo' }));
     });
 });

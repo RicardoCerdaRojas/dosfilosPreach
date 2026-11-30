@@ -77,21 +77,33 @@ export class FirebaseSermonRepository implements ISermonRepository {
         }
     }
 
+    /**
+     * El sermón compartido, para quien abre el enlace con o sin cuenta. Va por
+     * la función `getSharedSermon`: la regla ya no deja leer ni listar
+     * compartidos ajenos desde el navegador (exponía el documento entero), y
+     * la función devuelve solo los campos públicos.
+     */
     async findByShareToken(token: string): Promise<SermonEntity | null> {
-        const q = query(
-            collection(db, this.collectionName),
-            where('shareToken', '==', token),
-            where('isShared', '==', true),
-            limit(1)
+        const callable = httpsCallable<{ token: string }, { sermon: any | null }>(getFunctions(), 'getSharedSermon');
+        const { data } = await callable({ token });
+        const s = data?.sermon;
+        if (!s) return null;
+        return new SermonEntity(
+            s.id,
+            '',
+            s.title ?? '',
+            s.content ?? '',
+            s.bibleReferences ?? [],
+            s.tags ?? [],
+            s.category,
+            'published',
+            new Date(s.createdAt ?? 0),
+            new Date(s.publishedAt ?? s.createdAt ?? 0),
+            s.publishedAt ? new Date(s.publishedAt) : undefined,
+            token,
+            true,
+            s.authorName,
         );
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            return null;
-        }
-
-        const doc = snapshot.docs[0]!;
-        return this.firestoreToSermon(doc.id, doc.data());
     }
 
     async findByUserId(userId: string, options?: FindOptions): Promise<SermonEntity[]> {
