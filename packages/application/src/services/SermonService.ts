@@ -180,6 +180,15 @@ export class SermonService {
      * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en
      * dos lugares el último borraba la entrada del otro (revisión 2026-11-30).
      */
+    /** Corrige (`next`) o borra (`null`) un registro del historial (fase 5.2). */
+    async replacePreachingLog(id: string, original: PreachingLog, next: PreachingLog | null): Promise<void> {
+        try {
+            await this.sermonRepository.replacePreachingLog(id, original, next);
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al cambiar el registro de predicación');
+        }
+    }
+
     async logPreaching(id: string, log: PreachingLog): Promise<void> {
         try {
             await this.sermonRepository.appendPreachingLog(id, log);

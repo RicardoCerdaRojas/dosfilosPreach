@@ -59,6 +59,13 @@ export interface ISermonRepository {
      */
     updateBibleReferences(sermonId: string, references: string[]): Promise<void>;
     /**
+     * Fase 5.2 — cambia (`next`) o borra (`null`) UN registro del historial de
+     * predicación, en una transacción: lee, reemplaza ese registro y escribe.
+     * Lo que otro dispositivo agregó entretanto no se pierde. Si el registro
+     * ya no está, error.
+     */
+    replacePreachingLog(sermonId: string, original: PreachingLog, next: PreachingLog | null): Promise<void>;
+    /**
      * Fase 4 — las versiones de un sermón (`versionOf == rootId`) del
      * usuario. Lee solo esa familia; antes el detalle leía la lista entera
      * para encontrarlas.
