@@ -1,6 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,8 +9,9 @@ vi.mock('@/hooks/use-sermons', () => ({
     useDeleteSermon: () => ({ deleteSermon: vi.fn(), loading: false }),
     useSermonStatusAction: () => ({ run: vi.fn(), loading: false }),
     useInvalidateSermonList: () => vi.fn(),
-    useSermons: () => ({ sermons: [], loading: false, error: null, refetch: vi.fn() }),
+    useSermonFamily: () => ({ family: null, loading: false }),
     useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
+    useSermonPassage: () => ({ save: vi.fn(), saving: false }),
 }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ busy: false, publish: vi.fn() }) }));
@@ -49,18 +48,5 @@ describe('detalle del sermón — guardián de la ruta', () => {
         abrir('/dashboard/sermons/abc');
         expect(screen.queryByText('LISTA')).toBeNull();
         expect(useSermon).toHaveBeenCalledWith('abc');
-    });
-});
-
-describe('detalle del sermón — Compartir', () => {
-    // La barra del detalle necesita un sermón completo y decenas de
-    // dependencias; esta guarda fija el cableado del botón que se había perdido.
-    it('REGRESIÓN: el botón Compartir abre el diálogo (no tenía acción; revisión 2026-11-30)', () => {
-        const src = readFileSync(join(__dirname, '../detail.tsx'), 'utf8');
-        const i = src.indexOf('<Share2');
-        expect(i).toBeGreaterThan(0);
-        const boton = src.slice(src.lastIndexOf('<Button', i), i);
-        expect(boton).toContain('onClick={() => setShowShareDialog(true)}');
-        expect(boton).toContain("aria-label={t('actions.share')}");
     });
 });

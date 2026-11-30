@@ -18,6 +18,7 @@ export * from './services/sermonWizardRendering'; // El asistente no pisa lo cor
 export * from './services/sermonPairUnification'; // Unificar borrador + copias publicadas (migración de la fase 2)
 export * from './services/sermonDeleteImpact'; // Qué se pierde al borrar un sermón (fase 2.6)
 export * from './services/sermonList'; // Reglas de la lista de sermones (fase 3)
+export * from './services/sermonPassageSuggestion'; // Pasaje propuesto a un sermón que no lo tiene (fase 4)
 export * from './services/pericopeLink'; // Asociar un sermón a una perícopa del plan (D6, fase 2.7)
 export * from './services/textContentCompleteness';
 export * from './services/linkableSermons';
@@ -128,6 +129,7 @@ export * from './drafting/sermonManuscriptStyle';
 export * from './drafting/sermonDocument';
 export * from './drafting/sermonPrint';
 export * from './drafting/sermonPrintLayout';
+export * from './drafting/sermonQuotes'; // Pasaje / extracto / frase: una regla para impreso y pantalla (fase 4.1)
 export * from './drafting/buildConsultPrompt';
 export * from './drafting/attachMainPassageRefs';
 export * from './drafting/buildSectionProsePrompt';

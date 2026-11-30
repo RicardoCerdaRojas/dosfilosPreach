@@ -307,6 +307,21 @@ export class FirebaseSermonRepository implements ISermonRepository {
         };
     }
 
+    async findVersionsOf(userId: string, rootId: string): Promise<SermonEntity[]> {
+        // El filtro por usuario lo exigen las reglas; dos igualdades se sirven
+        // con los índices de un campo.
+        const q = query(collection(db, this.collectionName), where('userId', '==', userId), where('versionOf', '==', rootId));
+        const snapshot = await getDocs(q);
+        return snapshot.docs.map((d) => this.firestoreToSermon(d.id, d.data()));
+    }
+
+    async updateBibleReferences(sermonId: string, references: string[]): Promise<void> {
+        await updateDoc(doc(db, this.collectionName, sermonId), {
+            bibleReferences: references,
+            updatedAt: serverTimestamp(),
+        });
+    }
+
     async updateScheduledDate(sermonId: string, date: Date | null): Promise<void> {
         await updateDoc(doc(db, this.collectionName, sermonId), {
             scheduledDate: date ? Timestamp.fromDate(date) : null,

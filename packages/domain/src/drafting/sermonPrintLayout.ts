@@ -3,6 +3,7 @@ import { aggregateRequiredAttributions } from '../services/aggregateRequiredAttr
 import { rangosConRaya } from '../exegesis/services/rangeDash';
 import type { Sermon } from '../entities/Sermon';
 import type { SermonPrintOptions } from './sermonPrint';
+import { classifySermonQuote, SERMON_EXCERPT_ID, SERMON_REFERENCE_SOURCE } from './sermonQuotes';
 
 /**
  * El sermón IMPRESO, como lo dibujan el Word y el PDF.
@@ -76,16 +77,10 @@ export interface SermonPrintDocument {
     blocks: SermonPrintBlock[];
 }
 
-/**
- * Una referencia bíblica con la forma «Libro 1:2» (abreviada o no). En los
- * lugares donde se busca —la cabeza en negrita de una cita, el paréntesis que
- * cierra una referencia cruzada— la forma alcanza: `BIBLE_REF_PATTERN` no
- * reconoce todas las abreviaturas que usan los pastores («Flp»).
- */
-const REFERENCIA = String.raw`(?:[1-3]\s?)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]*\.?\s\d+:\d+(?:[-–]\d+(?::\d+)?)?(?:,\s?\d+(?:[-–]\d+)?)*`;
+/** La forma de una referencia bíblica (ver `sermonQuotes`). */
+const REFERENCIA = SERMON_REFERENCE_SOURCE;
 /** El título de una lectura bíblica: bajo él, «**13** texto» es un versículo. */
 const ES_LECTURA = /^(lectura|texto|pasaje|reading|scripture)/i;
-const SOLO_REFERENCIA = new RegExp(`^\\s*${REFERENCIA}\\s*$`);
 const REFERENCIA_ENTRE_PARENTESIS = new RegExp(`\\(${REFERENCIA}\\)`);
 
 /** «**13** Y todo lo que…»: el número del versículo en negrita abre el párrafo. */
@@ -197,7 +192,12 @@ export function sermonPrintBlocks(markdown: string): SermonPrintBlock[] {
                 const [primero] = b.paragraphs;
                 const ultimo = b.paragraphs[b.paragraphs.length - 1]!;
                 const cabeza = primero?.[0];
-                if (cabeza?.bold && SOLO_REFERENCIA.test(cabeza.text)) {
+                // La misma regla que la pantalla (`classifySermonQuote`).
+                const tipo = classifySermonQuote({
+                    leadingBold: cabeza?.bold ? cabeza.text : null,
+                    paragraphs: b.paragraphs.map(runsText),
+                });
+                if (tipo === 'passage') {
                     // `> **Jonás 4:6**<br/>6 Y preparó…`: el salto después de la
                     // referencia no es un renglón en blanco.
                     const cuerpo = copia(primero!.slice(1));
@@ -206,14 +206,13 @@ export function sermonPrintBlocks(markdown: string): SermonPrintBlock[] {
                         ...sinSeparadorInicial(cuerpo, /^\s*[—–-]\s*/),
                         ...b.paragraphs.slice(1).flatMap(p => [{ text: '', lineBreak: true }, ...copia(p)]),
                     ];
-                    out.push({ kind: 'passage', reference: cabeza.text.trim(), runs: resto });
-                } else if (b.paragraphs.length > 1 && /^\s*[«"“]/.test(runsText(primero!)) && /^\s*—/.test(runsText(ultimo))) {
+                    out.push({ kind: 'passage', reference: cabeza!.text.trim(), runs: resto });
+                } else if (tipo === 'excerpt') {
                     // La forma de las citas ancladas: «extracto» + «— Autor, Título [id]».
-                    // Un diálogo con raya no abre con comillas.
                     const atribucion = copia(ultimo);
                     const final = atribucion[atribucion.length - 1];
                     // El `[S1]` es del sistema de citas, no del lector; «[p. 45]» sí es del texto.
-                    if (final && !final.lineBreak) final.text = final.text.replace(/\s*\[[A-Za-z0-9_-]+\]\s*$/, '');
+                    if (final && !final.lineBreak) final.text = final.text.replace(SERMON_EXCERPT_ID, '');
                     out.push({ kind: 'excerpt', paragraphs: b.paragraphs.slice(0, -1).map(copia), attribution: atribucion.filter(r => r.lineBreak || r.text) });
                 } else {
                     out.push({ kind: 'highlight', runs: b.paragraphs.flatMap((p, i) => (i ? [{ text: '', lineBreak: true }, ...copia(p)] : copia(p))) });

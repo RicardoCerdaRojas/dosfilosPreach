@@ -14,6 +14,8 @@ import {
     Trash2,
     Undo2,
     ListOrdered,
+    History,
+    CalendarCheck,
     type LucideIcon,
 } from 'lucide-react';
 import type { SermonStatus } from '@dosfilos/domain';
@@ -39,6 +41,8 @@ const ICONOS: Record<SermonMenuItemId, LucideIcon> = {
     newVersion: CopyPlus,
     linkProject: FolderKanban,
     linkPlan: ListOrdered,
+    logPreaching: CalendarCheck,
+    history: History,
     share: Share2,
     viewPublic: Globe,
     exportPdf: Download,

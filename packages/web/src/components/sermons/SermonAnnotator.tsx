@@ -202,7 +202,7 @@ export function SermonAnnotator({ sermonId, className, readOnly = false, scrollC
     <div className={cn("w-full h-full", className)}>
       {/* Custom Toolbar - Fixed to viewport bottom-right, always visible, never covers banner */}
       {!readOnly && excalidrawAPI && (
-        <div className="fixed bottom-4 right-4 z-50 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border">
+        <div className="fixed bottom-4 right-4 z-50 bg-background/95 backdrop-blur-sm rounded-lg shadow-lg border">
           <div className="flex gap-2 items-center p-2">
             {/* Tools */}
             <div className="flex gap-1 border-r pr-2">
@@ -241,7 +241,7 @@ export function SermonAnnotator({ sermonId, className, readOnly = false, scrollC
                 className="h-7 w-7 p-0"
                 title="Negro"
               >
-                <div className="w-4 h-4 rounded-full bg-black"></div>
+                <div className="w-4 h-4 rounded-full bg-black ring-1 ring-border"></div>
               </Button>
               <Button
                 variant={strokeColor === '#dc2626' ? 'default' : 'outline'}

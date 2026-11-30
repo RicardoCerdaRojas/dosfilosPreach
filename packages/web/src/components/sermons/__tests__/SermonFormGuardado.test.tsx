@@ -115,3 +115,23 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
         expect(screen.getByText('leaveDialog.descriptionNoDraft')).toBeTruthy();
     });
 });
+
+describe('SermonForm — el pasaje a la vista (fase 4, pedido del fundador)', () => {
+    afterEach(() => cleanup());
+
+    it('REGRESIÓN: el pasaje estaba escondido en el engranaje; ahora está bajo el título, con la sugerencia', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(true);
+        montar(<SermonForm defaultValues={{ ...guardado, title: 'El Dios que persigue: Jonás 1:1-3' }} onSubmit={onSubmit} />);
+        expect(screen.getByTestId('sermon-form-passage')).toBeTruthy();
+        fireEvent.click(await screen.findByTestId('sermon-form-passage-suggestion'));
+        // Elegirla es una edición del pastor (nunca se pone sola).
+        expect(estado()).toBe('form.saveState.unsaved');
+        await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
+        expect(onSubmit.mock.calls[0]![0]).toMatchObject({ bibleReferences: ['Jonás 1:1-3'] });
+    });
+
+    it('con pasaje, no se propone nada', () => {
+        montar(<SermonForm defaultValues={{ ...guardado, title: 'Sobre Jonás 1:1-3', bibleReferences: ['Jonás 1:1-3'] }} onSubmit={vi.fn()} />);
+        expect(screen.queryByTestId('sermon-form-passage-suggestion')).toBeNull();
+    });
+});

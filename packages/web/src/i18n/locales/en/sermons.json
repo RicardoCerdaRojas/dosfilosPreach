@@ -193,7 +193,9 @@
       "exportPdf": "Export PDF",
       "exportDocx": "Export Word",
       "delete": "Delete…",
-      "linkPlan": "Add to a series…"
+      "linkPlan": "Add to a series…",
+      "logPreaching": "Log preaching…",
+      "history": "Preaching history"
     }
   },
   "deleteImpact": {
@@ -302,5 +304,17 @@
     "current": "this one",
     "open_one": "{{count}} version",
     "open_other": "{{count}} versions"
+  },
+  "passage": {
+    "add": "Add passage",
+    "label": "Sermon passage",
+    "placeholder": "E.g. Jonah 1:1-3",
+    "help": "Several passages, separated by “;”.",
+    "useSuggestion": "Use {{passage}}",
+    "suggested": "Is it {{passage}}?",
+    "save": "Save",
+    "saved": "Passage saved.",
+    "failed": "The passage could not be saved.",
+    "suggestedHint": "Suggested from the title or the reading. Check it and save."
   }
 }

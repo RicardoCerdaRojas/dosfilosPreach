@@ -7,8 +7,11 @@ import { SermonEntity } from '@dosfilos/domain';
 const t = (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}:${o.count}` : k);
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
-const m = vi.hoisted(() => ({ save: vi.fn() }));
-vi.mock('@/hooks/use-sermons', () => ({ useSermonSchedule: () => ({ save: m.save, saving: false }) }));
+const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn() }));
+vi.mock('@/hooks/use-sermons', () => ({
+    useSermonSchedule: () => ({ save: m.save, saving: false }),
+    useSermonPassage: () => ({ save: m.savePassage, saving: false }),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { SermonScheduleControl } from '../SermonScheduleControl';
@@ -21,6 +24,7 @@ const s = (o: Record<string, unknown>) =>
 
 beforeEach(() => {
     m.save.mockReset().mockResolvedValue(undefined);
+    m.savePassage.mockReset().mockResolvedValue(undefined);
 });
 
 describe('fecha de predicación (fase 3.1)', () => {
@@ -64,13 +68,13 @@ describe('fecha de predicación (fase 3.1)', () => {
     });
 });
 
-describe('versiones en el detalle (fase 3)', () => {
+describe('versiones en el detalle (fase 3; consulta propia en la fase 4)', () => {
     const raiz = s({ id: 'r', title: 'El Dios que persigue al rebelde' });
     const v2 = s({ id: 'v2', versionOf: 'r', status: 'archived', versionLabel: 'Texto del estudio antes de unificar', createdAt: new Date(2026, 10, 30) });
     const otro = s({ id: 'x', title: 'Otro sermón distinto' });
 
     it('REGRESIÓN: el fundador no encontraba las versiones; el original las muestra', async () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={raiz} list={[raiz, v2, otro]} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={raiz} family={{ root: raiz, versions: [v2] }} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-versions-trigger'));
         const lista = screen.getByTestId('sermon-versions-list');
         expect(within(lista).getAllByRole('listitem')).toHaveLength(2);
@@ -80,15 +84,32 @@ describe('versiones en el detalle (fase 3)', () => {
     });
 
     it('desde una versión también se ve la familia, con el original enlazado', async () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={v2} list={[raiz, v2, otro]} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={v2} family={{ root: raiz, versions: [v2] }} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-versions-trigger'));
         const lista = screen.getByTestId('sermon-versions-list');
         expect(within(lista).getByRole('link', { name: /versions\.original/ }).getAttribute('href')).toBe('/dashboard/sermons/r');
     });
 
-    it('sin versiones, no hay chip', () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={otro} list={[raiz, v2, otro]} /></MemoryRouter>);
+    it('sin versiones (o sin respuesta de la consulta), no hay chip', () => {
+        const { unmount } = render(<MemoryRouter><SermonDetailMeta sermon={otro} family={{ root: otro, versions: [] }} /></MemoryRouter>);
         expect(screen.queryByTestId('sermon-versions-trigger')).toBeNull();
+        unmount();
+        render(<MemoryRouter><SermonDetailMeta sermon={otro} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-versions-trigger')).toBeNull();
+    });
+
+    it('4.5: de dónde viene — estudio, trabajo exegético, conversación y borrador anterior', () => {
+        const conOrigen = s({ id: 'o', wizardProgress: { currentStep: 3 }, sourcePaperId: 'p1', sourceFacultySessionId: 'f1', sourceSermonId: 'b1' });
+        render(<MemoryRouter><SermonDetailMeta sermon={conOrigen} family={null} /></MemoryRouter>);
+        expect(screen.getByTestId('sermon-origin-study').getAttribute('href')).toBe('/dashboard/sermons/generate?id=o');
+        expect(screen.getByTestId('sermon-origin-paper').getAttribute('href')).toBe('/dashboard/exegesis/p1');
+        expect(screen.getByTestId('sermon-origin-faculty').getAttribute('href')).toBe('/dashboard/faculty/f1');
+        expect(screen.getByTestId('sermon-origin-draft').getAttribute('href')).toBe('/dashboard/sermons/b1');
+    });
+
+    it('sin origen, no hay renglón', () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={otro} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-origin-links')).toBeNull();
     });
 });
 
@@ -112,5 +133,42 @@ describe('fechas y pasajes para mostrar', () => {
         expect(sermonRefs(['Rut 1:1; Rut 2:1, Rut 3:1']).count).toBe(3);
         expect(sermonRefs(['Rut 1:1; Rut 2:1, Rut 3:1']).preview).toBe('Rut 1:1; Rut 2:1 +1');
         expect(sermonRefs(undefined).preview).toBe('');
+    });
+});
+
+describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => {
+    const sinPasaje = s({ id: 'p', title: 'El Dios que Persigue al Rebelde: Jonás 1:1-3', bibleReferences: [], content: 'Texto.' });
+
+    it('REGRESIÓN: «Falta: pasaje» no decía dónde; ahora hay «Agregar pasaje» con la sugerencia ya puesta', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        // El aviso no repite lo que el botón ya dice.
+        expect(screen.queryByTestId('sermon-gaps')?.textContent ?? '').not.toContain('gaps.noPassage');
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        expect((screen.getByTestId('sermon-passage-input') as HTMLInputElement).value).toBe('Jonás 1:1-3');
+        expect(screen.getByTestId('sermon-passage-help').textContent).toBe('passage.suggestedHint');
+        await userEvent.click(screen.getByTestId('sermon-passage-save'));
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3']);
+    });
+
+    it('varios pasajes con «;»; la sugerencia vuelve con un toque', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        const input = screen.getByTestId('sermon-passage-input');
+        await userEvent.clear(input);
+        await userEvent.type(input, 'Jonás 1:1-3; Mateo 12:41');
+        await userEvent.click(screen.getByTestId('sermon-passage-save'));
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3', 'Mateo 12:41']);
+    });
+
+    it('nunca guarda solo: sin tocar «Guardar» no escribe', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        await userEvent.keyboard('{Escape}');
+        expect(m.savePassage).not.toHaveBeenCalled();
+    });
+
+    it('con pasaje, no hay botón', () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'q' })} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-passage-trigger')).toBeNull();
     });
 });

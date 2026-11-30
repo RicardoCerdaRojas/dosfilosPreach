@@ -297,3 +297,46 @@ export function useSermonSchedule() {
     };
     return { save, saving };
 }
+
+/**
+ * La familia de versiones del sermón abierto (fase 4): una consulta propia
+ * (`versionOf`), no la lista entera. Si falla, no hay chip de versiones; el
+ * sermón se ve igual. La clave cuelga de `['sermon']`: lo que marca viejo un
+ * sermón (publicar, archivar, borrar) la marca también; «Nueva versión» la
+ * marca aparte (`useCreateVersionFlow`).
+ */
+export function useSermonFamily(sermon: SermonEntity | null | undefined) {
+    const rootId = sermon ? sermon.versionOf ?? sermon.id : null;
+    const query = useQuery({
+        queryKey: ['sermon', 'family', rootId],
+        queryFn: () => sermonService.getVersionFamily(sermon!),
+        enabled: !!sermon,
+        staleTime: 60_000,
+        retry: false,
+    });
+    return { family: query.data ?? null, loading: query.isLoading };
+}
+
+/**
+ * Pone el pasaje de un sermón desde el detalle (fase 4, pedido del fundador:
+ * «Falta: pasaje» no decía dónde agregarlo). Solo ese campo; el sermón
+ * abierto recibe el pasaje en la caché y la lista se marca vieja.
+ */
+export function useSermonPassage() {
+    const [saving, setSaving] = useState(false);
+    const queryClient = useQueryClient();
+    const save = async (id: string, references: string[]) => {
+        setSaving(true);
+        try {
+            await sermonService.setBibleReferences(id, references);
+            const limpias = [...new Set(references.map((r) => r.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+            queryClient.setQueryData<SermonEntity | null>(['sermon', id], (viejo) =>
+                viejo ? Object.assign(Object.create(Object.getPrototypeOf(viejo)), viejo, { bibleReferences: limpias }) : viejo,
+            );
+            void queryClient.invalidateQueries({ queryKey: ['sermons'] });
+        } finally {
+            setSaving(false);
+        }
+    };
+    return { save, saving };
+}

@@ -365,5 +365,29 @@
       "authorName": "autor",
       "status": "estado"
     }
+  },
+  "manuscript": {
+    "openPassage": "Ver {{ref}}",
+    "seriesEyebrow": "Serie · {{title}}",
+    "scheduled": "Para predicar el {{date}}",
+    "preached": "Predicado el {{date}}",
+    "scheduledPast": "Programado para el {{date}}"
+  },
+  "toolbar": {
+    "back": "Volver a sermones",
+    "fontGroup": "Tamaño de letra",
+    "fontSmaller": "Letra más pequeña",
+    "fontLarger": "Letra más grande",
+    "notes": "Notas",
+    "edit": "Editar",
+    "publish": "Publicar",
+    "preach": "Predicar"
+  },
+  "origin": {
+    "label": "De dónde viene",
+    "study": "Ver estudio",
+    "paper": "Ver trabajo exegético",
+    "faculty": "Ver conversación de estudio",
+    "draft": "Ver borrador anterior"
   }
 }

@@ -364,5 +364,29 @@
       "authorName": "author",
       "status": "status"
     }
+  },
+  "manuscript": {
+    "openPassage": "Open {{ref}}",
+    "seriesEyebrow": "Series · {{title}}",
+    "scheduled": "To be preached on {{date}}",
+    "preached": "Preached on {{date}}",
+    "scheduledPast": "Scheduled for {{date}}"
+  },
+  "toolbar": {
+    "back": "Back to sermons",
+    "fontGroup": "Font size",
+    "fontSmaller": "Smaller text",
+    "fontLarger": "Larger text",
+    "notes": "Notes",
+    "edit": "Edit",
+    "publish": "Publish",
+    "preach": "Preach"
+  },
+  "origin": {
+    "label": "Where it comes from",
+    "study": "View study",
+    "paper": "View exegetical paper",
+    "faculty": "View study conversation",
+    "draft": "View previous draft"
   }
 }

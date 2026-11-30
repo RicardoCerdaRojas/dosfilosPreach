@@ -1,12 +1,14 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo, useDeferredValue } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { SermonPreview } from './SermonPreview';
 import { SermonSettingsSheet } from './SermonSettingsSheet';
 import { RichSermonEditor } from '@/components/ui/RichSermonEditor';
-import { Save, Eye, PenLine, Calendar, User, ArrowLeft } from 'lucide-react';
+import { Save, Eye, PenLine, User, ArrowLeft, BookOpen, Lightbulb } from 'lucide-react';
+import { suggestSermonPassage } from '@dosfilos/domain';
+import { TagInput } from './tag-input';
 import { cn } from '@/lib/utils';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { es, enUS } from 'date-fns/locale';
 import { hasUnsavedChanges, sermonFormValues, type SermonFormValues } from './sermonFormState';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -68,6 +70,7 @@ export function SermonForm({
   statusOptions,
 }: SermonFormProps) {
   const { t } = useTranslation('sermonDetail');
+  const { t: tSermons } = useTranslation('sermons');
   
   // Use localized label if default, otherwise respect prop
   const resolvedSubmitLabel = submitLabel === 'Guardar' ? t('form.save') : submitLabel;
@@ -89,6 +92,13 @@ export function SermonForm({
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const { i18n } = useTranslation();
 
+  // El pasaje que se propone si falta (fase 4). Diferido: no relee el texto
+  // entero en cada tecla.
+  const contenidoDiferido = useDeferredValue(content);
+  const sugerido = useMemo(
+    () => (bibleReferences.length === 0 ? suggestSermonPassage({ title, content: contenidoDiferido }) : null),
+    [bibleReferences.length, title, contenidoDiferido],
+  );
   const actual: SermonFormValues = { title, category, content, bibleReferences, tags, authorName, status };
   const dirty = hasUnsavedChanges(actual, guardado);
 
@@ -250,8 +260,6 @@ export function SermonForm({
             setCategory={setCategory}
             authorName={authorName}
             setAuthorName={setAuthorName}
-            bibleReferences={bibleReferences}
-            setBibleReferences={setBibleReferences}
             tags={tags}
             setTags={setTags}
             status={status}
@@ -317,10 +325,29 @@ export function SermonForm({
                             className="bg-transparent border-none focus:outline-none focus:ring-0 placeholder:text-muted-foreground/50 w-40"
                         />
                     </div>
-                     <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        <span>{format(new Date(), "d 'de' MMMM, yyyy", { locale: es })}</span>
+                  </div>
+
+                  {/* El pasaje, a la vista (fase 4, pedido del fundador): estaba
+                      escondido en el engranaje. Si falta, se propone el que
+                      aparece en el título o en la lectura; nunca se pone solo.
+                      Antes aquí iba la fecha de HOY, que no era la del sermón. */}
+                  <div className="space-y-1.5" data-testid="sermon-form-passage">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <BookOpen className="h-4 w-4" aria-hidden />
+                      <span id="sermon-form-passage-label">{t('form.bibleRefs')}</span>
                     </div>
+                    <TagInput tags={bibleReferences} onChange={setBibleReferences} placeholder={t('form.bibleRefsPlaceholder')} disabled={loading} />
+                    {bibleReferences.length === 0 && sugerido && (
+                      <button
+                        type="button"
+                        onClick={() => setBibleReferences([sugerido])}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-info/30 bg-info-subtle px-2.5 py-1 text-xs font-medium text-info-subtle-foreground hover:border-info/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        data-testid="sermon-form-passage-suggestion"
+                      >
+                        <Lightbulb className="h-3 w-3" aria-hidden />
+                        {tSermons('passage.useSuggestion', { passage: sugerido })}
+                      </button>
+                    )}
                   </div>
                   
                   {errors.title && (
