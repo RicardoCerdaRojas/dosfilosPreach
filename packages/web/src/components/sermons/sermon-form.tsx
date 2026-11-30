@@ -55,9 +55,6 @@ export function SermonForm({
     const cleaned = rawContent.replace(/\\*\[(.*?)\\*\]\\*\(#bible-[^)]+\\*\)/gi, (_, inner) => {
       return inner.replace(/📖\s*/g, "").replace(/\\/g, "").trim();
     });
-    console.log("=== BIBLE LINK DEBUG ===");
-    console.log("Raw from DB: ", JSON.stringify(rawContent));
-    console.log("Cleaned string: ", JSON.stringify(cleaned));
     return cleaned;
   });
   const [bibleReferences, setBibleReferences] = useState<string[]>(defaultValues?.bibleReferences || []);
