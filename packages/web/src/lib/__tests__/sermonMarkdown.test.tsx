@@ -30,7 +30,7 @@ describe('quién lee un sermón en la web usa la regla', () => {
     // Si alguien vuelve a `[remarkGfm]` en uno de estos, el salto del pastor
     // vuelve a pegarse ahí y nada más lo notaría (revisión adversarial).
     const SRC = join(__dirname, '../..');
-    it.each(['components/sermons/SermonPreview.tsx', 'pages/sermons/preach.tsx'])('%s', (file) => {
+    it.each(['components/sermons/SermonPreview.tsx', 'pages/sermons/preach/PreachManuscript.tsx'])('%s', (file) => {
         const source = readFileSync(join(SRC, file), 'utf8');
         expect(source).toContain('remarkPlugins={SERMON_REMARK_PLUGINS}');
         expect(source).not.toContain('remarkPlugins={[remarkGfm]}');

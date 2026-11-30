@@ -127,7 +127,7 @@ describe('rehypeSermonSafe, sin react-markdown delante', () => {
 
 describe('todos los que dibujan el sermón usan el paso que limpia', () => {
     const SRC = join(__dirname, '../..');
-    it.each(['components/sermons/SermonPreview.tsx', 'pages/sermons/preach.tsx', 'components/canvas-chat/MarkdownRenderer.tsx', 'pages/public/sermon.tsx'])('%s', (file) => {
+    it.each(['components/sermons/SermonPreview.tsx', 'pages/sermons/preach/PreachManuscript.tsx', 'components/canvas-chat/MarkdownRenderer.tsx', 'pages/public/sermon.tsx'])('%s', (file) => {
         const source = readFileSync(join(SRC, file), 'utf8');
         expect(source).toContain('rehypePlugins={SERMON_REHYPE_PLUGINS}');
         expect(source).not.toMatch(/rehypePlugins=\{\[rehypeRaw\]\}/);

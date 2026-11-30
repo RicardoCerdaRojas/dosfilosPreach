@@ -164,7 +164,12 @@
     "timer": {
       "settings": "Timer Settings",
       "duration": "Sermon Duration (minutes)",
-      "saveAndReset": "Save and Reset"
+      "saveAndReset": "Save and Reset",
+      "label": "Timer",
+      "start": "Start the timer",
+      "pause": "Pause the timer",
+      "reset": "Reset the timer",
+      "savedForSermon": "Saved for this sermon."
     },
     "bible": {
       "source": "Source: {{version}}",
@@ -172,7 +177,13 @@
       "error": "Error loading bible text."
     },
     "sections": "Sections",
-    "sectionsLabel": "Jump to section"
+    "sectionsLabel": "Jump to section",
+    "logAfter": {
+      "title": "Log this preaching?",
+      "description": "It will be added to the sermon history. The duration comes from the timer.",
+      "submit": "Log it",
+      "skip": "Leave without logging"
+    }
   },
   "fidelityReview": {
     "title": "Fidelity review",
@@ -388,5 +399,25 @@
     "paper": "View exegetical paper",
     "faculty": "View study conversation",
     "draft": "View previous draft"
+  },
+  "log": {
+    "occasion": "Occasion",
+    "occasionPlaceholder": "E.g. Sunday service, youth retreat",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "edit": "Edit the record from {{date}}",
+    "delete": "Delete the record from {{date}}",
+    "confirmDelete": "Delete this preaching record?",
+    "updated": "Record updated.",
+    "deleted": "Record deleted.",
+    "editTitle": "Edit the preaching record"
+  },
+  "marks": {
+    "cannotMark": "That text could not be marked. Select within one paragraph, without cutting a bold span.",
+    "failed": "The highlight could not be saved.",
+    "migrated_one": "Your highlight from this browser is now saved in your account.",
+    "migrated_other": "Your {{count}} highlights from this browser are now saved in your account.",
+    "remove": "Remove highlight",
+    "confirmClear": "Remove the {{count}} highlights? They also disappear from the tablet."
   }
 }

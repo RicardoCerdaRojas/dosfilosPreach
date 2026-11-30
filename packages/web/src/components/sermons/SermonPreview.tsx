@@ -1,12 +1,11 @@
-import { useState, useEffect } from 'react';
-import { BookOpen } from 'lucide-react';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { SermonStatusChip } from './SermonStatusChip';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { BibleVerseDialog } from './BibleVerseDialog';
+import { linkBibleReferences } from '@/lib/sermonBibleLinks';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
-import { LocalBibleService } from '@/services/LocalBibleService';
 import { classifySermonQuote, sermonQuotesForScreen, type CitationManifest, type SermonQuoteKind } from '@dosfilos/domain';
 import { CitationManifestContext, CitationMarker, wrapCitationMarkers } from '@/lib/citationMarkers';
 import { cn } from '@/lib/utils';
@@ -95,41 +94,8 @@ export function SermonPreview({
 }: SermonPreviewProps) {
   const { t, i18n } = useTranslation('sermonDetail');
 
-  // Bible Viewer State
+  // El versículo abierto (diálogo compartido con el púlpito).
   const [selectedReference, setSelectedReference] = useState<string | null>(null);
-  const [bibleText, setBibleText] = useState<string | null>(null);
-  const [bibleVersion, setBibleVersion] = useState<string>('');
-  const [loadingBible, setLoadingBible] = useState(false);
-
-  const fetchBibleText = async (ref: string) => {
-    setLoadingBible(true);
-    setBibleText(null);
-    try {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      const text = LocalBibleService.getVerses(ref);
-      if (text) {
-        setBibleText(text);
-        setBibleVersion(LocalBibleService.getVersionName(ref));
-      } else {
-        setBibleText(t('preachMode.bible.notFound'));
-        setBibleVersion('');
-      }
-    } catch (error) {
-      console.error('Error fetching bible text:', error);
-      setBibleText(t('preachMode.bible.notFound'));
-    } finally {
-      setLoadingBible(false);
-    }
-  };
-
-  useEffect(() => {
-    if (selectedReference) {
-      fetchBibleText(selectedReference);
-    }
-  }, [selectedReference]);
-
-  // Bible Reference Pattern (Robust) - includes Full English and Spanish book names
-  const BIBLE_REF_PATTERN = /(?:^|[^\wáéíóúñ])((?:[1-3]\s?)?(?:Génesis|Genesis|Gén|Gen|Gn|Éxodo|Exodo|Exodus|Éx|Ex|Levítico|Levitico|Leviticus|Lev|Lv|Números|Numeros|Numbers|Núm|Num|Nm|Deuteronomio|Deut|Deuteronomy|Dt|Josué|Josue|Joshua|Jos|Jueces|Jue|Judges|Jc|Rut|Ruth|Rt|Samuel|Sam|S|Reyes|Rey|Kings|Kgs|R|Crónicas|Cronicas|Chronicles|Chr|Cr|Esdras|Esd|Ezra|Ezr|Nehemías|Nehemias|Nehemiah|Neh|Ne|Ester|Est|Esther|Et|Job|Jb|Salmos?|Psalms?|Sal|Sl|Ps|Proverbios|Prov|Proverbs|Pr|Prv|Eclesiastés|Eclesiastes|Ecclesiastes|Ecl|Ec|Cantares|Cantar|Song of Solomon|Songs|Cnt|Ct|Isaías|Isaias|Isaiah|Is|Isa|Jeremías|Jeremias|Jeremiah|Jer|Jr|Lamentaciones|Lam|Lamentations|Lm|Ezequiel|Ezeq|Ezekiel|Ez|Daniel|Dan|Dn|Oseas|Os|Hosea|Joel|Jl|Amós|Amos|Am|Abdías|Abdias|Obadiah|Abd|Ab|Jonás|Jonas|Jonah|Jon|Miqueas|Miq|Micah|Mi|Nahúm|Nahum|Nah|Na|Habacuc|Habakkuk|Hab|Sofonías|Sofonias|Zephaniah|Sof|Hageo|Hag|Haggai|Zacarías|Zacarias|Zechariah|Zac|Zc|Malaquías|Malaquias|Malachi|Mal|Mateo|Mat|Matthew|Matt|Mt|Marcos|Mar|Mark|Mk|Mr|Lucas|Luc|Luke|Lk|Lm|Juan|Jn|John|Hechos|Hch|Hec|Acts|Ac|Romanos|Rom|Romans|Ro|Rm|Corintios|Cor|Corinthians|Co|Gálatas|Galatas|Galatians|Gál|Gal|Ga|Efesios|Ef|Ephesians|Eph|Efe|Filipenses|Fil|Philippians|Phil|Php|Fp|Colosenses|Col|Colossians|Tesalonicenses|Tes|Thessalonians|Thess|Ts|Th|Timoteo|Tim|Timothy|Ti|Tito|Tit|Titus|Filemón|Filemon|Philemon|Phm|Flm|Flmn|Hebreos|Heb|Hebrews|He|Santiago|Sant|James|Jas|Stg|Pedro|Ped|Peter|Pet|Pe|Pt|P|Judas|Jud|Jude|Apocalipsis|Apoc|Ap|Revelation|Rev)\s*\d+[:.]\d+(?:[-–]\d+)?)/gi;
 
   // Markdown Processing for Bible Links
   const processContent = (content: string) => {
@@ -146,19 +112,7 @@ export function SermonPreview({
     processed = processed.replace(/<br\s*\/?>/gi, '\n');
 
     // Step 3: Add Bible reference links (sin emoji: fase 4.1)
-    processed = processed.replace(BIBLE_REF_PATTERN, (match, ref, offset, string) => {
-      // Prevent double-processing if already inside a markdown link
-      const substringBefore = string.slice(Math.max(0, offset - 10), offset);
-      const substringAfter = string.slice(offset + match.length, Math.min(string.length, offset + match.length + 20));
-
-      if (substringBefore.includes('[📖') || substringAfter.includes('](#bible-') || substringBefore.includes('#bible-')) {
-        return match;
-      }
-
-      const prefix = match.slice(0, match.length - ref.length);
-      const trimmedRef = ref.trim();
-      return `${prefix}[${trimmedRef}](#bible-${encodeURIComponent(trimmedRef)})`;
-    });
+    processed = linkBibleReferences(processed);
 
     // Step 4: Wrap numeric citation markers (`[1]`, `[1, 3]`) into
     // spans the markdown renderer hands to `<CitationMarker>`. Runs
@@ -311,30 +265,7 @@ export function SermonPreview({
         )}
       </article>
 
-      <Dialog open={!!selectedReference} onOpenChange={(open) => !open && setSelectedReference(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-bible text-xl">
-              <BookOpen className="h-5 w-5 text-primary-text" aria-hidden />
-              {selectedReference}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="min-h-[100px] py-4">
-            {loadingBible ? (
-              <div className="flex justify-center py-8" role="status">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              </div>
-            ) : (
-              <div className="max-h-[60vh] overflow-y-auto pr-2 font-bible text-lg leading-relaxed">
-                {bibleText}
-              </div>
-            )}
-            <div className="mt-4 text-right text-xs text-muted-foreground">
-              {bibleVersion && t('preachMode.bible.source', { version: bibleVersion })}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <BibleVerseDialog reference={selectedReference} onClose={() => setSelectedReference(null)} />
     </div>
   );
 }

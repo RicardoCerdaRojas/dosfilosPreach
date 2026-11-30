@@ -1,0 +1,99 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import React, { useRef } from 'react';
+import { render, renderHook, screen, waitFor, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { buildAnnotationAnchor, extractSectionsWithBody } from '@dosfilos/domain';
+
+const m = vi.hoisted(() => ({ listMarks: vi.fn(), addMark: vi.fn(), removeMark: vi.fn() }));
+vi.mock('@dosfilos/application', () => ({ sermonMarksService: m }));
+vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k}:${Object.values(o).join('|')}` : k) }) }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+import { describeSelection, useSermonMarks } from '@/hooks/useSermonMarks';
+import { PreachManuscript } from '../PreachManuscript';
+
+const CONTENIDO = '## Introducción\n\nDios no se cansa de buscarte.\n\n## I. El Dios que llama\n\nJonás **huye** a Tarsis.\n\n## I. El Dios que llama\n\nOtra vez el mismo título.';
+const seccion = (i: number) => extractSectionsWithBody(CONTENIDO)[i]!;
+
+beforeEach(() => {
+    m.listMarks.mockReset().mockResolvedValue([]);
+    m.addMark.mockReset().mockImplementation(async (_s: string, _u: string, anchor: object, color: string, style: string) => ({ ...anchor, id: 'nueva', color, style }));
+    m.removeMark.mockReset().mockResolvedValue(undefined);
+    try { window.localStorage.clear(); } catch { /* */ }
+});
+
+describe('el manuscrito del púlpito (fase 5.4)', () => {
+    it('REGRESIÓN D4: dibuja la marca que hizo la tablet (mismo ancla)', () => {
+        const s = seccion(1);
+        const anchor = buildAnnotationAnchor(s.slug, s.body, 0, 5);
+        render(<PreachManuscript title="T" bibleReferences={[]} content={CONTENIDO} marks={[{ ...anchor, id: 'm1', color: 'green', style: 'highlight' }]} fontSize={24} onRemoveMark={vi.fn()} onOpenReference={vi.fn()} />);
+        const mark = document.querySelector('mark[data-annotation-id="m1"]')!;
+        expect(mark.textContent).toBe('Jonás');
+        expect(mark.className).toContain('bg-green-200');
+    });
+
+    it('cada ## lleva el slug del dominio, también con títulos repetidos', () => {
+        render(<PreachManuscript title="T" bibleReferences={[]} content={CONTENIDO} marks={[]} fontSize={24} onRemoveMark={vi.fn()} onOpenReference={vi.fn()} />);
+        const slugs = [...document.querySelectorAll('h2')].map((h) => h.getAttribute('data-section-slug'));
+        expect(slugs).toEqual(extractSectionsWithBody(CONTENIDO).map((s) => s.slug));
+        expect(new Set(slugs).size).toBe(3);
+    });
+
+    it('quitar una marca con teclado', async () => {
+        const s = seccion(0);
+        const quitar = vi.fn();
+        render(<PreachManuscript title="T" bibleReferences={[]} content={CONTENIDO} marks={[{ ...buildAnnotationAnchor(s.slug, s.body, 0, 4), id: 'm1', color: 'yellow', style: 'highlight' }]} fontSize={24} onRemoveMark={quitar} onOpenReference={vi.fn()} />);
+        (document.querySelector('mark') as HTMLElement).focus();
+        await userEvent.keyboard('{Enter}');
+        expect(quitar).toHaveBeenCalledWith('m1');
+    });
+});
+
+describe('lo seleccionado → sección y contexto', () => {
+    it('toma la sección del último ## anterior y el contexto del párrafo', () => {
+        render(<PreachManuscript title="T" bibleReferences={[]} content={CONTENIDO} marks={[]} fontSize={24} onRemoveMark={vi.fn()} onOpenReference={vi.fn()} />);
+        const root = screen.getByTestId('preach-manuscript');
+        const p = [...root.querySelectorAll('p')].find((x) => x.textContent?.startsWith('Jonás'))!;
+        const r = document.createRange();
+        r.setStart(p.firstChild!, 0);
+        r.setEnd(p.firstChild!, 5);
+        const d = describeSelection(r, root)!;
+        expect(d.text).toBe('Jonás');
+        expect(d.sectionSlug).toBe(seccion(1).slug);
+        expect(d.after.startsWith(' huye')).toBe(true);
+    });
+});
+
+function conCliente(children: React.ReactNode) {
+    return <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+}
+
+describe('guardar en la cuenta (fase 5.4)', () => {
+    it('REGRESIÓN D4: los resaltados viejos de este navegador se suben una vez; los que no se ubican se quedan aquí', async () => {
+        window.localStorage.setItem('sermon-s1-highlights', JSON.stringify([
+            { text: 'Dios no se cansa', contextBefore: '', contextAfter: ' de buscarte', color: 'pink', style: 'highlight' },
+            { text: 'texto que ya no está', contextBefore: '', contextAfter: '', color: 'yellow', style: 'highlight' },
+        ]));
+        renderHook(() => {
+            const ref = useRef<HTMLDivElement>(null);
+            return useSermonMarks('s1', CONTENIDO, ref);
+        }, { wrapper: ({ children }) => conCliente(children) });
+        await waitFor(() => expect(m.addMark).toHaveBeenCalledTimes(1));
+        const [, usuario, anchor, color] = m.addMark.mock.calls[0]!;
+        expect(usuario).toBe('u1');
+        expect(anchor).toMatchObject({ sectionSlug: 'introduccion', exact: 'Dios no se cansa' });
+        expect(color).toBe('pink');
+        await waitFor(() => expect(JSON.parse(window.localStorage.getItem('sermon-s1-highlights')!)).toHaveLength(1));
+    });
+
+    it('sin nada viejo, no sube nada', async () => {
+        renderHook(() => {
+            const ref = useRef<HTMLDivElement>(null);
+            return useSermonMarks('s1', CONTENIDO, ref);
+        }, { wrapper: ({ children }) => conCliente(children) });
+        await act(async () => {});
+        expect(m.addMark).not.toHaveBeenCalled();
+    });
+});

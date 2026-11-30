@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Highlighter, X, Underline } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { HighlightColor } from '@/hooks/useHighlights';
+import type { HighlightColor } from '@dosfilos/domain';
 
 interface HighlightToolbarProps {
   selectedText: { text: string; range: Range } | null;

@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { sermonDeleteImpact, type SermonEntity, type SermonSeriesEntity } from '@dosfilos/domain';
+import { sermonDeleteImpact, type PreachingLog, type SermonEntity, type SermonSeriesEntity } from '@dosfilos/domain';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -17,7 +17,7 @@ import { SermonPublishDialogs } from '@/components/sermons/SermonPublishDialogs'
 import type { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { CreateVersionDialog } from '../list/CreateVersionDialog';
 import { ShareSermonDialog } from './ShareSermonDialog';
-import { LogPreachingDialog } from './LogPreachingDialog';
+import { PreachingLogDialog } from './PreachingLogDialog';
 import { SermonHistoryDialog } from './SermonHistoryDialog';
 import type { useSermonDetailActions } from '../../hooks/useSermonDetailActions';
 
@@ -46,7 +46,8 @@ interface Props {
 export const SermonDetailDialogs: React.FC<Props> = (p) => {
     const { t } = useTranslation('sermonDetail');
     const cerrar = (o: boolean) => !o && p.setOpen(null);
-    const { log } = p.actions;
+    // El registro que se corrige (desde el historial); null = uno nuevo.
+    const [corrigiendo, setCorrigiendo] = useState<PreachingLog | null>(null);
 
     return (
         <>
@@ -80,21 +81,17 @@ export const SermonDetailDialogs: React.FC<Props> = (p) => {
                 onCopyLink={p.actions.copyLink}
             />
 
-            <LogPreachingDialog
+            <PreachingLogDialog
                 open={p.open === 'log'}
-                onOpenChange={(o) => p.setOpen(o ? 'log' : null)}
-                logDate={log.date}
-                logLocation={log.location}
-                logDuration={log.duration}
-                logNotes={log.notes}
-                logging={log.logging}
-                onDateChange={log.setDate}
-                onLocationChange={log.setLocation}
-                onDurationChange={log.setDuration}
-                onNotesChange={log.setNotes}
-                onSubmit={async () => {
-                    if (await log.submit()) p.setOpen(null);
+                onOpenChange={(o) => {
+                    if (!o) setCorrigiendo(null);
+                    p.setOpen(o ? 'log' : corrigiendo ? 'history' : null);
                 }}
+                title={corrigiendo ? t('log.editTitle') : t('dialogs.log.title')}
+                description={corrigiendo ? undefined : t('dialogs.log.description')}
+                {...(corrigiendo ? { initial: corrigiendo } : {})}
+                submitLabel={t('dialogs.log.save')}
+                onSubmit={(log) => (corrigiendo ? p.actions.replaceLog(corrigiendo, log) : p.actions.logPreaching(log))}
             />
 
             <SermonHistoryDialog
@@ -102,7 +99,15 @@ export const SermonDetailDialogs: React.FC<Props> = (p) => {
                 onOpenChange={(o) => p.setOpen(o ? 'history' : null)}
                 sermon={p.sermon}
                 series={p.series}
-                onAddLog={() => p.setOpen('log')}
+                onAddLog={() => {
+                    setCorrigiendo(null);
+                    p.setOpen('log');
+                }}
+                onEditLog={(log) => {
+                    setCorrigiendo(log);
+                    p.setOpen('log');
+                }}
+                onDeleteLog={(log) => p.actions.replaceLog(log, null)}
             />
 
             <SermonPublishDialogs flow={p.publishFlow} onReviewMarkers={p.onReviewMarkers} />

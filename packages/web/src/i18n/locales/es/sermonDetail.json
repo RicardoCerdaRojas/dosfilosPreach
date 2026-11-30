@@ -165,7 +165,12 @@
     "timer": {
       "settings": "Configurar Temporizador",
       "duration": "Duración del Sermón (minutos)",
-      "saveAndReset": "Guardar y Reiniciar"
+      "saveAndReset": "Guardar y Reiniciar",
+      "label": "Cronómetro",
+      "start": "Iniciar el cronómetro",
+      "pause": "Pausar el cronómetro",
+      "reset": "Reiniciar el cronómetro",
+      "savedForSermon": "Se guarda para este sermón."
     },
     "bible": {
       "source": "Fuente: {{version}}",
@@ -173,7 +178,13 @@
       "error": "Error al cargar el texto bíblico."
     },
     "sections": "Secciones",
-    "sectionsLabel": "Saltar a sección"
+    "sectionsLabel": "Saltar a sección",
+    "logAfter": {
+      "title": "¿Registrar esta predicación?",
+      "description": "Quedará en el historial del sermón. La duración viene del cronómetro.",
+      "submit": "Registrar",
+      "skip": "Salir sin registrar"
+    }
   },
   "fidelityReview": {
     "title": "Revisión de fidelidad",
@@ -389,5 +400,25 @@
     "paper": "Ver trabajo exegético",
     "faculty": "Ver conversación de estudio",
     "draft": "Ver borrador anterior"
+  },
+  "log": {
+    "occasion": "Ocasión",
+    "occasionPlaceholder": "Ej.: Culto dominical, retiro de jóvenes",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "edit": "Corregir el registro del {{date}}",
+    "delete": "Borrar el registro del {{date}}",
+    "confirmDelete": "¿Borrar este registro de predicación?",
+    "updated": "Registro corregido.",
+    "deleted": "Registro borrado.",
+    "editTitle": "Corregir la predicación"
+  },
+  "marks": {
+    "cannotMark": "No se pudo marcar ese texto. Selecciona dentro de un mismo párrafo, sin cortar una negrita.",
+    "failed": "No se pudo guardar el resaltado.",
+    "migrated_one": "Tu resaltado de este navegador quedó guardado en tu cuenta.",
+    "migrated_other": "Tus {{count}} resaltados de este navegador quedaron guardados en tu cuenta.",
+    "remove": "Quitar el resaltado",
+    "confirmClear": "¿Quitar los {{count}} resaltados? También desaparecen de la tablet."
   }
 }
