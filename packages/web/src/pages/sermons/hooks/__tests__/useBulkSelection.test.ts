@@ -56,3 +56,14 @@ describe('useBulkSelection', () => {
         expect(result.current.allSelected([])).toBe(false);
     });
 });
+
+describe('useBulkSelection — selectedIn', () => {
+    it('REGRESIÓN: solo lo marcado que se VE; un filtro que esconde marcados no los borra (revisión 2026-11-30)', () => {
+        const { result } = renderHook(() => useBulkSelection());
+        act(() => result.current.selectMany(['a', 'b', 'c', 'd', 'e']));
+        // Tras buscar, la lista visible es solo «c» (y una «z» sin marcar).
+        expect(result.current.selectedIn(['c', 'z'])).toEqual(['c']);
+        expect(result.current.count).toBe(5);
+        expect(result.current.selectedIn([])).toEqual([]);
+    });
+});

@@ -73,8 +73,8 @@
       },
       "tutor": {
         "title": "Conversación con tutor",
-        "description": "Dialoga con expertos AI sobre el texto, tema o duda que estás trabajando.",
-        "cta": "Iniciar sesión"
+        "description": "Conversa con el asistente sobre el texto, el tema o la duda que estás trabajando.",
+        "cta": "Abrir conversación"
       }
     }
   },
@@ -167,5 +167,9 @@
   "studies": {
     "finishedTab": "Estudios terminados ({{count}})",
     "finishedEmpty": "Todavía no terminas ningún estudio. Cuando publiques un sermón, su estudio quedará aquí."
+  },
+  "public": {
+    "preparedWith": "Preparado con",
+    "cta": "Conoce cómo preparar tus sermones"
   }
 }

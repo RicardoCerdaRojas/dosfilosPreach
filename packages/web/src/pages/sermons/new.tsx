@@ -8,7 +8,11 @@ export function SermonNewPage() {
 
   const handleSubmit = async (data: SermonFormData) => {
     try {
-      const sermon = await createSermon(data);
+      // Al crear, «vacío» es simplemente no tenerlo.
+      const sermon = await createSermon({
+        ...data,
+        category: data.category ?? undefined,
+      });
       navigate(`/dashboard/sermons/${sermon.id}`);
     } catch (error) {
       // Error already handled by hook with toast

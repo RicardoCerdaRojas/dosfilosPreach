@@ -315,15 +315,12 @@ function FooterNote({ report }: { report: FidelityReport }) {
     const generatedAt =
         report.generatedAt instanceof Date ? report.generatedAt : new Date(report.generatedAt);
     const dateLocale = i18n.language.startsWith('en') ? 'en-US' : 'es-ES';
-    const model =
-        report.modelTier === 'mixed' ? 'Flash + Sonnet' : report.modelTier === 'sonnet' ? 'Sonnet 4.6' : 'Flash';
+    // Sin nombre de proveedor: en la interfaz no se nombra el motor (regla del producto).
     return (
         <p className="mt-3 text-[10px] uppercase tracking-wide text-muted-foreground">
             {t('fidelityReview.lastReview', {
                 date: generatedAt.toLocaleString(dateLocale, { dateStyle: 'short', timeStyle: 'short' }),
             })}
-            {' · '}
-            {t('fidelityReview.model', { model })}
         </p>
     );
 }

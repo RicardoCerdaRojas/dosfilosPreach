@@ -28,13 +28,11 @@
 2 packages/web/src/components/plan/UpcomingSermonsList.tsx
 1 packages/web/src/components/plans/ProcessingQuotaBlock.tsx
 1 packages/web/src/components/sermons/BiblePassageSelector.tsx
-2 packages/web/src/components/sermons/ExegesisCard.tsx
 2 packages/web/src/components/sermons/KeyWordCard.tsx
 1 packages/web/src/components/sermons/PastoralSeedAuditPanel.tsx
 1 packages/web/src/components/sermons/SermonAnnotator.tsx
 4 packages/web/src/components/sermons/StudySessionPanel.tsx
 1 packages/web/src/components/sermons/WizardSourcesBadge.tsx
-2 packages/web/src/components/sermons/rich-text-editor.tsx
 1 packages/web/src/components/sermons/sermon-form.tsx
 2 packages/web/src/components/settings/DocumentSelectorDialog.tsx
 1 packages/web/src/components/subscription/dialogs/CancelSubscriptionDialog.tsx
@@ -104,7 +102,7 @@
 4 packages/web/src/pages/projects/ProjectsListPage.tsx
 1 packages/web/src/pages/projects/components/ProjectCard.tsx
 1 packages/web/src/pages/public/pricing.tsx
-2 packages/web/src/pages/public/sermon.tsx
+1 packages/web/src/pages/public/sermon.tsx
 1 packages/web/src/pages/recursos/ManualPredicacionLandingPage.tsx
 5 packages/web/src/pages/sermons/generator/PromptSettings.tsx
 1 packages/web/src/pages/sermons/generator/SermonInProgress.tsx

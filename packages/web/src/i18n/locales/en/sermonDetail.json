@@ -68,7 +68,8 @@
       "publicModeDesc": "Anyone with the link can view this sermon.",
       "publicLink": "Public link",
       "copyTip": "This link allows viewing the sermon without logging in.",
-      "copied": "Link copied to clipboard"
+      "copied": "Link copied to clipboard",
+      "copyLink": "Copy link"
     },
     "log": {
       "title": "Log Preaching",
@@ -181,14 +182,13 @@
     "markersEvaluated": "{{count}} markers evaluated",
     "ratios": "{{unrelated}}% unsupported · {{partial}}% partial",
     "lastReview": "Last review: {{date}}",
-    "model": "Model: {{model}}",
     "expand": "Expand detail",
     "collapse": "Collapse detail",
     "jumpToMarker": "Jump to marker {{marker}} in the sermon",
     "stale": "(stale)",
     "reasoning": "Reasoning",
     "citedExcerpt": "Cited excerpt",
-    "modelLine": "Model: {{model}} · {{date}}",
+    "evaluatedLine": "Reviewed on {{date}}",
     "banner": {
       "pass": "The citations support the draft's claims.",
       "soft": "Some citations only partly support the claim. Review the flagged markers before publishing.",

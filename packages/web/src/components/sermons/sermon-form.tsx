@@ -11,11 +11,12 @@ import { es } from 'date-fns/locale';
 
 export type SermonFormData = {
   title: string;
-  category?: string;
+  /** `null` = el pastor lo vació (se borra al guardar). */
+  category?: string | null;
   content: string;
   bibleReferences: string[];
   tags: string[];
-  authorName?: string;
+  authorName?: string | null;
   status: 'working' | 'draft' | 'published' | 'archived';
 };
 
@@ -54,9 +55,6 @@ export function SermonForm({
     const cleaned = rawContent.replace(/\\*\[(.*?)\\*\]\\*\(#bible-[^)]+\\*\)/gi, (_, inner) => {
       return inner.replace(/📖\s*/g, "").replace(/\\/g, "").trim();
     });
-    console.log("=== BIBLE LINK DEBUG ===");
-    console.log("Raw from DB: ", JSON.stringify(rawContent));
-    console.log("Cleaned string: ", JSON.stringify(cleaned));
     return cleaned;
   });
   const [bibleReferences, setBibleReferences] = useState<string[]>(defaultValues?.bibleReferences || []);
@@ -92,11 +90,11 @@ export function SermonForm({
     
     await onSubmit({
       title,
-      category: category || undefined,
+      category: category || null,
       content,
       bibleReferences,
       tags,
-      authorName: authorName || undefined,
+      authorName: authorName || null,
       status,
     });
   };

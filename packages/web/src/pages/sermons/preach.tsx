@@ -33,8 +33,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { LocalBibleService } from '@/services/LocalBibleService';
 import ReactMarkdown from 'react-markdown';
-import { SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
-import rehypeRaw from 'rehype-raw';
+import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
 import { useHighlights } from '@/hooks/useHighlights';
 import { HighlightToolbar } from '@/components/preach/HighlightToolbar';
 import { applyHighlights as applyHighlightsRenderer } from './preach/highlightRenderer';
@@ -526,7 +525,7 @@ export function PreachModePage() {
                     <ReactMarkdown 
                       components={components}
                       remarkPlugins={SERMON_REMARK_PLUGINS}
-                      rehypePlugins={[rehypeRaw]}
+                      rehypePlugins={SERMON_REHYPE_PLUGINS}
                     >
                       {applyHighlights(processContent(sermon.content))}
                     </ReactMarkdown>
@@ -601,7 +600,7 @@ export function PreachModePage() {
                 <ReactMarkdown 
                   components={components}
                   remarkPlugins={SERMON_REMARK_PLUGINS}
-                  rehypePlugins={[rehypeRaw]}
+                  rehypePlugins={SERMON_REHYPE_PLUGINS}
                 >
                   {applyHighlights(processContent(sermon.content))}
                 </ReactMarkdown>

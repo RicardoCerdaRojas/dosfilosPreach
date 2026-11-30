@@ -78,8 +78,11 @@ export function SermonsPage() {
     const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
     const [series, setSeries] = useState<SermonSeriesEntity[]>([]);
 
+    // Se piden TODOS: el estado se filtra aquí abajo. Filtrado en el servidor,
+    // las pestañas de estudios (que se derivan de esta misma lista) quedaban
+    // vacías si el selector, ya escondido, seguía en «Archivados» (revisión
+    // 2026-11-30).
     const { sermons, loading, refetch } = useSermons({
-        status: statusFilter === 'all' ? undefined : (statusFilter as any),
         orderBy: 'updatedAt',
         order: 'desc',
     });
@@ -127,6 +130,8 @@ export function SermonsPage() {
         // and no content body yet). A finished draft — one that reached a saved
         // sermon body — belongs in this list with its "Borrador" badge.
         if (sermon.wizardProgress && !sermon.sourceSermonId && !sermon.hasContent) return false;
+
+        if (statusFilter !== 'all' && sermon.status !== statusFilter) return false;
 
         const matchesSearch = sermon.title.toLowerCase().includes(searchQuery.toLowerCase());
         const matchesPlan = planFilter === 'all'
@@ -189,14 +194,14 @@ export function SermonsPage() {
     ) => (
         <>
                         <BulkSelectionBar
-                            count={selection.count}
+                            count={selection.selectedIn(list.map((s) => s.id)).length}
                             poolSize={list.length}
                             allSelected={selection.allSelected(list.map((s) => s.id))}
                             onToggleAll={() => selection.toggleAll(list.map((s) => s.id))}
                             onClear={selection.clear}
                             onDelete={() =>
                                 setBulkConfirm({
-                                    ids: Array.from(selection.selected),
+                                    ids: selection.selectedIn(list.map((s) => s.id)),
                                     surface,
                                 })
                             }
@@ -349,17 +354,17 @@ export function SermonsPage() {
         // set of root ids, not every sermon.
         const sermonGroups = groupSermonVersions(filteredSermons);
         const pool = sermonGroups.map((g) => g.root.id);
-        const selectionActive = publishedSelection.count > 0;
+        const selectionActive = publishedSelection.selectedIn(pool).length > 0;
         return (
             <>
                 <BulkSelectionBar
-                    count={publishedSelection.count}
+                    count={publishedSelection.selectedIn(pool).length}
                     poolSize={sermonGroups.length}
                     allSelected={publishedSelection.allSelected(pool)}
                     onToggleAll={() => publishedSelection.toggleAll(pool)}
                     onClear={publishedSelection.clear}
                     onDelete={() =>
-                        setBulkConfirm({ ids: Array.from(publishedSelection.selected), surface: 'published' })
+                        setBulkConfirm({ ids: publishedSelection.selectedIn(pool), surface: 'published' })
                     }
                     deleting={bulkDeleting}
                 />
@@ -669,13 +674,17 @@ export function SermonsPage() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>
                             Eliminar {bulkConfirm?.ids.length ?? 0}{' '}
-                            {bulkConfirm?.surface === 'in_progress' ? 'estudios' : 'sermones'}
+                            {bulkConfirm?.surface === 'published' ? 'sermones' : 'estudios'}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            Esta acción no se puede deshacer. Se eliminarán los {bulkConfirm?.ids.length ?? 0}{' '}
-                            {bulkConfirm?.surface === 'in_progress' ? 'estudios seleccionados' : 'sermones seleccionados'}
-                            {' '}de forma permanente.
+                            Esta acción no se puede deshacer. Se eliminarán de forma permanente:
                         </AlertDialogDescription>
+                        {/* Los títulos, no solo el número: el pastor ve QUÉ borra (revisión 2026-11-30). */}
+                        <ul className="mt-2 max-h-48 overflow-y-auto space-y-1 text-sm list-disc pl-5" data-testid="sermons-bulk-delete-titles">
+                            {(bulkConfirm?.ids ?? []).map((id) => (
+                                <li key={id}>{sermons.find((s) => s.id === id)?.title || id}</li>
+                            ))}
+                        </ul>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel disabled={bulkDeleting}>Cancelar</AlertDialogCancel>

@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import {
     Archive, ArrowLeft, Trash2, FileText,
     BookOpen, History, Plus,
@@ -15,6 +15,7 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { SermonAnnotator } from '@/components/sermons/SermonAnnotator';
 import { cn } from '@/lib/utils';
+import { parseLocalDate, todayLocalInput } from '@/lib/dateUtils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -35,7 +36,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useSermon, useDeleteSermon, useArchiveSermon } from '@/hooks/use-sermons';
+import { useSermon, useDeleteSermon, useArchiveSermon, useInvalidateSermonList } from '@/hooks/use-sermons';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { useCreateVersionFlow } from './hooks/useCreateVersionFlow';
 import { CreateVersionDialog } from './components/list/CreateVersionDialog';
@@ -58,17 +59,22 @@ import { ShareSermonDialog } from './components/detail/ShareSermonDialog';
 import { LogPreachingDialog } from './components/detail/LogPreachingDialog';
 import { SermonHistoryDialog } from './components/detail/SermonHistoryDialog';
 
+/**
+ * Guardián de la ruta: un id que es el marcador de la ruta (`:id`) vuelve a la
+ * lista. Antes el `return` estaba ANTES de ~30 hooks del detalle (viola las
+ * reglas de hooks) y llamaba `navigate` durante el render.
+ */
 export function SermonDetailPage() {
-  const { t } = useTranslation('sermonDetail');
   const { id } = useParams<{ id: string }>();
+  if (!id || id.startsWith(':')) return <Navigate to="/dashboard/sermons" replace />;
+  return <SermonDetail key={id} id={id} />;
+}
+
+function SermonDetail({ id }: { id: string }) {
+  const { t } = useTranslation('sermonDetail');
   const navigate = useNavigate();
   const { user } = useFirebase();
-
-  // Validate ID - if it's a route param placeholder, redirect
-  if (!id || id === ':id' || id.startsWith(':')) {
-    navigate('/dashboard/sermons', { replace: true });
-    return null;
-  }
+  const invalidarLista = useInvalidateSermonList();
 
   const { sermon, loading, mutate } = useSermon(id);
   const { deleteSermon, loading: deleting } = useDeleteSermon();
@@ -94,7 +100,7 @@ export function SermonDetailPage() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   // Preaching Log State
-  const [logDate, setLogDate] = useState(new Date().toISOString().split('T')[0]);
+  const [logDate, setLogDate] = useState(() => todayLocalInput());
   const [logLocation, setLogLocation] = useState('');
   const [logDuration, setLogDuration] = useState('45');
   const [logNotes, setLogNotes] = useState('');
@@ -245,6 +251,7 @@ export function SermonDetailPage() {
         await sermonService.unshareSermon(id);
         toast.success(t('toast.unshared'));
       }
+      void invalidarLista();
       mutate();
     } catch (error) {
       console.error('Error sharing sermon:', error);
@@ -259,7 +266,9 @@ export function SermonDetailPage() {
     setLogging(true);
     try {
       const newLog: PreachingLog = {
-        date: new Date(logDate || new Date().toISOString()),
+        // Día local: `new Date('2026-11-29')` es medianoche UTC y en América
+        // se mostraba como el 28 (revisión 2026-11-30).
+        date: parseLocalDate(logDate) ?? new Date(),
         location: logLocation,
         durationMinutes: parseInt(logDuration) || 0,
         notes: logNotes
@@ -271,6 +280,7 @@ export function SermonDetailPage() {
         preachingHistory: updatedHistory
       } as any);
 
+      void invalidarLista();
       toast.success(t('toast.logSuccess'));
       setShowLogDialog(false);
       setLogLocation('');
@@ -390,7 +400,14 @@ export function SermonDetailPage() {
             
             <Separator orientation="vertical" className="h-6" />
 
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-primary-text bg-primary/10 hover:bg-primary/20"
+              onClick={() => setShowShareDialog(true)}
+              aria-label={t('actions.share')}
+              title={t('actions.share')}
+            >
               <Share2 className="h-4 w-4" />
             </Button>
 

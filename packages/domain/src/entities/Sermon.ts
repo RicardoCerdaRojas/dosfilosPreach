@@ -3,6 +3,7 @@ import type { SermonPersonalization } from './SermonPersonalization';
 import type { FidelityReport } from './FidelityReport';
 import type { ContraScanReport } from './ContraScanReport';
 import { buildSermonAuthorshipSnapshot } from '../drafting/sermonAuthorship';
+import { AUTHOR_PLACEHOLDER } from '../drafting/sermonPrint';
 import { aggregateRagSourcesFlat } from '../services/aggregateRagSources';
 
 export interface PreachingLog {
@@ -310,6 +311,14 @@ export interface Sermon {
     hasContent?: boolean | undefined;
 }
 
+/** Campos que `update` puede VACIAR mandando `null`. */
+export type SermonClearable = 'category' | 'seriesId' | 'scheduledDate' | 'projectId' | 'versionLabel' | 'authorName';
+
+/** Lo que acepta `SermonEntity.update`: `null` vacía los campos de `SermonClearable`. */
+export type SermonUpdate = Partial<Omit<Sermon, 'id' | 'userId' | 'createdAt' | SermonClearable>> & {
+    [K in SermonClearable]?: (K extends keyof Sermon ? NonNullable<Sermon[K]> : string) | null;
+};
+
 export class SermonEntity implements Sermon {
     constructor(
         public id: string,
@@ -436,8 +445,20 @@ export class SermonEntity implements Sermon {
         return SermonEntity.create({ content: '', ...data }, true);
     }
 
-    update(data: Partial<Omit<Sermon, 'id' | 'userId' | 'createdAt'>>): SermonEntity {
+    /**
+     * Cambia los campos que vienen. `undefined` (o ausente) = no tocar.
+     * `null` = VACIAR, en los campos que se pueden vaciar (`SermonClearable`).
+     *
+     * Antes todo era `??`, así que no había forma de vaciar: «Desvincular del
+     * proyecto» decía éxito y el sermón seguía vinculado, y borrar la categoría
+     * o el autor en el editor volvía a mostrar el valor viejo (revisión
+     * 2026-11-30). Se eligió `null` y no «la clave está presente» porque hay
+     * llamadores que mandan claves con `undefined` sin querer vaciarlas.
+     */
+    update(data: SermonUpdate): SermonEntity {
         const d = data as any;
+        const vaciable = <T>(nuevo: T | null | undefined, actual: T | undefined): T | undefined =>
+            nuevo === null ? undefined : (nuevo ?? actual);
         return new SermonEntity(
             this.id,
             this.userId,
@@ -445,21 +466,21 @@ export class SermonEntity implements Sermon {
             data.content ?? this.content,
             data.bibleReferences ?? this.bibleReferences,
             data.tags ?? this.tags,
-            data.category ?? this.category,
+            vaciable(data.category, this.category),
             data.status ?? this.status,
             this.createdAt,
             new Date(),
             d.publishedAt ?? this.publishedAt,
             d.shareToken ?? this.shareToken,
             d.isShared ?? this.isShared,
-            d.authorName ?? this.authorName,
+            d.authorName === null ? AUTHOR_PLACEHOLDER : (d.authorName ?? this.authorName),
             data.wizardProgress ?? this.wizardProgress,
-            data.seriesId ?? this.seriesId,
-            data.scheduledDate ?? this.scheduledDate,
+            vaciable(data.seriesId, this.seriesId),
+            vaciable(data.scheduledDate, this.scheduledDate),
             data.preachingHistory ?? this.preachingHistory,
             d.sourceSermonId ?? this.sourceSermonId,
             d.sourceFacultySessionId ?? this.sourceFacultySessionId,
-            d.projectId ?? this.projectId,
+            vaciable(d.projectId, this.projectId),
             d.sourcePaperId ?? this.sourcePaperId,
             data.bibliography ?? this.bibliography,
             data.citationManifest ?? this.citationManifest,
@@ -467,7 +488,7 @@ export class SermonEntity implements Sermon {
             data.fidelityReport ?? this.fidelityReport,
             data.contraScanReport ?? this.contraScanReport,
             d.versionOf ?? this.versionOf,
-            d.versionLabel ?? this.versionLabel,
+            vaciable(d.versionLabel, this.versionLabel),
             d.tutorSessionId ?? this.tutorSessionId,
             d.authorshipSnapshot ?? this.authorshipSnapshot
         );
@@ -727,6 +748,6 @@ export class SermonEntity implements Sermon {
     }
 
     removeFromSeries(): SermonEntity {
-        return this.update({ seriesId: undefined } as any);
+        return this.update({ seriesId: null });
     }
 }

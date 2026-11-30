@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileText, Download, BookOpen, Minus, Plus, Type } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
 import { toast } from 'sonner';
 import { LocalBibleService } from '@/services/LocalBibleService';
 import {
@@ -17,6 +20,7 @@ import {
 
 export function PublicSermonPage() {
     const { token } = useParams<{ token: string }>();
+    const { t } = useTranslation('sermons');
     const [sermon, setSermon] = useState<SermonEntity | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -39,7 +43,9 @@ export function PublicSermonPage() {
                     setError('Sermón no encontrado o el enlace ha expirado');
                 }
             } catch (err) {
-                setError('Error al cargar el sermón');
+                // Un enlace mal formado es «no encontrado», no una falla.
+                const code = (err as { code?: string })?.code ?? '';
+                setError(code.endsWith('invalid-argument') ? 'Sermón no encontrado o el enlace ha expirado' : 'Error al cargar el sermón');
                 console.error(err);
             } finally {
                 setLoading(false);
@@ -114,6 +120,8 @@ export function PublicSermonPage() {
         }
     };
 
+    const autor = sermon ? sermonPrintAuthor(sermon.authorName) : null;
+
     const handleExport = async () => {
         if (!sermon) return;
         try {
@@ -186,9 +194,13 @@ export function PublicSermonPage() {
                 <div className="text-center space-y-8 pb-8 border-b">
                     <div className="space-y-4">
                         <div className="flex items-center justify-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-[0.2em]">
-                            <span>{new Date(sermon.createdAt).toLocaleDateString('es-ES', { dateStyle: 'long' })}</span>
-                            <span className="text-border">•</span>
-                            <span>{sermon.authorName || 'Pastor'}</span>
+                            <span>{new Date(sermon.publishedAt ?? sermon.createdAt).toLocaleDateString('es-ES', { dateStyle: 'long' })}</span>
+                            {autor && (
+                                <>
+                                    <span className="text-border">•</span>
+                                    <span>{autor}</span>
+                                </>
+                            )}
                         </div>
                         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight font-serif text-foreground leading-tight">
                             {sermon.title}
@@ -217,7 +229,9 @@ export function PublicSermonPage() {
                     className="prose prose-lg max-w-none dark:prose-invert sermon-content transition-all duration-200 font-serif leading-relaxed"
                     style={{ fontSize: `${fontSize}px` }}
                 >
-                    <ReactMarkdown components={components}>
+                    {/* Mismo camino que el detalle: el `<br>` del editor se ve como
+                        salto (antes salía escrito) y el HTML pasa por la lista blanca. */}
+                    <ReactMarkdown components={components} remarkPlugins={SERMON_REMARK_PLUGINS} rehypePlugins={SERMON_REHYPE_PLUGINS}>
                         {processContent(sermon.content)}
                     </ReactMarkdown>
                 </div>
@@ -239,8 +253,12 @@ export function PublicSermonPage() {
                         </div>
                     )}
                     
-                    <div className="text-center text-sm text-muted-foreground">
-                        <p>Generado con <span className="font-semibold text-primary">DosFilos.Preach</span></p>
+                    {/* El enlace también muestra la plataforma (fundador, 2026-11-30). */}
+                    <div className="text-center text-sm text-muted-foreground space-y-3">
+                        <p>{t('public.preparedWith')} <span className="font-semibold text-foreground">Dos Filos Preach</span></p>
+                        <Button asChild variant="outline" size="sm">
+                            <Link to="/">{t('public.cta')}</Link>
+                        </Button>
                     </div>
                 </div>
             </div>

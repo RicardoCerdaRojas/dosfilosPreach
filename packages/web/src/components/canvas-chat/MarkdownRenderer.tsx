@@ -2,8 +2,7 @@ import { useContext, useState, useMemo } from 'react';
 import { BookOpen } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
-import rehypeRaw from 'rehype-raw';
+import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
 import { cn } from '@/lib/utils';
 import { CitationQuote } from './CitationQuote';
 import { BiblePassageViewer } from '@/components/bible/BiblePassageViewer';
@@ -126,7 +125,7 @@ export function MarkdownRenderer({ content, className, enableBibleLinks = true, 
           // Leyendo un sermón (el lienzo del borrador), la regla de los saltos
           // del pastor (LINE_BREAK_RULE); en el chat, el markdown de siempre.
           remarkPlugins={reading ? SERMON_REMARK_PLUGINS : [remarkGfm]}
-          rehypePlugins={[rehypeRaw]}
+          rehypePlugins={SERMON_REHYPE_PLUGINS}
           components={{
             /**
              * Sólo las CITAS DE LA BIBLIOTECA reciben el botón de traducción.

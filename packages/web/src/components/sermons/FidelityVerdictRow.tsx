@@ -104,10 +104,7 @@ export function FidelityVerdictRow({ verdict, onJumpToMarker }: Props) {
                                 <p className="italic text-muted-foreground">"{verdict.citedSource.excerpt}"</p>
                             </div>
                             <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                                {t('fidelityReview.modelLine', {
-                                    model: verdict.modelUsed === 'sonnet' ? 'Sonnet 4.6' : 'Flash',
-                                    date: evaluatedAt,
-                                })}
+                                {t('fidelityReview.evaluatedLine', { date: evaluatedAt })}
                             </p>
                         </div>
                     )}

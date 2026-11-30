@@ -11,8 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
-import { SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
-import rehypeRaw from 'rehype-raw';
+import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
 import { LocalBibleService } from '@/services/LocalBibleService';
 import type { CitationManifest } from '@dosfilos/domain';
 import {
@@ -257,7 +256,7 @@ export function SermonPreview({
             <ReactMarkdown
               components={components}
               remarkPlugins={SERMON_REMARK_PLUGINS}
-              rehypePlugins={[rehypeRaw]}
+              rehypePlugins={SERMON_REHYPE_PLUGINS}
             >
               {processContent(content)}
             </ReactMarkdown>

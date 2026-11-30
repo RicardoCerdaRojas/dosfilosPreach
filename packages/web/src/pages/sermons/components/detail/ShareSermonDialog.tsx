@@ -60,7 +60,8 @@ export const ShareSermonDialog: React.FC<ShareSermonDialogProps> = ({
                                 <div className="relative flex-1">
                                     <Input
                                         id="link"
-                                        defaultValue={`${window.location.origin}/share/${sermon.shareToken}`}
+                                        aria-label={t('dialogs.share.publicLink')}
+                                        value={`${window.location.origin}/share/${sermon.shareToken}`}
                                         readOnly
                                         className="pr-10"
                                     />
@@ -68,7 +69,7 @@ export const ShareSermonDialog: React.FC<ShareSermonDialogProps> = ({
                                         <Globe className="h-4 w-4" />
                                     </div>
                                 </div>
-                                <Button size="icon" variant="outline" onClick={onCopyLink}>
+                                <Button size="icon" variant="outline" onClick={onCopyLink} aria-label={t('dialogs.share.copyLink')} title={t('dialogs.share.copyLink')}>
                                     {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                                 </Button>
                             </div>

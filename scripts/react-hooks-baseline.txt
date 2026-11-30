@@ -1,9 +1,8 @@
 # Baseline de react-hooks/rules-of-hooks — NO editar a mano.
 # Regenerar con: ./scripts/check-react-hooks.sh --update
 # Formato: <cantidad>\t<archivo relativo a packages/web>
-# Total: 35
+# Total: 5
 1	src/lib/citations.tsx
 1	src/pages/hebrew-tutor/components/NominalDetectivePanel.tsx
 1	src/pages/hebrew-tutor/components/VerbDetectivePanel.tsx
-30	src/pages/sermons/detail.tsx
 2	src/pages/sermons/generator/SermonInProgress.tsx

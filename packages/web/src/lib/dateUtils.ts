@@ -65,3 +65,13 @@ export function fromStoredDate(date: Date): Date {
         : new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
+
+/**
+ * El día de HOY en el formato de `<input type="date">`, en hora local.
+ * `new Date().toISOString().split('T')[0]` da el día UTC: en Chile, de noche,
+ * proponía mañana (revisión 2026-11-30).
+ */
+export function todayLocalInput(now: Date = new Date()): string {
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
