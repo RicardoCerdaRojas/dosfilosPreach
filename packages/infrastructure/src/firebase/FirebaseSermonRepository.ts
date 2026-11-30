@@ -25,7 +25,18 @@ import { db } from '../config/firebase';
 export class FirebaseSermonRepository implements ISermonRepository {
     private collectionName = 'sermons';
 
+    /**
+     * Un resumen de la lista no trae el texto ni el historial: guardarlo los
+     * borraría (fase 3.7). Hoy nadie lo hace; esto lo impide.
+     */
+    private rechazarResumen(sermon: SermonEntity): void {
+        if (sermon.isSummary) {
+            throw new Error('No se puede guardar el resumen de la lista: abre el sermón para cambiarlo.');
+        }
+    }
+
     async create(sermon: SermonEntity): Promise<SermonEntity> {
+        this.rechazarResumen(sermon);
         const sermonRef = doc(db, this.collectionName, sermon.id);
         const firestoreData = this.sermonToFirestore(sermon);
 
@@ -43,6 +54,7 @@ export class FirebaseSermonRepository implements ISermonRepository {
     }
 
     async update(sermon: SermonEntity): Promise<SermonEntity> {
+        this.rechazarResumen(sermon);
         const sermonRef = doc(db, this.collectionName, sermon.id);
         await setDoc(sermonRef, this.sermonToFirestore(sermon), { merge: true });
         return sermon;
@@ -188,6 +200,7 @@ export class FirebaseSermonRepository implements ISermonRepository {
                 versionLabel: s.versionLabel ?? undefined,
                 hasContent: Boolean(s.hasContent),
                 timesPreached: typeof s.timesPreached === 'number' ? s.timesPreached : undefined,
+                lastPreachedAt: ms(s.lastPreachedAt),
             }),
         );
     }
