@@ -164,10 +164,6 @@
     "createSuccess": "Versión creada",
     "createError": "Error al crear la versión"
   },
-  "studies": {
-    "finishedTab": "Estudios terminados ({{count}})",
-    "finishedEmpty": "Todavía no terminas ningún estudio. Cuando publiques un sermón, su estudio quedará aquí."
-  },
   "public": {
     "preparedWith": "Preparado con",
     "cta": "Conoce cómo preparar tus sermones"
@@ -230,5 +226,81 @@
     "pick": "Serie y perícopa",
     "linkAfterCreateFailed": "El sermón se creó, pero no se pudo asociar a la serie. Puedes hacerlo desde su página.",
     "remove": "Quitar la serie elegida"
+  },
+  "list": {
+    "viewsLabel": "Vistas de sermones",
+    "tabSermons": "Sermones",
+    "tabStudies": "Estudios en curso",
+    "count_one": "{{count}} sermón",
+    "count_other": "{{count}} sermones",
+    "thisWeek": "Esta semana",
+    "thisWeekLabel": "Sermones con fecha en los próximos siete días",
+    "sortLabel": "Orden",
+    "sortRecent": "Recientes",
+    "sortUpcoming": "Próximos",
+    "viewLabel": "Vista",
+    "viewGrid": "Tarjetas",
+    "viewTable": "Lista",
+    "searchLabel": "Buscar sermones",
+    "searchPlaceholder": "Buscar por título, pasaje o etiqueta…",
+    "clearFilters": "Limpiar filtros",
+    "error": "No se pudo cargar la lista de sermones.",
+    "retry": "Reintentar",
+    "editedAgo": "Editado {{when}}",
+    "preachedOn": "Predicado el {{date}}",
+    "scheduledFor": "Para predicar el {{date}}",
+    "select": "Seleccionar «{{title}}»",
+    "unselect": "Quitar «{{title}}» de la selección",
+    "selectAll": "Seleccionar todos",
+    "unselectAll": "Quitar selección de todos",
+    "cancelSelection": "Cancelar",
+    "deleteSelected": "Eliminar ({{count}})",
+    "deleting": "Eliminando…",
+    "bulkDescription": "Esta acción no se puede deshacer. Se eliminarán de forma permanente:",
+    "bulkCancel": "Cancelar",
+    "bulkConfirm": "Eliminar {{count}}",
+    "bulkDeleted_one": "{{count}} eliminado.",
+    "bulkDeleted_other": "{{count}} eliminados.",
+    "bulkFailed": "No se pudieron eliminar {{count}}. Reintenta los que quedaron.",
+    "studiesEmpty": "No tienes estudios en curso. Comienza un sermón para iniciar tu estudio personal.",
+    "studyPassage": "Pasaje",
+    "studyProgress": "Progreso",
+    "studyUpdated": "Actualizado",
+    "studyContinue": "Continuar",
+    "studyDelete": "Eliminar «{{title}}»",
+    "guided": "Estudio guiado ({{count}} pasos)",
+    "guidedHint": "Estudias primero; después se desarrolla el sermón.",
+    "tablePassage": "Pasaje y título",
+    "tableDate": "Predicación",
+    "selectColumn": "Selección",
+    "bulkTitleSermons_one": "Eliminar {{count}} sermón",
+    "bulkTitleSermons_other": "Eliminar {{count}} sermones",
+    "bulkTitleStudies_one": "Eliminar {{count}} estudio",
+    "bulkTitleStudies_other": "Eliminar {{count}} estudios",
+    "selectedOf_one": "{{count}} seleccionado de {{total}}",
+    "selectedOf_other": "{{count}} seleccionados de {{total}}"
+  },
+  "gaps": {
+    "label": "Falta",
+    "noPassage": "pasaje",
+    "noDate": "fecha",
+    "notRegistered": "registrar que se predicó"
+  },
+  "schedule": {
+    "label": "Fecha de predicación",
+    "none": "Sin fecha",
+    "set": "Poner fecha",
+    "change": "Cambiar la fecha de predicación",
+    "remove": "Quitar fecha",
+    "save": "Guardar",
+    "saved": "Fecha guardada.",
+    "removed": "Fecha quitada.",
+    "failed": "No se pudo guardar la fecha."
+  },
+  "versionsExtra": {
+    "title": "Versiones de este sermón",
+    "current": "esta",
+    "open_one": "{{count}} versión",
+    "open_other": "{{count}} versiones"
   }
 }

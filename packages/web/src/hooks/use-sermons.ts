@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { sermonService, facultyService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { toast } from 'sonner';
+import { parseLocalDate } from '@/lib/dateUtils';
 
 /**
  * La lista de sermones del usuario, en la caché de React Query.
@@ -15,7 +16,7 @@ import { toast } from 'sonner';
  * clave `['sermons', uid, …]` es la que ya invalidan otros hooks
  * (`useExegesisPapers`), que hasta ahora no surtía efecto.
  */
-export function useSermons(options?: FindOptions) {
+export function useSermons(options?: FindOptions, { silent = false }: { silent?: boolean } = {}) {
     const { user } = useFirebase();
     const query = useQuery({
         queryKey: ['sermons', user?.uid, options ?? null],
@@ -28,8 +29,10 @@ export function useSermons(options?: FindOptions) {
 
     const error = query.error ? (query.error as Error).message : null;
     useEffect(() => {
-        if (error) toast.error(error);
-    }, [error]);
+        // `silent`: quien la usa de apoyo (el detalle, para las versiones) no
+        // muestra el error de una lista que no es lo que el pastor abrió.
+        if (error && !silent) toast.error(error);
+    }, [error, silent]);
 
     const refetch = useCallback(async () => {
         await query.refetch();
@@ -265,4 +268,32 @@ export function useSermonStatusAction() {
     };
 
     return { run, loading };
+}
+
+/**
+ * Pone o quita la fecha de predicación de un sermón (fase 3.1). Escribe SOLO
+ * ese campo (`setScheduledDate`): no relee ni reescribe el sermón y no cambia
+ * `updatedAt`. Después no se vuelve a leer el sermón abierto: se le pone la
+ * fecha en la caché. Releerlo movía la base del editor contra la que se
+ * detectan los conflictos (revisión adversarial de la fase 3). La lista sí se
+ * marca vieja. `day` es «AAAA-MM-DD» y se guarda a medianoche LOCAL; `null`
+ * quita la fecha.
+ */
+export function useSermonSchedule() {
+    const [saving, setSaving] = useState(false);
+    const queryClient = useQueryClient();
+    const save = async (id: string, day: string | null) => {
+        setSaving(true);
+        try {
+            const fecha = day ? parseLocalDate(day) ?? null : null;
+            await sermonService.setScheduledDate(id, fecha);
+            queryClient.setQueryData<SermonEntity | null>(['sermon', id], (viejo) =>
+                viejo ? Object.assign(Object.create(Object.getPrototypeOf(viejo)), viejo, { scheduledDate: fecha ?? undefined }) : viejo,
+            );
+            void queryClient.invalidateQueries({ queryKey: ['sermons'] });
+        } finally {
+            setSaving(false);
+        }
+    };
+    return { save, saving };
 }

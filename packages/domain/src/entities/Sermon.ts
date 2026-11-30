@@ -322,6 +322,8 @@ export interface Sermon {
      * borrado nunca decía que se pierde lo predicado (revisión, fase 2.6).
      */
     timesPreached?: number | undefined;
+    /** SOLO EN EL RESUMEN de la lista: el día de la última predicación registrada (fase 3). */
+    lastPreachedAt?: Date | undefined;
 }
 
 /** Campos que `update` puede VACIAR mandando `null`. */
@@ -460,11 +462,24 @@ export class SermonEntity implements Sermon {
         const e = SermonEntity.create({ content: '', ...data }, true);
         const veces = (data as { timesPreached?: number }).timesPreached;
         if (typeof veces === 'number') e.timesPreached = veces;
+        const ultima = (data as { lastPreachedAt?: Date }).lastPreachedAt;
+        if (ultima instanceof Date) e.lastPreachedAt = ultima;
         return e;
     }
 
     /** Resumen de la lista: cuántas veces se predicó (ver `Sermon.timesPreached`). */
     public timesPreached?: number;
+    /** Resumen de la lista: la última predicación registrada (ver `Sermon.lastPreachedAt`). */
+    public lastPreachedAt?: Date;
+
+    /**
+     * Es un RESUMEN de la lista: no trae el texto ni el historial. Guardarlo
+     * borraría el sermón entero; el repositorio lo rechaza (fase 3.7). Se
+     * conserva en `update`, `enableSharing` y `disableSharing`.
+     */
+    get isSummary(): boolean {
+        return this._skipContentValidation;
+    }
 
     /**
      * Cambia los campos que vienen. `undefined` (o ausente) = no tocar.
@@ -511,7 +526,11 @@ export class SermonEntity implements Sermon {
             d.versionOf ?? this.versionOf,
             vaciable(d.versionLabel, this.versionLabel),
             d.tutorSessionId ?? this.tutorSessionId,
-            d.authorshipSnapshot ?? this.authorshipSnapshot
+            d.authorshipSnapshot ?? this.authorshipSnapshot,
+            this.hasContent,
+            // Un resumen sigue siendo resumen al cambiarlo: el repositorio no lo
+            // guarda (borraría el texto). Ver `isSummary`.
+            this._skipContentValidation
         );
     }
 
@@ -649,7 +668,9 @@ export class SermonEntity implements Sermon {
             this.versionOf,
             this.versionLabel,
             this.tutorSessionId,
-            this.authorshipSnapshot
+            this.authorshipSnapshot,
+            this.hasContent,
+            this._skipContentValidation
         );
     }
 
@@ -685,7 +706,9 @@ export class SermonEntity implements Sermon {
             this.versionOf,
             this.versionLabel,
             this.tutorSessionId,
-            this.authorshipSnapshot
+            this.authorshipSnapshot,
+            this.hasContent,
+            this._skipContentValidation
         );
     }
 

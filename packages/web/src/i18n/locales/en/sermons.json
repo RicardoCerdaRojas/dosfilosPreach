@@ -164,10 +164,6 @@
     "createSuccess": "Version created",
     "createError": "Failed to create version"
   },
-  "studies": {
-    "finishedTab": "Finished studies ({{count}})",
-    "finishedEmpty": "You haven't finished a study yet. When you publish a sermon, its study will live here."
-  },
   "public": {
     "preparedWith": "Prepared with",
     "cta": "See how to prepare your sermons"
@@ -230,5 +226,81 @@
     "pick": "Series and passage",
     "linkAfterCreateFailed": "The sermon was created, but it could not be added to the series. You can do it from its page.",
     "remove": "Remove the chosen series"
+  },
+  "list": {
+    "viewsLabel": "Sermon views",
+    "tabSermons": "Sermons",
+    "tabStudies": "Studies in progress",
+    "count_one": "{{count}} sermon",
+    "count_other": "{{count}} sermons",
+    "thisWeek": "This week",
+    "thisWeekLabel": "Sermons scheduled in the next seven days",
+    "sortLabel": "Sort",
+    "sortRecent": "Recent",
+    "sortUpcoming": "Upcoming",
+    "viewLabel": "View",
+    "viewGrid": "Cards",
+    "viewTable": "List",
+    "searchLabel": "Search sermons",
+    "searchPlaceholder": "Search by title, passage or tag…",
+    "clearFilters": "Clear filters",
+    "error": "The sermon list could not be loaded.",
+    "retry": "Try again",
+    "editedAgo": "Edited {{when}}",
+    "preachedOn": "Preached on {{date}}",
+    "scheduledFor": "To be preached on {{date}}",
+    "select": "Select “{{title}}”",
+    "unselect": "Remove “{{title}}” from selection",
+    "selectAll": "Select all",
+    "unselectAll": "Clear selection",
+    "cancelSelection": "Cancel",
+    "deleteSelected": "Delete ({{count}})",
+    "deleting": "Deleting…",
+    "bulkDescription": "This cannot be undone. These will be permanently deleted:",
+    "bulkCancel": "Cancel",
+    "bulkConfirm": "Delete {{count}}",
+    "bulkDeleted_one": "{{count}} deleted.",
+    "bulkDeleted_other": "{{count}} deleted.",
+    "bulkFailed": "{{count}} could not be deleted. Try the remaining ones again.",
+    "studiesEmpty": "You have no studies in progress. Start a sermon to begin your personal study.",
+    "studyPassage": "Passage",
+    "studyProgress": "Progress",
+    "studyUpdated": "Updated",
+    "studyContinue": "Continue",
+    "studyDelete": "Delete “{{title}}”",
+    "guided": "Guided study ({{count}} steps)",
+    "guidedHint": "You study first; then the sermon is developed.",
+    "tablePassage": "Passage and title",
+    "tableDate": "Preaching",
+    "selectColumn": "Selection",
+    "bulkTitleSermons_one": "Delete {{count}} sermon",
+    "bulkTitleSermons_other": "Delete {{count}} sermons",
+    "bulkTitleStudies_one": "Delete {{count}} study",
+    "bulkTitleStudies_other": "Delete {{count}} studies",
+    "selectedOf_one": "{{count}} selected of {{total}}",
+    "selectedOf_other": "{{count}} selected of {{total}}"
+  },
+  "gaps": {
+    "label": "Missing",
+    "noPassage": "passage",
+    "noDate": "date",
+    "notRegistered": "log that it was preached"
+  },
+  "schedule": {
+    "label": "Preaching date",
+    "none": "No date",
+    "set": "Set date",
+    "change": "Change the preaching date",
+    "remove": "Remove date",
+    "save": "Save",
+    "saved": "Date saved.",
+    "removed": "Date removed.",
+    "failed": "The date could not be saved."
+  },
+  "versionsExtra": {
+    "title": "Versions of this sermon",
+    "current": "this one",
+    "open_one": "{{count}} version",
+    "open_other": "{{count}} versions"
   }
 }

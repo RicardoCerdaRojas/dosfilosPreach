@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Pencil, Presentation } from 'lucide-react';
+import { Presentation } from 'lucide-react';
 import type { SermonStatus } from '@dosfilos/domain';
 import { Button } from '@/components/ui/button';
 import { SermonActionsMenu } from '@/components/sermons/SermonActionsMenu';
@@ -12,57 +12,35 @@ interface SermonRowActionsProps {
     onDelete: () => void;
     /** Optional: when omitted, the link-to-project item is hidden. */
     onLink?: () => void;
+    /** Optional: when omitted, the "associate to a plan pericope" item is hidden. */
+    onLinkPlan?: () => void;
     /** Optional: when omitted, the "new version" item is hidden. */
     onCreateVersion?: () => void;
-    /** Hover-to-primary tint matches the grid card actions. Defaults to false (table). */
-    hoverPrimary?: boolean;
 }
 
+/** 36 px con mouse; 44 px en pantallas táctiles (mínimo táctil). */
+export const TOUCH_ICON = 'h-9 w-9 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11';
+
 /**
- * Las acciones de un sermón en la tarjeta y en la fila: ver, editar y predicar
- * a mano, y el MISMO menú que el detalle (fase 2.4). Publicar y compartir
- * abren el detalle con la acción pedida: publicar pasa por las revisiones, que
- * necesitan el sermón entero (la lista solo tiene el resumen).
+ * Las acciones de un sermón, IGUALES en la tarjeta y en la fila (fase 3.2):
+ * «Predicar» a la vista —es lo del domingo— y todo lo demás en el mismo menú
+ * que el detalle (fase 2.4). «Ver» ya no es un botón: la tarjeta y el título
+ * de la fila son el enlace. Publicar y compartir abren el detalle con la
+ * acción pedida: publicar pasa por las revisiones, que necesitan el sermón
+ * entero (la lista solo tiene el resumen).
  */
-export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
-    sermon,
-    onDelete,
-    onLink,
-    onCreateVersion,
-    hoverPrimary = false,
-}) => {
+export const SermonRowActions: React.FC<SermonRowActionsProps> = ({ sermon, onDelete, onLink, onLinkPlan, onCreateVersion }) => {
     const { t } = useTranslation('sermons');
     const navigate = useNavigate();
     const { run, loading } = useSermonStatusAction();
-    const hoverClass = hoverPrimary ? 'hover:text-primary' : '';
     const estado = (a: 'unpublish' | 'archive' | 'unarchive') => () => void run(sermon.id, a).catch(() => undefined);
 
     return (
-        <div className="flex items-center gap-1">
+        <div className="relative z-10 flex items-center gap-0.5">
             <Button
                 variant="ghost"
-                size="sm"
-                className={`h-8 w-8 p-0 ${hoverClass}`}
-                onClick={() => navigate(`/dashboard/sermons/${sermon.id}`)}
-                title={t('actions.view')}
-                aria-label={t('actions.view')}
-            >
-                <Eye className="h-4 w-4" />
-            </Button>
-            <Button
-                variant="ghost"
-                size="sm"
-                className={`h-8 w-8 p-0 ${hoverClass}`}
-                onClick={() => navigate(`/dashboard/sermons/${sermon.id}/edit`)}
-                title={t('actions.edit')}
-                aria-label={t('actions.edit')}
-            >
-                <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-                variant="ghost"
-                size="sm"
-                className={`h-8 w-8 p-0 ${hoverClass}`}
+                size="icon"
+                className={`${TOUCH_ICON} text-muted-foreground hover:text-foreground`}
                 onClick={() => navigate(`/dashboard/sermons/${sermon.id}/preach`)}
                 title={t('actions.preachMode')}
                 aria-label={t('actions.preachMode')}
@@ -72,13 +50,16 @@ export const SermonRowActions: React.FC<SermonRowActionsProps> = ({
             <SermonActionsMenu
                 sermon={sermon}
                 busy={loading}
+                triggerClassName={`${TOUCH_ICON} text-muted-foreground hover:text-foreground`}
                 handlers={{
+                    edit: () => navigate(`/dashboard/sermons/${sermon.id}/edit`),
                     publish: () => navigate(`/dashboard/sermons/${sermon.id}?publicar=1`),
                     unpublish: estado('unpublish'),
                     archive: estado('archive'),
                     unarchive: estado('unarchive'),
                     ...(onCreateVersion ? { newVersion: onCreateVersion } : {}),
                     ...(onLink ? { linkProject: onLink } : {}),
+                    ...(onLinkPlan ? { linkPlan: onLinkPlan } : {}),
                     share: () => navigate(`/dashboard/sermons/${sermon.id}?compartir=1`),
                     delete: onDelete,
                 }}
