@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SermonEntity, FindOptions, type PublishOverrideInput } from '@dosfilos/domain';
 import { sermonService, facultyService } from '@dosfilos/application';
@@ -57,23 +57,36 @@ export function useSermon(id: string | undefined) {
     const [sermon, setSermon] = useState<SermonEntity | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const actual = useRef<SermonEntity | null>(null);
+    const pedido = useRef(0);
 
+    /**
+     * Lee el sermón. Si ya está el MISMO en pantalla, relee en silencio: antes
+     * `mutate()` ponía toda la página en «cargando» y el detalle se desmontaba
+     * entero (el diálogo de compartir parecía recargar la página; fundador,
+     * 2026-11-30). Una respuesta vieja (otro id, otro pedido) se descarta.
+     */
     const fetchSermon = async () => {
         if (!id) {
             setLoading(false);
             return;
         }
-        setLoading(true);
+        const mio = ++pedido.current;
+        const silencioso = actual.current?.id === id;
+        if (!silencioso) setLoading(true);
         setError(null);
         try {
             const data = await sermonService.getSermon(id);
+            if (mio !== pedido.current) return;
+            actual.current = data;
             setSermon(data);
         } catch (err: any) {
+            if (mio !== pedido.current) return;
             console.error('[useSermon] Error loading sermon:', err);
             setError(err.message);
             toast.error(err.message);
         } finally {
-            setLoading(false);
+            if (mio === pedido.current) setLoading(false);
         }
     };
 

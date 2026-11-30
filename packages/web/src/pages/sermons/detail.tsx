@@ -252,7 +252,9 @@ function SermonDetail({ id }: { id: string }) {
         toast.success(t('toast.unshared'));
       }
       void invalidarLista();
-      mutate();
+      // Se espera la relectura (silenciosa) para que el interruptor y el
+      // enlace cambien juntos, sin desmontar la página.
+      await mutate();
     } catch (error) {
       console.error('Error sharing sermon:', error);
       toast.error(t('toast.shareError'));
