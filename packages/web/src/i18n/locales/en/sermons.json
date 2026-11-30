@@ -198,5 +198,15 @@
       "exportDocx": "Export Word",
       "delete": "Delete…"
     }
+  },
+  "deleteImpact": {
+    "heading": "Deleting it means:",
+    "study": "The assistant study is lost (exegesis, homiletics and draft).",
+    "shared": "The shared link stops working.",
+    "series": "The series passage is left without a sermon.",
+    "preached_one": "The record of {{count}} preaching is lost.",
+    "preached_other": "The record of {{count}} preachings is lost.",
+    "versions_one": "Its version for another occasion is kept, on its own.",
+    "versions_other": "Its {{count}} versions for another occasion are kept, on their own."
   }
 }

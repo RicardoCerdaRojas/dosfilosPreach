@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { sermonDeleteImpact } from '@dosfilos/domain';
+import { SermonDeleteImpactList } from '@/components/sermons/SermonDeleteImpactList';
 import { useNavigate } from 'react-router-dom';
 import {
     Plus, FileText, LayoutGrid, List, Filter, Sparkles, Sprout, Trash2,
@@ -660,6 +662,10 @@ export function SermonsPage() {
                         <AlertDialogTitle>{t('deleteDialog.title')}</AlertDialogTitle>
                         <AlertDialogDescription>{t('deleteDialog.description')}</AlertDialogDescription>
                     </AlertDialogHeader>
+                    {(() => {
+                        const aBorrar = sermons.find((s) => s.id === sermonToDelete);
+                        return aBorrar ? <SermonDeleteImpactList impact={sermonDeleteImpact(aBorrar, sermons)} /> : null;
+                    })()}
                     <AlertDialogFooter>
                         <AlertDialogCancel>{t('deleteDialog.cancel')}</AlertDialogCancel>
                         <AlertDialogAction onClick={handleDelete} disabled={deleting}>

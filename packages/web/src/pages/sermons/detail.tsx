@@ -30,6 +30,8 @@ import {
 import { useSermon, useDeleteSermon, useSermonStatusAction, useInvalidateSermonList } from '@/hooks/use-sermons';
 import { SermonActionsMenu } from '@/components/sermons/SermonActionsMenu';
 import { SermonStatusChip } from '@/components/sermons/SermonStatusChip';
+import { SermonDeleteImpactList } from '@/components/sermons/SermonDeleteImpactList';
+import { sermonDeleteImpact } from '@dosfilos/domain';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { useCreateVersionFlow } from './hooks/useCreateVersionFlow';
 import { CreateVersionDialog } from './components/list/CreateVersionDialog';
@@ -553,6 +555,8 @@ function SermonDetail({ id }: { id: string }) {
               {t('dialogs.delete.description', { title: sermon.title })}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {/* Las versiones no se cuentan aquí: el detalle no carga la lista (se conservan igual). */}
+          <SermonDeleteImpactList impact={sermonDeleteImpact(sermon)} />
           <AlertDialogFooter>
             <AlertDialogCancel>{t('dialogs.delete.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">

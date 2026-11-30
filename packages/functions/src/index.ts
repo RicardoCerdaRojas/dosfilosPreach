@@ -37,6 +37,7 @@ export { deleteCanvasComponent } from './teaching-suite/deleteCanvasComponent';
 export { getExegesisPapersSummary } from './exegesis/getExegesisPapersSummary';
 export { getSermonsListSummary } from './sermon/getSermonsListSummary';
 export { getSharedSermon } from './sermon/getSharedSermon';
+export { onSermonDeletedCleanup } from './sermon/onSermonDeletedCleanup';
 export { retrieveChunks } from './library/retrieveChunks';
 // Fase «biblioteca consultable» (2026-10-15): preguntar a los libros del usuario.
 export { consultarBiblioteca } from './library/consulta/consultarBiblioteca';

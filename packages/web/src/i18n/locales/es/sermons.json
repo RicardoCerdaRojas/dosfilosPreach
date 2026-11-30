@@ -198,5 +198,15 @@
       "exportDocx": "Exportar Word",
       "delete": "Eliminar…"
     }
+  },
+  "deleteImpact": {
+    "heading": "Al eliminarlo:",
+    "study": "Se pierde el estudio del asistente (exégesis, homilética y borrador).",
+    "shared": "El enlace compartido deja de abrir.",
+    "series": "La perícopa de la serie queda sin sermón.",
+    "preached_one": "Se pierde el registro de {{count}} predicación.",
+    "preached_other": "Se pierde el registro de {{count}} predicaciones.",
+    "versions_one": "Su versión para otra ocasión se conserva, suelta.",
+    "versions_other": "Sus {{count}} versiones para otra ocasión se conservan, sueltas."
   }
 }
