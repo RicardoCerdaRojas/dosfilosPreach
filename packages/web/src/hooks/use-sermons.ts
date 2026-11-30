@@ -119,7 +119,9 @@ export function useUpdateSermon() {
             content: string;
             bibleReferences: string[];
             tags: string[];
-            category: string;
+            /** `null` vacía el campo. */
+            category: string | null;
+            authorName: string | null;
             status: 'working' | 'draft' | 'published' | 'archived';
         }>
     ) => {

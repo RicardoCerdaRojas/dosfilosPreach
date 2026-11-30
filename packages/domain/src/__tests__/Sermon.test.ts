@@ -275,3 +275,45 @@ describe('SermonEntity', () => {
         });
     });
 });
+
+describe('SermonEntity.update — vaciar campos (revisión 2026-11-30)', () => {
+    const lleno = () =>
+        SermonEntity.create({
+            userId: 'u1',
+            title: 'Un título de sermón',
+            content: 'Contenido.',
+            category: 'Temático',
+            authorName: 'Ricardo',
+            seriesId: 'serie-1',
+            scheduledDate: new Date('2026-12-06T12:00:00'),
+            projectId: 'proyecto-1',
+            versionLabel: 'Retiro',
+        } as any);
+
+    it('REGRESIÓN: `null` vacía proyecto, serie, fecha, categoría y etiqueta de versión («Desvincular» decía éxito y no hacía nada)', () => {
+        const s = lleno().update({ projectId: null, seriesId: null, scheduledDate: null, category: null, versionLabel: null });
+        expect(s.projectId).toBeUndefined();
+        expect(s.seriesId).toBeUndefined();
+        expect(s.scheduledDate).toBeUndefined();
+        expect(s.category).toBeUndefined();
+        expect(s.versionLabel).toBeUndefined();
+    });
+
+    it('vaciar el autor vuelve al relleno de fábrica, que no se imprime', () => {
+        expect(lleno().update({ authorName: null }).authorName).toBe('Pastor');
+    });
+
+    it('`undefined` o ausente sigue siendo «no tocar»', () => {
+        const s = lleno().update({ title: 'Otro título largo', projectId: undefined, seriesId: undefined, category: undefined, authorName: undefined });
+        expect(s.projectId).toBe('proyecto-1');
+        expect(s.seriesId).toBe('serie-1');
+        expect(s.category).toBe('Temático');
+        expect(s.authorName).toBe('Ricardo');
+        expect(s.scheduledDate).toEqual(new Date('2026-12-06T12:00:00'));
+        expect(s.versionLabel).toBe('Retiro');
+    });
+
+    it('removeFromSeries quita la serie de verdad', () => {
+        expect(lleno().removeFromSeries().seriesId).toBeUndefined();
+    });
+});

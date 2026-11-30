@@ -11,11 +11,12 @@ import { es } from 'date-fns/locale';
 
 export type SermonFormData = {
   title: string;
-  category?: string;
+  /** `null` = el pastor lo vació (se borra al guardar). */
+  category?: string | null;
   content: string;
   bibleReferences: string[];
   tags: string[];
-  authorName?: string;
+  authorName?: string | null;
   status: 'working' | 'draft' | 'published' | 'archived';
 };
 
@@ -92,11 +93,11 @@ export function SermonForm({
     
     await onSubmit({
       title,
-      category: category || undefined,
+      category: category || null,
       content,
       bibleReferences,
       tags,
-      authorName: authorName || undefined,
+      authorName: authorName || null,
       status,
     });
   };

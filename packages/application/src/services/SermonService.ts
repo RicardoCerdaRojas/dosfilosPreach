@@ -79,10 +79,12 @@ export class SermonService {
             content: string;
             bibleReferences: string[];
             tags: string[];
-            category: string;
+            /** `null` vacía (ver `SermonEntity.update`). */
+            category: string | null;
+            authorName: string | null;
             status: 'working' | 'draft' | 'published' | 'archived';
-            seriesId: string;
-            scheduledDate: Date;
+            seriesId: string | null;
+            scheduledDate: Date | null;
             wizardProgress: any;
             preachingHistory: any[];
             /** Editor tutor session opened for follow-up questions (lazy-created). */
@@ -165,7 +167,8 @@ export class SermonService {
         if (!sermon) {
             throw new Error('Sermón no encontrado');
         }
-        const updated = sermon.update({ projectId: projectId ?? undefined });
+        // `null` vacía de verdad; antes `undefined` dejaba el vínculo viejo.
+        const updated = sermon.update({ projectId });
         return await this.sermonRepository.update(updated);
     }
 

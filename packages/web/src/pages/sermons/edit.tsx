@@ -1,3 +1,4 @@
+import { sermonPrintAuthor } from '@dosfilos/domain';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -132,7 +133,9 @@ export function SermonEditPage() {
         content: sermon.content,
         bibleReferences: sermon.bibleReferences,
         tags: sermon.tags,
-        authorName: sermon.authorName,
+        // El relleno de fábrica «Pastor» se muestra vacío: si el pastor borró
+        // el autor, al reabrir no reaparece (revisión adversarial 2026-11-30).
+        authorName: sermonPrintAuthor(sermon.authorName) ?? '',
         status: sermon.status,
       }}
       onSubmit={handleSubmit}
