@@ -1,0 +1,35 @@
+import { describe, it, expect } from 'vitest';
+import { linkSermonToPericope, pericopeOptions } from '../pericopeLink';
+
+const p = (id: string, draftId?: string) => ({ id, week: Number(id.slice(1)), title: `T${id}`, description: '', passage: `Jonás ${id.slice(1)}`, ...(draftId ? { draftId } : {}) });
+const serie = (...ps: ReturnType<typeof p>[]) => ({ draftIds: ps.filter((x) => x.draftId).map((x) => x.draftId!), metadata: { plannedSermons: ps } });
+
+describe('asociar un sermón a una perícopa (D6, fase 2.7)', () => {
+    it('las opciones dicen qué perícopa está ocupada por OTRO sermón', () => {
+        const o = pericopeOptions(serie(p('p1', 'a'), p('p2'), p('p3', 'yo')), 'yo');
+        expect(o.map((x) => x.occupiedBy)).toEqual(['a', null, null]);
+    });
+
+    it('perícopa libre: el sermón la ocupa y entra en draftIds', () => {
+        const r = linkSermonToPericope(serie(p('p1', 'a'), p('p2')), 'p2', 'yo');
+        expect(r.plannedSermons[1]!.draftId).toBe('yo');
+        expect(r.replaced).toBeNull();
+        expect(r.draftIds).toEqual(['a', 'yo']);
+    });
+
+    it('si ya ocupaba otra perícopa de la serie, se mueve', () => {
+        const r = linkSermonToPericope(serie(p('p1', 'yo'), p('p2')), 'p2', 'yo');
+        expect(r.plannedSermons[0]!.draftId).toBeUndefined();
+        expect(r.plannedSermons[1]!.draftId).toBe('yo');
+    });
+
+    it('REGRESIÓN: reemplazar dice a quién y lo suelta de draftIds', () => {
+        const r = linkSermonToPericope(serie(p('p1', 'a'), p('p2')), 'p1', 'yo');
+        expect(r.replaced).toBe('a');
+        expect(r.draftIds).toEqual(['yo']);
+    });
+
+    it('perícopa que ya no existe: error claro', () => {
+        expect(() => linkSermonToPericope(serie(p('p1')), 'px', 'yo')).toThrow(/perícopa/);
+    });
+});

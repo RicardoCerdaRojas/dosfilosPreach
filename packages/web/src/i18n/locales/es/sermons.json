@@ -196,7 +196,8 @@
       "viewPublic": "Ver página pública",
       "exportPdf": "Exportar PDF",
       "exportDocx": "Exportar Word",
-      "delete": "Eliminar…"
+      "delete": "Eliminar…",
+      "linkPlan": "Asociar a una serie…"
     }
   },
   "deleteImpact": {
@@ -208,5 +209,25 @@
     "preached_other": "Se pierde el registro de {{count}} predicaciones.",
     "versions_one": "Su versión para otra ocasión se conserva, suelta.",
     "versions_other": "Sus {{count}} versiones para otra ocasión se conservan, sueltas."
+  },
+  "planLink": {
+    "title": "Asociar a una serie",
+    "description": "Elige la serie y la perícopa del plan a la que pertenece este sermón, aunque lo hayas escrito fuera de Preach.",
+    "loading": "Cargando tus series…",
+    "noPlans": "Todavía no tienes series con plan de perícopas.",
+    "series": "Serie",
+    "seriesPlaceholder": "Elige una serie",
+    "pericope": "Perícopa",
+    "week": "Semana {{week}}",
+    "occupied": "(ya tiene sermón)",
+    "replaceNote": "Esta perícopa ya tiene un sermón. Si sigues, este lo reemplaza en el plan; el otro sermón no se borra.",
+    "confirm": "Asociar",
+    "replace": "Reemplazar y asociar",
+    "cancel": "Cancelar",
+    "linked": "Sermón asociado a la serie.",
+    "failed": "No se pudo asociar el sermón. Inténtalo de nuevo.",
+    "choiceLabel": "{{series}} · Semana {{week}} · {{passage}}",
+    "pick": "Serie y perícopa",
+    "linkAfterCreateFailed": "El sermón se creó, pero no se pudo asociar a la serie. Puedes hacerlo desde su página."
   }
 }

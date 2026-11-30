@@ -12,6 +12,7 @@ import {
 } from '@dosfilos/infrastructure';
 import {
     SermonSeriesEntity,
+    linkSermonToPericope,
     findBooksByAlias,
     getBookById,
     seriesPaperInheritance,
@@ -256,6 +257,32 @@ export class SeriesService {
         } catch (error: any) {
             throw new Error(error.message || 'Error al obtener las series');
         }
+    }
+
+    /**
+     * Asocia un sermón a una perícopa del plan (D6, fase 2.7). La regla está en
+     * el dominio (`linkSermonToPericope`): mueve el sermón si ya ocupaba otra
+     * perícopa y avisa a quién reemplaza. El sermón queda en la serie y, si no
+     * tenía fecha, toma la de la perícopa. El reemplazado sale de la serie si
+     * ya no ocupa ninguna perícopa.
+     */
+    async linkSermonToPericope(seriesId: string, plannedSermonId: string, sermonId: string): Promise<{ replaced: string | null }> {
+        const series = await this.retry(() => this.seriesRepository.findById(seriesId));
+        if (!series) throw new Error('Serie no encontrada');
+        const sermon = await sermonService.getSermon(sermonId);
+        if (!sermon) throw new Error('Sermón no encontrado');
+        const r = linkSermonToPericope(series, plannedSermonId, sermonId);
+        const updated = series.update({ draftIds: r.draftIds, metadata: { ...series.metadata, plannedSermons: r.plannedSermons } } as any);
+        await this.retry(() => this.seriesRepository.update(updated));
+        await sermonService.updateSermon(sermonId, {
+            seriesId,
+            ...(!sermon.scheduledDate && r.pericope.scheduledDate ? { scheduledDate: r.pericope.scheduledDate } : {}),
+        });
+        if (r.replaced && !r.draftIds.includes(r.replaced)) {
+            const viejo = await sermonService.getSermon(r.replaced).catch(() => null);
+            if (viejo?.seriesId === seriesId) await sermonService.updateSermon(r.replaced, { seriesId: null });
+        }
+        return { replaced: r.replaced };
     }
 
     async addSermonToSeries(seriesId: string, sermonId: string): Promise<void> {

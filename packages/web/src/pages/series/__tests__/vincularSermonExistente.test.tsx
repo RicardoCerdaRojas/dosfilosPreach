@@ -12,6 +12,7 @@ const svc = vi.hoisted(() => ({
     getSermon: vi.fn(),
     getSeries: vi.fn(),
     updateSeries: vi.fn(),
+    linkSermonToPericope: vi.fn(),
 }));
 vi.mock('@dosfilos/application', () => ({
     sermonService: {
@@ -20,7 +21,7 @@ vi.mock('@dosfilos/application', () => ({
         getPublishedVersions: svc.getPublishedVersions,
         getSermon: svc.getSermon,
     },
-    seriesService: { getSeries: svc.getSeries, updateSeries: svc.updateSeries },
+    seriesService: { getSeries: svc.getSeries, updateSeries: svc.updateSeries, linkSermonToPericope: svc.linkSermonToPericope },
 }));
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
@@ -78,16 +79,10 @@ describe('LinkExistingSermonDialog', () => {
 });
 
 describe('useSeriesData.handleLinkExisting', () => {
-    it('escribe el borrador en la perícopa, sin duplicar draftIds, y la serie en el borrador y sus copias', async () => {
-        const series = {
-            id: 'serie',
-            draftIds: ['b1'],
-            sermonIds: [],
-            metadata: { plannedSermons: [{ id: 'p1', title: 'Jonás 1', passage: 'Jonás 1:1-3' }, { id: 'p2', title: 'Jonás 2' }] },
-        };
-        svc.getSeries.mockResolvedValue(series);
+    it('vincula con la regla única (D6) y pone la serie en las copias de antes', async () => {
+        svc.getSeries.mockResolvedValue({ id: 'serie', draftIds: [], sermonIds: [], metadata: { plannedSermons: [{ id: 'p1', title: 'Jonás 1' }] } });
         svc.getSermon.mockResolvedValue(null);
-        svc.updateSeries.mockResolvedValue(undefined);
+        svc.linkSermonToPericope.mockResolvedValue({ replaced: null });
         svc.updateSermon.mockResolvedValue(undefined);
         svc.getPublishedVersions.mockResolvedValue([{ id: 'c1' }, { id: 'c2' }]);
 
@@ -99,13 +94,7 @@ describe('useSeriesData.handleLinkExisting', () => {
             ok = await result.current.handleLinkExisting({ id: 'p1', plannedSermonId: 'p1' } as never, 'b1');
         });
         expect(ok).toBe(true);
-        const [, patch] = svc.updateSeries.mock.calls[0]!;
-        expect(patch.draftIds).toEqual(['b1']);
-        expect(patch.metadata.plannedSermons.map((p: { id: string; draftId?: string }) => [p.id, p.draftId])).toEqual([
-            ['p1', 'b1'],
-            ['p2', undefined],
-        ]);
-        expect(svc.updateSermon.mock.calls.map(c => c[0]).sort()).toEqual(['b1', 'c1', 'c2']);
-        expect(svc.updateSermon).toHaveBeenCalledWith('b1', { seriesId: 'serie' });
+        expect(svc.linkSermonToPericope).toHaveBeenCalledWith('serie', 'p1', 'b1');
+        expect(svc.updateSermon.mock.calls.map(c => c[0]).sort()).toEqual(['c1', 'c2']);
     });
 });

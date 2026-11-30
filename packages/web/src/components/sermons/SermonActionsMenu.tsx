@@ -13,6 +13,7 @@ import {
     Share2,
     Trash2,
     Undo2,
+    ListOrdered,
     type LucideIcon,
 } from 'lucide-react';
 import type { SermonStatus } from '@dosfilos/domain';
@@ -37,6 +38,7 @@ const ICONOS: Record<SermonMenuItemId, LucideIcon> = {
     unarchive: ArchiveRestore,
     newVersion: CopyPlus,
     linkProject: FolderKanban,
+    linkPlan: ListOrdered,
     share: Share2,
     viewPublic: Globe,
     exportPdf: Download,

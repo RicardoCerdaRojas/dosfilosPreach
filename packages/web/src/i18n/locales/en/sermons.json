@@ -196,7 +196,8 @@
       "viewPublic": "View public page",
       "exportPdf": "Export PDF",
       "exportDocx": "Export Word",
-      "delete": "Delete…"
+      "delete": "Delete…",
+      "linkPlan": "Add to a series…"
     }
   },
   "deleteImpact": {
@@ -208,5 +209,25 @@
     "preached_other": "The record of {{count}} preachings is lost.",
     "versions_one": "Its version for another occasion is kept, on its own.",
     "versions_other": "Its {{count}} versions for another occasion are kept, on their own."
+  },
+  "planLink": {
+    "title": "Add to a series",
+    "description": "Choose the series and the plan passage this sermon belongs to, even if you wrote it outside Preach.",
+    "loading": "Loading your series…",
+    "noPlans": "You don't have series with a passage plan yet.",
+    "series": "Series",
+    "seriesPlaceholder": "Choose a series",
+    "pericope": "Passage",
+    "week": "Week {{week}}",
+    "occupied": "(already has a sermon)",
+    "replaceNote": "This passage already has a sermon. If you continue, this one replaces it in the plan; the other sermon is not deleted.",
+    "confirm": "Add",
+    "replace": "Replace and add",
+    "cancel": "Cancel",
+    "linked": "Sermon added to the series.",
+    "failed": "The sermon could not be added. Please try again.",
+    "choiceLabel": "{{series}} · Week {{week}} · {{passage}}",
+    "pick": "Series and passage",
+    "linkAfterCreateFailed": "The sermon was created, but it could not be added to the series. You can do it from its page."
   }
 }

@@ -31,6 +31,7 @@ import { useSermon, useDeleteSermon, useSermonStatusAction, useInvalidateSermonL
 import { SermonActionsMenu } from '@/components/sermons/SermonActionsMenu';
 import { SermonStatusChip } from '@/components/sermons/SermonStatusChip';
 import { SermonDeleteImpactList } from '@/components/sermons/SermonDeleteImpactList';
+import { SermonPlanLinkDialog } from '@/components/sermons/SermonPlanLinkDialog';
 import { sermonDeleteImpact } from '@dosfilos/domain';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { useCreateVersionFlow } from './hooks/useCreateVersionFlow';
@@ -88,6 +89,7 @@ function SermonDetail({ id }: { id: string }) {
   const [series, setSeries] = useState<SermonSeriesEntity | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [linkingPlan, setLinkingPlan] = useState(false);
   const [showLogDialog, setShowLogDialog] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -432,6 +434,7 @@ function SermonDetail({ id }: { id: string }) {
                 archive: () => void handleStatusAction('archive'),
                 unarchive: () => void handleStatusAction('unarchive'),
                 newVersion: () => setSermonToVersion(sermon.id),
+                ...(user ? { linkPlan: () => setLinkingPlan(true) } : {}),
                 share: () => setShowShareDialog(true),
                 viewPublic: () => window.open(`/share/${sermon.shareToken}`, '_blank', 'noopener'),
                 exportPdf: handleExport,
@@ -545,6 +548,16 @@ function SermonDetail({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {user && (
+        <SermonPlanLinkDialog
+          open={linkingPlan}
+          onOpenChange={setLinkingPlan}
+          userId={user.uid}
+          sermonId={sermon.id}
+          onDone={() => mutate()}
+        />
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

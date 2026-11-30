@@ -16,6 +16,7 @@ export type SermonMenuItemId =
     | SermonStatusAction
     | 'newVersion'
     | 'linkProject'
+    | 'linkPlan'
     | 'share'
     | 'viewPublic'
     | 'exportPdf'
@@ -26,7 +27,7 @@ export type SermonMenuItemId =
 const GRUPOS: SermonMenuItemId[][] = [
     ['preach', 'edit'],
     ['publish', 'unpublish', 'archive', 'unarchive'],
-    ['newVersion', 'linkProject'],
+    ['newVersion', 'linkProject', 'linkPlan'],
     ['share', 'viewPublic', 'exportPdf', 'exportDocx'],
     ['delete'],
 ];

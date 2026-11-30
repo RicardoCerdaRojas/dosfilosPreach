@@ -207,18 +207,8 @@ export function useSeriesData(seriesId: string | undefined) {
     const handleLinkExisting = async (item: SermonItem, sermonId: string): Promise<boolean> => {
         if (!series || !item.plannedSermonId || !user) return false;
         try {
-            const plannedSermons = series.metadata?.plannedSermons || [];
-            const updatedPlanned = plannedSermons.map(p =>
-                p.id === item.plannedSermonId ? { ...p, draftId: sermonId } : p
-            );
-            const draftIds = series.draftIds?.includes(sermonId)
-                ? series.draftIds
-                : [...(series.draftIds || []), sermonId];
-            await seriesService.updateSeries(series.id, {
-                draftIds,
-                metadata: { ...series.metadata, plannedSermons: updatedPlanned },
-            } as any);
-            await sermonService.updateSermon(sermonId, { seriesId: series.id });
+            // La misma regla que asociar desde el sermón (D6): `linkSermonToPericope`.
+            await seriesService.linkSermonToPericope(series.id, item.plannedSermonId, sermonId);
             const copias = await sermonService.getPublishedVersions(sermonId, user.uid).catch(() => []);
             await Promise.all(copias.map(c => sermonService.updateSermon(c.id, { seriesId: series.id })));
             toast.success(t('detail.planToast.linked'));
