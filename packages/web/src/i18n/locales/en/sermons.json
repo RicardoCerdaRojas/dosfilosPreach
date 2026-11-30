@@ -167,5 +167,9 @@
   "studies": {
     "finishedTab": "Finished studies ({{count}})",
     "finishedEmpty": "You haven't finished a study yet. When you publish a sermon, its study will live here."
+  },
+  "public": {
+    "preparedWith": "Prepared with",
+    "cta": "See how to prepare your sermons"
   }
 }
