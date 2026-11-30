@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { SermonEntity, FindOptions, SermonEditConflictError, type PublishOverrideInput, type SermonEditableSnapshot } from '@dosfilos/domain';
+import { SermonEntity, FindOptions, SermonEditConflictError, type PublishOverrideInput, type SermonEditableSnapshot, type SermonStatusAction } from '@dosfilos/domain';
+import { useTranslation } from 'react-i18next';
 import { sermonService, facultyService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { toast } from 'sonner';
@@ -50,51 +51,60 @@ export function useSermons(options?: FindOptions) {
  */
 export function useInvalidateSermonList() {
     const queryClient = useQueryClient();
-    return useCallback(() => queryClient.invalidateQueries({ queryKey: ['sermons'] }), [queryClient]);
+    // La lista y cada sermón abierto: después de guardar, publicar o archivar,
+    // volver al detalle no puede mostrar lo de antes (fase 2.3).
+    return useCallback(
+        () => Promise.all([
+            queryClient.invalidateQueries({ queryKey: ['sermons'] }),
+            queryClient.invalidateQueries({ queryKey: ['sermon'] }),
+        ]),
+        [queryClient],
+    );
 }
 
-export function useSermon(id: string | undefined) {
-    const [sermon, setSermon] = useState<SermonEntity | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const actual = useRef<SermonEntity | null>(null);
-    const pedido = useRef(0);
-
-    /**
-     * Lee el sermón. Si ya está el MISMO en pantalla, relee en silencio: antes
-     * `mutate()` ponía toda la página en «cargando» y el detalle se desmontaba
-     * entero (el diálogo de compartir parecía recargar la página; fundador,
-     * 2026-11-30). Una respuesta vieja (otro id, otro pedido) se descarta.
-     */
-    const fetchSermon = async () => {
-        if (!id) {
-            setLoading(false);
-            return;
-        }
-        const mio = ++pedido.current;
-        const silencioso = actual.current?.id === id;
-        if (!silencioso) setLoading(true);
-        setError(null);
-        try {
-            const data = await sermonService.getSermon(id);
-            if (mio !== pedido.current) return;
-            actual.current = data;
-            setSermon(data);
-        } catch (err: any) {
-            if (mio !== pedido.current) return;
-            console.error('[useSermon] Error loading sermon:', err);
-            setError(err.message);
-            toast.error(err.message);
-        } finally {
-            if (mio === pedido.current) setLoading(false);
-        }
-    };
-
+/**
+ * Un sermón, en la caché de React Query (fase 2.3): el detalle, el editor y
+ * la predicación lo leen con la MISMA clave `['sermon', id]`. Ir del detalle a
+ * predicar ya no vuelve a pedirlo con la pantalla en blanco: muestra lo que
+ * hay y lo relee por detrás.
+ *
+ * `fresh`: el EDITOR no arranca con lo de la caché. Su formulario se monta una
+ * vez con lo leído y mide «sin guardar» y los conflictos contra eso; si
+ * arrancara con una copia vieja y llegara la nueva después, el siguiente
+ * guardado se compararía contra lo viejo. Espera la lectura de este montaje.
+ *
+ * Releer (`mutate`) no vuelve a «cargando» (antes el detalle se desmontaba
+ * entero al compartir; fundador, 2026-11-30).
+ */
+export function useSermon(id: string | undefined, opts: { fresh?: boolean } = {}) {
+    const query = useQuery({
+        queryKey: ['sermon', id],
+        queryFn: () => sermonService.getSermon(id!),
+        enabled: !!id,
+        staleTime: 0,
+        refetchOnMount: 'always',
+        refetchOnWindowFocus: false,
+        retry: false,
+    });
+    const avisado = useRef<unknown>(null);
     useEffect(() => {
-        fetchSermon();
-    }, [id]);
-
-    return { sermon, loading, error, mutate: fetchSermon };
+        if (query.error && avisado.current !== query.error) {
+            avisado.current = query.error;
+            console.error('[useSermon] Error loading sermon:', query.error);
+            toast.error((query.error as Error).message);
+        }
+    }, [query.error]);
+    const { refetch } = query;
+    const mutate = useCallback(async () => { await refetch(); }, [refetch]);
+    const loading = !!id && (opts.fresh ? !query.isFetchedAfterMount : query.isPending);
+    return {
+        sermon: loading && opts.fresh ? null : (query.data ?? null),
+        loading,
+        error: query.error ? (query.error as Error).message : null,
+        /** Ya llegó la lectura de ESTE montaje (no solo la copia de la caché). */
+        fresh: query.isFetchedAfterMount,
+        mutate,
+    };
 }
 
 export function useCreateSermon() {
@@ -225,23 +235,34 @@ export function usePublishSermon() {
 }
 
 export function useArchiveSermon() {
+    const { run, loading } = useSermonStatusAction();
+    const archiveSermon = (id: string) => run(id, 'archive');
+    return { archiveSermon, loading };
+}
+
+/**
+ * Volver a borrador, archivar o desarchivar (la tabla de transiciones del
+ * dominio). Publicar va por `useSermonPublishFlow`, con sus revisiones.
+ */
+export function useSermonStatusAction() {
+    const { t } = useTranslation('sermons');
     const [loading, setLoading] = useState(false);
     const invalidarLista = useInvalidateSermonList();
 
-    const archiveSermon = async (id: string) => {
+    const run = async (id: string, action: Exclude<SermonStatusAction, 'publish'>) => {
         setLoading(true);
         try {
-            const sermon = await sermonService.archiveSermon(id);
+            const sermon = await sermonService.changeSermonStatus(id, action);
             void invalidarLista();
-            toast.success('Sermón archivado exitosamente');
+            toast.success(t(`statusAction.done.${action}`));
             return sermon;
         } catch (err: any) {
-            toast.error(err.message);
+            toast.error(t('statusAction.failed'));
             throw err;
         } finally {
             setLoading(false);
         }
     };
 
-    return { archiveSermon, loading };
+    return { run, loading };
 }

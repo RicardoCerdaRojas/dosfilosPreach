@@ -8,6 +8,7 @@ const cargado = {
     updatedAt: new Date('2026-11-30T10:00:00'), publish() { return this; },
 };
 const updateSermon = vi.fn();
+const cambiarEstado = vi.fn();
 let cambiar: ((v: object, dirty: boolean) => void) | undefined;
 let enviar: ((d: object) => Promise<boolean>) | undefined;
 
@@ -16,6 +17,7 @@ vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate: vi.fn() }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
+    useSermonStatusAction: () => ({ run: cambiarEstado, loading: false }),
 }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ publish: vi.fn(), busy: false }) }));
 vi.mock('@/components/sermons/SermonPublishDialogs', () => ({ SermonPublishDialogs: () => null }));
@@ -23,10 +25,15 @@ vi.mock('@/components/sermons/tutor/SermonTutorPanel', () => ({ SermonTutorPanel
 vi.mock('react-resizable-panels', () => ({ useDefaultLayout: () => ({ defaultLayout: undefined, onLayoutChanged: vi.fn() }) }));
 vi.mock('@/components/ui/resizable', () => ({ ResizablePanelGroup: () => null, ResizablePanel: () => null, ResizableHandle: () => null }));
 vi.mock('@/components/sermons/sermon-form', () => ({
-    SermonForm: (p: { defaultValues: { content: string }; restoredValues?: { content: string }; onValuesChange: typeof cambiar; onSubmit: typeof enviar }) => {
+    SermonForm: (p: { defaultValues: { content: string }; restoredValues?: { content: string; status?: string }; onValuesChange: typeof cambiar; onSubmit: typeof enviar }) => {
         cambiar = p.onValuesChange;
         enviar = p.onSubmit;
-        return <p data-testid="texto">{(p.restoredValues ?? p.defaultValues).content}</p>;
+        return (
+            <>
+                <p data-testid="texto">{(p.restoredValues ?? p.defaultValues).content}</p>
+                <p data-testid="estado-recuperado">{(p.restoredValues as { status?: string } | undefined)?.status ?? ''}</p>
+            </>
+        );
     },
 }));
 
@@ -64,6 +71,14 @@ describe('editor — borrador local (fase 1)', () => {
         fireEvent.click(screen.getByText('draftBanner.recover'));
         expect(screen.queryByTestId('sermon-draft-banner')).toBeNull();
         expect(screen.getByTestId('texto').textContent).toBe('Lo que escribí ayer.');
+    });
+
+    it('REGRESIÓN (fase 2): lo recuperado trae el texto, no el estado viejo (no despublica)', () => {
+        saveSermonDraft('u1', 's1', { ...valores('Lo que escribí ayer.'), status: 'archived' }, cargado.updatedAt);
+        abrir();
+        fireEvent.click(screen.getByText('draftBanner.recover'));
+        expect(screen.getByTestId('texto').textContent).toBe('Lo que escribí ayer.');
+        expect(screen.getByTestId('estado-recuperado').textContent).toBe(cargado.status);
     });
 
     it('mientras el pastor no decide, el formulario recién montado no lo borra', () => {

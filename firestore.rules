@@ -24,12 +24,14 @@ service cloud.firestore {
     
     function isValidSermon() {
       let sermon = request.resource.data;
-      let isDraft = sermon.status == 'draft';
+      // Solo un sermón PUBLICADO necesita texto (fase 2: archivar un borrador
+      // vacío del asistente es válido; misma regla que SermonEntity.validate).
+      let needsContent = sermon.status == 'published';
       return sermon.title is string &&
              sermon.title.size() >= 5 &&
              sermon.title.size() <= 200 &&
              sermon.content is string &&
-             (isDraft || sermon.content.size() > 0) && // Allow empty content for drafts
+             (!needsContent || sermon.content.size() > 0) &&
              sermon.userId is string &&
              sermon.createdAt is timestamp;
     }

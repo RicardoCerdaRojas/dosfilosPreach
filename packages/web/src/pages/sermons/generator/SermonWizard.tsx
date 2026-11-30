@@ -16,7 +16,6 @@ import {
     SermonEntity,
     buildPaperStudyReference,
     evaluatePastoralSeed,
-    PublicationUnchangedError,
     type Sermon,
 } from '@dosfilos/domain';
 import { migrateLegacyWizardProgress } from './migrateLegacyWizardProgress';
@@ -26,7 +25,6 @@ import { PastoralSeedWizard } from './pastoralSeed/PastoralSeedWizard';
 import { seedToExegesis } from './pastoralSeed/seedToExegesis';
 import { pastoralSeedService } from '@dosfilos/application';
 import { toast } from 'sonner';
-import { useConfirm } from '@/hooks/useConfirm';
 
 function WizardContent() {
     // El flujo del sermón usa el ancho completo; el menú se pliega al entrar
@@ -34,7 +32,6 @@ function WizardContent() {
     useCollapsedSidebar();
     const { step, setStep, passage, setPassage, setExegesis, setHomiletics, setDraft, sermonId, setSermonId, derivedContext, setDerivedContext, restoreSectionElements, restoreSectionProse, rules, setRules, reset } = useWizard();
     const { t } = useTranslation('generator');
-    const { confirm, confirmDialog } = useConfirm();
     const { user } = useFirebase();
     const [searchParams] = useSearchParams();
     const [inProgressSermons, setInProgressSermons] = useState<SermonEntity[]>([]);
@@ -344,34 +341,23 @@ function WizardContent() {
     };
 
     const handlePublish = async (sermon: SermonEntity) => {
+        // Fase 2 (D2): se publica el MISMO sermón. Ya publicado no hay nada
+        // que hacer (antes se creaba otra copia, «versión N»).
+        if (sermon.status === 'published') {
+            toast.info(t('drafting.success.alreadyPublished'));
+            return;
+        }
+        if (sermon.status === 'archived') {
+            toast.info(t('drafting.errors.archived'));
+            return;
+        }
         try {
             setPublishingSermonId(sermon.id);
-            // Ya publicado y cambió: es una versión nueva, y se avisa (#2).
-            const estado = await sermonService.publicationStatus(sermon.id);
-            if (estado.change === 'unchanged') {
-                toast.info(t('drafting.republish.unchanged'));
-                return;
-            }
-            if (estado.change === 'changed') {
-                const n = estado.version;
-                const ok = await confirm({
-                    title: t('drafting.republish.newVersionTitle', { n }),
-                    body: t('drafting.republish.newVersionBody', { n }),
-                    confirmLabel: t('drafting.republish.newVersionConfirm', { n }),
-                    destructive: false,
-                });
-                if (!ok) return;
-            }
-            await sermonService.publishSermonAsCopy(sermon.id);
+            await sermonService.publishSermon(sermon.id);
             // Refresh the list to show updated publish status
             const sermons = await sermonService.getInProgressSermons(user!.uid);
             setInProgressSermons(sermons);
         } catch (error) {
-            // Igual a la última copia: no se crea otra (#2 del ejercicio de Jonás).
-            if (error instanceof PublicationUnchangedError) {
-                toast.info(t('drafting.republish.unchanged'));
-                return;
-            }
             console.error('Error publishing sermon:', error);
             toast.error(t('drafting.errors.publishing'));
         } finally {
@@ -551,7 +537,6 @@ function WizardContent() {
                     onNewSermon={handleNewSermon}
                     publishingSermonId={publishingSermonId}
                 />
-                {confirmDialog}
             </div>
         );
     }

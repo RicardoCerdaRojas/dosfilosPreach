@@ -9,7 +9,7 @@ const useSermon = vi.fn(() => ({ sermon: null, loading: true, mutate: vi.fn() })
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: (...a: unknown[]) => useSermon(...(a as [])),
     useDeleteSermon: () => ({ deleteSermon: vi.fn(), loading: false }),
-    useArchiveSermon: () => ({ archiveSermon: vi.fn(), loading: false }),
+    useSermonStatusAction: () => ({ run: vi.fn(), loading: false }),
     useInvalidateSermonList: () => vi.fn(),
 }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));

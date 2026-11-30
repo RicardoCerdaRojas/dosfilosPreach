@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 vi.mock('@dosfilos/application', () => ({
     sermonService: {
         deleteSermon: vi.fn().mockResolvedValue(undefined),
-        archiveSermon: vi.fn().mockResolvedValue({ id: 's1' }),
+        changeSermonStatus: vi.fn().mockResolvedValue({ id: 's1' }),
         updateSermon: vi.fn().mockResolvedValue({ id: 's1' }),
         createSermon: vi.fn().mockResolvedValue({ id: 's1' }),
     },

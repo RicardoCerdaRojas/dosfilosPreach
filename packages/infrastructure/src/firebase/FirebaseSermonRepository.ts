@@ -187,6 +187,7 @@ export class FirebaseSermonRepository implements ISermonRepository {
                 versionOf: s.versionOf ?? undefined,
                 versionLabel: s.versionLabel ?? undefined,
                 hasContent: Boolean(s.hasContent),
+                timesPreached: typeof s.timesPreached === 'number' ? s.timesPreached : undefined,
             }),
         );
     }

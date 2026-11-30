@@ -107,7 +107,7 @@ export const SermonsTableRow: React.FC<SermonsTableRowProps> = ({
             <TableCell className="text-right">
                 <div className="flex items-center justify-end gap-1">
                     <SermonRowActions
-                        sermonId={sermon.id}
+                        sermon={sermon}
                         onDelete={onDelete}
                         onLink={onLink}
                         onCreateVersion={onCreateVersion}

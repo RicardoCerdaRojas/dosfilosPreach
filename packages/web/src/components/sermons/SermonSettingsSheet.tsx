@@ -33,6 +33,11 @@ interface SermonSettingsSheetProps {
   setTags: (value: string[]) => void;
   status: 'working' | 'draft' | 'published' | 'archived';
   setStatus: (value: 'working' | 'draft' | 'published' | 'archived') => void;
+  /**
+   * Los estados que se pueden elegir: el guardado y los que permite la tabla
+   * de transiciones del dominio. Con uno solo (un sermón nuevo) no hay selector.
+   */
+  statusOptions: ReadonlyArray<'working' | 'draft' | 'published' | 'archived'>;
   loading: boolean;
 }
 
@@ -47,6 +52,7 @@ export function SermonSettingsSheet({
   setTags,
   status,
   setStatus,
+  statusOptions,
   loading,
 }: SermonSettingsSheetProps) {
   const { t } = useTranslation('sermonDetail');
@@ -69,6 +75,7 @@ export function SermonSettingsSheet({
         <ScrollArea className="flex-1">
           <div className="p-6 space-y-6">
             {/* Status */}
+            {statusOptions.length > 1 && (
             <div className="space-y-2">
               <Label htmlFor="status">{t('form.status')}</Label>
               <Select
@@ -76,16 +83,17 @@ export function SermonSettingsSheet({
                 onValueChange={(value: any) => setStatus(value)}
                 disabled={loading}
               >
-                <SelectTrigger>
+                <SelectTrigger id="status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="draft">{t('status.draft')}</SelectItem>
-                  <SelectItem value="published">{t('status.published')}</SelectItem>
-                  <SelectItem value="archived">{t('status.archived')}</SelectItem>
+                  {statusOptions.map((s) => (
+                    <SelectItem key={s} value={s}>{t(`status.${s === 'working' ? 'draft' : s}`)}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
+            )}
 
             {/* Category */}
             <div className="space-y-2">

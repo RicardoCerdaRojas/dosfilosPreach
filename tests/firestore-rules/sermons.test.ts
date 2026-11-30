@@ -194,3 +194,22 @@ describe('sermons — update', () => {
         await assertFails(updateDoc(doc(db, 'sermons', 'ajeno'), { title: 'Otro título largo' }));
     });
 });
+
+describe('sermons — texto vacío (fase 2: el estado cambia con sus acciones)', () => {
+    it('REGRESIÓN: archivar un borrador vacío del asistente se puede (la regla lo rechazaba)', async () => {
+        await env.withSecurityRulesDisabled(async (ctx) => {
+            await setDoc(doc(ctx.firestore(), 'sermons', 'vacio'), sermonDe(PASTOR, { status: 'draft', content: '' }));
+        });
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertSucceeds(setDoc(doc(db, 'sermons', 'vacio'), sermonDe(PASTOR, { status: 'archived', content: '' })));
+        await assertSucceeds(setDoc(doc(db, 'sermons', 'vacio'), sermonDe(PASTOR, { status: 'working', content: '' })));
+    });
+
+    it('un sermón PUBLICADO sigue necesitando texto', async () => {
+        await env.withSecurityRulesDisabled(async (ctx) => {
+            await setDoc(doc(ctx.firestore(), 'sermons', 'vacio'), sermonDe(PASTOR, { status: 'draft', content: '' }));
+        });
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertFails(setDoc(doc(db, 'sermons', 'vacio'), sermonDe(PASTOR, { status: 'published', content: '' })));
+    });
+});

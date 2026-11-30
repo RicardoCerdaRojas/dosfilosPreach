@@ -43,9 +43,16 @@ interface SermonFormProps {
   onBack?: () => void;
   /** Extra actions rendered inline in the toolbar's right group (e.g. the tutor toggle). */
   headerActions?: React.ReactNode;
+  /**
+   * Los estados que el selector ofrece (`sermonStatusActionTo` del dominio).
+   * Sin esto, solo el guardado: un sermón nuevo nace borrador y se publica
+   * después, con las revisiones.
+   */
+  statusOptions?: ReadonlyArray<SermonFormData['status']>;
 }
 
 import TextareaAutosize from 'react-textarea-autosize';
+import { SermonStatusChip } from './SermonStatusChip';
 
 export function SermonForm({
   defaultValues,
@@ -58,6 +65,7 @@ export function SermonForm({
   loading = false,
   onBack,
   headerActions,
+  statusOptions,
 }: SermonFormProps) {
   const { t } = useTranslation('sermonDetail');
   
@@ -231,15 +239,7 @@ export function SermonForm({
 
         {/* Right: status + actions, all on one row */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="hidden md:flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span
-              className={cn(
-                'h-2 w-2 rounded-full',
-                status === 'published' ? 'bg-success' : status === 'archived' ? 'bg-muted-foreground' : 'bg-warning',
-              )}
-            />
-            {t(`status.${status === 'working' ? 'draft' : status}`)}
-          </span>
+          <SermonStatusChip status={status} className="hidden md:inline-flex" />
 
           {headerActions}
 
@@ -256,6 +256,7 @@ export function SermonForm({
             setTags={setTags}
             status={status}
             setStatus={setStatus}
+            statusOptions={statusOptions ?? [guardado.status]}
             loading={loading}
           />
 

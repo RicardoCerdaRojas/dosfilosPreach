@@ -180,7 +180,7 @@ export const SermonGridCard: React.FC<SermonGridCardProps> = ({
                     )}
                 </div>
                 <SermonRowActions
-                    sermonId={sermon.id}
+                    sermon={sermon}
                     onDelete={onDelete}
                     onCreateVersion={onCreateVersion}
                     hoverPrimary

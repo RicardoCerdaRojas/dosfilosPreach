@@ -7,16 +7,17 @@ import {
     FidelityGateError,
     evaluateContraScanGate,
     ContraScanGateError,
-    publicationChange,
-    PublicationUnchangedError,
     SermonEditConflictError,
     mergeSermonEdit,
     sermonEditableSnapshot,
     SERMON_EDITABLE_FIELDS,
     isDocumentTooLargeError,
+    sermonStatusAfter,
+    InvalidSermonStatusTransitionError,
+    sermonContentFingerprint,
+    type SermonStatusAction,
     type SermonEditableSnapshot,
     type PreachingLog,
-    type PublicationChange,
     type GateOverride,
     type PublishOverrideInput,
     type ContraScanReport,
@@ -114,6 +115,19 @@ export class SermonService {
             const sermon = await this.sermonRepository.findById(id);
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
+            }
+            // El estado cambia solo con sus acciones (publicar con revisiones,
+            // volver a borrador, archivar, desarchivar), nunca al guardar. El
+            // editor manda el estado siempre: si es el actual o el que tenía al
+            // abrir (lo cambió otro lado, p. ej. el menú), no es un pedido y se
+            // descarta; uno distinto de los dos sí es un error.
+            if (data.status !== undefined) {
+                const pedido = data.status !== sermon.status && data.status !== opts.expected?.status;
+                if (pedido) {
+                    throw new Error('El estado del sermón se cambia con Publicar, Archivar o Volver a borrador, no al guardar.');
+                }
+                const { status: _estado, ...resto } = data;
+                data = resto;
             }
             let cambios: typeof data = data;
             if (opts.expected) {
@@ -251,6 +265,7 @@ export class SermonService {
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
+            sermonStatusAfter(sermon, 'publish');
             this.enforceContraScanGate(sermon);
             await this.enforceFidelityGate(sermon, override);
             const publishedSermon = sermon.publish();
@@ -260,6 +275,7 @@ export class SermonService {
             // the right confrontation copy (Phase 3 PR 2 ADR-029 / Phase 4 PR 1 ADR-033).
             if (error instanceof FidelityGateError) throw error;
             if (error instanceof ContraScanGateError) throw error;
+            if (error instanceof InvalidSermonStatusTransitionError) throw error;
             throw new Error(error.message || 'Error al publicar el sermón');
         }
     }
@@ -339,94 +355,51 @@ export class SermonService {
     }
 
     /**
-     * Qué pasaría al publicar el borrador ahora: la primera copia, una versión
-     * nueva (la `version`), o nada porque es igual a la última copia
-     * (`publicationChange`, #2 del ejercicio de Jonás). Se compara contra la
-     * copia publicada más reciente que salió de este borrador.
+     * El asistente escribe su texto en el sermón (al guardar y salir, y antes
+     * de publicar). Deja la huella de lo que escribió para darse cuenta, la
+     * próxima vez, si alguien lo corrigió en el editor
+     * (`wizardWouldOverwriteEdits`). Con `keepContent` el pastor eligió
+     * conservar lo corregido: no se tocan ni el texto ni el título.
      */
-    async publicationStatus(
-        draftId: string,
-    ): Promise<{ change: PublicationChange; version: number; lastCopyId: string | null }> {
-        const draft = await this.sermonRepository.findById(draftId);
-        if (!draft) throw new Error('Borrador no encontrado');
-        const copies = await this.sermonRepository.findByDraftId(draftId, draft.userId);
-        const last = copies[0] ?? null;
-        return {
-            change: publicationChange(draft.publishAsCopy(), last),
-            version: copies.length + 1,
-            lastCopyId: last?.id ?? null,
-        };
-    }
-
-    /**
-     * Creates a published COPY of the draft sermon.
-     * The original draft remains untouched (status='working')but tracks the publication.
-     * The copy has a new ID and status='published'.
-     * @returns The newly created published sermon copy
-     */
-    async publishSermonAsCopy(draftId: string, override?: PublishOverrideInput): Promise<SermonEntity> {
-        try {
-            const draft = await this.sermonRepository.findById(draftId);
-            if (!draft) {
-                throw new Error('Borrador no encontrado');
-            }
-
-            // Contra-scan gate (Phase 4 PR 1, ADR-033). The wizard publishes via
-            // this copy path too; the report was persisted on the draft before
-            // this call, so re-read enforces it.
-            this.enforceContraScanGate(draft);
-            // Fidelity gate (Phase 3 PR 2, ADR-029). The wizard publishes via
-            // this copy path; the override + audit attach to the draft's report.
-            await this.enforceFidelityGate(draft, override);
-
-            // Create a published copy using the entity method
-            const publishedCopy = draft.publishAsCopy();
-
-            // Igual a la última copia: no se crea otra (#2 del ejercicio de
-            // Jonás). Quien llama avisa con `PublicationUnchangedError`. Si la
-            // consulta falla se publica como antes: una copia de más es mejor
-            // que un pastor que no puede publicar el domingo.
-            const [last] = await this.sermonRepository.findByDraftId(draftId, draft.userId).catch(() => []);
-            if (last && publicationChange(publishedCopy, last) === 'unchanged') {
-                throw new PublicationUnchangedError(last.id);
-            }
-
-            // Save the copy as a new sermon
-            const createdCopy = await this.sermonRepository.create(publishedCopy);
-
-            // Update the draft to track this published copy
-            if (draft.wizardProgress) {
-                const currentCount = draft.wizardProgress.publishCount || 0;
-                const updatedProgress = {
-                    ...draft.wizardProgress,
-                    publishedCopyId: createdCopy.id,
-                    lastPublishedAt: new Date(),
-                    publishCount: currentCount + 1
-                };
-
-                const updatedDraft = draft.update({ wizardProgress: updatedProgress });
-                await this.sermonRepository.update(updatedDraft);
-            }
-
-            return createdCopy;
-        } catch (error: any) {
-            if (error instanceof FidelityGateError) throw error;
-            if (error instanceof ContraScanGateError) throw error;
-            if (error instanceof PublicationUnchangedError) throw error;
-            throw new Error(error.message || 'Error al publicar el sermón');
-        }
+    async saveWizardRendering(
+        id: string,
+        fields: { title: string; content: string; bibleReferences: string[]; tags: string[] },
+        opts: { keepContent?: boolean } = {},
+    ): Promise<SermonEntity> {
+        const sermon = await this.sermonRepository.findById(id);
+        if (!sermon) throw new Error('Sermón no encontrado');
+        const updated = opts.keepContent
+            ? sermon.update({ bibleReferences: fields.bibleReferences, tags: fields.tags })
+            : sermon.update({
+                ...fields,
+                ...(sermon.wizardProgress
+                    ? { wizardProgress: { ...sermon.wizardProgress, renderedFingerprint: sermonContentFingerprint(fields.content) } }
+                    : {}),
+            });
+        return await this.sermonRepository.update(updated);
     }
 
     async archiveSermon(id: string): Promise<SermonEntity> {
+        return this.changeSermonStatus(id, 'archive');
+    }
+
+    /**
+     * Volver a borrador, archivar o desarchivar, según la tabla de
+     * transiciones del dominio (`sermonStatusAfter`). Publicar NO pasa por
+     * aquí: lleva las revisiones y es `publishSermon`.
+     */
+    async changeSermonStatus(id: string, action: Exclude<SermonStatusAction, 'publish'>): Promise<SermonEntity> {
         try {
             const sermon = await this.sermonRepository.findById(id);
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
-            const archivedSermon = sermon.archive();
-            return await this.sermonRepository.update(archivedSermon);
+            sermonStatusAfter(sermon, action);
+            const next = action === 'archive' ? sermon.archive() : action === 'unarchive' ? sermon.unarchive() : sermon.unpublish();
+            return await this.sermonRepository.update(next);
         } catch (error: any) {
-            throw new Error(error.message || 'Error al archivar el sermón');
+            if (error instanceof InvalidSermonStatusTransitionError) throw error;
+            throw new Error(error.message || 'Error al cambiar el estado del sermón');
         }
     }
 

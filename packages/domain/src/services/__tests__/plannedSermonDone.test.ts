@@ -34,6 +34,21 @@ describe('isPlannedSermonDone', () => {
     });
 });
 
+describe('isPlannedSermonDone — publicar en el mismo sermón (fase 2, D2)', () => {
+    it('publicado en sitio, o archivado después de publicarse: terminado', () => {
+        expect(isPlannedSermonDone(borrador({ currentStep: 3 }, { status: 'published' }))).toBe(true);
+        expect(isPlannedSermonDone(borrador({ currentStep: 3 }, { status: 'archived', publishedAt: new Date() }))).toBe(true);
+    });
+
+    it('REGRESIÓN: «Volver a borrador» conserva lastPublishedAt, pero ya no está terminado', () => {
+        expect(isPlannedSermonDone(borrador({ currentStep: 3, lastPublishedAt: new Date() }))).toBe(false);
+    });
+
+    it('archivado sin haberse publicado nunca: no', () => {
+        expect(isPlannedSermonDone(borrador({ currentStep: 2 }, { status: 'archived' }))).toBe(false);
+    });
+});
+
 describe('publishedForDraft — el plan encuentra la copia publicada', () => {
     const d = (iso: string) => new Date(iso);
     it('REGRESIÓN tablet: la copia publicada se encuentra por el borrador del que salió', () => {

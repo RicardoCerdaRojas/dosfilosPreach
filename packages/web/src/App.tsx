@@ -247,14 +247,8 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/preach/:id"
-            element={
-              <ProtectedRoute>
-                <PreachModePage />
-              </ProtectedRoute>
-            }
-          />
+          {/* Una sola ruta de predicación (fase 2.4): la vieja redirige. */}
+          <Route path="/preach/:id" element={<RedirectToSermon suffix="/preach" />} />
 
           {/* Greek Tutor Active Session - Standalone route without dashboard sidebar (immersive experience) */}
           <Route

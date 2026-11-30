@@ -1,4 +1,4 @@
-import { SermonEditConflictError, sermonEditConflicts, sermonEditableSnapshot, sermonPrintAuthor, type SermonEditableField } from '@dosfilos/domain';
+import { SermonEditConflictError, sermonEditConflicts, sermonEditableSnapshot, sermonPrintAuthor, sermonStatusActions, sermonStatusAfter, sermonStatusActionTo, type SermonEditableField } from '@dosfilos/domain';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { SermonForm, SermonFormData } from '@/components/sermons/sermon-form';
-import { useSermon, useUpdateSermon } from '@/hooks/use-sermons';
+import { useSermon, useSermonStatusAction, useUpdateSermon } from '@/hooks/use-sermons';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
 import { useFirebase } from '@/context/firebase-context';
 import { useSermonLocalDraft } from './hooks/useSermonLocalDraft';
@@ -32,8 +32,9 @@ export function SermonEditPage() {
   const { user } = useFirebase();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { sermon: cargado, loading: loadingSermon } = useSermon(id);
+  const { sermon: cargado, loading: loadingSermon } = useSermon(id, { fresh: true });
   const { updateSermon, loading: updating } = useUpdateSermon();
+  const { run: cambiarEstado, loading: cambiandoEstado } = useSermonStatusAction();
   // Lo último guardado desde aquí, mientras la revisión decide si se publica.
   const [guardado, setGuardado] = useState<SermonEntity | null>(null);
   const sermon = guardado ?? cargado;
@@ -76,13 +77,16 @@ export function SermonEditPage() {
 
   const handleSubmit = async (data: SermonFormData, opts: { force?: boolean } = {}): Promise<boolean> => {
     if (!id || !sermon) return false;
-    // Elegir «Publicado» en Detalles es PUBLICAR: pasa por la misma revisión
-    // que el botón «Publicar» (posturas contrarias, citas) y deja la fecha de
-    // publicación. Antes el selector escribía el estado directo y se saltaba
-    // las dos. Se guarda primero con el estado de antes; publica la revisión.
-    const quierePublicar = data.status === 'published' && sermon.status !== 'published';
+    // Cambiar el estado en Detalles es pedir una acción de la tabla del
+    // dominio. «Publicado» es PUBLICAR: pasa por la misma revisión que el botón
+    // «Publicar» (posturas contrarias, citas) y deja la fecha de publicación.
+    // Volver a borrador, archivar y desarchivar van después de guardar el
+    // texto. Lo demás se guarda con el estado de antes (el servicio no cambia
+    // el estado al guardar).
+    const accion = data.status !== sermon.status ? sermonStatusActionTo(sermon, data.status) : null;
+    const quierePublicar = accion === 'publish';
     let actualizado: SermonEntity;
-    const enviado = quierePublicar ? { ...data, status: sermon.status } : data;
+    const enviado = data.status !== sermon.status ? { ...data, status: sermon.status } : data;
     try {
       actualizado = await updateSermon(
         id,
@@ -101,10 +105,24 @@ export function SermonEditPage() {
     }
     setGuardado(actualizado);
     borrador.onSaved(actualizado);
+    if (accion && accion !== 'publish') {
+      try {
+        actualizado = await cambiarEstado(id, accion);
+      } catch {
+        // El texto quedó guardado; el estado no. El selector vuelve al guardado.
+        setFormKey((k) => k + 1);
+        return true;
+      }
+      setGuardado(actualizado);
+      borrador.onSaved(actualizado);
+      setFormKey((k) => k + 1);
+      return true;
+    }
     // Si el servidor aportó algo que el pastor no tocó (otra pestaña cambió el
     // título, o se publicó), el formulario lo muestra: si no, el próximo
-    // guardado lo vería como «lo cambié yo» y lo pisaría.
-    if (!quierePublicar && sermonEditConflicts(sermonEditableSnapshot(actualizado), enviado).length > 0) {
+    // guardado lo vería como «lo cambié yo» y lo pisaría. Un estado elegido
+    // que la tabla no permite también vuelve al guardado.
+    if (!quierePublicar && (sermonEditConflicts(sermonEditableSnapshot(actualizado), enviado).length > 0 || data.status !== sermon.status)) {
       setFormKey((k) => k + 1);
     }
     if (!quierePublicar) return true;
@@ -112,6 +130,11 @@ export function SermonEditPage() {
     await publishFlow.publish(actualizado);
     return true;
   };
+
+  // El selector de estado ofrece el guardado y los que permite la tabla.
+  const opcionesEstado = sermon
+    ? [sermon.status, ...sermonStatusActions(sermon.status).map((a) => sermonStatusAfter(sermon, a))]
+    : undefined;
 
   if (loadingSermon) {
     return (
@@ -191,7 +214,10 @@ export function SermonEditPage() {
     >
     <SermonForm
       key={formKey}
-      restoredValues={borrador.restored ?? undefined}
+      // Un borrador local recupera el TEXTO, no el estado: el estado se cambia
+      // con su acción, y un «Borrador» viejo guardado en el navegador no debe
+      // despublicar un sermón que se publicó después (revisión de la fase 2).
+      restoredValues={borrador.restored ? { ...borrador.restored, status: sermon.status } : undefined}
       onValuesChange={borrador.onValuesChange}
       keepsLocalDraft
       defaultValues={{
@@ -208,7 +234,8 @@ export function SermonEditPage() {
       onSubmit={handleSubmit}
       lastSavedAt={sermon.updatedAt}
       submitLabel={t('form.save')}
-      loading={updating || publishFlow.busy}
+      loading={updating || cambiandoEstado || publishFlow.busy}
+      statusOptions={opcionesEstado}
       onBack={() => navigate(`/dashboard/sermons/${id}`)}
       headerActions={tutorToggle}
     />

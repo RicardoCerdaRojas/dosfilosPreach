@@ -119,7 +119,7 @@
     "edit": "Editar",
     "preachMode": "Modo predicación",
     "linkToProject": "Vincular a proyecto…",
-    "createVersion": "Crear nueva versión…",
+    "createVersion": "Nueva versión para otra ocasión…",
     "viewProject": "Ver proyecto \"{{title}}\""
   },
   "deleteDialog": {
@@ -171,5 +171,64 @@
   "public": {
     "preparedWith": "Preparado con",
     "cta": "Conoce cómo preparar tus sermones"
+  },
+  "statusAction": {
+    "done": {
+      "unpublish": "El sermón volvió a borrador",
+      "archive": "Sermón archivado",
+      "unarchive": "Sermón desarchivado"
+    },
+    "failed": "No se pudo cambiar el estado del sermón. Inténtalo de nuevo."
+  },
+  "menu": {
+    "open": "Más acciones",
+    "openFor": "Más acciones para «{{title}}»",
+    "items": {
+      "preach": "Predicar",
+      "edit": "Editar",
+      "publish": "Publicar…",
+      "unpublish": "Volver a borrador",
+      "archive": "Archivar",
+      "unarchive": "Desarchivar",
+      "newVersion": "Nueva versión para otra ocasión…",
+      "linkProject": "Vincular a proyecto…",
+      "share": "Compartir…",
+      "viewPublic": "Ver página pública",
+      "exportPdf": "Exportar PDF",
+      "exportDocx": "Exportar Word",
+      "delete": "Eliminar…",
+      "linkPlan": "Asociar a una serie…"
+    }
+  },
+  "deleteImpact": {
+    "heading": "Al eliminarlo:",
+    "study": "Se pierde el estudio del asistente (exégesis, homilética y borrador).",
+    "shared": "El enlace compartido deja de abrir.",
+    "series": "La perícopa de la serie queda sin sermón.",
+    "preached_one": "Se pierde el registro de {{count}} predicación.",
+    "preached_other": "Se pierde el registro de {{count}} predicaciones.",
+    "versions_one": "Su versión para otra ocasión se conserva, suelta.",
+    "versions_other": "Sus {{count}} versiones para otra ocasión se conservan, sueltas."
+  },
+  "planLink": {
+    "title": "Asociar a una serie",
+    "description": "Elige la serie y la perícopa del plan a la que pertenece este sermón, aunque lo hayas escrito fuera de Preach.",
+    "loading": "Cargando tus series…",
+    "noPlans": "Todavía no tienes series con plan de perícopas.",
+    "series": "Serie",
+    "seriesPlaceholder": "Elige una serie",
+    "pericope": "Perícopa",
+    "week": "Semana {{week}}",
+    "occupied": "(ya tiene sermón)",
+    "replaceNote": "Esta perícopa ya tiene un sermón. Si sigues, este lo reemplaza en el plan; el otro sermón no se borra.",
+    "confirm": "Asociar",
+    "replace": "Reemplazar y asociar",
+    "cancel": "Cancelar",
+    "linked": "Sermón asociado a la serie.",
+    "failed": "No se pudo asociar el sermón. Inténtalo de nuevo.",
+    "choiceLabel": "{{series}} · Semana {{week}} · {{passage}}",
+    "pick": "Serie y perícopa",
+    "linkAfterCreateFailed": "El sermón se creó, pero no se pudo asociar a la serie. Puedes hacerlo desde su página.",
+    "remove": "Quitar la serie elegida"
   }
 }

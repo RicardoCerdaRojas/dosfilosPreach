@@ -5,6 +5,7 @@ import type { ContraScanReport } from './ContraScanReport';
 import { buildSermonAuthorshipSnapshot } from '../drafting/sermonAuthorship';
 import { AUTHOR_PLACEHOLDER } from '../drafting/sermonPrint';
 import { aggregateRagSourcesFlat } from '../services/aggregateRagSources';
+import { sermonContentFingerprint } from '../services/sermonWizardRendering';
 
 export interface PreachingLog {
     date: Date;
@@ -103,6 +104,12 @@ export interface Sermon {
          * el mapa entero, nunca por ruta de campo.
          */
         sectionProse?: Record<string, string>;
+        /**
+         * La huella del último texto que el asistente escribió en `content`
+         * (`sermonContentFingerprint`). Si `content` ya no la tiene, alguien lo
+         * corrigió en el editor y el asistente pregunta antes de pisarlo.
+         */
+        renderedFingerprint?: string;
         // Track if this draft has been published
         publishedCopyId?: string;  // ID of the most recent published copy
         lastPublishedAt?: Date;    // When it was last published
@@ -200,7 +207,7 @@ export interface Sermon {
      * Sources from the user's library that fed the generation prompt
      * via RAG retrieval. Populated when the wizard's `wizardProgress
      * .draft.ragSources` is copied into the published sermon — see
-     * `publishAsCopy()`. The sermon detail page renders a "📚 Fuentes
+     * `publish()`. The sermon detail page renders a "📚 Fuentes
      * consultadas" section so the pastor can see which library docs
      * shaped the output (transparency + later study). v1 ships the
      * list; v2 will add inline footnote markers (`[^1]`) that tie
@@ -309,6 +316,12 @@ export interface Sermon {
      * real `content`). Not persisted.
      */
     hasContent?: boolean | undefined;
+    /**
+     * SOLO EN EL RESUMEN de la lista: cuántas veces se predicó. El resumen no
+     * trae el historial (`preachingHistory` vacío); sin esto el aviso de
+     * borrado nunca decía que se pierde lo predicado (revisión, fase 2.6).
+     */
+    timesPreached?: number | undefined;
 }
 
 /** Campos que `update` puede VACIAR mandando `null`. */
@@ -371,9 +384,11 @@ export class SermonEntity implements Sermon {
         if (this.title.length > 200) {
             throw new Error('El título no puede exceder 200 caracteres');
         }
-        // Allow empty content for draft sermons (wizard in progress) and for
-        // trimmed list summaries (content lives on the detail page, not the list).
-        if (!this._skipContentValidation && this.status !== 'draft' && (!this.content || this.content.trim().length === 0)) {
+        // Solo un sermón PUBLICADO necesita texto. Un borrador del asistente
+        // (`draft` o `working`) o uno archivado pueden estar vacíos: antes
+        // archivar un borrador vacío fallaba con «El contenido no puede estar
+        // vacío». Los resúmenes de la lista tampoco traen el texto.
+        if (!this._skipContentValidation && this.status === 'published' && (!this.content || this.content.trim().length === 0)) {
             throw new Error('El contenido no puede estar vacío');
         }
         if (!this.userId) {
@@ -442,8 +457,14 @@ export class SermonEntity implements Sermon {
             & Partial<Omit<Sermon, 'userId' | 'title' | 'id'>>
             & { id?: string; preachingHistory?: PreachingLog[] }
     ): SermonEntity {
-        return SermonEntity.create({ content: '', ...data }, true);
+        const e = SermonEntity.create({ content: '', ...data }, true);
+        const veces = (data as { timesPreached?: number }).timesPreached;
+        if (typeof veces === 'number') e.timesPreached = veces;
+        return e;
     }
+
+    /** Resumen de la lista: cuántas veces se predicó (ver `Sermon.timesPreached`). */
+    public timesPreached?: number;
 
     /**
      * Cambia los campos que vienen. `undefined` (o ausente) = no tocar.
@@ -470,7 +491,7 @@ export class SermonEntity implements Sermon {
             data.status ?? this.status,
             this.createdAt,
             new Date(),
-            d.publishedAt ?? this.publishedAt,
+            d.publishedAt === null ? undefined : (d.publishedAt ?? this.publishedAt),
             d.shareToken ?? this.shareToken,
             d.isShared ?? this.isShared,
             d.authorName === null ? AUTHOR_PLACEHOLDER : (d.authorName ?? this.authorName),
@@ -494,108 +515,71 @@ export class SermonEntity implements Sermon {
         );
     }
 
-    publish(): SermonEntity {
-        return new SermonEntity(
-            this.id,
-            this.userId,
-            this.title,
-            this.content,
-            this.bibleReferences,
-            this.tags,
-            this.category,
-            'published',
-            this.createdAt,
-            new Date(),
-            new Date(),
-            this.shareToken,
-            this.isShared,
-            this.authorName,
-            this.wizardProgress,
-            this.seriesId,
-            this.scheduledDate,
-            this.preachingHistory,
-            this.sourceSermonId,
-            this.sourceFacultySessionId,
-            this.projectId,
-            this.sourcePaperId,
-            this.bibliography ?? aggregateRagSourcesFlat({
-                exegesisSources: this.wizardProgress?.exegesis?.ragSources,
-                homileticsSources: this.wizardProgress?.homiletics?.ragSources,
-                draftSources: this.wizardProgress?.draft?.ragSources,
-            }),
-            this.citationManifest ?? this.wizardProgress?.draft?.citationManifest,
-            this.studyDepthSnapshot,
-            this.fidelityReport,
-            this.contraScanReport,
-            this.versionOf,
-            this.versionLabel,
-            this.tutorSessionId,
-            this.authorshipSnapshot
-        );
-    }
-
     /**
-     * Creates a published COPY of this sermon with a new ID.
-     * The copy references this sermon as the source (sourceSermonId).
-     * Used when publishing from the wizard without losing the draft.
+     * Publica ESTE sermón (D2, fase 2 del módulo de sermones): el mismo
+     * documento cambia de estado en todas partes. Antes el asistente publicaba
+     * una COPIA aparte y el detalle publicaba el mismo sermón; un borrador del
+     * asistente publicado desde el detalle quedaba sin texto armado y sin
+     * registro de autoría. Ahora este es el único camino y hace lo que hacía
+     * la copia:
+     *  - sin texto propio, arma el texto desde el borrador del asistente;
+     *  - toma bibliografía y manifiesto de citas del asistente si faltan;
+     *  - graba el registro de autoría desde las decisiones del pastor;
+     *  - anota la publicación en `wizardProgress` (fecha y cuántas veces).
+     * La tabla de transiciones (`sermonStatusAfter`) la valida el servicio.
      */
-    publishAsCopy(): SermonEntity {
-        // Use draft content from wizardProgress if main content is empty
+    publish(now: Date = new Date()): SermonEntity {
+        const wp = this.wizardProgress;
+        const draft = wp?.draft;
         let draftContent = '';
-        if (this.wizardProgress?.draft) {
-            const draft = this.wizardProgress.draft;
+        if (draft) {
             draftContent = `${draft.title}\n\n${draft.introduction}\n\n`;
             draft.body.forEach((point) => {
                 draftContent += `${point.point}\n\n${point.content}\n\n`;
             });
             draftContent += draft.conclusion;
         }
-        const contentToPublish = this.content || draftContent || '';
-        const titleToPublish = this.title || this.wizardProgress?.passage || 'Sermón';
-
-        return new SermonEntity(
-            crypto.randomUUID(), // New ID for the copy
-            this.userId,
-            titleToPublish,
-            contentToPublish,
-            this.bibleReferences,
-            this.tags,
-            this.category,
-            'published',
-            new Date(), // New creation date
-            new Date(),
-            new Date(), // Published now
-            undefined, // No share token yet
-            false,
-            this.authorName,
-            undefined, // Don't copy wizardProgress to published version
-            this.seriesId,
-            this.scheduledDate,
-            [],
-            this.id, // Link back to the source draft
-            this.sourceFacultySessionId,
-            this.projectId,
-            this.sourcePaperId,
-            this.bibliography ?? aggregateRagSourcesFlat({
-                exegesisSources: this.wizardProgress?.exegesis?.ragSources,
-                homileticsSources: this.wizardProgress?.homiletics?.ragSources,
-                draftSources: this.wizardProgress?.draft?.ragSources,
+        return this.update({
+            title: this.title || wp?.passage || 'Sermón',
+            content: this.content || draftContent || '',
+            status: 'published',
+            publishedAt: now,
+            bibliography: this.bibliography ?? aggregateRagSourcesFlat({
+                exegesisSources: wp?.exegesis?.ragSources,
+                homileticsSources: wp?.homiletics?.ragSources,
+                draftSources: wp?.draft?.ragSources,
             }),
-            this.citationManifest ?? this.wizardProgress?.draft?.citationManifest,
-            this.studyDepthSnapshot,
-            this.fidelityReport,
-            this.contraScanReport,
-            this.versionOf,
-            this.versionLabel,
-            this.tutorSessionId,
-            // SE CAPTURA ACÁ, no se arrastra. Las decisiones viven en
-            // `wizardProgress`, que la copia publicada NO lleva: si no se
-            // graban en este preciso momento, se pierden y el sermón publicado
-            // quedaría descrito como "sin medir" aunque se armara entero en el
-            // taller. Un sermón sin decisiones devuelve `undefined` — no se
-            // graba una medición en cero.
-            buildSermonAuthorshipSnapshot(this.wizardProgress?.sectionElements)
-        );
+            citationManifest: this.citationManifest ?? wp?.draft?.citationManifest,
+            // Las decisiones viven en `wizardProgress`; se vuelven a medir en
+            // cada publicación. Sin decisiones queda el registro anterior.
+            authorshipSnapshot: buildSermonAuthorshipSnapshot(wp?.sectionElements) ?? this.authorshipSnapshot,
+            ...(wp ? {
+                wizardProgress: {
+                    ...wp,
+                    lastPublishedAt: now,
+                    publishCount: (wp.publishCount ?? 0) + 1,
+                    // El texto lo armó el asistente: su huella, para que la
+                    // próxima vez no pregunte «¿lo corregiste afuera?».
+                    ...(!this.content && draftContent ? { renderedFingerprint: sermonContentFingerprint(draftContent) } : {}),
+                },
+            } : {}),
+        } as SermonUpdate);
+    }
+
+    /**
+     * «Volver a borrador»: deja de estar publicado y suelta `publishedAt`, que
+     * es lo que mira «Desarchivar». Si la conservara, despublicar para
+     * corregir, archivar y desarchivar lo volvería a publicar sin las
+     * revisiones (revisión adversarial). La fecha de la última publicación del
+     * asistente queda en `wizardProgress.lastPublishedAt`.
+     */
+    unpublish(): SermonEntity {
+        return this.update({ status: 'draft', publishedAt: null } as unknown as SermonUpdate);
+    }
+
+    /** «Desarchivar»: vuelve a publicado si alguna vez se publicó, si no a borrador. */
+    unarchive(): SermonEntity {
+        return this.update({ status: this.publishedAt ? 'published' : 'draft' });
     }
 
     /**
@@ -630,39 +614,7 @@ export class SermonEntity implements Sermon {
     }
 
     archive(): SermonEntity {
-        return new SermonEntity(
-            this.id,
-            this.userId,
-            this.title,
-            this.content,
-            this.bibleReferences,
-            this.tags,
-            this.category,
-            'archived',
-            this.createdAt,
-            new Date(),
-            this.publishedAt,
-            this.shareToken,
-            this.isShared,
-            this.authorName,
-            this.wizardProgress,
-            this.seriesId,
-            this.scheduledDate,
-            this.preachingHistory,
-            this.sourceSermonId,
-            this.sourceFacultySessionId,
-            this.projectId,
-            this.sourcePaperId,
-            this.bibliography,
-            this.citationManifest,
-            this.studyDepthSnapshot,
-            this.fidelityReport,
-            this.contraScanReport,
-            this.versionOf,
-            this.versionLabel,
-            this.tutorSessionId,
-            this.authorshipSnapshot
-        );
+        return this.update({ status: 'archived' });
     }
 
     enableSharing(): SermonEntity {
