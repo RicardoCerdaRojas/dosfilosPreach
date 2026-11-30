@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
     isHiddenFromSermonList,
+    localDayFrom,
     isStudyInProgress,
     sermonMatchesSearch,
     sermonsThisWeek,
@@ -65,18 +66,22 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
         guardar(CLAVE_ORDEN, v);
     }, []);
 
-    const filtering = search.trim() !== '' || status !== 'all' || plan !== 'all';
+    // El estado no se ofrece en «Estudios en curso»: allí no cuenta como filtro.
+    const filtering = search.trim() !== '' || (tab === 'sermons' && status !== 'all') || plan !== 'all';
     const clearFilters = useCallback(() => {
         setSearch('');
         setStatus('all');
         setPlan('all');
     }, []);
 
+    // Se recalcula al cambiar el DÍA, no a cada render: con la pestaña abierta
+    // pasada la medianoche, «esta semana» y «qué falta» siguen al día.
+    const hoy = localDayFrom(now);
     const result = useMemo(() => {
         const enPlan = (s: SermonEntity) => (plan === 'all' ? true : plan === 'none' ? !s.seriesId : s.seriesId === plan);
-        const busca = (s: SermonEntity) => sermonMatchesSearch(s, search, [getSeriesName(s.seriesId), seedOf(s.id)?.passage]);
+        const busca = (s: SermonEntity) => sermonMatchesSearch(s, search, [getSeriesName(s.seriesId), seedOf(s.id)?.passage, s.category, s.versionLabel]);
 
-        const visibles = sermons.filter((s) => !isHiddenFromSermonList(s));
+        const visibles = sermons.filter((s) => !isHiddenFromSermonList(s, !!seedOf(s.id)));
         const listed = sortSermonList(
             visibles.filter((s) => (status === 'all' || s.status === status) && enPlan(s) && busca(s)),
             sort,
@@ -94,7 +99,8 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
             // «Esta semana» no depende de los filtros: es lo del domingo, siempre.
             thisWeek: sermonsThisWeek(visibles, now),
         };
-    }, [sermons, status, plan, search, sort, now, seedOf, getSeriesName]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` cuenta por su día (`hoy`).
+    }, [sermons, status, plan, search, sort, hoy, seedOf, getSeriesName]);
 
     return {
         search, setSearch,

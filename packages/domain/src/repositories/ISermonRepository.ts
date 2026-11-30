@@ -45,6 +45,13 @@ export interface ISermonRepository {
      * rest of the sermon. The permanent P3 audit trail.
      */
     updateContraScanReport(sermonId: string, report: ContraScanReport): Promise<void>;
+    /**
+     * Fase 3.1 — pone o quita la fecha de predicación escribiendo SOLO ese
+     * campo. No relee ni reescribe el sermón (no pisa lo que otra pestaña
+     * guardó en ese instante) y no cambia `updatedAt`: planificar la fecha
+     * no es editar el sermón.
+     */
+    updateScheduledDate(sermonId: string, date: Date | null): Promise<void>;
 }
 
 export interface FindOptions {

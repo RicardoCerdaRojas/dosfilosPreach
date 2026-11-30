@@ -150,6 +150,18 @@ export class SermonService {
     }
 
     /**
+     * La fecha de predicación (fase 3.1). Solo ese campo: ver
+     * `ISermonRepository.updateScheduledDate`.
+     */
+    async setScheduledDate(id: string, date: Date | null): Promise<void> {
+        try {
+            await this.sermonRepository.updateScheduledDate(id, date);
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al guardar la fecha de predicación');
+        }
+    }
+
+    /**
      * Agrega una predicación al historial SIN reescribirlo: el detalle armaba
      * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en
      * dos lugares el último borraba la entrada del otro (revisión 2026-11-30).

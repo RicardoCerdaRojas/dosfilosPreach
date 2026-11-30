@@ -253,12 +253,9 @@
     "unselect": "Remove “{{title}}” from selection",
     "selectAll": "Select all",
     "unselectAll": "Clear selection",
-    "selectedOf": "{{count}} selected of {{total}}",
     "cancelSelection": "Cancel",
     "deleteSelected": "Delete ({{count}})",
     "deleting": "Deleting…",
-    "bulkTitleSermons": "Delete {{count}} sermons",
-    "bulkTitleStudies": "Delete {{count}} studies",
     "bulkDescription": "This cannot be undone. These will be permanently deleted:",
     "bulkCancel": "Cancel",
     "bulkConfirm": "Delete {{count}}",
@@ -274,7 +271,14 @@
     "guided": "Guided study ({{count}} steps)",
     "guidedHint": "You study first; then the sermon is developed.",
     "tablePassage": "Passage and title",
-    "tableDate": "Preaching"
+    "tableDate": "Preaching",
+    "selectColumn": "Selection",
+    "bulkTitleSermons_one": "Delete {{count}} sermon",
+    "bulkTitleSermons_other": "Delete {{count}} sermons",
+    "bulkTitleStudies_one": "Delete {{count}} study",
+    "bulkTitleStudies_other": "Delete {{count}} studies",
+    "selectedOf_one": "{{count}} selected of {{total}}",
+    "selectedOf_other": "{{count}} selected of {{total}}"
   },
   "gaps": {
     "label": "Missing",

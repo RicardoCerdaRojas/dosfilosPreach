@@ -253,12 +253,9 @@
     "unselect": "Quitar «{{title}}» de la selección",
     "selectAll": "Seleccionar todos",
     "unselectAll": "Quitar selección de todos",
-    "selectedOf": "{{count}} seleccionados de {{total}}",
     "cancelSelection": "Cancelar",
     "deleteSelected": "Eliminar ({{count}})",
     "deleting": "Eliminando…",
-    "bulkTitleSermons": "Eliminar {{count}} sermones",
-    "bulkTitleStudies": "Eliminar {{count}} estudios",
     "bulkDescription": "Esta acción no se puede deshacer. Se eliminarán de forma permanente:",
     "bulkCancel": "Cancelar",
     "bulkConfirm": "Eliminar {{count}}",
@@ -274,7 +271,14 @@
     "guided": "Estudio guiado ({{count}} pasos)",
     "guidedHint": "Estudias primero; después se desarrolla el sermón.",
     "tablePassage": "Pasaje y título",
-    "tableDate": "Predicación"
+    "tableDate": "Predicación",
+    "selectColumn": "Selección",
+    "bulkTitleSermons_one": "Eliminar {{count}} sermón",
+    "bulkTitleSermons_other": "Eliminar {{count}} sermones",
+    "bulkTitleStudies_one": "Eliminar {{count}} estudio",
+    "bulkTitleStudies_other": "Eliminar {{count}} estudios",
+    "selectedOf_one": "{{count}} seleccionado de {{total}}",
+    "selectedOf_other": "{{count}} seleccionados de {{total}}"
   },
   "gaps": {
     "label": "Falta",

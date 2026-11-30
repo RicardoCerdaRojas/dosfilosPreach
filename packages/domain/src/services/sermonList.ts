@@ -15,14 +15,16 @@ export type SermonListItem = Pick<Sermon, 'id' | 'status' | 'title' | 'bibleRefe
 // ── Qué se ve ─────────────────────────────────────────────────────────────
 
 /**
- * Lo que NO va en la lista de sermones: el estado de fábrica `working` y el
- * borrador del asistente que todavía no tiene texto (es un estudio a medio
- * hacer: vive en «Estudios en curso» si tiene semilla). Un sermón publicado o
- * archivado se ve siempre, aunque venga del asistente.
+ * Lo que NO va en la lista de sermones: el estado de fábrica `working`, el
+ * borrador del asistente que todavía no tiene texto, y el borrador sin texto
+ * con estudio guiado en curso (vive en «Estudios en curso»; sin esta regla
+ * salía en las dos vistas: revisión adversarial de la fase 3). Un sermón
+ * publicado o archivado se ve siempre, aunque venga del asistente.
  */
-export function isHiddenFromSermonList(s: SermonListItem): boolean {
+export function isHiddenFromSermonList(s: SermonListItem, hasSeed: boolean): boolean {
     if (s.status === 'working') return true;
     if (s.status !== 'draft') return false;
+    if (isStudyInProgress(s, hasSeed)) return true;
     return !!s.wizardProgress && !s.sourceSermonId && !s.hasContent;
 }
 

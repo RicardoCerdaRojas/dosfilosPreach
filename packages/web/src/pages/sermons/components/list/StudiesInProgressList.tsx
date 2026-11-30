@@ -65,7 +65,7 @@ export const StudiesInProgressList: React.FC<Props> = ({ studies, seedOf, viewMo
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-12"><span className="sr-only">{t('list.selectAll')}</span></TableHead>
+                        <TableHead className="w-12"><span className="sr-only">{t('list.selectColumn')}</span></TableHead>
                         <TableHead className="min-w-[220px]">{t('table.title')}</TableHead>
                         <TableHead>{t('list.studyPassage')}</TableHead>
                         <TableHead>{t('list.studyProgress')}</TableHead>

@@ -43,6 +43,7 @@ describe('tarjeta del sermón (fase 3.2)', () => {
         pintar(sermon());
         const card = screen.getByTestId('sermon-card-s1');
         const texto = card.textContent ?? '';
+        expect(texto.indexOf('Jonás 1:1-3')).toBeGreaterThanOrEqual(0);
         expect(texto.indexOf('Jonás 1:1-3')).toBeLessThan(texto.indexOf('El Dios que persigue'));
         const link = screen.getByRole('link', { name: 'El Dios que persigue al rebelde' });
         expect(link.getAttribute('href')).toBe('/dashboard/sermons/s1');

@@ -127,6 +127,12 @@ export const SermonCard: React.FC<SermonCardProps> = ({ sermon, versions, series
                                 <span aria-hidden>·</span>
                             </>
                         )}
+                        {!seriesName && sermon.category && (
+                            <>
+                                <span className="min-w-0 truncate">{sermon.category}</span>
+                                <span aria-hidden>·</span>
+                            </>
+                        )}
                         <span className="shrink-0">{cuando}</span>
                     </p>
                 </div>
@@ -137,7 +143,8 @@ export const SermonCard: React.FC<SermonCardProps> = ({ sermon, versions, series
                     {dia && (
                         <span
                             className={cn(
-                                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                                // Por encima del enlace estirado: si no, su `title` no aparece.
+                                'relative z-10 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
                                 thisWeek ? 'border-primary/40 bg-primary/10 text-primary-text' : 'border-border text-foreground',
                             )}
                             title={diaLargo ? t('list.scheduledFor', { date: diaLargo }) : undefined}
@@ -165,7 +172,7 @@ export const SermonCard: React.FC<SermonCardProps> = ({ sermon, versions, series
             <SermonGapsNote gaps={gaps} className="mt-2.5" />
 
             <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                <p className="min-w-0 truncate text-xs text-muted-foreground" title={sermon.tags.join(', ') || undefined}>
+                <p className="relative z-10 min-w-0 truncate text-xs text-muted-foreground" title={sermon.tags.join(', ') || undefined}>
                     {sermon.tags.slice(0, 3).join(' · ')}
                 </p>
                 <SermonRowActions

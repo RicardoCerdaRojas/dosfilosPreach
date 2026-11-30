@@ -74,8 +74,9 @@ function SermonDetail({ id }: { id: string }) {
   const invalidarLista = useInvalidateSermonList();
 
   const { sermon, loading, fresh, mutate } = useSermon(id);
-  // El resumen de la lista (en caché si se viene de ella): versiones y aviso de borrado (fase 3).
-  const { sermons: lista } = useSermons({ orderBy: 'updatedAt', order: 'desc' });
+  // El resumen de la lista (en caché si se viene de ella): versiones y aviso de
+  // borrado (fase 3). Callado: si falla, el sermón se ve igual, sin versiones.
+  const { sermons: lista } = useSermons({ orderBy: 'updatedAt', order: 'desc' }, { silent: true });
   const { deleteSermon, loading: deleting } = useDeleteSermon();
   const { run: cambiarEstado, loading: cambiandoEstado } = useSermonStatusAction();
   // Posturas contrarias (ADR-033) y después citas: el mismo camino que el editor.
@@ -475,7 +476,7 @@ function SermonDetail({ id }: { id: string }) {
                      {sermon.versionOf && (
                        <SermonVersionBanner versionOf={sermon.versionOf} versionLabel={sermon.versionLabel} />
                      )}
-                     <SermonDetailMeta sermon={sermon} list={lista} onChanged={() => mutate()} />
+                     <SermonDetailMeta sermon={sermon} list={lista} />
                      <SermonPreview
                         title={sermon.title}
                         content={sermon.content}
@@ -506,7 +507,7 @@ function SermonDetail({ id }: { id: string }) {
                {sermon.versionOf && (
                  <SermonVersionBanner versionOf={sermon.versionOf} versionLabel={sermon.versionLabel} />
                )}
-               <SermonDetailMeta sermon={sermon} list={lista} onChanged={() => mutate()} />
+               <SermonDetailMeta sermon={sermon} list={lista} />
                {!sermon.content?.trim() && !sermon.wizardProgress?.draft && (
                  <div className="rounded-lg border border-warning/40 bg-warning/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                    <div className="flex-1">

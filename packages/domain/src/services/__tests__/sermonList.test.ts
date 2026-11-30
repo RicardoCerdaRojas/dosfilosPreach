@@ -27,18 +27,27 @@ const dia = (d: number, m = 10, h = 12) => new Date(2026, m, d, h);
 
 describe('qué se ve en la lista (fase 3.7)', () => {
     it('working nunca; publicado y archivado siempre', () => {
-        expect(isHiddenFromSermonList(s({ id: 'a', status: 'working' }))).toBe(true);
-        expect(isHiddenFromSermonList(s({ id: 'b', status: 'published', wizardProgress: { currentStep: 1 } as never }))).toBe(false);
-        expect(isHiddenFromSermonList(s({ id: 'c', status: 'archived', wizardProgress: { currentStep: 1 } as never, hasContent: false }))).toBe(false);
+        expect(isHiddenFromSermonList(s({ id: 'a', status: 'working' }), false)).toBe(true);
+        expect(isHiddenFromSermonList(s({ id: 'b', status: 'published', wizardProgress: { currentStep: 1 } as never }), false)).toBe(false);
+        expect(isHiddenFromSermonList(s({ id: 'c', status: 'archived', wizardProgress: { currentStep: 1 } as never, hasContent: false }), false)).toBe(false);
     });
 
     it('el borrador del asistente SIN texto se esconde; con texto se ve', () => {
         const wp = { currentStep: 2 } as never;
-        expect(isHiddenFromSermonList(s({ id: 'a', status: 'draft', wizardProgress: wp, hasContent: false }))).toBe(true);
-        expect(isHiddenFromSermonList(s({ id: 'b', status: 'draft', wizardProgress: wp, hasContent: true }))).toBe(false);
-        expect(isHiddenFromSermonList(s({ id: 'c', status: 'draft', hasContent: false }))).toBe(false);
+        expect(isHiddenFromSermonList(s({ id: 'a', status: 'draft', wizardProgress: wp, hasContent: false }), false)).toBe(true);
+        expect(isHiddenFromSermonList(s({ id: 'b', status: 'draft', wizardProgress: wp, hasContent: true }), false)).toBe(false);
+        expect(isHiddenFromSermonList(s({ id: 'c', status: 'draft', hasContent: false }), false)).toBe(false);
         // Copia vieja (antes de unificar): se ve.
-        expect(isHiddenFromSermonList(s({ id: 'd', status: 'draft', wizardProgress: wp, sourceSermonId: 'x', hasContent: false }))).toBe(false);
+        expect(isHiddenFromSermonList(s({ id: 'd', status: 'draft', wizardProgress: wp, sourceSermonId: 'x', hasContent: false }), false)).toBe(false);
+    });
+
+    it('REGRESIÓN (revisión): un borrador sin texto con estudio en curso no sale también en Sermones', () => {
+        const x = s({ id: 'a', status: 'draft', hasContent: false });
+        expect(isStudyInProgress(x, true)).toBe(true);
+        expect(isHiddenFromSermonList(x, true)).toBe(true);
+        expect(isHiddenFromSermonList(x, false)).toBe(false);
+        // Con texto, aunque tenga semilla, es un sermón.
+        expect(isHiddenFromSermonList(s({ id: 'b', status: 'draft', hasContent: true }), true)).toBe(false);
     });
 
     it('estudio en curso: semilla, borrador y sin texto', () => {
@@ -130,14 +139,15 @@ describe('orden y semana (fase 3.1)', () => {
         s({ id: 'pasado', scheduledDate: dia(22), updatedAt: dia(4) }),
         s({ id: 'lejos', scheduledDate: dia(20, 11), updatedAt: dia(5) }),
         s({ id: 'archivado', status: 'archived', scheduledDate: dia(2, 11), updatedAt: dia(6) }),
+        s({ id: 'lunes', scheduledDate: dia(7, 11), updatedAt: dia(0, 9) }),
     ];
 
     it('recientes: por última edición', () => {
-        expect(sortSermonList(lista, 'recent', HOY).map((x) => x.id)).toEqual(['reciente', 'archivado', 'lejos', 'pasado', 'hoy', 'domingo', 'viejo']);
+        expect(sortSermonList(lista, 'recent', HOY).map((x) => x.id)).toEqual(['reciente', 'archivado', 'lejos', 'pasado', 'hoy', 'domingo', 'viejo', 'lunes']);
     });
 
     it('próximos: lo que viene primero, en orden; después el resto por edición', () => {
-        expect(sortSermonList(lista, 'upcoming', HOY).map((x) => x.id)).toEqual(['hoy', 'archivado', 'domingo', 'lejos', 'reciente', 'pasado', 'viejo']);
+        expect(sortSermonList(lista, 'upcoming', HOY).map((x) => x.id)).toEqual(['hoy', 'archivado', 'domingo', 'lunes', 'lejos', 'reciente', 'pasado', 'viejo']);
     });
 
     it('no cambia la lista original', () => {
@@ -146,7 +156,7 @@ describe('orden y semana (fase 3.1)', () => {
         expect(lista.map((x) => x.id)).toEqual(ids);
     });
 
-    it('esta semana: hoy hasta seis días más, sin archivados ni pasados', () => {
+    it('esta semana: hoy hasta seis días más (el séptimo ya no), sin archivados ni pasados', () => {
         expect(sermonsThisWeek(lista, HOY).map((x) => x.id)).toEqual(['hoy', 'domingo']);
     });
 });

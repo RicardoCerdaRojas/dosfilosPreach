@@ -307,6 +307,12 @@ export class FirebaseSermonRepository implements ISermonRepository {
         };
     }
 
+    async updateScheduledDate(sermonId: string, date: Date | null): Promise<void> {
+        await updateDoc(doc(db, this.collectionName, sermonId), {
+            scheduledDate: date ? Timestamp.fromDate(date) : null,
+        });
+    }
+
     async updateFidelityReport(sermonId: string, report: FidelityReport): Promise<void> {
         const sermonRef = doc(db, this.collectionName, sermonId);
         await updateDoc(sermonRef, {

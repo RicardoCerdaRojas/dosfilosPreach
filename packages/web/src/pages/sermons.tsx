@@ -35,7 +35,8 @@ import { useSermonsListView, type SermonsTab } from './sermons/hooks/useSermonsL
 export function SermonsPage() {
     const { user } = useFirebase();
     const { t } = useTranslation('sermons');
-    const now = useMemo(() => new Date(), []);
+    // Cada render: el hook solo recalcula cuando cambia el día.
+    const now = new Date();
 
     const { sermons, loading, error, refetch } = useSermons({ orderBy: 'updatedAt', order: 'desc' });
     const { bySermonId, seeds, refetch: refetchSeeds } = usePastoralSeedsByUser();
@@ -106,12 +107,12 @@ export function SermonsPage() {
             // Sermones como se ven: las versiones van dentro de su sermón.
             dato={!loading && !error ? t('list.count', { count: view.groups.length }) : undefined}
             controles={hayEstudios ? (
-                <nav aria-label={t('list.viewsLabel')} className="inline-flex rounded-lg bg-muted p-[3px]">
+                <div role="group" aria-label={t('list.viewsLabel')} className="inline-flex rounded-lg bg-muted p-[3px]">
                     {(['sermons', 'studies'] as const).map((v) => (
                         <button
                             key={v}
                             type="button"
-                            aria-current={tab === v ? 'page' : undefined}
+                            aria-pressed={tab === v}
                             onClick={() => view.setTab(v)}
                             data-testid={`sermons-tab-${v}`}
                             className={cn(
@@ -122,7 +123,7 @@ export function SermonsPage() {
                             {v === 'sermons' ? t('list.tabSermons') : `${t('list.tabStudies')} (${view.studies.length})`}
                         </button>
                     ))}
-                </nav>
+                </div>
             ) : undefined}
             acciones={<NewSermonMenu />}
         />
@@ -205,7 +206,8 @@ export function SermonsPage() {
             ) : view.groups.length === 0 ? (
                 <SermonsNoResults message={t('noResults')} {...(view.filtering ? { onClear: view.clearFilters } : {})} />
             ) : (
-                <div className="space-y-3">
+                <section className="space-y-3" aria-labelledby="sermons-list-heading">
+                    <h2 id="sermons-list-heading" className="sr-only">{t('list.tabSermons')}</h2>
                     <BulkSelectionBar
                         count={sermonSelection.selectedIn(pool).length}
                         poolSize={pool.length}
@@ -248,7 +250,7 @@ export function SermonsPage() {
                             ))}
                         </div>
                     )}
-                </div>
+                </section>
             )}
 
             <SermonsListDialogs

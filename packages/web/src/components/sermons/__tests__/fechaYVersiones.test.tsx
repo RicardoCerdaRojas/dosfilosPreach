@@ -41,6 +41,12 @@ describe('fecha de predicación (fase 3.1)', () => {
         expect((screen.getByTestId('sermon-schedule-input') as HTMLInputElement).value).toBe('2026-12-06');
     });
 
+    it('una fecha guardada de noche abre con su día local (no el día UTC)', async () => {
+        render(<SermonScheduleControl sermonId="s1" scheduledDate={new Date(2026, 11, 6, 23, 30)} />);
+        await userEvent.click(screen.getByTestId('sermon-schedule-trigger'));
+        expect((screen.getByTestId('sermon-schedule-input') as HTMLInputElement).value).toBe('2026-12-06');
+    });
+
     it('con fecha: se puede quitar', async () => {
         render(<SermonScheduleControl sermonId="s1" scheduledDate={new Date(2026, 11, 6)} />);
         await userEvent.click(screen.getByTestId('sermon-schedule-trigger'));
@@ -64,7 +70,7 @@ describe('versiones en el detalle (fase 3)', () => {
     const otro = s({ id: 'x', title: 'Otro sermón distinto' });
 
     it('REGRESIÓN: el fundador no encontraba las versiones; el original las muestra', async () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={raiz} list={[raiz, v2, otro]} onChanged={vi.fn()} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={raiz} list={[raiz, v2, otro]} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-versions-trigger'));
         const lista = screen.getByTestId('sermon-versions-list');
         expect(within(lista).getAllByRole('listitem')).toHaveLength(2);
@@ -74,14 +80,14 @@ describe('versiones en el detalle (fase 3)', () => {
     });
 
     it('desde una versión también se ve la familia, con el original enlazado', async () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={v2} list={[raiz, v2, otro]} onChanged={vi.fn()} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={v2} list={[raiz, v2, otro]} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-versions-trigger'));
         const lista = screen.getByTestId('sermon-versions-list');
         expect(within(lista).getByRole('link', { name: /versions\.original/ }).getAttribute('href')).toBe('/dashboard/sermons/r');
     });
 
     it('sin versiones, no hay chip', () => {
-        render(<MemoryRouter><SermonDetailMeta sermon={otro} list={[raiz, v2, otro]} onChanged={vi.fn()} /></MemoryRouter>);
+        render(<MemoryRouter><SermonDetailMeta sermon={otro} list={[raiz, v2, otro]} /></MemoryRouter>);
         expect(screen.queryByTestId('sermon-versions-trigger')).toBeNull();
     });
 });

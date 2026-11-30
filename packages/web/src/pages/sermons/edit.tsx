@@ -240,7 +240,9 @@ export function SermonEditPage() {
       onBack={() => navigate(`/dashboard/sermons/${id}`)}
       headerActions={<>
         {/* La fecha se guarda sola, aparte del formulario (fase 3.1): no choca con lo que se esté escribiendo. */}
-        <SermonScheduleControl sermonId={sermon.id} scheduledDate={sermon.scheduledDate} className="hidden md:inline-flex" />
+        {/* La fecha sale de lo LEÍDO (la caché se actualiza al guardarla); lo
+            guardado desde el formulario no la trae al día (revisión). */}
+        <SermonScheduleControl sermonId={sermon.id} scheduledDate={(cargado ?? sermon).scheduledDate} className="hidden md:inline-flex" />
         {tutorToggle}
       </>}
     />

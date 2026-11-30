@@ -41,7 +41,7 @@ export const SermonsTable: React.FC<SermonsTableProps> = ({ groups, getSeriesNam
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-12"><span className="sr-only">{t('list.selectAll')}</span></TableHead>
+                        <TableHead className="w-12"><span className="sr-only">{t('list.selectColumn')}</span></TableHead>
                         <TableHead className="min-w-[260px]">{t('list.tablePassage')}</TableHead>
                         <TableHead className="hidden lg:table-cell">{t('table.plan')}</TableHead>
                         <TableHead className="whitespace-nowrap">{t('list.tableDate')}</TableHead>
@@ -114,14 +114,14 @@ export const SermonsTable: React.FC<SermonsTableProps> = ({ groups, getSeriesNam
                                             {serie}
                                         </Link>
                                     ) : (
-                                        <span className="text-sm text-muted-foreground" aria-label={t('filters.noPlan')}>—</span>
+                                        <span className="text-sm text-muted-foreground"><span aria-hidden>—</span><span className="sr-only">{t('filters.noPlan')}</span></span>
                                     )}
                                 </TableCell>
                                 <TableCell className="whitespace-nowrap align-top text-sm">
                                     {dia ? (
                                         <span title={formatSermonDayLong(s.scheduledDate, i18n.language) ?? undefined}>{dia}</span>
                                     ) : (
-                                        <span className="text-muted-foreground" aria-label={t('schedule.none')}>—</span>
+                                        <span className="text-muted-foreground"><span aria-hidden>—</span><span className="sr-only">{t('schedule.none')}</span></span>
                                     )}
                                 </TableCell>
                                 <TableCell className="align-top">
