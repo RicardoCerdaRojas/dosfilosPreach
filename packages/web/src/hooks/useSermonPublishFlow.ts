@@ -25,6 +25,7 @@ export function useSermonPublishFlow({ onPublished }: { onPublished: () => void 
         onPublished: () => {
             // La lista de sermones vive en caché: sin esto seguía diciendo «Borrador».
             void queryClient.invalidateQueries({ queryKey: ['sermons'] });
+            void queryClient.invalidateQueries({ queryKey: ['sermon'] });
             onPublished();
         },
     });

@@ -32,7 +32,7 @@ export function SermonEditPage() {
   const { user } = useFirebase();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { sermon: cargado, loading: loadingSermon } = useSermon(id);
+  const { sermon: cargado, loading: loadingSermon } = useSermon(id, { fresh: true });
   const { updateSermon, loading: updating } = useUpdateSermon();
   const { run: cambiarEstado, loading: cambiandoEstado } = useSermonStatusAction();
   // Lo último guardado desde aquí, mientras la revisión decide si se publica.
