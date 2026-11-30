@@ -130,7 +130,13 @@
       "finanzas": "Finances",
       "oracion": "Prayer",
       "otro": "Other"
-    }
+    },
+    "saveState": {
+      "saving": "Saving…",
+      "unsaved": "Unsaved changes",
+      "saved": "Saved {{when}}"
+    },
+    "saveShortcut": "Save (⌘S / Ctrl+S)"
   },
   "preachMode": {
     "exit": "Exit",

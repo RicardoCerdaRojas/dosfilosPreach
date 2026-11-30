@@ -27,7 +27,11 @@ import { cn } from '@/lib/utils';
 
 interface RichSermonEditorProps {
   markdown: string;
-  onChange: (markdown: string) => void;
+  /**
+   * `initialNormalize` = true cuando el editor reescribe el texto al cargarlo
+   * (espacios, viñetas): no es una edición del pastor.
+   */
+  onChange: (markdown: string, initialNormalize?: boolean) => void;
   className?: string;
   placeholder?: string;
 }

@@ -55,8 +55,8 @@ export function SermonEditPage() {
     storage: typeof window !== 'undefined' ? window.localStorage : undefined,
   });
 
-  const handleSubmit = async (data: SermonFormData) => {
-    if (!id || !sermon) return;
+  const handleSubmit = async (data: SermonFormData): Promise<boolean> => {
+    if (!id || !sermon) return false;
     // Elegir «Publicado» en Detalles es PUBLICAR: pasa por la misma revisión
     // que el botón «Publicar» (posturas contrarias, citas) y deja la fecha de
     // publicación. Antes el selector escribía el estado directo y se saltaba
@@ -66,12 +66,13 @@ export function SermonEditPage() {
     try {
       actualizado = await updateSermon(id, quierePublicar ? { ...data, status: sermon.status } : data);
     } catch {
-      return; // El hook ya avisó con un toast.
+      return false; // El hook ya avisó con un toast; lo escrito sigue «sin guardar».
     }
     setGuardado(actualizado);
-    if (!quierePublicar) return;
+    if (!quierePublicar) return true;
     setFormKey((k) => k + 1);
     await publishFlow.publish(actualizado);
+    return true;
   };
 
   if (loadingSermon) {
@@ -139,6 +140,7 @@ export function SermonEditPage() {
         status: sermon.status,
       }}
       onSubmit={handleSubmit}
+      lastSavedAt={sermon.updatedAt}
       submitLabel={t('form.save')}
       loading={updating || publishFlow.busy}
       onBack={() => navigate(`/dashboard/sermons/${id}`)}

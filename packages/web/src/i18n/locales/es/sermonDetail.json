@@ -131,7 +131,13 @@
       "finanzas": "Finanzas",
       "oracion": "Oración",
       "otro": "Otro"
-    }
+    },
+    "saveState": {
+      "saving": "Guardando…",
+      "unsaved": "Sin guardar",
+      "saved": "Guardado {{when}}"
+    },
+    "saveShortcut": "Guardar (⌘S / Ctrl+S)"
   },
   "preachMode": {
     "exit": "Salir",

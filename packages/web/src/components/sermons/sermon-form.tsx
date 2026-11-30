@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { SermonPreview } from './SermonPreview';
@@ -6,8 +6,9 @@ import { SermonSettingsSheet } from './SermonSettingsSheet';
 import { RichSermonEditor } from '@/components/ui/RichSermonEditor';
 import { Save, Eye, PenLine, Calendar, User, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { format, formatDistanceToNow } from 'date-fns';
+import { es, enUS } from 'date-fns/locale';
+import { hasUnsavedChanges, sermonFormValues, type SermonFormValues } from './sermonFormState';
 
 export type SermonFormData = {
   title: string;
@@ -21,8 +22,19 @@ export type SermonFormData = {
 };
 
 interface SermonFormProps {
+  /** Lo guardado: contra esto se mide «sin guardar». */
   defaultValues?: Partial<SermonFormData>;
-  onSubmit: (data: SermonFormData) => void | Promise<void>;
+  /** Lo que se muestra al abrir, si no es lo guardado (un borrador recuperado). */
+  restoredValues?: Partial<SermonFormData>;
+  /**
+   * `false` = no se guardó (error o conflicto): lo escrito sigue «sin guardar».
+   * Cualquier otro resultado cuenta como guardado.
+   */
+  onSubmit: (data: SermonFormData) => void | boolean | Promise<void | boolean>;
+  /** Cada cambio, con si difiere de lo guardado (para el borrador local). */
+  onValuesChange?: (values: SermonFormData, dirty: boolean) => void;
+  /** Cuándo se guardó por última vez, para «Guardado hace 2 min». */
+  lastSavedAt?: Date | null;
   submitLabel?: string;
   loading?: boolean;
   onBack?: () => void;
@@ -34,7 +46,10 @@ import TextareaAutosize from 'react-textarea-autosize';
 
 export function SermonForm({
   defaultValues,
+  restoredValues,
   onSubmit,
+  onValuesChange,
+  lastSavedAt,
   submitLabel = 'Guardar',
   loading = false,
   onBack,
@@ -45,27 +60,51 @@ export function SermonForm({
   // Use localized label if default, otherwise respect prop
   const resolvedSubmitLabel = submitLabel === 'Guardar' ? t('form.save') : submitLabel;
 
-  // Form State
-  const [title, setTitle] = useState(defaultValues?.title || '');
-  const [category, setCategory] = useState(defaultValues?.category || '');
-  const [content, setContent] = useState(() => {
-    const rawContent = defaultValues?.content || '';
-    // Strip out legacy AI-generated custom bible links to prevent polluting the editor
-    // Handles multiple MDXEditor backslash escaping e.g. \\[📖 Ref\\]\\(#bible-Ref\\)
-    const cleaned = rawContent.replace(/\\*\[(.*?)\\*\]\\*\(#bible-[^)]+\\*\)/gi, (_, inner) => {
-      return inner.replace(/📖\s*/g, "").replace(/\\/g, "").trim();
-    });
-    return cleaned;
-  });
-  const [bibleReferences, setBibleReferences] = useState<string[]>(defaultValues?.bibleReferences || []);
-  const [tags, setTags] = useState<string[]>(defaultValues?.tags || []);
-  const [authorName, setAuthorName] = useState(defaultValues?.authorName || '');
-  const [status, setStatus] = useState<'working' | 'draft' | 'published' | 'archived'>(defaultValues?.status || 'draft');
+  // Form State. Se muestra lo recuperado si lo hay; se compara con lo guardado.
+  const inicial = useMemo(() => sermonFormValues(restoredValues ?? defaultValues), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [guardado, setGuardado] = useState<SermonFormValues>(() => sermonFormValues(defaultValues));
+  const [title, setTitle] = useState(inicial.title);
+  const [category, setCategory] = useState(inicial.category);
+  const [content, setContent] = useState(inicial.content);
+  const [bibleReferences, setBibleReferences] = useState<string[]>(inicial.bibleReferences);
+  const [tags, setTags] = useState<string[]>(inicial.tags);
+  const [authorName, setAuthorName] = useState(inicial.authorName);
+  const [status, setStatus] = useState<'working' | 'draft' | 'published' | 'archived'>(inicial.status);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // UI State
   const [viewMode, setViewMode] = useState<'write' | 'preview'>('write');
   const titleRef = useRef<HTMLTextAreaElement>(null);
+  const { i18n } = useTranslation();
+
+  const actual: SermonFormValues = { title, category, content, bibleReferences, tags, authorName, status };
+  const dirty = hasUnsavedChanges(actual, guardado);
+
+  // El editor reescribe el texto al cargarlo (espacios, viñetas). Eso no es
+  // una edición: lo guardado pasa a ser el texto ya normalizado, si el pastor
+  // no había tocado nada todavía.
+  const handleContentChange = (markdown: string, initialNormalize?: boolean) => {
+    if (initialNormalize) {
+      setGuardado((g) => (g.content === content ? { ...g, content: markdown } : g));
+    }
+    setContent(markdown);
+  };
+
+  const onValuesChangeRef = useRef(onValuesChange);
+  onValuesChangeRef.current = onValuesChange;
+  useEffect(() => {
+    onValuesChangeRef.current?.(
+      { title, category: category || null, content, bibleReferences, tags, authorName: authorName || null, status },
+      dirty,
+    );
+  }, [title, category, content, bibleReferences, tags, authorName, status, dirty]);
+
+  // «Guardado hace 2 min» se refresca solo.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -87,8 +126,9 @@ export function SermonForm({
     }
     
     setErrors({});
-    
-    await onSubmit({
+
+    const enviado = actual;
+    const resultado = await onSubmit({
       title,
       category: category || null,
       content,
@@ -97,7 +137,35 @@ export function SermonForm({
       authorName: authorName || null,
       status,
     });
+    // Lo enviado pasa a ser lo guardado; si el pastor siguió escribiendo
+    // mientras se guardaba, eso queda «sin guardar».
+    if (resultado !== false) setGuardado(enviado);
   };
+
+  // ⌘S / Ctrl+S guarda (y no abre el «Guardar página» del navegador).
+  const submitRef = useRef(handleSubmit);
+  submitRef.current = handleSubmit;
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (!loadingRef.current) void submitRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const dateLocale = i18n.language?.startsWith('en') ? enUS : es;
+  const estadoGuardado = loading
+    ? t('form.saveState.saving')
+    : dirty
+      ? t('form.saveState.unsaved')
+      : lastSavedAt
+        ? t('form.saveState.saved', { when: formatDistanceToNow(lastSavedAt, { addSuffix: true, locale: dateLocale }) })
+        : null;
 
   return (
     <div className="flex flex-col h-[calc(100vh-200px)] min-h-[600px] bg-background">
@@ -163,7 +231,28 @@ export function SermonForm({
             loading={loading}
           />
 
-          <Button onClick={() => handleSubmit()} disabled={loading} size="sm" className="gap-2 h-8">
+          {estadoGuardado && (
+            <span
+              role="status"
+              aria-live="polite"
+              data-testid="sermon-save-state"
+              className={cn(
+                'hidden sm:flex items-center gap-1.5 text-xs whitespace-nowrap',
+                dirty && !loading ? 'text-warning-subtle-foreground font-medium' : 'text-muted-foreground',
+              )}
+            >
+              {dirty && !loading && <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden />}
+              {estadoGuardado}
+            </span>
+          )}
+
+          <Button
+            onClick={() => handleSubmit()}
+            disabled={loading}
+            size="sm"
+            className="gap-2 h-8"
+            title={t('form.saveShortcut')}
+          >
             <Save className="h-4 w-4" />
             {loading ? t('form.saving') : resolvedSubmitLabel}
           </Button>
@@ -211,7 +300,7 @@ export function SermonForm({
                <div className="min-h-[500px]">
                  <RichSermonEditor
                     markdown={content}
-                    onChange={setContent}
+                    onChange={handleContentChange}
                     placeholder={t('form.contentPlaceholder')}
                     className="w-full min-h-[500px]"
                   />
