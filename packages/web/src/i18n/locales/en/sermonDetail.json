@@ -334,5 +334,12 @@
     },
     "tally": "{{ideas}} ideas across {{secciones}} sections — {{propias}} started with you.",
     "trajectory": "At the start you pick more; with practice that shifts toward your own ideas."
+  },
+  "leaveDialog": {
+    "title": "Leave without saving?",
+    "description": "You have unsaved changes in this sermon. If you leave without saving, they are lost.",
+    "stay": "Keep editing",
+    "discard": "Leave without saving",
+    "saveAndLeave": "Save and leave"
   }
 }

@@ -15,7 +15,11 @@ vi.mock('@/components/ui/RichSermonEditor', () => ({
 vi.mock('../SermonSettingsSheet', () => ({ SermonSettingsSheet: () => null }));
 vi.mock('../SermonPreview', () => ({ SermonPreview: () => null }));
 
+import { MemoryRouter } from 'react-router-dom';
+import type { ReactElement } from 'react';
 import { SermonForm } from '../sermon-form';
+
+const montar = (ui: ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 const guardado = { title: 'Un título largo', content: 'Texto.', bibleReferences: [], tags: [], status: 'draft' as const };
 const estado = () => screen.queryByTestId('sermon-save-state')?.textContent ?? null;
@@ -24,14 +28,14 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
     afterEach(() => { cleanup(); normalizar = null; });
 
     it('al abrir no hay nada sin guardar; al escribir, sí', () => {
-        render(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} />);
+        montar(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} />);
         expect(estado()).toBeNull();
         fireEvent.change(screen.getByLabelText('contenido'), { target: { value: 'Texto nuevo.' } });
         expect(estado()).toBe('form.saveState.unsaved');
     });
 
     it('REGRESIÓN: el editor normalizando el texto al cargar NO es una edición', () => {
-        render(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} />);
+        montar(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} />);
         act(() => normalizar!('Texto.\n'));
         act(() => normalizar!('Texto. '));
         expect(estado()).toBeNull();
@@ -39,7 +43,7 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
 
     it('⌘S y Ctrl+S guardan; después ya no dice «sin guardar»', async () => {
         const onSubmit = vi.fn().mockResolvedValue(true);
-        render(<SermonForm defaultValues={guardado} onSubmit={onSubmit} />);
+        montar(<SermonForm defaultValues={guardado} onSubmit={onSubmit} />);
         fireEvent.change(screen.getByLabelText('contenido'), { target: { value: 'Texto nuevo.' } });
         const ev = new KeyboardEvent('keydown', { key: 's', metaKey: true, cancelable: true });
         await act(async () => { window.dispatchEvent(ev); });
@@ -52,7 +56,7 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
     });
 
     it('si no se guardó (`false`), lo escrito sigue sin guardar', async () => {
-        render(<SermonForm defaultValues={guardado} onSubmit={vi.fn().mockResolvedValue(false)} />);
+        montar(<SermonForm defaultValues={guardado} onSubmit={vi.fn().mockResolvedValue(false)} />);
         fireEvent.change(screen.getByLabelText('contenido'), { target: { value: 'Texto nuevo.' } });
         await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
         expect(estado()).toBe('form.saveState.unsaved');
@@ -60,19 +64,19 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
 
     it('mientras guarda, ⌘S no manda otra vez', async () => {
         const onSubmit = vi.fn();
-        render(<SermonForm defaultValues={guardado} onSubmit={onSubmit} loading />);
+        montar(<SermonForm defaultValues={guardado} onSubmit={onSubmit} loading />);
         await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
         expect(onSubmit).not.toHaveBeenCalled();
         expect(estado()).toBe('form.saveState.saving');
     });
 
     it('con fecha de guardado y sin cambios: «Guardado hace…»', () => {
-        render(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} lastSavedAt={new Date(Date.now() - 120_000)} />);
+        montar(<SermonForm defaultValues={guardado} onSubmit={vi.fn()} lastSavedAt={new Date(Date.now() - 120_000)} />);
         expect(estado()).toMatch(/^form\.saveState\.saved:/);
     });
 
     it('un borrador recuperado se muestra y cuenta como sin guardar', () => {
-        render(<SermonForm defaultValues={guardado} restoredValues={{ ...guardado, content: 'Lo que escribí ayer.' }} onSubmit={vi.fn()} />);
+        montar(<SermonForm defaultValues={guardado} restoredValues={{ ...guardado, content: 'Lo que escribí ayer.' }} onSubmit={vi.fn()} />);
         expect((screen.getByLabelText('contenido') as HTMLTextAreaElement).value).toBe('Lo que escribí ayer.');
         expect(estado()).toBe('form.saveState.unsaved');
     });

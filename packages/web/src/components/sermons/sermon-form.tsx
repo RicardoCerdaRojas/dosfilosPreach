@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 import { es, enUS } from 'date-fns/locale';
 import { hasUnsavedChanges, sermonFormValues, type SermonFormValues } from './sermonFormState';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 
 export type SermonFormData = {
   title: string;
@@ -106,7 +107,7 @@ export function SermonForm({
     return () => window.clearInterval(id);
   }, []);
 
-  const handleSubmit = async (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent): Promise<boolean> => {
     if (e) e.preventDefault();
     
     // Simple validation
@@ -122,7 +123,7 @@ export function SermonForm({
     
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      return;
+      return false;
     }
     
     setErrors({});
@@ -139,7 +140,9 @@ export function SermonForm({
     });
     // Lo enviado pasa a ser lo guardado; si el pastor siguió escribiendo
     // mientras se guardaba, eso queda «sin guardar».
-    if (resultado !== false) setGuardado(enviado);
+    if (resultado === false) return false;
+    setGuardado(enviado);
+    return true;
   };
 
   // ⌘S / Ctrl+S guarda (y no abre el «Guardar página» del navegador).
@@ -158,6 +161,8 @@ export function SermonForm({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const { confirmLeave, dialog: avisoSalir } = useUnsavedChangesGuard(dirty, { onSave: () => submitRef.current() });
+
   const dateLocale = i18n.language?.startsWith('en') ? enUS : es;
   const estadoGuardado = loading
     ? t('form.saveState.saving')
@@ -174,7 +179,14 @@ export function SermonForm({
         {/* Left: back + view switcher */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {onBack && (
-            <Button variant="ghost" size="icon" onClick={onBack} title={t('common.back', 'Volver')} className="shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => confirmLeave(onBack)}
+              title={t('actions.back')}
+              aria-label={t('actions.back')}
+              className="shrink-0"
+            >
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
@@ -325,6 +337,7 @@ export function SermonForm({
           )}
         </div>
       </div>
+      {avisoSalir}
     </div>
   );
 }

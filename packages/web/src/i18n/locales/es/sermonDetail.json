@@ -335,5 +335,12 @@
     },
     "tally": "{{ideas}} ideas en {{secciones}} secciones — {{propias}} nacieron de ti.",
     "trajectory": "Al principio se elige más; con la práctica eso va cambiando hacia tus propias ideas."
+  },
+  "leaveDialog": {
+    "title": "¿Salir sin guardar?",
+    "description": "Tienes cambios sin guardar en este sermón. Si sales sin guardarlos, se pierden.",
+    "stay": "Seguir editando",
+    "discard": "Salir sin guardar",
+    "saveAndLeave": "Guardar y salir"
   }
 }
