@@ -22,7 +22,11 @@ export interface SermonDeleteImpact {
 }
 
 export function sermonDeleteImpact(
-    sermon: Pick<Sermon, 'id' | 'wizardProgress' | 'isShared' | 'seriesId'> & { preachingHistory?: readonly unknown[] | undefined },
+    sermon: Pick<Sermon, 'id' | 'wizardProgress' | 'isShared' | 'seriesId'> & {
+        preachingHistory?: readonly unknown[] | undefined;
+        /** El resumen de la lista no trae el historial; trae la cuenta. */
+        timesPreached?: number | undefined;
+    },
     all: ReadonlyArray<Pick<Sermon, 'id' | 'versionOf'>> = [],
 ): SermonDeleteImpact {
     return {
@@ -30,6 +34,6 @@ export function sermonDeleteImpact(
         hasStudy: !!sermon.wizardProgress,
         isShared: !!sermon.isShared,
         inSeries: !!sermon.seriesId,
-        timesPreached: sermon.preachingHistory?.length ?? 0,
+        timesPreached: Math.max(sermon.preachingHistory?.length ?? 0, sermon.timesPreached ?? 0),
     };
 }

@@ -46,15 +46,15 @@ export function SermonNewPage() {
 
   const elegirPlan = user ? (
     plan ? (
-      <span className="hidden sm:inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-1 text-xs max-w-[16rem]" data-testid="new-sermon-plan-choice">
+      <span className="inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-1 text-xs max-w-[9rem] sm:max-w-[16rem]" data-testid="new-sermon-plan-choice">
         <ListOrdered className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="truncate" title={plan.label}>{plan.label}</span>
-        <button type="button" onClick={() => setPlan(null)} aria-label={t('planLink.cancel')} className="ml-0.5 rounded-full p-0.5 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" onClick={() => setPlan(null)} aria-label={t('planLink.remove')} className="ml-0.5 -my-1 inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <X className="h-3 w-3" aria-hidden />
         </button>
       </span>
     ) : (
-      <Button type="button" variant="ghost" size="sm" onClick={() => setEligiendo(true)} data-testid="new-sermon-plan-pick">
+      <Button type="button" variant="ghost" size="sm" onClick={() => setEligiendo(true)} data-testid="new-sermon-plan-pick" aria-label={t('planLink.pick')}>
         <ListOrdered className="h-4 w-4 sm:mr-1.5" aria-hidden />
         <span className="hidden sm:inline">{t('planLink.pick')}</span>
       </Button>

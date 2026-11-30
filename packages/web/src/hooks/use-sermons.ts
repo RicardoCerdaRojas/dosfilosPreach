@@ -101,6 +101,8 @@ export function useSermon(id: string | undefined, opts: { fresh?: boolean } = {}
         sermon: loading && opts.fresh ? null : (query.data ?? null),
         loading,
         error: query.error ? (query.error as Error).message : null,
+        /** Ya llegó la lectura de ESTE montaje (no solo la copia de la caché). */
+        fresh: query.isFetchedAfterMount,
         mutate,
     };
 }

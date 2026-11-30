@@ -362,7 +362,8 @@
       "updating": "Error al actualizar la sección",
       "regeneratingPoint": "Error al regenerar el punto",
       "noHomiletics": "Error: Falta el análisis homilético.",
-      "processFailed": "No se pudo procesar la solicitud"
+      "processFailed": "No se pudo procesar la solicitud",
+      "archived": "Este sermón está archivado. Se guardó el texto; para publicarlo, desarchívalo desde su página."
     },
     "regenerateConfirm": {
       "title": "¿Rehacer el borrador desde cero?",
@@ -648,9 +649,6 @@
     },
     "emptyDraftTitle": "Todavía no has armado el borrador",
     "emptyDraftDesc": "Decide las secciones en el Taller y pulsa «Armar borrador», o genera el sermón completo desde la banda de arriba.",
-    "republish": {
-      "seePublished": "Ver publicado"
-    },
     "consult": {
       "open": "Consultar",
       "title": "Consultar",

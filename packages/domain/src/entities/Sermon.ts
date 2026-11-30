@@ -5,6 +5,7 @@ import type { ContraScanReport } from './ContraScanReport';
 import { buildSermonAuthorshipSnapshot } from '../drafting/sermonAuthorship';
 import { AUTHOR_PLACEHOLDER } from '../drafting/sermonPrint';
 import { aggregateRagSourcesFlat } from '../services/aggregateRagSources';
+import { sermonContentFingerprint } from '../services/sermonWizardRendering';
 
 export interface PreachingLog {
     date: Date;
@@ -315,6 +316,12 @@ export interface Sermon {
      * real `content`). Not persisted.
      */
     hasContent?: boolean | undefined;
+    /**
+     * SOLO EN EL RESUMEN de la lista: cuántas veces se predicó. El resumen no
+     * trae el historial (`preachingHistory` vacío); sin esto el aviso de
+     * borrado nunca decía que se pierde lo predicado (revisión, fase 2.6).
+     */
+    timesPreached?: number | undefined;
 }
 
 /** Campos que `update` puede VACIAR mandando `null`. */
@@ -450,8 +457,14 @@ export class SermonEntity implements Sermon {
             & Partial<Omit<Sermon, 'userId' | 'title' | 'id'>>
             & { id?: string; preachingHistory?: PreachingLog[] }
     ): SermonEntity {
-        return SermonEntity.create({ content: '', ...data }, true);
+        const e = SermonEntity.create({ content: '', ...data }, true);
+        const veces = (data as { timesPreached?: number }).timesPreached;
+        if (typeof veces === 'number') e.timesPreached = veces;
+        return e;
     }
+
+    /** Resumen de la lista: cuántas veces se predicó (ver `Sermon.timesPreached`). */
+    public timesPreached?: number;
 
     /**
      * Cambia los campos que vienen. `undefined` (o ausente) = no tocar.
@@ -478,7 +491,7 @@ export class SermonEntity implements Sermon {
             data.status ?? this.status,
             this.createdAt,
             new Date(),
-            d.publishedAt ?? this.publishedAt,
+            d.publishedAt === null ? undefined : (d.publishedAt ?? this.publishedAt),
             d.shareToken ?? this.shareToken,
             d.isShared ?? this.isShared,
             d.authorName === null ? AUTHOR_PLACEHOLDER : (d.authorName ?? this.authorName),
@@ -540,13 +553,28 @@ export class SermonEntity implements Sermon {
             // Las decisiones viven en `wizardProgress`; se vuelven a medir en
             // cada publicación. Sin decisiones queda el registro anterior.
             authorshipSnapshot: buildSermonAuthorshipSnapshot(wp?.sectionElements) ?? this.authorshipSnapshot,
-            ...(wp ? { wizardProgress: { ...wp, lastPublishedAt: now, publishCount: (wp.publishCount ?? 0) + 1 } } : {}),
+            ...(wp ? {
+                wizardProgress: {
+                    ...wp,
+                    lastPublishedAt: now,
+                    publishCount: (wp.publishCount ?? 0) + 1,
+                    // El texto lo armó el asistente: su huella, para que la
+                    // próxima vez no pregunte «¿lo corregiste afuera?».
+                    ...(!this.content && draftContent ? { renderedFingerprint: sermonContentFingerprint(draftContent) } : {}),
+                },
+            } : {}),
         } as SermonUpdate);
     }
 
-    /** «Volver a borrador»: deja de estar publicado; conserva la fecha de la última publicación. */
+    /**
+     * «Volver a borrador»: deja de estar publicado y suelta `publishedAt`, que
+     * es lo que mira «Desarchivar». Si la conservara, despublicar para
+     * corregir, archivar y desarchivar lo volvería a publicar sin las
+     * revisiones (revisión adversarial). La fecha de la última publicación del
+     * asistente queda en `wizardProgress.lastPublishedAt`.
+     */
     unpublish(): SermonEntity {
-        return this.update({ status: 'draft' });
+        return this.update({ status: 'draft', publishedAt: null } as unknown as SermonUpdate);
     }
 
     /** «Desarchivar»: vuelve a publicado si alguna vez se publicó, si no a borrador. */

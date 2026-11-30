@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SermonEntity } from '../../entities/Sermon';
+import { sermonContentFingerprint } from '../sermonWizardRendering';
 import {
     InvalidSermonStatusTransitionError,
     sermonStatusActions,
@@ -63,11 +64,14 @@ describe('SermonEntity: publicar en el mismo sermón (D2)', () => {
         expect(s.wizardProgress?.lastPublishedAt).toEqual(ahora);
         expect(s.wizardProgress?.publishCount).toBe(2);
         expect(s.wizardProgress?.draft).toEqual(wizardDraft);
+        // REGRESIÓN (revisión): deja la huella del texto que armó.
+        expect(s.wizardProgress?.renderedFingerprint).toBe(sermonContentFingerprint(s.content));
     });
 
     it('con texto propio publica ese texto, no el del asistente', () => {
         const s = SermonEntity.create({ ...base, content: 'Lo que escribió el pastor.', wizardProgress: { currentStep: 3, draft: wizardDraft } } as never).publish();
         expect(s.content).toBe('Lo que escribió el pastor.');
+        expect(s.wizardProgress?.renderedFingerprint).toBeUndefined();
     });
 
     it('sin asistente no inventa `wizardProgress`', () => {
@@ -79,12 +83,18 @@ describe('SermonEntity: publicar en el mismo sermón (D2)', () => {
         expect(() => SermonEntity.create(base as never).publish()).toThrow(/contenido/);
     });
 
-    it('volver a borrador conserva la fecha de publicación; desarchivar la usa', () => {
+    it('desarchivar vuelve a publicado lo que estaba publicado al archivarse', () => {
         const pub = SermonEntity.create({ ...base, content: 'Texto.' } as never).publish(new Date('2026-01-01T00:00:00Z'));
+        expect(pub.archive().unarchive().status).toBe('published');
+    });
+
+    it('REGRESIÓN (revisión): despublicar, archivar y desarchivar NO lo republica sin revisiones', () => {
+        const pub = SermonEntity.create({ ...base, content: 'Texto.', wizardProgress: { currentStep: 3 } } as never).publish(new Date('2026-01-01T00:00:00Z'));
         const borrador = pub.unpublish();
         expect(borrador.status).toBe('draft');
-        expect(borrador.publishedAt).toEqual(new Date('2026-01-01T00:00:00Z'));
-        expect(borrador.archive().unarchive().status).toBe('published');
+        expect(borrador.publishedAt).toBeUndefined();
+        expect(borrador.wizardProgress?.lastPublishedAt).toEqual(new Date('2026-01-01T00:00:00Z'));
+        expect(borrador.archive().unarchive().status).toBe('draft');
         expect(SermonEntity.create({ ...base, content: 'x' } as never).archive().unarchive().status).toBe('draft');
     });
 

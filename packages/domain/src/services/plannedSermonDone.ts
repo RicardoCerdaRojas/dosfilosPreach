@@ -23,7 +23,7 @@ export function isPlannedSermonDone(
 ): boolean {
     const wp = draft.wizardProgress;
     if (draft.status === 'published') return true;
-    if (draft.status === 'archived' && (draft.publishedAt || wp?.lastPublishedAt)) return true;
+    if (draft.status === 'archived' && draft.publishedAt) return true;
     // `lastPublishedAt` sola ya no alcanza: «Volver a borrador» la conserva.
     if (wp?.publishedCopyId) return true;
     if (wp?.markedCompleteAt) return true;

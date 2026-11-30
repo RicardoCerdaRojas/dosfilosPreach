@@ -347,6 +347,10 @@ function WizardContent() {
             toast.info(t('drafting.success.alreadyPublished'));
             return;
         }
+        if (sermon.status === 'archived') {
+            toast.info(t('drafting.errors.archived'));
+            return;
+        }
         try {
             setPublishingSermonId(sermon.id);
             await sermonService.publishSermon(sermon.id);

@@ -111,4 +111,16 @@ describe('planSermonPairUnification (fase 2.2, «unificar sin perder»)', () => 
         expect(indefinidos(p.survivorSet)).toEqual([]);
         expect(indefinidos(p.preservedDraft!.data)).toEqual([]);
     });
+
+    it('REGRESIÓN (revisión): el estado sigue a la copia publicada aunque la última esté archivada', () => {
+        const p = planSermonPairUnification(borrador(), [copia('C1', d(2026, 8)), copia('C2', d(2026, 9), { status: 'archived' })], opts);
+        expect(p.survivorSet.status).toBe('published');
+        expect(planSermonPairUnification(borrador(), [copia('C2', d(2026, 9), { status: 'draft' })], opts).survivorSet.status).toBe('draft');
+    });
+
+    it('REGRESIÓN (revisión): el proyecto vinculado en la copia no se pierde', () => {
+        const p = planSermonPairUnification(borrador({ projectId: 'viejo' }), [copia('C2', d(2026, 9), { projectId: 'P' })], opts);
+        expect(p.survivorSet.projectId).toBe('P');
+        expect(planSermonPairUnification(borrador({ projectId: 'B' }), [copia('C2', d(2026, 9))], opts).survivorSet.projectId).toBe('B');
+    });
 });

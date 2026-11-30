@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { linkSermonToPericope, pericopeOptions } from '../pericopeLink';
+import { detachSermonFromSeries, linkSermonToPericope, pericopeOptions } from '../pericopeLink';
 
 const p = (id: string, draftId?: string) => ({ id, week: Number(id.slice(1)), title: `T${id}`, description: '', passage: `Jonás ${id.slice(1)}`, ...(draftId ? { draftId } : {}) });
 const serie = (...ps: ReturnType<typeof p>[]) => ({ draftIds: ps.filter((x) => x.draftId).map((x) => x.draftId!), metadata: { plannedSermons: ps } });
@@ -31,5 +31,12 @@ describe('asociar un sermón a una perícopa (D6, fase 2.7)', () => {
 
     it('perícopa que ya no existe: error claro', () => {
         expect(() => linkSermonToPericope(serie(p('p1')), 'px', 'yo')).toThrow(/perícopa/);
+    });
+
+    it('sacar un sermón de una serie lo quita de las listas y deja libre su perícopa', () => {
+        const r = detachSermonFromSeries({ ...serie(p('p1', 'yo'), p('p2', 'a')), sermonIds: ['yo', 'a'] }, 'yo');
+        expect(r.draftIds).toEqual(['a']);
+        expect(r.sermonIds).toEqual(['a']);
+        expect(r.plannedSermons.map((x) => x.draftId)).toEqual([undefined, 'a']);
     });
 });

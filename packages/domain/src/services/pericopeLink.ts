@@ -25,7 +25,7 @@ export interface PericopeOption {
     occupiedBy: string | null;
 }
 
-type SeriesLike = { draftIds?: string[] | undefined; metadata?: { plannedSermons?: PlannedSermon[] | undefined } | undefined };
+type SeriesLike = { draftIds?: string[] | undefined; sermonIds?: string[] | undefined; metadata?: { plannedSermons?: PlannedSermon[] | undefined } | undefined };
 
 export function pericopeOptions(series: SeriesLike, sermonId: string | null): PericopeOption[] {
     return (series.metadata?.plannedSermons ?? []).map((p) => ({
@@ -58,4 +58,24 @@ export function linkSermonToPericope(
     const ocupa = (id: string) => plannedSermons.some((p) => p.draftId === id);
     const draftIds = [...new Set([...(series.draftIds ?? []), sermonId])].filter((id) => id !== replaced || ocupa(id));
     return { plannedSermons, draftIds, replaced, pericope: { ...destino, draftId: sermonId } };
+}
+
+/**
+ * Sacar un sermón de una serie: de `draftIds`, `sermonIds` y de la perícopa
+ * del plan que ocupaba. Lo usa asociar a OTRA serie (revisión adversarial: el
+ * plan viejo seguía apuntándolo) y el reemplazado de una perícopa.
+ */
+export function detachSermonFromSeries(
+    series: SeriesLike,
+    sermonId: string,
+): { draftIds: string[]; sermonIds: string[]; plannedSermons: PlannedSermon[] } {
+    return {
+        draftIds: (series.draftIds ?? []).filter((id) => id !== sermonId),
+        sermonIds: (series.sermonIds ?? []).filter((id) => id !== sermonId),
+        plannedSermons: (series.metadata?.plannedSermons ?? []).map((p) => {
+            if (p.draftId !== sermonId) return p;
+            const { draftId: _fuera, ...resto } = p;
+            return resto as PlannedSermon;
+        }),
+    };
 }

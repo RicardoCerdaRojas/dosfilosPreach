@@ -108,14 +108,15 @@ export const SermonPlanLinkDialog: React.FC<SermonPlanLinkDialogProps> = ({ open
                             </Select>
                         </div>
                         {elegida && (
-                            <fieldset className="space-y-2">
-                                <legend className="text-sm font-medium">{t('planLink.pericope')}</legend>
-                                <ul className="max-h-64 space-y-1 overflow-y-auto pr-1">
+                            <div className="space-y-2">
+                                <p id="plan-link-pericope-label" className="text-sm font-medium">{t('planLink.pericope')}</p>
+                                <ul className="max-h-64 space-y-1 overflow-y-auto pr-1" role="radiogroup" aria-labelledby="plan-link-pericope-label">
                                     {opciones.map((o) => (
-                                        <li key={o.id}>
+                                        <li key={o.id} role="none">
                                             <button
                                                 type="button"
-                                                aria-pressed={plannedId === o.id}
+                                                role="radio"
+                                                aria-checked={plannedId === o.id}
                                                 data-testid={`plan-link-pericope-${o.id}`}
                                                 onClick={() => setPlannedId(o.id)}
                                                 className={cn(
@@ -131,7 +132,7 @@ export const SermonPlanLinkDialog: React.FC<SermonPlanLinkDialogProps> = ({ open
                                         </li>
                                     ))}
                                 </ul>
-                            </fieldset>
+                            </div>
                         )}
                         {pericopa?.occupiedBy && (
                             <p className="text-sm text-foreground" role="note" data-testid="plan-link-replace-note">{t('planLink.replaceNote')}</p>

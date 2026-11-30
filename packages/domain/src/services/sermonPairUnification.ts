@@ -101,7 +101,10 @@ export function planSermonPairUnification(
         bibleReferences: L.bibleReferences ?? D.bibleReferences ?? [],
         tags: L.tags ?? D.tags ?? [],
         authorName: L.authorName ?? D.authorName,
-        status: L.status === 'archived' ? 'archived' : 'published',
+        // Publicado si ALGUNA copia sigue publicada (revisión adversarial: una
+        // última copia archivada con otra vieja publicada lo escondía); si no,
+        // archivado si la última lo está; si no, borrador (la despublicaron).
+        status: ordenadas.some((c) => c.data.status === 'published') ? 'published' : L.status === 'archived' ? 'archived' : 'draft',
         publishedAt: L.publishedAt ?? L.createdAt ?? opts.now,
         preachingHistory: historial,
         updatedAt: opts.now,
@@ -110,6 +113,11 @@ export function planSermonPairUnification(
     if (L.category ?? D.category) survivorSet.category = L.category ?? D.category;
     if (L.scheduledDate ?? D.scheduledDate) survivorSet.scheduledDate = L.scheduledDate ?? D.scheduledDate;
     if (L.seriesId ?? D.seriesId) survivorSet.seriesId = L.seriesId ?? D.seriesId;
+    // Lo que el pastor vinculó en la copia (proyecto, estudio, sesión del
+    // tutor) no se pierde: la copia manda, el borrador completa.
+    for (const k of ['projectId', 'sourcePaperId', 'tutorSessionId'] as const) {
+        if (L[k] ?? D[k]) survivorSet[k] = L[k] ?? D[k];
+    }
     for (const k of ['authorshipSnapshot', 'bibliography', 'citationManifest'] as const) {
         if (L[k] ?? D[k]) survivorSet[k] = L[k] ?? D[k];
     }

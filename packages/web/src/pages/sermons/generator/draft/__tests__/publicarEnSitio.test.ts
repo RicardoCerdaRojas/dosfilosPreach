@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
     confirm: vi.fn(),
     success: vi.fn(),
     error: vi.fn(),
+    info: vi.fn(),
     navigate: vi.fn(),
     reset: vi.fn(),
 }));
@@ -25,7 +26,7 @@ vi.mock('@dosfilos/application', () => ({
 vi.mock('@/hooks/useSermonContraScan', () => ({ useSermonContraScan: () => ({ attempt: m.attempt }) }));
 vi.mock('@/hooks/useConfirm', () => ({ useConfirm: () => ({ confirm: m.confirm, confirmDialog: null }) }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => m.navigate }));
-vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: m.success, error: m.error } }));
+vi.mock('sonner', () => ({ toast: { info: m.info, success: m.success, error: m.error } }));
 
 import { useDraftPublishing } from '../useDraftPublishing';
 
@@ -90,13 +91,25 @@ describe('useDraftPublishing — publicar en el mismo sermón', () => {
         expect(m.saveWizardRendering).toHaveBeenCalledWith('b1', expect.anything(), { keepContent: false });
     });
 
-    it('ya publicado: guardar es actualizar lo publicado; sin compuertas ni copia', async () => {
+    it('REGRESIÓN (revisión): ya publicado → pasa por las MISMAS revisiones y al final no vuelve a publicar', async () => {
         m.getSermon.mockResolvedValue(guardado('', { status: 'published' }));
         const r = hook();
         await act(() => r.current.publicar());
         expect(m.saveWizardRendering).toHaveBeenCalled();
+        expect(m.attempt).toHaveBeenCalledWith('b1', 'Dios persigue al que huye.');
+        await act(() => r.current.publicarAhora());
+        expect(m.publishSermon).not.toHaveBeenCalled();
+        expect(m.success).toHaveBeenCalledWith('drafting.success.updatedPublished');
+        expect(m.navigate).toHaveBeenCalledWith('/dashboard/sermons/b1');
+    });
+
+    it('archivado: guarda el texto, no pasa a las compuertas y dice cómo seguir', async () => {
+        m.getSermon.mockResolvedValue(guardado('', { status: 'archived' }));
+        const r = hook();
+        await act(() => r.current.publicar());
+        expect(m.saveWizardRendering).toHaveBeenCalled();
         expect(m.attempt).not.toHaveBeenCalled();
-        expect(m.success).toHaveBeenCalledWith('drafting.success.updatedPublished', expect.anything());
+        expect(m.info).toHaveBeenCalledWith('drafting.errors.archived');
     });
 
     it('si no se pudo guardar el texto, no pasa a las compuertas', async () => {

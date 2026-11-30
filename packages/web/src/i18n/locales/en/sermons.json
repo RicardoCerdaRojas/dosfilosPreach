@@ -228,6 +228,7 @@
     "failed": "The sermon could not be added. Please try again.",
     "choiceLabel": "{{series}} · Week {{week}} · {{passage}}",
     "pick": "Series and passage",
-    "linkAfterCreateFailed": "The sermon was created, but it could not be added to the series. You can do it from its page."
+    "linkAfterCreateFailed": "The sermon was created, but it could not be added to the series. You can do it from its page.",
+    "remove": "Remove the chosen series"
   }
 }

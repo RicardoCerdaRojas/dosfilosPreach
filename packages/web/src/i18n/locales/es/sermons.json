@@ -228,6 +228,7 @@
     "failed": "No se pudo asociar el sermón. Inténtalo de nuevo.",
     "choiceLabel": "{{series}} · Semana {{week}} · {{passage}}",
     "pick": "Serie y perícopa",
-    "linkAfterCreateFailed": "El sermón se creó, pero no se pudo asociar a la serie. Puedes hacerlo desde su página."
+    "linkAfterCreateFailed": "El sermón se creó, pero no se pudo asociar a la serie. Puedes hacerlo desde su página.",
+    "remove": "Quitar la serie elegida"
   }
 }

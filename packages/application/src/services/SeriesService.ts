@@ -13,6 +13,7 @@ import {
 import {
     SermonSeriesEntity,
     linkSermonToPericope,
+    detachSermonFromSeries,
     findBooksByAlias,
     getBookById,
     seriesPaperInheritance,
@@ -272,8 +273,21 @@ export class SeriesService {
         const sermon = await sermonService.getSermon(sermonId);
         if (!sermon) throw new Error('Sermón no encontrado');
         const r = linkSermonToPericope(series, plannedSermonId, sermonId);
-        const updated = series.update({ draftIds: r.draftIds, metadata: { ...series.metadata, plannedSermons: r.plannedSermons } } as any);
+        const sermonIds = r.replaced ? (series.sermonIds ?? []).filter((id) => id !== r.replaced) : series.sermonIds;
+        const updated = series.update({ draftIds: r.draftIds, sermonIds, metadata: { ...series.metadata, plannedSermons: r.plannedSermons } } as any);
         await this.retry(() => this.seriesRepository.update(updated));
+        // Estaba en OTRA serie: sale de ella (si no, quedaba en dos planes).
+        if (sermon.seriesId && sermon.seriesId !== seriesId) {
+            const vieja = await this.retry(() => this.seriesRepository.findById(sermon.seriesId!)).catch(() => null);
+            if (vieja) {
+                const fuera = detachSermonFromSeries(vieja, sermonId);
+                await this.retry(() => this.seriesRepository.update(vieja.update({
+                    draftIds: fuera.draftIds,
+                    sermonIds: fuera.sermonIds,
+                    metadata: { ...vieja.metadata, plannedSermons: fuera.plannedSermons },
+                } as any)));
+            }
+        }
         await sermonService.updateSermon(sermonId, {
             seriesId,
             ...(!sermon.scheduledDate && r.pericope.scheduledDate ? { scheduledDate: r.pericope.scheduledDate } : {}),

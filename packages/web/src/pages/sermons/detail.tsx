@@ -72,7 +72,7 @@ function SermonDetail({ id }: { id: string }) {
   const { user } = useFirebase();
   const invalidarLista = useInvalidateSermonList();
 
-  const { sermon, loading, mutate } = useSermon(id);
+  const { sermon, loading, fresh, mutate } = useSermon(id);
   const { deleteSermon, loading: deleting } = useDeleteSermon();
   const { run: cambiarEstado, loading: cambiandoEstado } = useSermonStatusAction();
   // Posturas contrarias (ADR-033) y después citas: el mismo camino que el editor.
@@ -201,15 +201,20 @@ function SermonDetail({ id }: { id: string }) {
   const [params, setParams] = useSearchParams();
   const accionPedida = useRef(false);
   useEffect(() => {
-    if (!sermon || accionPedida.current) return;
+    // Espera la lectura de este montaje: con la copia de la caché, publicar
+    // podría revisar un texto o un estado viejos (revisión adversarial).
+    if (!sermon || !fresh || accionPedida.current) return;
     const publicar = params.get('publicar') === '1';
     const compartir = params.get('compartir') === '1';
     if (!publicar && !compartir) return;
     accionPedida.current = true;
-    setParams({}, { replace: true });
+    const resto = new URLSearchParams(params);
+    resto.delete('publicar');
+    resto.delete('compartir');
+    setParams(resto, { replace: true });
     if (publicar && sermon.status !== 'published') void publishFlow.publish(sermon);
     if (compartir) setShowShareDialog(true);
-  }, [sermon, params, setParams, publishFlow]);
+  }, [sermon, fresh, params, setParams, publishFlow]);
 
   // La portada nombra a quien predica: el nombre que escribió el pastor o, si
   // quedó el «Pastor» de fábrica, el de su cuenta.

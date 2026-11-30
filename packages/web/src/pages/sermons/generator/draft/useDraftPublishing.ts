@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import type { TFunction } from 'i18next';
@@ -47,6 +47,8 @@ export function useDraftPublishing(input: DraftPublishingInput) {
     const [verificationResult, setVerificationResult] = useState<VerifySermonCitationsOutput | null>(null);
 
     const contraScan = useSermonContraScan({ onCleared: () => verificarCitas() });
+    /** El sermón ya estaba publicado: las revisiones corren igual, pero no hay que publicarlo. */
+    const yaPublicado = useRef(false);
     const { confirm, confirmDialog } = useConfirm();
 
     /** ¿Hay con qué guardar o publicar? Los cuatro se necesitan siempre. */
@@ -67,9 +69,9 @@ export function useDraftPublishing(input: DraftPublishingInput) {
      * Desde la fase 2 (D2) el asistente y el editor trabajan sobre el MISMO
      * sermón: si el texto se corrigió en el editor después de la última vez
      * que lo escribió el asistente, se pregunta antes de reemplazarlo. «Conservar»
-     * deja el texto corregido y sigue. Devuelve si el sermón ya estaba publicado.
+     * deja el texto corregido y sigue. Devuelve el estado del sermón.
      */
-    const escribirTexto = async (): Promise<{ publicado: boolean }> => {
+    const escribirTexto = async (): Promise<{ estado: string | undefined }> => {
         const campos = camposDelSermon();
         const actual = await sermonService.getSermon(input.sermonId!);
         let conservar = false;
@@ -83,7 +85,7 @@ export function useDraftPublishing(input: DraftPublishingInput) {
             }));
         }
         await sermonService.saveWizardRendering(input.sermonId!, campos, { keepContent: conservar });
-        return { publicado: actual?.status === 'published' };
+        return { estado: actual?.status };
     };
 
     const guardarYSalir = async () => {
@@ -109,22 +111,24 @@ export function useDraftPublishing(input: DraftPublishingInput) {
         const ideaCentral = input.draft.pastoralSeed?.centralIdea?.trim() || input.draft.title;
 
         // Se guarda el texto ANTES de las compuertas: revisan lo guardado.
-        let publicado = false;
+        let estado: string | undefined;
         try {
-            ({ publicado } = await escribirTexto());
+            ({ estado } = await escribirTexto());
         } catch (error) {
             console.error('[draft] no se pudo guardar el texto antes de publicar', error);
             toast.error(t('drafting.errors.publishing'));
             return;
         }
-        // Ya publicado: es el mismo sermón, así que guardar ES actualizar lo
-        // publicado. Antes se creaba otra copia («versión N»).
-        if (publicado) {
-            toast.success(t('drafting.success.updatedPublished'), {
-                action: { label: t('drafting.republish.seePublished'), onClick: () => navigate(`/dashboard/sermons/${input.sermonId}`) },
-            });
+        // Archivado: se guardó el texto, pero publicar pide desarchivarlo antes.
+        if (estado === 'archived') {
+            toast.info(t('drafting.errors.archived'));
             return;
         }
+        // Ya publicado: es el mismo sermón, así que lo guardado YA es lo
+        // publicado. Igual pasa por las mismas revisiones que la primera vez
+        // (antes cada republicación creaba una copia y las corría; revisión
+        // adversarial); al final no hay nada que publicar, solo se avisa.
+        yaPublicado.current = estado === 'published';
 
         await contraScan.attempt(input.sermonId!, ideaCentral);
     };
@@ -168,8 +172,12 @@ export function useDraftPublishing(input: DraftPublishingInput) {
         setVerificationDialogOpen(false);
         setPublishing(true);
         try {
-            await sermonService.publishSermon(input.sermonId!);
-            toast.success(t('drafting.success.published'));
+            if (yaPublicado.current) {
+                toast.success(t('drafting.success.updatedPublished'));
+            } else {
+                await sermonService.publishSermon(input.sermonId!);
+                toast.success(t('drafting.success.published'));
+            }
             input.reset();
             navigate(`/dashboard/sermons/${input.sermonId}`);
         } catch (error) {

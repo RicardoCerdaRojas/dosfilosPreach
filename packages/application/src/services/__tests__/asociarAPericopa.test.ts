@@ -62,4 +62,16 @@ describe('SeriesService.linkSermonToPericope', () => {
         expect(r.replaced).toBe('otro');
         expect(sermones.updateSermon).toHaveBeenCalledWith('otro', { seriesId: null });
     });
+
+    it('REGRESIÓN (revisión): asociado a OTRA serie, sale del plan de la anterior', async () => {
+        const nueva = serie([{ id: 'p1', week: 1, title: 'T', description: '', passage: 'x' }]);
+        const vieja = SermonSeriesEntity.create({ id: 'V', userId: 'u1', title: 'Vieja', description: '', startDate: new Date(), draftIds: ['yo'], sermonIds: ['yo'], metadata: { plannedSermons: [{ id: 'q1', week: 1, title: 'Q', description: '', passage: 'y', draftId: 'yo' }] } } as never);
+        repo.findById.mockImplementation(async (id: string) => (id === 'S' ? nueva : vieja));
+        sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'V' });
+        await new SeriesService().linkSermonToPericope('S', 'p1', 'yo');
+        const guardadaVieja = repo.update.mock.calls.map((c) => c[0]).find((x: { id: string }) => x.id === 'V');
+        expect(guardadaVieja.draftIds).toEqual([]);
+        expect(guardadaVieja.sermonIds).toEqual([]);
+        expect(guardadaVieja.metadata.plannedSermons[0].draftId).toBeUndefined();
+    });
 });

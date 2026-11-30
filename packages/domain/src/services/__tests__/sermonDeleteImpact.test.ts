@@ -15,4 +15,8 @@ describe('sermonDeleteImpact (fase 2.6)', () => {
         );
         expect(i).toEqual({ versions: 2, hasStudy: true, isShared: true, inSeries: true, timesPreached: 2 });
     });
+
+    it('REGRESIÓN (revisión): el resumen de la lista trae la cuenta, no el historial', () => {
+        expect(sermonDeleteImpact({ id: 'a', wizardProgress: undefined, isShared: false, seriesId: undefined, preachingHistory: [], timesPreached: 3 }).timesPreached).toBe(3);
+    });
 });
