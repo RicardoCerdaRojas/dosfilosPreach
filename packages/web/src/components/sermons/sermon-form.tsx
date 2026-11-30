@@ -43,6 +43,12 @@ interface SermonFormProps {
   onBack?: () => void;
   /** Extra actions rendered inline in the toolbar's right group (e.g. the tutor toggle). */
   headerActions?: React.ReactNode;
+  /**
+   * Los estados que el selector ofrece (`sermonStatusActionTo` del dominio).
+   * Sin esto, solo el guardado: un sermón nuevo nace borrador y se publica
+   * después, con las revisiones.
+   */
+  statusOptions?: ReadonlyArray<SermonFormData['status']>;
 }
 
 import TextareaAutosize from 'react-textarea-autosize';
@@ -58,6 +64,7 @@ export function SermonForm({
   loading = false,
   onBack,
   headerActions,
+  statusOptions,
 }: SermonFormProps) {
   const { t } = useTranslation('sermonDetail');
   
@@ -256,6 +263,7 @@ export function SermonForm({
             setTags={setTags}
             status={status}
             setStatus={setStatus}
+            statusOptions={statusOptions ?? [guardado.status]}
             loading={loading}
           />
 

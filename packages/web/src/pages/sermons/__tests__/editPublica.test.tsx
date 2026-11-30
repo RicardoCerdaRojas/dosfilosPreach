@@ -9,6 +9,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
  */
 
 const updateSermon = vi.fn();
+const cambiarEstado = vi.fn();
 const publish = vi.fn();
 const mutate = vi.fn();
 let onPublished: () => void = () => undefined;
@@ -21,6 +22,7 @@ vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
+    useSermonStatusAction: () => ({ run: cambiarEstado, loading: false }),
 }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({
     useSermonPublishFlow: (o: { onPublished: () => void }) => {
@@ -70,6 +72,7 @@ describe('editor — «Publicado» pasa por la revisión', () => {
         });
         publish.mockReset();
         mutate.mockReset();
+        cambiarEstado.mockReset();
     });
     afterEach(cleanup);
 
@@ -111,12 +114,24 @@ describe('editor — «Publicado» pasa por la revisión', () => {
         expect(screen.getByTestId('estado').closest('[aria-busy]')!.hasAttribute('inert')).toBe(false);
     });
 
-    it('otros estados se guardan directo, sin revisión ni remontaje', async () => {
+    it('archivar: guarda el texto con el estado de antes y después pide la acción, sin revisión', async () => {
+        cambiarEstado.mockReset().mockResolvedValue({ ...cargado, status: 'archived', updatedAt: new Date() });
         abrir();
         await act(async () => { fireEvent.click(screen.getByText('archivar')); });
-        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ status: 'archived' }), { expected: expect.objectContaining({ title: 'Título del sermón' }) });
+        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ title: 'Nuevo título', status: 'draft' }), { expected: expect.objectContaining({ title: 'Título del sermón' }) });
+        expect(cambiarEstado).toHaveBeenCalledWith('s1', 'archive');
+        expect(updateSermon.mock.invocationCallOrder[0]!).toBeLessThan(cambiarEstado.mock.invocationCallOrder[0]!);
         expect(publish).not.toHaveBeenCalled();
-        expect(montajes).toBe(1);
+        expect(screen.getByTestId('estado').textContent).toBe('archived');
+    });
+
+    it('si la acción falla, el texto queda guardado y el selector vuelve al estado guardado', async () => {
+        cambiarEstado.mockReset().mockRejectedValue(new Error('x'));
+        abrir();
+        await act(async () => { fireEvent.click(screen.getByText('archivar')); });
+        expect(updateSermon).toHaveBeenCalledTimes(1);
+        expect(screen.getByTestId('estado').textContent).toBe('draft');
+        expect(montajes).toBe(2);
     });
 
     it('un sermón ya publicado se guarda directo', async () => {
@@ -125,6 +140,7 @@ describe('editor — «Publicado» pasa por la revisión', () => {
         await act(async () => { fireEvent.click(screen.getByText('publicar')); });
         expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ status: 'published' }), { expected: expect.objectContaining({ title: 'Título del sermón' }) });
         expect(publish).not.toHaveBeenCalled();
+        expect(cambiarEstado).not.toHaveBeenCalled();
     });
 
     it('si guardar falla, no publica', async () => {

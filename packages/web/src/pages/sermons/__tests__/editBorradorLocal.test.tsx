@@ -8,6 +8,7 @@ const cargado = {
     updatedAt: new Date('2026-11-30T10:00:00'), publish() { return this; },
 };
 const updateSermon = vi.fn();
+const cambiarEstado = vi.fn();
 let cambiar: ((v: object, dirty: boolean) => void) | undefined;
 let enviar: ((d: object) => Promise<boolean>) | undefined;
 
@@ -16,6 +17,7 @@ vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate: vi.fn() }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
+    useSermonStatusAction: () => ({ run: cambiarEstado, loading: false }),
 }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ publish: vi.fn(), busy: false }) }));
 vi.mock('@/components/sermons/SermonPublishDialogs', () => ({ SermonPublishDialogs: () => null }));

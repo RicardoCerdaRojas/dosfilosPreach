@@ -10,6 +10,7 @@ const cargado = {
 };
 const otra = { ...cargado, content: 'Texto de la tablet.', status: 'published', updatedAt: new Date('2026-11-30T10:30:00') };
 const updateSermon = vi.fn();
+const cambiarEstado = vi.fn();
 let enviar: ((d: object) => Promise<boolean>) | undefined;
 let montajes = 0;
 
@@ -18,6 +19,7 @@ vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate: vi.fn() }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
+    useSermonStatusAction: () => ({ run: cambiarEstado, loading: false }),
 }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ publish: vi.fn(), busy: false }) }));
 vi.mock('@/components/sermons/SermonPublishDialogs', () => ({ SermonPublishDialogs: () => null }));
@@ -99,8 +101,10 @@ describe('editor — otra versión guardada en otro lado (fase 1)', () => {
         await act(async () => { await enviar!(mio); });
         act(() => { fireEvent.click(screen.getByText('conflict.showTheirs')); });
         act(() => { fireEvent.click(screen.getByText('draftBanner.recover')); });
-        updateSermon.mockClear().mockResolvedValue({ ...otra, ...mio });
-        await act(async () => { await enviar!(mio); });
+        updateSermon.mockClear().mockResolvedValue({ ...otra, ...mio, status: 'published' });
+        // Lo recuperado trae el texto, no el estado: el formulario muestra el
+        // estado guardado (publicado), y eso es lo que envía.
+        await act(async () => { await enviar!({ ...mio, status: 'published' }); });
         expect(updateSermon.mock.calls[0]![2]).toEqual({ expected: expect.objectContaining({ content: 'Texto de la tablet.', status: 'published' }), force: undefined });
     });
 });

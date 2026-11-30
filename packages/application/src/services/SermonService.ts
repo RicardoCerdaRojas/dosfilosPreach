@@ -14,6 +14,9 @@ import {
     sermonEditableSnapshot,
     SERMON_EDITABLE_FIELDS,
     isDocumentTooLargeError,
+    sermonStatusAfter,
+    InvalidSermonStatusTransitionError,
+    type SermonStatusAction,
     type SermonEditableSnapshot,
     type PreachingLog,
     type PublicationChange,
@@ -114,6 +117,19 @@ export class SermonService {
             const sermon = await this.sermonRepository.findById(id);
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
+            }
+            // El estado cambia solo con sus acciones (publicar con revisiones,
+            // volver a borrador, archivar, desarchivar), nunca al guardar. El
+            // editor manda el estado siempre: si es el actual o el que tenía al
+            // abrir (lo cambió otro lado, p. ej. el menú), no es un pedido y se
+            // descarta; uno distinto de los dos sí es un error.
+            if (data.status !== undefined) {
+                const pedido = data.status !== sermon.status && data.status !== opts.expected?.status;
+                if (pedido) {
+                    throw new Error('El estado del sermón se cambia con Publicar, Archivar o Volver a borrador, no al guardar.');
+                }
+                const { status: _estado, ...resto } = data;
+                data = resto;
             }
             let cambios: typeof data = data;
             if (opts.expected) {
@@ -251,6 +267,7 @@ export class SermonService {
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
+            sermonStatusAfter(sermon, 'publish');
             this.enforceContraScanGate(sermon);
             await this.enforceFidelityGate(sermon, override);
             const publishedSermon = sermon.publish();
@@ -260,6 +277,7 @@ export class SermonService {
             // the right confrontation copy (Phase 3 PR 2 ADR-029 / Phase 4 PR 1 ADR-033).
             if (error instanceof FidelityGateError) throw error;
             if (error instanceof ContraScanGateError) throw error;
+            if (error instanceof InvalidSermonStatusTransitionError) throw error;
             throw new Error(error.message || 'Error al publicar el sermón');
         }
     }
@@ -418,15 +436,26 @@ export class SermonService {
     }
 
     async archiveSermon(id: string): Promise<SermonEntity> {
+        return this.changeSermonStatus(id, 'archive');
+    }
+
+    /**
+     * Volver a borrador, archivar o desarchivar, según la tabla de
+     * transiciones del dominio (`sermonStatusAfter`). Publicar NO pasa por
+     * aquí: lleva las revisiones y es `publishSermon`.
+     */
+    async changeSermonStatus(id: string, action: Exclude<SermonStatusAction, 'publish'>): Promise<SermonEntity> {
         try {
             const sermon = await this.sermonRepository.findById(id);
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
-            const archivedSermon = sermon.archive();
-            return await this.sermonRepository.update(archivedSermon);
+            sermonStatusAfter(sermon, action);
+            const next = action === 'archive' ? sermon.archive() : action === 'unarchive' ? sermon.unarchive() : sermon.unpublish();
+            return await this.sermonRepository.update(next);
         } catch (error: any) {
-            throw new Error(error.message || 'Error al archivar el sermón');
+            if (error instanceof InvalidSermonStatusTransitionError) throw error;
+            throw new Error(error.message || 'Error al cambiar el estado del sermón');
         }
     }
 

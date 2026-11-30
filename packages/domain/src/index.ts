@@ -13,6 +13,7 @@ export * from './entities/ExegesisOperationCatalog';
 export * from './services/computeExegesisQuotaState';
 export * from './services/plannedSermonDone';
 export * from './services/sermonEditConflict';
+export * from './services/sermonStatus'; // Tabla única de transiciones de estado del sermón (fase 2)
 export * from './services/textContentCompleteness';
 export * from './services/linkableSermons';
 export * from './services/publicationChange';

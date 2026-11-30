@@ -171,5 +171,13 @@
   "public": {
     "preparedWith": "Preparado con",
     "cta": "Conoce cómo preparar tus sermones"
+  },
+  "statusAction": {
+    "done": {
+      "unpublish": "El sermón volvió a borrador",
+      "archive": "Sermón archivado",
+      "unarchive": "Sermón desarchivado"
+    },
+    "failed": "No se pudo cambiar el estado del sermón. Inténtalo de nuevo."
   }
 }

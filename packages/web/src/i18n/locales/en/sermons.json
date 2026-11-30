@@ -171,5 +171,13 @@
   "public": {
     "preparedWith": "Prepared with",
     "cta": "See how to prepare your sermons"
+  },
+  "statusAction": {
+    "done": {
+      "unpublish": "The sermon is a draft again",
+      "archive": "Sermon archived",
+      "unarchive": "Sermon unarchived"
+    },
+    "failed": "The sermon status could not be changed. Please try again."
   }
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { SermonEntity, FindOptions, SermonEditConflictError, type PublishOverrideInput, type SermonEditableSnapshot } from '@dosfilos/domain';
+import { SermonEntity, FindOptions, SermonEditConflictError, type PublishOverrideInput, type SermonEditableSnapshot, type SermonStatusAction } from '@dosfilos/domain';
+import { useTranslation } from 'react-i18next';
 import { sermonService, facultyService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { toast } from 'sonner';
@@ -225,23 +226,34 @@ export function usePublishSermon() {
 }
 
 export function useArchiveSermon() {
+    const { run, loading } = useSermonStatusAction();
+    const archiveSermon = (id: string) => run(id, 'archive');
+    return { archiveSermon, loading };
+}
+
+/**
+ * Volver a borrador, archivar o desarchivar (la tabla de transiciones del
+ * dominio). Publicar va por `useSermonPublishFlow`, con sus revisiones.
+ */
+export function useSermonStatusAction() {
+    const { t } = useTranslation('sermons');
     const [loading, setLoading] = useState(false);
     const invalidarLista = useInvalidateSermonList();
 
-    const archiveSermon = async (id: string) => {
+    const run = async (id: string, action: Exclude<SermonStatusAction, 'publish'>) => {
         setLoading(true);
         try {
-            const sermon = await sermonService.archiveSermon(id);
+            const sermon = await sermonService.changeSermonStatus(id, action);
             void invalidarLista();
-            toast.success('Sermón archivado exitosamente');
+            toast.success(t(`statusAction.done.${action}`));
             return sermon;
         } catch (err: any) {
-            toast.error(err.message);
+            toast.error(t('statusAction.failed'));
             throw err;
         } finally {
             setLoading(false);
         }
     };
 
-    return { archiveSermon, loading };
+    return { run, loading };
 }
