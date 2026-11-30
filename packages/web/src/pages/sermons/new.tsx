@@ -6,7 +6,7 @@ export function SermonNewPage() {
   const navigate = useNavigate();
   const { createSermon, loading } = useCreateSermon();
 
-  const handleSubmit = async (data: SermonFormData) => {
+  const handleSubmit = async (data: SermonFormData): Promise<boolean> => {
     try {
       // Al crear, «vacío» es simplemente no tenerlo.
       const sermon = await createSermon({
@@ -14,8 +14,11 @@ export function SermonNewPage() {
         category: data.category ?? undefined,
       });
       navigate(`/dashboard/sermons/${sermon.id}`);
-    } catch (error) {
-      // Error already handled by hook with toast
+      return true;
+    } catch {
+      // El hook ya avisó con un toast. `false`: lo escrito sigue «sin guardar»
+      // y «Guardar y salir» no sale (revisión adversarial).
+      return false;
     }
   };
 

@@ -14,9 +14,10 @@ const mutate = vi.fn();
 let onPublished: () => void = () => undefined;
 let montajes = 0;
 let ocupado = false;
-const cargado = { id: 's1', title: 'Título del sermón', content: 'Texto', status: 'draft', bibleReferences: [], tags: [] };
+const cargado = { id: 's1', title: 'Título del sermón', content: 'Texto', status: 'draft', bibleReferences: [], tags: [], updatedAt: new Date('2026-11-30T10:00:00') };
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'es' } }) }));
+vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
@@ -76,7 +77,7 @@ describe('editor — «Publicado» pasa por la revisión', () => {
         abrir();
         await act(async () => { fireEvent.click(screen.getByText('publicar')); });
 
-        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ title: 'Nuevo título', status: 'draft' }));
+        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ title: 'Nuevo título', status: 'draft' }), { expected: expect.objectContaining({ title: 'Título del sermón' }) });
         expect(publish).toHaveBeenCalledWith(expect.objectContaining({ id: 's1', title: 'Nuevo título', status: 'draft' }));
         expect(updateSermon.mock.invocationCallOrder[0]!).toBeLessThan(publish.mock.invocationCallOrder[0]!);
     });
@@ -113,7 +114,7 @@ describe('editor — «Publicado» pasa por la revisión', () => {
     it('otros estados se guardan directo, sin revisión ni remontaje', async () => {
         abrir();
         await act(async () => { fireEvent.click(screen.getByText('archivar')); });
-        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ status: 'archived' }));
+        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ status: 'archived' }), { expected: expect.objectContaining({ title: 'Título del sermón' }) });
         expect(publish).not.toHaveBeenCalled();
         expect(montajes).toBe(1);
     });
@@ -122,7 +123,7 @@ describe('editor — «Publicado» pasa por la revisión', () => {
         cargado.status = 'published';
         abrir();
         await act(async () => { fireEvent.click(screen.getByText('publicar')); });
-        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ status: 'published' }));
+        expect(updateSermon).toHaveBeenCalledWith('s1', expect.objectContaining({ status: 'published' }), { expected: expect.objectContaining({ title: 'Título del sermón' }) });
         expect(publish).not.toHaveBeenCalled();
     });
 

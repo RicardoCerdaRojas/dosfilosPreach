@@ -9,6 +9,13 @@ import {
     ContraScanGateError,
     publicationChange,
     PublicationUnchangedError,
+    SermonEditConflictError,
+    mergeSermonEdit,
+    sermonEditableSnapshot,
+    SERMON_EDITABLE_FIELDS,
+    isDocumentTooLargeError,
+    type SermonEditableSnapshot,
+    type PreachingLog,
     type PublicationChange,
     type GateOverride,
     type PublishOverrideInput,
@@ -91,17 +98,53 @@ export class SermonService {
             tutorSessionId: string;
             /** Phase 2.5 PR C (ADR-027) — gate snapshot embedded at generation time. */
             studyDepthSnapshot: import('@dosfilos/domain').StudyDepthSnapshot;
-        }>
+        }>,
+        opts: {
+            /**
+             * Lo que el editor tenía al abrir. Con esto se manda solo lo que el
+             * pastor cambió, y si el mismo campo cambió también en el servidor
+             * no se guarda: `SermonEditConflictError` (fusión a tres vías).
+             */
+            expected?: SermonEditableSnapshot;
+            /** «Guardar lo mío igual»: sin conflicto, pero igual solo lo que el pastor cambió. */
+            force?: boolean;
+        } = {},
     ): Promise<SermonEntity> {
         try {
             const sermon = await this.sermonRepository.findById(id);
             if (!sermon) {
                 throw new Error('Sermón no encontrado');
             }
-            const updatedSermon = sermon.update(data);
+            let cambios: typeof data = data;
+            if (opts.expected) {
+                const { changed, conflicts } = mergeSermonEdit(opts.expected, sermonEditableSnapshot(sermon), data as Partial<SermonEditableSnapshot>);
+                if (conflicts.length > 0 && !opts.force) throw new SermonEditConflictError(conflicts, sermon);
+                const editables = new Set<string>(SERMON_EDITABLE_FIELDS);
+                cambios = Object.fromEntries(
+                    Object.entries(data).filter(([k]) => !editables.has(k) || (changed as string[]).includes(k)),
+                ) as typeof data;
+            }
+            const updatedSermon = sermon.update(cambios);
             return await this.sermonRepository.update(updatedSermon);
         } catch (error: any) {
+            if (error instanceof SermonEditConflictError) throw error;
+            if (isDocumentTooLargeError(error)) {
+                throw new Error('El sermón es demasiado grande para guardarse (más de 1 MB). Acorta el texto o quita material pegado y vuelve a intentarlo.');
+            }
             throw new Error(error.message || 'Error al actualizar el sermón');
+        }
+    }
+
+    /**
+     * Agrega una predicación al historial SIN reescribirlo: el detalle armaba
+     * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en
+     * dos lugares el último borraba la entrada del otro (revisión 2026-11-30).
+     */
+    async logPreaching(id: string, log: PreachingLog): Promise<void> {
+        try {
+            await this.sermonRepository.appendPreachingLog(id, log);
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al registrar la predicación');
         }
     }
 

@@ -274,11 +274,9 @@ function SermonDetail({ id }: { id: string }) {
         notes: logNotes
       };
 
-      const updatedHistory = [...(sermon.preachingHistory || []), newLog];
-      
-      await sermonService.updateSermon(id, {
-        preachingHistory: updatedHistory
-      } as any);
+      // Se AGREGA en el servidor: armar la lista desde lo que hay en pantalla
+      // borraba la predicación registrada en otro lugar (revisión 2026-11-30).
+      await sermonService.logPreaching(id, newLog);
 
       void invalidarLista();
       toast.success(t('toast.logSuccess'));

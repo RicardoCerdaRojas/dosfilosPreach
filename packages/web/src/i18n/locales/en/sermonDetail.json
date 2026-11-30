@@ -130,7 +130,13 @@
       "finanzas": "Finances",
       "oracion": "Prayer",
       "otro": "Other"
-    }
+    },
+    "saveState": {
+      "saving": "Saving…",
+      "unsaved": "Unsaved changes",
+      "saved": "Saved {{when}}"
+    },
+    "saveShortcut": "Save (⌘S / Ctrl+S)"
   },
   "preachMode": {
     "exit": "Exit",
@@ -328,5 +334,35 @@
     },
     "tally": "{{ideas}} ideas across {{secciones}} sections — {{propias}} started with you.",
     "trajectory": "At the start you pick more; with practice that shifts toward your own ideas."
+  },
+  "leaveDialog": {
+    "title": "Leave without saving?",
+    "description": "You have unsaved changes in this sermon. If you leave without saving, they stay only in this browser and you can recover them when you open it again.",
+    "stay": "Keep editing",
+    "discard": "Leave without saving",
+    "saveAndLeave": "Save and leave",
+    "descriptionNoDraft": "You have unsaved changes in this sermon. If you leave without saving, they are lost."
+  },
+  "draftBanner": {
+    "message": "You have unsaved changes to this sermon from {{when}} in this browser.",
+    "changedSince": "The sermon was saved elsewhere afterwards: review it before saving.",
+    "recover": "Recover",
+    "discard": "Discard"
+  },
+  "conflict": {
+    "title": "This sermon changed elsewhere",
+    "description": "Another version was saved since you opened it (changed: {{fields}}). What should we do with yours?",
+    "keepEditing": "Keep editing",
+    "showTheirs": "Show the other version",
+    "keepMine": "Save mine anyway",
+    "fields": {
+      "title": "title",
+      "content": "text",
+      "bibleReferences": "passages",
+      "tags": "tags",
+      "category": "category",
+      "authorName": "author",
+      "status": "status"
+    }
   }
 }

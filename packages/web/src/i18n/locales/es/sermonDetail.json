@@ -131,7 +131,13 @@
       "finanzas": "Finanzas",
       "oracion": "Oración",
       "otro": "Otro"
-    }
+    },
+    "saveState": {
+      "saving": "Guardando…",
+      "unsaved": "Sin guardar",
+      "saved": "Guardado {{when}}"
+    },
+    "saveShortcut": "Guardar (⌘S / Ctrl+S)"
   },
   "preachMode": {
     "exit": "Salir",
@@ -329,5 +335,35 @@
     },
     "tally": "{{ideas}} ideas en {{secciones}} secciones — {{propias}} nacieron de ti.",
     "trajectory": "Al principio se elige más; con la práctica eso va cambiando hacia tus propias ideas."
+  },
+  "leaveDialog": {
+    "title": "¿Salir sin guardar?",
+    "description": "Tienes cambios sin guardar en este sermón. Si sales sin guardar, quedan solo en este navegador y podrás recuperarlos al volver a abrirlo.",
+    "stay": "Seguir editando",
+    "discard": "Salir sin guardar",
+    "saveAndLeave": "Guardar y salir",
+    "descriptionNoDraft": "Tienes cambios sin guardar en este sermón. Si sales sin guardar, se pierden."
+  },
+  "draftBanner": {
+    "message": "Tienes cambios sin guardar de este sermón, del {{when}}, en este navegador.",
+    "changedSince": "El sermón se guardó en otro lado después: revísalo antes de guardar.",
+    "recover": "Recuperar",
+    "discard": "Descartar"
+  },
+  "conflict": {
+    "title": "Este sermón cambió en otro lugar",
+    "description": "Desde que lo abriste se guardó otra versión (cambió: {{fields}}). ¿Qué hacemos con lo tuyo?",
+    "keepEditing": "Seguir editando",
+    "showTheirs": "Ver la otra versión",
+    "keepMine": "Guardar lo mío igual",
+    "fields": {
+      "title": "título",
+      "content": "texto",
+      "bibleReferences": "pasajes",
+      "tags": "etiquetas",
+      "category": "categoría",
+      "authorName": "autor",
+      "status": "estado"
+    }
   }
 }
