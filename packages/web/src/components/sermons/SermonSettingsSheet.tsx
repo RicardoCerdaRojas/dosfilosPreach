@@ -27,8 +27,6 @@ interface SermonSettingsSheetProps {
   setCategory: (value: string) => void;
   authorName: string;
   setAuthorName: (value: string) => void;
-  bibleReferences: string[];
-  setBibleReferences: (value: string[]) => void;
   tags: string[];
   setTags: (value: string[]) => void;
   status: 'working' | 'draft' | 'published' | 'archived';
@@ -46,8 +44,6 @@ export function SermonSettingsSheet({
   setCategory,
   authorName,
   setAuthorName,
-  bibleReferences,
-  setBibleReferences,
   tags,
   setTags,
   status,
@@ -132,20 +128,6 @@ export function SermonSettingsSheet({
               />
               <p className="text-xs text-muted-foreground">
                 {t('form.authorHelp')}
-              </p>
-            </div>
-
-            {/* Bible References */}
-            <div className="space-y-2">
-              <Label>{t('form.bibleRefs')}</Label>
-              <TagInput
-                tags={bibleReferences}
-                onChange={setBibleReferences}
-                placeholder={t('form.bibleRefsPlaceholder')}
-                disabled={loading}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t('form.bibleRefsHelp')}
               </p>
             </div>
 

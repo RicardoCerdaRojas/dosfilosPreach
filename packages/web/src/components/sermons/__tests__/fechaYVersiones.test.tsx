@@ -7,8 +7,11 @@ import { SermonEntity } from '@dosfilos/domain';
 const t = (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}:${o.count}` : k);
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
-const m = vi.hoisted(() => ({ save: vi.fn() }));
-vi.mock('@/hooks/use-sermons', () => ({ useSermonSchedule: () => ({ save: m.save, saving: false }) }));
+const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn() }));
+vi.mock('@/hooks/use-sermons', () => ({
+    useSermonSchedule: () => ({ save: m.save, saving: false }),
+    useSermonPassage: () => ({ save: m.savePassage, saving: false }),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { SermonScheduleControl } from '../SermonScheduleControl';
@@ -21,6 +24,7 @@ const s = (o: Record<string, unknown>) =>
 
 beforeEach(() => {
     m.save.mockReset().mockResolvedValue(undefined);
+    m.savePassage.mockReset().mockResolvedValue(undefined);
 });
 
 describe('fecha de predicación (fase 3.1)', () => {
@@ -129,5 +133,42 @@ describe('fechas y pasajes para mostrar', () => {
         expect(sermonRefs(['Rut 1:1; Rut 2:1, Rut 3:1']).count).toBe(3);
         expect(sermonRefs(['Rut 1:1; Rut 2:1, Rut 3:1']).preview).toBe('Rut 1:1; Rut 2:1 +1');
         expect(sermonRefs(undefined).preview).toBe('');
+    });
+});
+
+describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => {
+    const sinPasaje = s({ id: 'p', title: 'El Dios que Persigue al Rebelde: Jonás 1:1-3', bibleReferences: [], content: 'Texto.' });
+
+    it('REGRESIÓN: «Falta: pasaje» no decía dónde; ahora hay «Agregar pasaje» con la sugerencia ya puesta', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        // El aviso no repite lo que el botón ya dice.
+        expect(screen.queryByTestId('sermon-gaps')?.textContent ?? '').not.toContain('gaps.noPassage');
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        expect((screen.getByTestId('sermon-passage-input') as HTMLInputElement).value).toBe('Jonás 1:1-3');
+        expect(screen.getByTestId('sermon-passage-help').textContent).toBe('passage.suggestedHint');
+        await userEvent.click(screen.getByTestId('sermon-passage-save'));
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3']);
+    });
+
+    it('varios pasajes con «;»; la sugerencia vuelve con un toque', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        const input = screen.getByTestId('sermon-passage-input');
+        await userEvent.clear(input);
+        await userEvent.type(input, 'Jonás 1:1-3; Mateo 12:41');
+        await userEvent.click(screen.getByTestId('sermon-passage-save'));
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3', 'Mateo 12:41']);
+    });
+
+    it('nunca guarda solo: sin tocar «Guardar» no escribe', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        await userEvent.keyboard('{Escape}');
+        expect(m.savePassage).not.toHaveBeenCalled();
+    });
+
+    it('con pasaje, no hay botón', () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'q' })} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-passage-trigger')).toBeNull();
     });
 });

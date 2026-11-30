@@ -33,6 +33,8 @@ export function useCreateVersionFlow(onSuccess: (version: SermonEntity) => void 
             toast.success(t('versions.createSuccess'));
             setSermonToVersion(null);
             void queryClient.invalidateQueries({ queryKey: ['sermons'] });
+            // La familia de versiones del detalle también cambió (revisión, fase 4).
+            await queryClient.invalidateQueries({ queryKey: ['sermon', 'family'] });
             await onSuccess(version);
         } catch (err: any) {
             console.error('[useCreateVersionFlow] error:', err);

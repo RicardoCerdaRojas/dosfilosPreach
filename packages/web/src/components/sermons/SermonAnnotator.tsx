@@ -241,7 +241,7 @@ export function SermonAnnotator({ sermonId, className, readOnly = false, scrollC
                 className="h-7 w-7 p-0"
                 title="Negro"
               >
-                <div className="w-4 h-4 rounded-full bg-black"></div>
+                <div className="w-4 h-4 rounded-full bg-black ring-1 ring-border"></div>
               </Button>
               <Button
                 variant={strokeColor === '#dc2626' ? 'default' : 'outline'}

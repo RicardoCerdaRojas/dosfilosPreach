@@ -159,17 +159,21 @@ function SermonDetail({ id }: { id: string }) {
     );
   }
 
-  // La fecha de la cabecera es la de PREDICACIÓN (antes, la de la última edición).
-  const ultimaPredicacion = sermon.preachingHistory.reduce<Date | null>((u, l) => (!u || l.date > u ? l.date : u), null);
+  // La fecha de la cabecera es la de PREDICACIÓN (antes, la de la última
+  // edición): predicado si se registró en o después de la fecha programada;
+  // si no, para predicar (futura) o programado (pasada, sin registrar).
+  const ultimaPredicacion = sermon.preachingHistory.reduce<Date | null>((u, l) => (l.date instanceof Date && (!u || l.date > u) ? l.date : u), null);
+  const diaProgramado = storedDay(sermon.scheduledDate);
+  const diaPredicado = storedDay(ultimaPredicacion);
   const programada = formatSermonDayLong(sermon.scheduledDate, i18n.language);
-  const hoy = storedDay(new Date())!;
+  const predicada = formatSermonDayLong(ultimaPredicacion, i18n.language);
   const fechaCabecera =
-    programada && storedDay(sermon.scheduledDate)! >= hoy
-      ? t('manuscript.scheduled', { date: programada })
-      : ultimaPredicacion
-        ? t('manuscript.preached', { date: formatSermonDayLong(ultimaPredicacion, i18n.language) })
-        : programada
-          ? t('manuscript.scheduled', { date: programada })
+    diaPredicado && (!diaProgramado || diaPredicado >= diaProgramado)
+      ? t('manuscript.preached', { date: predicada })
+      : diaProgramado && diaProgramado >= storedDay(new Date())!
+        ? t('manuscript.scheduled', { date: programada })
+        : diaProgramado
+          ? t('manuscript.scheduledPast', { date: programada })
           : null;
 
   const manuscrito = (
@@ -194,7 +198,8 @@ function SermonDetail({ id }: { id: string }) {
         bibleReferences={sermon.bibleReferences}
         tags={sermon.tags}
         category={sermon.category}
-        fontSize={font.size}
+        // Con las notas, 18: la tinta se guarda en coordenadas fijas y se dibujó a ese tamaño.
+        fontSize={showAnnotations ? 18 : font.size}
         citationManifest={sermon.citationManifest}
       />
       {!showAnnotations && (
@@ -220,7 +225,7 @@ function SermonDetail({ id }: { id: string }) {
         sermon={sermon}
         scrolled={scrolled}
         wide={showAnnotations}
-        font={font}
+        font={showAnnotations ? { ...font, size: 18, locked: true } : font}
         notes={{ open: showAnnotations, toggle: () => setShowAnnotations((v) => !v) }}
         busy={publishFlow.busy || cambiandoEstado || actions.exporting || creatingVersion}
         onEdit={() => navigate(`/dashboard/sermons/${sermon.id}/edit`)}

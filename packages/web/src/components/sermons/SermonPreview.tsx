@@ -151,7 +151,7 @@ export function SermonPreview({
       const substringBefore = string.slice(Math.max(0, offset - 10), offset);
       const substringAfter = string.slice(offset + match.length, Math.min(string.length, offset + match.length + 20));
 
-      if (substringBefore.includes('[📖') || substringBefore.endsWith('[') || substringAfter.includes('](#bible-') || substringBefore.includes('#bible-')) {
+      if (substringBefore.includes('[📖') || substringAfter.includes('](#bible-') || substringBefore.includes('#bible-')) {
         return match;
       }
 
@@ -182,7 +182,8 @@ export function SermonPreview({
         return (
           <button
             type="button"
-            className="inline font-semibold text-primary-text underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            // Hereda mayúsculas y espaciado de la referencia del pasaje (el preflight los anula en botones).
+            className="inline font-semibold [letter-spacing:inherit] [text-transform:inherit] text-primary-text underline decoration-dotted decoration-1 underline-offset-4 hover:decoration-solid focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();

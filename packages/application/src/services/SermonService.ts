@@ -153,6 +153,20 @@ export class SermonService {
      * La fecha de predicación (fase 3.1). Solo ese campo: ver
      * `ISermonRepository.updateScheduledDate`.
      */
+    /**
+     * El pasaje del sermón desde el detalle (fase 4). Solo ese campo; vacíos
+     * y repetidos fuera.
+     */
+    async setBibleReferences(id: string, references: string[]): Promise<void> {
+        const limpias = [...new Set(references.map((r) => r.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+        if (limpias.length === 0) throw new Error('El pasaje está vacío');
+        try {
+            await this.sermonRepository.updateBibleReferences(id, limpias);
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al guardar el pasaje');
+        }
+    }
+
     async setScheduledDate(id: string, date: Date | null): Promise<void> {
         try {
             await this.sermonRepository.updateScheduledDate(id, date);
@@ -249,7 +263,9 @@ export class SermonService {
     async getVersionFamily(sermon: SermonEntity): Promise<{ root: SermonEntity; versions: SermonEntity[] }> {
         const rootId = sermon.versionOf ?? sermon.id;
         const [root, versions] = await Promise.all([
-            rootId === sermon.id ? Promise.resolve(sermon) : this.sermonRepository.findById(rootId),
+            // Un original borrado da «sin permiso» (la regla lee `resource`, que no
+            // existe), no null: se toma como que no está (revisión, fase 4).
+            rootId === sermon.id ? Promise.resolve(sermon) : this.sermonRepository.findById(rootId).catch(() => null),
             this.sermonRepository.findVersionsOf(sermon.userId, rootId),
         ]);
         const porCreacion = (a: SermonEntity, b: SermonEntity) => a.createdAt.getTime() - b.createdAt.getTime();

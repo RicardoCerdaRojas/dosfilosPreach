@@ -15,6 +15,8 @@ describe('qué es cada cita: una regla para impreso y pantalla (fase 4.1)', () =
         // Un solo párrafo o un diálogo con raya no es extracto.
         expect(classifySermonQuote({ leadingBold: null, paragraphs: ['«La gracia no es…» — Calvino'] })).toBe('highlight');
         expect(classifySermonQuote({ leadingBold: null, paragraphs: ['—¿Quién eres?', '—Soy Jonás'] })).toBe('highlight');
+        // Comillas pero sin atribución con raya: frase, no extracto.
+        expect(classifySermonQuote({ leadingBold: null, paragraphs: ['«Dios es fiel»', 'y lo será siempre'] })).toBe('highlight');
     });
 
     it('el impreso sigue clasificando igual con la regla compartida', () => {
@@ -44,6 +46,9 @@ describe('el markdown para la pantalla', () => {
     it('quita el id del sistema de citas de la atribución, no la página', () => {
         expect(sermonQuotesForScreen('> — Calvino, Institución [S1]')).toBe('> — Calvino, Institución');
         expect(sermonQuotesForScreen('> — Calvino, Institución [p. 45]')).toBe('> — Calvino, Institución [p. 45]');
+        // REGRESIÓN (revisión): lo guardado trae `[1]` (normalizado); es el enlace a la fuente y queda.
+        expect(sermonQuotesForScreen('> — Calvino, Institución [1]')).toBe('> — Calvino, Institución [1]');
+        expect(sermonQuotesForScreen('> —Yo soy el camino [2]')).toBe('> —Yo soy el camino [2]');
     });
 
     it('no toca la prosa ni una negrita que no es referencia', () => {

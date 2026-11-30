@@ -14,6 +14,7 @@ vi.mock('@/hooks/use-sermons', () => ({
     useSermonStatusAction: () => ({ run: vi.fn(), loading: false }),
     useInvalidateSermonList: () => vi.fn(),
     useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
+    useSermonPassage: () => ({ save: vi.fn(), saving: false }),
 }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ busy: false, publish: m.publish }) }));
@@ -141,6 +142,29 @@ describe('detalle como manuscrito (fase 4)', () => {
         document.body.innerHTML = '';
         abrir();
         expect((screen.getByTestId('sermon-manuscript-body') as HTMLElement).style.fontSize).toBe('20px');
+    });
+
+    it('REVISIÓN: fecha pasada sin predicación registrada dice «Programado», no «Para predicar»', () => {
+        m.sermon = sermon({ scheduledDate: new Date(2020, 0, 5) });
+        abrir();
+        const cabecera = screen.getByTestId('sermon-manuscript-header').textContent!;
+        expect(cabecera).toContain('manuscript.scheduledPast');
+        expect(cabecera).not.toContain('manuscript.scheduled:');
+    });
+
+    it('REVISIÓN: predicado en la fecha programada dice «Predicado»', () => {
+        m.sermon = sermon({ scheduledDate: new Date(2020, 0, 5), preachingHistory: [{ date: new Date(2020, 0, 5, 11), location: '', durationMinutes: 40 }] });
+        abrir();
+        expect(screen.getByTestId('sermon-manuscript-header').textContent).toContain('manuscript.preached');
+    });
+
+    it('REVISIÓN: con las notas abiertas la letra vuelve a 18 (la tinta se dibujó a ese tamaño)', async () => {
+        abrir();
+        await userEvent.click(screen.getByRole('button', { name: 'toolbar.fontLarger' }));
+        expect((screen.getByTestId('sermon-manuscript-body') as HTMLElement).style.fontSize).toBe('19px');
+        await userEvent.click(screen.getByRole('button', { name: 'toolbar.notes' }));
+        expect((screen.getByTestId('sermon-manuscript-body') as HTMLElement).style.fontSize).toBe('18px');
+        expect((screen.getByRole('button', { name: 'toolbar.fontLarger' }) as HTMLButtonElement).disabled).toBe(true);
     });
 
     it('4.2: la serie va arriba del título', async () => {

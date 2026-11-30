@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SermonEntity } from '@dosfilos/domain';
 
-const repo = vi.hoisted(() => ({ findById: vi.fn(), findVersionsOf: vi.fn(), updateScheduledDate: vi.fn() }));
+const repo = vi.hoisted(() => ({ findById: vi.fn(), findVersionsOf: vi.fn(), updateScheduledDate: vi.fn(), updateBibleReferences: vi.fn() }));
 vi.mock('@dosfilos/infrastructure', () => ({
     FirebaseSermonRepository: class {
         findById = repo.findById;
         findVersionsOf = repo.findVersionsOf;
         updateScheduledDate = repo.updateScheduledDate;
+        updateBibleReferences = repo.updateBibleReferences;
     },
     AnalyticsService: class {},
 }));
@@ -48,9 +49,24 @@ describe('familia de versiones del detalle (fase 4): una consulta propia, no la 
         expect(f.versions.map((v) => v.id)).toEqual(['v3']);
     });
 
+    it('REGRESIÓN (revisión): un original borrado da «sin permiso»; la familia igual se arma', async () => {
+        repo.findById.mockRejectedValue(new Error('Missing or insufficient permissions.'));
+        repo.findVersionsOf.mockResolvedValue([v2, v3]);
+        const f = await new SermonService().getVersionFamily(v2);
+        expect(f.root.id).toBe('v2');
+        expect(f.versions.map((v) => v.id)).toEqual(['v3']);
+    });
+
     it('la fecha de predicación se escribe sola (fase 3.1)', async () => {
         const d = new Date(2026, 11, 6);
         await new SermonService().setScheduledDate('r', d);
         expect(repo.updateScheduledDate).toHaveBeenCalledWith('r', d);
+    });
+
+    it('el pasaje desde el detalle: solo ese campo, sin vacíos ni repetidos; vacío no escribe (fase 4)', async () => {
+        await new SermonService().setBibleReferences('r', [' Jonás  1:1-3 ', '', 'Jonás 1:1-3', 'Mateo 12:41']);
+        expect(repo.updateBibleReferences).toHaveBeenCalledWith('r', ['Jonás 1:1-3', 'Mateo 12:41']);
+        await expect(new SermonService().setBibleReferences('r', ['  '])).rejects.toThrow();
+        expect(repo.updateBibleReferences).toHaveBeenCalledTimes(1);
     });
 });

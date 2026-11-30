@@ -41,13 +41,16 @@ export function classifySermonQuote(q: SermonQuoteShape): SermonQuoteKind {
 export const SERMON_EXCERPT_ID = /\s*\[[A-Za-z0-9_-]+\]\s*$/;
 
 const PASAJE_CON_RAYA = new RegExp(`^(\\s*>\\s*\\*\\*${SERMON_REFERENCE_SOURCE}\\*\\*)\\s*[—–-]\\s*`, 'gm');
-const ATRIBUCION_CON_ID = /^(\s*>\s*—[^\n]*?)\s*\[[A-Za-z0-9_-]+\]\s*$/gm;
+// Solo ids con letra (`[S1]`): un `[1]` es el marcador numérico de la cita,
+// que en pantalla abre la fuente (revisión adversarial de la fase 4).
+const ATRIBUCION_CON_ID = /^(\s*>\s*—[^\n]*?)\s*\[[A-Za-z_-][A-Za-z0-9_-]*\]\s*$/gm;
 
 /**
  * El markdown de un sermón para la PANTALLA, con lo mismo que quita el
  * impreso: la raya entre la referencia de un pasaje y su texto (en pantalla la
  * referencia va en su propio renglón) y el id del sistema de citas al final de
  * la atribución de un extracto, que es para el sistema y no para el lector.
+ * El marcador numérico (`[1]`, ya normalizado) queda: es el enlace a la fuente.
  */
 export function sermonQuotesForScreen(markdown: string): string {
     return markdown.replace(PASAJE_CON_RAYA, '$1 ').replace(ATRIBUCION_CON_ID, '$1');

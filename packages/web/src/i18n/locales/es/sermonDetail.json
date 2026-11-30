@@ -370,16 +370,15 @@
     "openPassage": "Ver {{ref}}",
     "seriesEyebrow": "Serie · {{title}}",
     "scheduled": "Para predicar el {{date}}",
-    "preached": "Predicado el {{date}}"
+    "preached": "Predicado el {{date}}",
+    "scheduledPast": "Programado para el {{date}}"
   },
   "toolbar": {
     "back": "Volver a sermones",
     "fontGroup": "Tamaño de letra",
-    "fontSmaller": "Letra más chica",
+    "fontSmaller": "Letra más pequeña",
     "fontLarger": "Letra más grande",
-    "fontSize": "{{size}} px",
     "notes": "Notas",
-    "hideNotes": "Ocultar notas",
     "edit": "Editar",
     "publish": "Publicar",
     "preach": "Predicar"

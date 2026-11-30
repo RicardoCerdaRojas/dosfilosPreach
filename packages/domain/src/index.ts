@@ -18,6 +18,7 @@ export * from './services/sermonWizardRendering'; // El asistente no pisa lo cor
 export * from './services/sermonPairUnification'; // Unificar borrador + copias publicadas (migración de la fase 2)
 export * from './services/sermonDeleteImpact'; // Qué se pierde al borrar un sermón (fase 2.6)
 export * from './services/sermonList'; // Reglas de la lista de sermones (fase 3)
+export * from './services/sermonPassageSuggestion'; // Pasaje propuesto a un sermón que no lo tiene (fase 4)
 export * from './services/pericopeLink'; // Asociar un sermón a una perícopa del plan (D6, fase 2.7)
 export * from './services/textContentCompleteness';
 export * from './services/linkableSermons';

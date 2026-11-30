@@ -17,7 +17,8 @@ interface Props {
     /** El título aparece en la barra cuando el del sermón ya quedó arriba. */
     scrolled: boolean;
     wide: boolean;
-    font: { size: number; smaller: () => void; larger: () => void };
+    /** `locked`: con las notas abiertas la letra no cambia (la tinta se dibujó a ese tamaño). */
+    font: { size: number; smaller: () => void; larger: () => void; locked?: boolean };
     notes: { open: boolean; toggle: () => void };
     busy: boolean;
     onEdit: () => void;
@@ -60,16 +61,16 @@ export const SermonDetailToolbar: React.FC<Props> = ({ sermon, scrolled, wide, f
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-                    <div role="group" aria-label={t('toolbar.fontGroup')} className="mr-1 hidden items-center rounded-full border bg-muted/50 px-1 sm:flex">
-                        <Type className="ml-1.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-                        <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-full', TACTIL)} onClick={font.smaller} disabled={font.size <= SERMON_FONT_MIN} aria-label={t('toolbar.fontSmaller')} title={t('toolbar.fontSmaller')}>
+                    <div role="group" aria-label={t('toolbar.fontGroup')} className="flex items-center rounded-full border bg-muted/50 px-0.5 sm:mr-1 sm:px-1">
+                        <Type className="ml-1.5 hidden h-3.5 w-3.5 text-muted-foreground sm:block" aria-hidden />
+                        <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-full', TACTIL)} onClick={font.smaller} disabled={font.locked || font.size <= SERMON_FONT_MIN} aria-label={t('toolbar.fontSmaller')} title={t('toolbar.fontSmaller')}>
                             <Minus className="h-3.5 w-3.5" aria-hidden />
                         </Button>
                         <span className="w-7 text-center text-xs tabular-nums" aria-live="polite">
                             <span className="sr-only">{t('toolbar.fontGroup')}: </span>
                             {font.size}
                         </span>
-                        <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-full', TACTIL)} onClick={font.larger} disabled={font.size >= SERMON_FONT_MAX} aria-label={t('toolbar.fontLarger')} title={t('toolbar.fontLarger')}>
+                        <Button variant="ghost" size="icon" className={cn('h-8 w-8 rounded-full', TACTIL)} onClick={font.larger} disabled={font.locked || font.size >= SERMON_FONT_MAX} aria-label={t('toolbar.fontLarger')} title={t('toolbar.fontLarger')}>
                             <Plus className="h-3.5 w-3.5" aria-hidden />
                         </Button>
                     </div>
@@ -77,13 +78,13 @@ export const SermonDetailToolbar: React.FC<Props> = ({ sermon, scrolled, wide, f
                     <Button
                         variant={notes.open ? 'secondary' : 'ghost'}
                         size="sm"
-                        className={cn('hidden h-9 gap-2 md:inline-flex', TACTIL)}
+                        className={cn('h-9 gap-2', TACTIL)}
                         onClick={notes.toggle}
                         aria-pressed={notes.open}
-                        aria-label={notes.open ? t('toolbar.hideNotes') : t('toolbar.notes')}
+                        aria-label={t('toolbar.notes')}
                     >
                         <PenTool className="h-4 w-4" aria-hidden />
-                        <span className="hidden xl:inline">{notes.open ? t('toolbar.hideNotes') : t('toolbar.notes')}</span>
+                        <span className="hidden xl:inline">{t('toolbar.notes')}</span>
                     </Button>
 
                     <Button variant="ghost" size="sm" className={cn('h-9 gap-2', TACTIL)} onClick={onEdit} aria-label={t('toolbar.edit')} data-testid="sermon-toolbar-edit">

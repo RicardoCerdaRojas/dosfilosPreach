@@ -369,16 +369,15 @@
     "openPassage": "Open {{ref}}",
     "seriesEyebrow": "Series · {{title}}",
     "scheduled": "To be preached on {{date}}",
-    "preached": "Preached on {{date}}"
+    "preached": "Preached on {{date}}",
+    "scheduledPast": "Scheduled for {{date}}"
   },
   "toolbar": {
     "back": "Back to sermons",
     "fontGroup": "Font size",
     "fontSmaller": "Smaller text",
     "fontLarger": "Larger text",
-    "fontSize": "{{size}} px",
     "notes": "Notes",
-    "hideNotes": "Hide notes",
     "edit": "Edit",
     "publish": "Publish",
     "preach": "Preach"

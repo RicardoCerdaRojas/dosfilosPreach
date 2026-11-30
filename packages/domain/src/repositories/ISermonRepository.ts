@@ -53,6 +53,12 @@ export interface ISermonRepository {
      */
     updateScheduledDate(sermonId: string, date: Date | null): Promise<void>;
     /**
+     * Fase 4 — pone el pasaje (`bibleReferences`) escribiendo SOLO ese campo
+     * (y `updatedAt`: es una edición del sermón). Desde el detalle, sin pasar
+     * por el formulario del editor.
+     */
+    updateBibleReferences(sermonId: string, references: string[]): Promise<void>;
+    /**
      * Fase 4 — las versiones de un sermón (`versionOf == rootId`) del
      * usuario. Lee solo esa familia; antes el detalle leía la lista entera
      * para encontrarlas.
