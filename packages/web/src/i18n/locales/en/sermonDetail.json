@@ -337,9 +337,15 @@
   },
   "leaveDialog": {
     "title": "Leave without saving?",
-    "description": "You have unsaved changes in this sermon. If you leave without saving, they are lost.",
+    "description": "You have unsaved changes in this sermon. If you leave without saving, they stay only in this browser and you can recover them when you open it again.",
     "stay": "Keep editing",
     "discard": "Leave without saving",
     "saveAndLeave": "Save and leave"
+  },
+  "draftBanner": {
+    "message": "You have unsaved changes to this sermon from {{when}} in this browser.",
+    "changedSince": "The sermon was saved elsewhere afterwards: review it before saving.",
+    "recover": "Recover",
+    "discard": "Discard"
   }
 }

@@ -5,6 +5,10 @@ import { Button } from '@/components/ui/button';
 import { SermonForm, SermonFormData } from '@/components/sermons/sermon-form';
 import { useSermon, useUpdateSermon } from '@/hooks/use-sermons';
 import { useSermonPublishFlow } from '@/hooks/useSermonPublishFlow';
+import { useFirebase } from '@/context/firebase-context';
+import { useSermonLocalDraft } from './hooks/useSermonLocalDraft';
+import { format } from 'date-fns';
+import { es, enUS } from 'date-fns/locale';
 import { SermonPublishDialogs } from '@/components/sermons/SermonPublishDialogs';
 import type { SermonEntity } from '@dosfilos/domain';
 import { SermonTutorPanel } from '@/components/sermons/tutor/SermonTutorPanel';
@@ -15,7 +19,8 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 export function SermonEditPage() {
-  const { t } = useTranslation('sermonDetail');
+  const { t, i18n } = useTranslation('sermonDetail');
+  const { user } = useFirebase();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { sermon: cargado, loading: loadingSermon } = useSermon(id);
@@ -23,6 +28,8 @@ export function SermonEditPage() {
   // Lo último guardado desde aquí, mientras la revisión decide si se publica.
   const [guardado, setGuardado] = useState<SermonEntity | null>(null);
   const sermon = guardado ?? cargado;
+  // Lo escrito y no guardado queda en este navegador; al abrir se ofrece recuperarlo.
+  const borrador = useSermonLocalDraft(user?.uid, cargado);
   // Volver a montar el formulario con lo guardado: si el pastor cancela la
   // revisión, el selector no puede seguir diciendo «Publicado».
   const [formKey, setFormKey] = useState(0);
@@ -69,6 +76,7 @@ export function SermonEditPage() {
       return false; // El hook ya avisó con un toast; lo escrito sigue «sin guardar».
     }
     setGuardado(actualizado);
+    borrador.onSaved(actualizado);
     if (!quierePublicar) return true;
     setFormKey((k) => k + 1);
     await publishFlow.publish(actualizado);
@@ -126,8 +134,30 @@ export function SermonEditPage() {
       aria-busy={bloqueado}
       {...(bloqueado ? { inert: '' } : {})}
     >
+    {borrador.pending && (
+      <div
+        role="status"
+        data-testid="sermon-draft-banner"
+        className="mx-4 sm:mx-6 lg:mx-8 mt-3 flex flex-wrap items-center gap-3 rounded-md border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-subtle-foreground"
+      >
+        <span className="flex-1 min-w-[14rem]">
+          {t('draftBanner.message', {
+            when: format(borrador.pending.savedAt, "d MMM, HH:mm", { locale: i18n.language?.startsWith('en') ? enUS : es }),
+          })}
+          {borrador.pending.changedSince && <> {t('draftBanner.changedSince')}</>}
+        </span>
+        <Button size="sm" onClick={() => { borrador.recover(); setFormKey((k) => k + 1); }}>
+          {t('draftBanner.recover')}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={borrador.discard}>
+          {t('draftBanner.discard')}
+        </Button>
+      </div>
+    )}
     <SermonForm
       key={formKey}
+      restoredValues={borrador.restored ?? undefined}
+      onValuesChange={borrador.onValuesChange}
       defaultValues={{
         title: sermon.title,
         category: sermon.category,

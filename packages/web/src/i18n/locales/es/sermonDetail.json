@@ -338,9 +338,15 @@
   },
   "leaveDialog": {
     "title": "¿Salir sin guardar?",
-    "description": "Tienes cambios sin guardar en este sermón. Si sales sin guardarlos, se pierden.",
+    "description": "Tienes cambios sin guardar en este sermón. Si sales sin guardar, quedan solo en este navegador y podrás recuperarlos al volver a abrirlo.",
     "stay": "Seguir editando",
     "discard": "Salir sin guardar",
     "saveAndLeave": "Guardar y salir"
+  },
+  "draftBanner": {
+    "message": "Tienes cambios sin guardar de este sermón, del {{when}}, en este navegador.",
+    "changedSince": "El sermón se guardó en otro lado después: revísalo antes de guardar.",
+    "recover": "Recuperar",
+    "discard": "Descartar"
   }
 }

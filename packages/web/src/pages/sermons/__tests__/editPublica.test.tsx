@@ -14,9 +14,10 @@ const mutate = vi.fn();
 let onPublished: () => void = () => undefined;
 let montajes = 0;
 let ocupado = false;
-const cargado = { id: 's1', title: 'Título del sermón', content: 'Texto', status: 'draft', bibleReferences: [], tags: [] };
+const cargado = { id: 's1', title: 'Título del sermón', content: 'Texto', status: 'draft', bibleReferences: [], tags: [], updatedAt: new Date('2026-11-30T10:00:00') };
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'es' } }) }));
+vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: cargado, loading: false, mutate }),
     useUpdateSermon: () => ({ updateSermon, loading: false }),
