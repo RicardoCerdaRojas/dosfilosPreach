@@ -44,6 +44,11 @@ class QuotaExceededError extends Error {
     }
 }
 
+/** El servidor también corta por cuota (fase 1 del relanzamiento). */
+function esCuotaDelServidor(error: unknown): error is Error {
+    return error instanceof Error && error.name === 'CuotaAgotada';
+}
+
 import { useState } from 'react';
 
 export function useFacultyChat(sessionId: string) {
@@ -239,8 +244,8 @@ export function useFacultyChat(sessionId: string) {
             queryClient.invalidateQueries({ queryKey: allSessionsQueryKey });
         },
         onError: (error) => {
-            if (error instanceof QuotaExceededError) {
-                toast.error(error.reason, {
+            if (error instanceof QuotaExceededError || esCuotaDelServidor(error)) {
+                toast.error(error instanceof QuotaExceededError ? error.reason : error.message, {
                     description: 'Haz upgrade de plan para continuar.',
                     action: { label: 'Ver planes', onClick: () => { window.location.href = '/dashboard/subscription'; } },
                 });
@@ -354,8 +359,8 @@ export function useFacultyChat(sessionId: string) {
             queryClient.invalidateQueries({ queryKey: allSessionsQueryKey });
         },
         onError: (error) => {
-            if (error instanceof QuotaExceededError) {
-                toast.error(error.reason, {
+            if (error instanceof QuotaExceededError || esCuotaDelServidor(error)) {
+                toast.error(error instanceof QuotaExceededError ? error.reason : error.message, {
                     description: 'Haz upgrade de plan para continuar.',
                     action: { label: 'Ver planes', onClick: () => { window.location.href = '/dashboard/subscription'; } },
                 });

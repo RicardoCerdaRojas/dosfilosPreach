@@ -7,6 +7,7 @@ import { LLM_PRICING } from '../llm/llmCost';
 import { consumeRateLimitToken } from '../shared/rateLimit';
 import * as admin from 'firebase-admin';
 import { MODEL_FAST } from '../llm/modelCatalog';
+import { revisarCuota } from '../library/consulta/cuotaDeConsultas';
 
 /**
  * Chat de Faculty en el SERVIDOR, con streaming.
@@ -90,6 +91,19 @@ export const facultyChatStream = onRequest(
         if (!allowed) {
             res.status(429).json({ error: 'Demasiadas consultas seguidas. Espera unos minutos.' });
             return;
+        }
+
+        // 4. Cuota de consultas del mes, también en el servidor (fase 1 del
+        //    relanzamiento): con la prueba abierta a todos, el tope no puede
+        //    vivir solo en el navegador. Solo el chat de Tutores cuenta como
+        //    consulta; otros usos del stream no.
+        const feature = String((req.body ?? {}).feature ?? 'facultyChat');
+        if (feature === 'facultyChat') {
+            const sinCuota = await revisarCuota(uid);
+            if (sinCuota) {
+                res.status(403).json({ error: sinCuota, code: 'cuota-agotada' });
+                return;
+            }
         }
 
         const apiKey = process.env.GEMINI_API_KEY;

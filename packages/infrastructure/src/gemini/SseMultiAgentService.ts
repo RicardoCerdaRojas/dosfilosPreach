@@ -78,7 +78,18 @@ export class SseMultiAgentService implements IAIGeneratorService {
             body: JSON.stringify(body),
         });
         if (!res.ok || !res.body) {
-            throw new Error(`facultyChatStream: ${res.status} ${await res.text().catch(() => '')}`);
+            const texto = await res.text().catch(() => '');
+            // El servidor corta por cuota (fase 1): error con nombre propio y
+            // el motivo para el pastor, como el aviso del navegador.
+            if (res.status === 403) {
+                const cuerpo = (() => { try { return JSON.parse(texto) as { code?: string; error?: string }; } catch { return null; } })();
+                if (cuerpo?.code === 'cuota-agotada') {
+                    const error = new Error(cuerpo.error ?? texto);
+                    error.name = 'CuotaAgotada';
+                    throw error;
+                }
+            }
+            throw new Error(`facultyChatStream: ${res.status} ${texto}`);
         }
 
         return this.readSse(res.body, onChunk, onSources);
