@@ -52,9 +52,12 @@ export interface Subscription {
  * `esCuentaDeCortesia` (functions no importa domain, ADR-025).
  */
 export function esSuscripcionDeCortesia(
-    sub: Pick<Subscription, 'status' | 'planId' | 'id'> | null | undefined,
+    sub: (Pick<Subscription, 'status' | 'planId' | 'id'> & { stripeSubscriptionId?: unknown }) | null | undefined,
 ): boolean {
     if (!sub || sub.status !== SubscriptionStatus.ACTIVE) return false;
     if (!sub.planId || sub.planId === 'free') return false;
-    return !(typeof sub.id === 'string' && sub.id.startsWith('sub_'));
+    // Los dos campos donde vive el id, como `esCuentaDeCortesia` en functions:
+    // la página de Suscripción lee el documento crudo, sin el mapeo del perfil.
+    const esDeStripe = (v: unknown) => typeof v === 'string' && v.startsWith('sub_');
+    return !esDeStripe(sub.id) && !esDeStripe(sub.stripeSubscriptionId);
 }

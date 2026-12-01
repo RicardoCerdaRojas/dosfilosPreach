@@ -105,6 +105,9 @@ export class FirebasePlanRepository implements IPlanRepository {
                 standardPagesPerMonth: data.limits?.standardPagesPerMonth,
                 premiumPagesPerMonth: data.limits?.premiumPagesPerMonth,
                 queriesPerMonth: data.limits?.queriesPerMonth,
+                // Se descartaba: las tarjetas de plan y el aviso de mejora no
+                // podían decir cuántos estudios incluye cada plan.
+                exegesisUsdPerMonth: data.limits?.exegesisUsdPerMonth,
 
                 // Legacy/deprecated fields
                 aiRequestsPerDay: data.limits?.aiRequestsPerDay ?? 0,
@@ -115,6 +118,7 @@ export class FirebasePlanRepository implements IPlanRepository {
                 monthly: data.pricing?.monthly ?? 0,
                 yearly: data.pricing?.yearly ?? 0,
             },
+            bonusInitial: data.bonusInitial ?? undefined,
             stripePriceIds: this.coerceStripePriceIds(data),
             isActive: data.isActive ?? false,
             isPublic: data.isPublic ?? true,
