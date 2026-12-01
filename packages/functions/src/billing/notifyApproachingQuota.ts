@@ -6,6 +6,7 @@ import {
     getQuotaWarningSubject,
 } from '../emails/templates/quotaWarning';
 import { APP_URL } from '../config/urls';
+import { derechoEfectivo } from './derechoEfectivo';
 
 const db = admin.firestore();
 const SENDER_EMAIL = 'DosFilos <onboarding@dosfilos.com>';
@@ -86,11 +87,12 @@ export const notifyApproachingQuota = onSchedule(
         for (const userDoc of usersSnap.docs) {
             summary.scanned++;
             const data = userDoc.data();
-            const subscription = data.subscription;
-            if (!subscription || !subscription.planId || subscription.planId === 'free') continue;
-            if (subscription.status && subscription.status !== 'active' && subscription.status !== 'trialing') continue;
+            // Solo a quien tiene una cuota de plan que se renueva: pago, cortesía
+            // o prueba. El esencial no tiene cuota que avisar.
+            const derecho = derechoEfectivo(data, new Date());
+            if (derecho.situacion === 'esencial' || derecho.situacion === 'admin') continue;
 
-            const quotas = planQuotas.get(subscription.planId);
+            const quotas = planQuotas.get(derecho.planId);
             if (!quotas || (quotas.standard === 0 && quotas.premium === 0)) {
                 summary.skippedNoQuota++;
                 continue;

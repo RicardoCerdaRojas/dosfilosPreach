@@ -1,4 +1,5 @@
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { derechoEfectivo } from '../../billing/derechoEfectivo';
 
 /**
  * La cuota de consultas del mes, la misma que usa el chat de Facultad
@@ -23,8 +24,9 @@ export function motivoSinCuota(limite: number | undefined, usadas: number): stri
 export async function revisarCuota(userId: string): Promise<string | null> {
     const db = getFirestore();
     const usuario = (await db.collection('users').doc(userId).get()).data();
-    // Igual que Facultad (`UsageLimitsService.canQuery`): sin plan, «basic».
-    const planId: string = usuario?.subscription?.planId || 'basic';
+    // Igual que Facultad (`UsageLimitsService.canQuery`): rige el plan que da
+    // `derechoEfectivo` (un cancelado o una cuenta sin plan van al esencial).
+    const planId = derechoEfectivo(usuario ?? null, new Date()).planId;
     const [plan, contador] = await Promise.all([
         db.collection('plans').doc(planId).get(),
         db.doc(`users/${userId}/usage_counters/${periodoActual()}`).get(),

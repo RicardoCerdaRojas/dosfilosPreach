@@ -28,6 +28,8 @@ export interface Subscription {
         message: string;
         attemptedAt: Date;
     };
+    /** Primer pago fallido de esta racha: desde aquí corren los días de gracia. */
+    pastDueSince?: Date;
 
     // Trial features
     trialEnd?: Date; // Trial period end (if applicable)
