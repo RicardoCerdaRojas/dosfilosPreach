@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router-dom';
  * también registra y lleva el idioma de la app.
  */
 const registerWithTrial = vi.fn(async (_datos: Record<string, unknown>) => ({ id: 'u-nuevo' }));
-const loginWithGoogle = vi.fn(async (_idioma?: string) => ({}));
+const loginWithGoogle = vi.fn(async (_idioma?: string) => ({ user: { id: 'u-google' }, cuentaNueva: true }));
 const createCheckoutSession = vi.fn();
 
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en-US' } }) }));
@@ -54,6 +54,8 @@ describe('RegisterPage (prueba completa)', () => {
         abrir('/register');
         fireEvent.click(screen.getByRole('button', { name: 'register.google' }));
         await waitFor(() => expect(loginWithGoogle).toHaveBeenCalledWith('en'));
+        // REVISIÓN fase 4: una cuenta de Google nueva es un alta para el píxel.
+        await waitFor(() => expect(eventos).toContainEqual(['register_completed', { metodo: 'google' }, { eventId: 'alta_u-google', soloNavegador: true }]));
     });
 
     it('fase 4: registro iniciado y completado; el completado con el id del servidor y sin espejo', async () => {

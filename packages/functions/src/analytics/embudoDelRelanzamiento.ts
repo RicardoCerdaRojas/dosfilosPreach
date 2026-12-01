@@ -12,8 +12,13 @@
  * preguntó a su biblioteca. Se cuenta en cualquier momento, no solo en la
  * semana del alta (con decenas de cuentas, una ventana corta no dice nada).
  *
- * Pago = la cuenta tiene hoy una suscripción de Stripe vigente o registró un
- * `checkout_completed`. Las cortesías y el super admin no entran.
+ * Pago = COBRO real: un `payment_succeeded` que registró el servidor (factura
+ * de más de US$0), o una suscripción activa de Stripe ya cobrada. Elegir plan
+ * durante la prueba (checkout de US$0, Stripe en `trialing`) todavía no es
+ * pago. Las cortesías y el super admin no entran.
+ *
+ * Visitas y registros iniciados se cuentan por la semana del EVENTO; altas,
+ * prueba, activación y pago, por la semana de ALTA (la cohorte).
  */
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
@@ -35,7 +40,11 @@ export interface EventoDelEmbudo {
     fecha: Date | null;
     userId: string | null;
     sessionId: string | null;
+    /** Lo escribió el servidor (`origen: 'servidor'`): solo así cuenta un pago. */
+    delServidor?: boolean;
 }
+
+const SESIONES_SIN_ID = new Set(['no-storage', 'ssr']);
 
 export interface Activaciones {
     sermon: ReadonlySet<string>;
@@ -84,13 +93,15 @@ export function armarEmbudo(entrada: {
     const sesiones = { visitas: new Map<string, Set<string>>(), registros: new Map<string, Set<string>>() };
     const pagaronPorEvento = new Set<string>();
     for (const e of eventos) {
-        if (e.nombre === 'checkout_completed' && e.userId) pagaronPorEvento.add(e.userId);
+        if (e.nombre === 'payment_succeeded' && e.userId && e.delServidor) pagaronPorEvento.add(e.userId);
         if (!e.fecha) continue;
         const clave = lunesDe(e.fecha);
         const mapa = e.nombre === 'landing_view' ? sesiones.visitas : e.nombre === 'register_started' ? sesiones.registros : null;
         if (!mapa || !semanas.has(clave)) continue;
         const conjunto = mapa.get(clave) ?? new Set<string>();
-        conjunto.add(e.sessionId ?? `${e.userId ?? 'anon'}-${e.fecha.getTime()}`);
+        // Sin `sessionStorage` el navegador manda un id fijo: no son una sola visita.
+        const sesionReal = e.sessionId && !SESIONES_SIN_ID.has(e.sessionId) ? e.sessionId : null;
+        conjunto.add(sesionReal ?? `${e.userId ?? 'anon'}-${e.fecha.getTime()}`);
         mapa.set(clave, conjunto);
     }
     for (const [clave, s] of sesiones.visitas) semanas.get(clave)!.visitas = s.size;
@@ -124,19 +135,20 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
         const quien = await db.collection('users').doc(request.auth.uid).get();
         if (quien.get('role') !== 'super_admin') throw new HttpsError('permission-denied', 'Solo el super admin');
 
-        const semanas = Math.min(26, Math.max(1, Math.floor(request.data?.semanas ?? 12)));
+        const pedidas = Number(request.data?.semanas);
+        const semanas = Number.isFinite(pedidas) ? Math.min(26, Math.max(1, Math.floor(pedidas))) : 12;
         const ahora = new Date();
         const desde = Timestamp.fromDate(new Date(ahora.getTime() - semanas * SEMANA_MS));
 
         const [usuarios, eventos, sermones, trabajos, consultas] = await Promise.all([
-            db.collection('users').get(),
-            db.collection('funnel_events').where('serverTimestamp', '>=', desde).get(),
+            db.collection('users').select('createdAt', 'trial', 'role', 'subscription').get(),
+            db.collection('funnel_events').where('serverTimestamp', '>=', desde).select('eventName', 'serverTimestamp', 'userId', 'sessionId').get(),
             db.collection('sermons').where('status', '==', 'published').select('userId').get(),
             db.collection('exegeticalPapers').select('ownerId').get(),
             db.collection('library_consultations').select('userId').get(),
         ]);
-        // `checkout_completed` de cualquier fecha: un pago viejo también es pago.
-        const pagos = await db.collection('funnel_events').where('eventName', '==', 'checkout_completed').select('userId').get();
+        // Cobros de cualquier fecha: un pago viejo también es pago.
+        const pagos = await db.collection('funnel_events').where('eventName', '==', 'payment_succeeded').select('eventName', 'userId', 'origen').get();
 
         const ids = (snap: FirebaseFirestore.QuerySnapshot, campo: string) =>
             new Set(snap.docs.map((d) => d.get(campo)).filter((v): v is string => typeof v === 'string'));
@@ -148,7 +160,8 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
                     id: u.id,
                     creada: fecha(d.createdAt),
                     conPrueba: !!d.trial?.inicio,
-                    pagando: derechoEfectivo(d, ahora).situacion === 'pago',
+                    // Suscripción vigente y YA cobrada (en `trialing` aún no pagó).
+                    pagando: derechoEfectivo(d, ahora).situacion === 'pago' && d.subscription?.status === 'active',
                     excluida: d.role === 'super_admin',
                 };
             }),
@@ -157,6 +170,7 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
                 fecha: fecha(e.get('serverTimestamp')),
                 userId: (e.get('userId') as string | null) ?? null,
                 sessionId: (e.get('sessionId') as string | null) ?? null,
+                delServidor: e.get('origen') === 'servidor',
             })),
             activaciones: { sermon: ids(sermones, 'userId'), estudio: ids(trabajos, 'ownerId'), consulta: ids(consultas, 'userId') },
             ahora,

@@ -80,7 +80,8 @@ export function RegisterPage() {
     setIsGoogleLoading(true);
     track('register_started', { metodo: 'google', planSugerido });
     try {
-      await authService.loginWithGoogle(idioma);
+      const { user: cuenta, cuentaNueva } = await authService.loginWithGoogle(idioma);
+      if (cuentaNueva) track('register_completed', { metodo: 'google' }, { eventId: `alta_${cuenta.id}`, soloNavegador: true });
       toast.success(t('register.success'));
       navigate('/dashboard', { replace: true });
     } catch (error: any) {

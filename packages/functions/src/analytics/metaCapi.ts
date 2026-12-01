@@ -48,16 +48,22 @@ function mapToMetaStandardEvent(eventName: string): string | null {
     switch (eventName) {
         case 'landing_view':
             return 'PageView';
-        case 'register_started':
-            return 'InitiateCheckout';
         case 'register_completed':
             return 'CompleteRegistration';
         case 'checkout_started':
             return 'InitiateCheckout';
+        // Fase 4: elegir plan no es cobrar (en la prueba, el checkout es de
+        // US$0). `Subscribe` al elegir; `Purchase` solo con el cobro real.
         case 'checkout_completed':
+            return 'Subscribe';
+        case 'payment_succeeded':
             return 'Purchase';
         case 'trial_started':
             return 'StartTrial';
+        // El registro no es un checkout: como `InitiateCheckout` ensuciaba la
+        // optimización de los anuncios. Va como evento propio.
+        case 'register_started':
+            return null;
         case 'lead_magnet_submitted':
             return 'Lead';
         case 'plan_selected':
@@ -103,7 +109,9 @@ export async function dispatchToMetaCapi(input: MetaCapiEventInput): Promise<voi
         event_name: eventName,
         event_time: eventTime,
         event_id: input.eventId,
-        action_source: 'website',
+        // Sin navegador (webhook de Stripe) no hay user agent: Meta exige uno
+        // para `website`; esos eventos van como `system_generated`.
+        action_source: input.userAgent ? 'website' : 'system_generated',
         user_data: userData,
     };
 
@@ -115,6 +123,8 @@ export async function dispatchToMetaCapi(input: MetaCapiEventInput): Promise<voi
     const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${pixelId}/events`;
     try {
         const response = await fetch(url, {
+            // Nunca demora un alta o un webhook por la analítica.
+            signal: AbortSignal.timeout(3000),
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

@@ -985,8 +985,8 @@
     },
     "desglose": "sermón {{sermon}} · estudio {{estudio}} · consulta {{consulta}}",
     "total": "Total",
-    "notaActivacion": "Activada: publicó un sermón, creó un trabajo exegético o le preguntó a su biblioteca (en cualquier momento).",
-    "notaPago": "Pagaron: suscripción de Stripe vigente o un pago registrado. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
+    "notaActivacion": "Activada: publicó un sermón, creó un trabajo exegético o le preguntó a su biblioteca (también «Buscar temas»), en cualquier momento: las cohortes viejas tuvieron más tiempo. Visitas y registros iniciados van por la semana del evento; lo demás, por la semana de alta.",
+    "notaPago": "Pagaron: un cobro real (factura de más de US$0) o una suscripción activa ya cobrada. Elegir plan durante la prueba todavía no es pagar. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
     "sinFecha_one": "{{count}} cuenta antigua sin fecha de alta no entra en las cohortes.",
     "sinFecha_other": "{{count}} cuentas antiguas sin fecha de alta no entran en las cohortes.",
     "generado": "Calculado: {{fecha}}"

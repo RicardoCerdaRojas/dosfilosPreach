@@ -212,3 +212,23 @@ describe('REVISIÓN fase 1: pagar durante la prueba no da la cuota de Pro antes 
         expect(docs.has('users/u1/bonus_grants/sub_1')).toBe(false);
     });
 });
+
+describe('REVISIÓN fase 4: el cobro real es el pago del embudo', () => {
+    it('factura cobrada: `payment_succeeded` con el monto; factura de US$0: nada', async () => {
+        eventos.length = 0;
+        suscripcion = sub({ status: 'active' });
+        await enviar('invoice.payment_succeeded', { id: 'in_cobro', subscription: 'sub_1', amount_paid: 1499, currency: 'usd', customer_email: 'a@b.org' });
+        expect(eventos).toEqual([expect.objectContaining({ eventId: 'cobro_in_cobro', eventName: 'payment_succeeded', props: { value: 14.99, currency: 'USD' } })]);
+        eventos.length = 0;
+        suscripcion = sub({ status: 'trialing' });
+        await enviar('invoice.payment_succeeded', { id: 'in_cero2', subscription: 'sub_1', amount_paid: 0 });
+        expect(eventos).toHaveLength(0);
+    });
+
+    it('precio sin `unit_amount` (por tramos): el checkout se registra sin valor, no con 0', async () => {
+        eventos.length = 0;
+        suscripcion = sub({ status: 'active', items: { data: [{ price: { id: 'price_pro', unit_amount: null, currency: 'usd' } }] } });
+        await enviar('checkout.session.completed', { id: 'cs_t', subscription: 'sub_1', metadata: { firebaseUID: 'u1' } });
+        expect(eventos[0]!.props).not.toHaveProperty('value');
+    });
+});

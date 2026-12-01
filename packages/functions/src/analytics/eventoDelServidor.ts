@@ -14,7 +14,7 @@
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { dispatchToMetaCapi, hashEmail } from './metaCapi';
 
-export type EventoDelServidor = 'register_completed' | 'trial_started' | 'checkout_completed';
+export type EventoDelServidor = 'register_completed' | 'trial_started' | 'checkout_completed' | 'payment_succeeded';
 
 export interface DatosDelEvento {
     eventId: string;
@@ -22,6 +22,9 @@ export interface DatosDelEvento {
     userId: string;
     email?: string | null;
     props?: Record<string, string | number | boolean>;
+    /** Del pedido del navegador, si lo hay (el alta): mejora el emparejamiento en Meta. */
+    ip?: string | null;
+    userAgent?: string | null;
 }
 
 export async function registrarEventoDelServidor(datos: DatosDelEvento): Promise<void> {
@@ -44,8 +47,8 @@ export async function registrarEventoDelServidor(datos: DatosDelEvento): Promise
         eventId: datos.eventId,
         timestampMs: ahora,
         sourceUrl: null,
-        ip: null,
-        userAgent: null,
+        ip: datos.ip ?? null,
+        userAgent: datos.userAgent ?? null,
         customData: datos.props ?? {},
         ...(datos.email ? { hashedEmail: hashEmail(datos.email) } : {}),
     }).catch((error) => console.warn(`[eventoDelServidor] Meta ${datos.eventName} falló`, error));

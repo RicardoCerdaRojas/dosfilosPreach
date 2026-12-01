@@ -235,7 +235,8 @@ async function handleCheckoutCompleted(
 
     // Hito del embudo (fase 4): el pago, con el valor del plan (en una prueba
     // de Stripe el checkout es de US$0, pero la suscripción vale lo que vale).
-    const precio = subscription.items.data[0]?.price;
+    const item = subscription.items.data[0];
+    const precio = item?.price;
     await registrarEventoDelServidor({
         eventId: `checkout_${session.id}`,
         eventName: 'checkout_completed',
@@ -243,7 +244,8 @@ async function handleCheckoutCompleted(
         email: session.customer_details?.email ?? session.customer_email ?? null,
         props: {
             plan: planId,
-            value: (precio?.unit_amount ?? 0) / 100,
+            // Precios por tramo o por uso no tienen `unit_amount`: sin valor.
+            ...(typeof precio?.unit_amount === 'number' ? { value: (precio.unit_amount * (item?.quantity ?? 1)) / 100 } : {}),
             currency: (precio?.currency ?? 'usd').toUpperCase(),
             enPrueba: subscription.status === 'trialing',
         },
@@ -547,6 +549,19 @@ async function handlePaymentSucceeded(
     const cuenta = await cuentaDeLaSuscripcion(db, subscription, 'invoice.payment_succeeded');
     if (!cuenta) return;
     const firebaseUID = cuenta.uid;
+
+    // Hito del embudo (fase 4): el COBRO real. Una factura de US$0 (la que
+    // abre una prueba) no es un pago. Id estable por factura: un reintento no
+    // duplica.
+    if (invoice.amount_paid > 0) {
+        await registrarEventoDelServidor({
+            eventId: `cobro_${invoice.id}`,
+            eventName: 'payment_succeeded',
+            userId: cuenta.uid,
+            email: invoice.customer_email ?? null,
+            props: { value: invoice.amount_paid / 100, currency: (invoice.currency ?? 'usd').toUpperCase() },
+        });
+    }
 
     await cuenta.ref.update({
         // El estado real de Stripe: la factura de US$0 que abre una prueba no

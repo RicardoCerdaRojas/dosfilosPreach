@@ -164,11 +164,14 @@ export const crearCuentaEnPrueba = onCall<CrearCuentaEnPruebaRequest>(
 
         // Hitos del embudo (fase 4): el alta y la prueba, con id estable.
         const metodo = token.firebase?.sign_in_provider === 'google.com' ? 'google' : 'correo';
+        const pedido = request.rawRequest?.headers ?? {};
+        const ip = String(pedido['x-forwarded-for'] ?? '').split(',')[0]?.trim() || null;
+        const userAgent = typeof pedido['user-agent'] === 'string' ? pedido['user-agent'] : null;
         if (resultado.creada) {
-            await registrarEventoDelServidor({ eventId: `alta_${uid}`, eventName: 'register_completed', userId: uid, email, props: { metodo, verificado } });
+            await registrarEventoDelServidor({ eventId: `alta_${uid}`, eventName: 'register_completed', userId: uid, email, ip, userAgent, props: { metodo, verificado } });
         }
         if (resultado.pruebaNueva) {
-            await registrarEventoDelServidor({ eventId: `prueba_${uid}`, eventName: 'trial_started', userId: uid, email, props: { metodo } });
+            await registrarEventoDelServidor({ eventId: `prueba_${uid}`, eventName: 'trial_started', userId: uid, email, ip, userAgent, props: { metodo } });
         }
 
         console.log(`[crearCuentaEnPrueba] ${uid.substring(0, 8)}… creada=${resultado.creada} prueba=${resultado.prueba} verificado=${verificado}`);

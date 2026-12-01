@@ -30,14 +30,20 @@ describe('armarEmbudo', () => {
                 cuenta('admin', '2026-12-15', { excluida: true }),
                 cuenta('vieja', null),
             ],
-            eventos: [{ nombre: 'checkout_completed', fecha: dia('2026-12-20'), userId: 'c', sessionId: null }],
+            eventos: [
+                { nombre: 'payment_succeeded', fecha: dia('2026-12-20'), userId: 'c', sessionId: null, delServidor: true },
+                // Un cobro que no escribió el servidor no cuenta (revisión).
+                { nombre: 'payment_succeeded', fecha: dia('2026-12-20'), userId: 'a', sessionId: null, delServidor: false },
+                // Elegir plan en la prueba no es pagar.
+                { nombre: 'checkout_completed', fecha: dia('2026-12-20'), userId: 'a', sessionId: null, delServidor: true },
+            ],
             activaciones: { sermon: new Set(['a']), estudio: new Set(['a', 'c']), consulta: new Set<string>() },
             ahora: AHORA,
             semanas: 2,
         });
         expect(r.semanas.map((s) => s.inicio)).toEqual(['2026-12-07', '2026-12-14']);
         expect(r.semanas[1]).toMatchObject({ altas: 2, conPrueba: 2, activadas: 1, activacion: { sermon: 1, estudio: 1, consulta: 0 }, pagaron: 1 });
-        // «c» pagó por el evento (aunque hoy no figure pagando).
+        // «c» pagó por el cobro del servidor (aunque hoy no figure pagando).
         expect(r.semanas[0]).toMatchObject({ altas: 1, activadas: 1, pagaron: 1 });
         expect(r.sinFecha).toBe(1);
     });
@@ -51,12 +57,15 @@ describe('armarEmbudo', () => {
                 { nombre: 'landing_view', fecha: dia('2026-12-16'), userId: null, sessionId: 's2' },
                 { nombre: 'register_started', fecha: dia('2026-12-16'), userId: null, sessionId: 's2' },
                 { nombre: 'landing_view', fecha: dia('2026-11-01'), userId: null, sessionId: 's9' },
+                // Sin sessionStorage: dos visitantes distintos, no uno.
+                { nombre: 'landing_view', fecha: dia('2026-12-15'), userId: null, sessionId: 'no-storage' },
+                { nombre: 'landing_view', fecha: dia('2026-12-16'), userId: null, sessionId: 'no-storage' },
             ],
             activaciones: vacio,
             ahora: AHORA,
             semanas: 2,
         });
-        expect(r.semanas[1]).toMatchObject({ visitas: 2, registrosIniciados: 1 });
+        expect(r.semanas[1]).toMatchObject({ visitas: 4, registrosIniciados: 1 });
         expect(r.semanas[0]!.visitas).toBe(0);
     });
 });

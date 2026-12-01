@@ -985,8 +985,8 @@
     },
     "desglose": "sermon {{sermon}} · study {{estudio}} · query {{consulta}}",
     "total": "Total",
-    "notaActivacion": "Activated: published a sermon, created an exegetical work or asked their library (at any time).",
-    "notaPago": "Paid: active Stripe subscription or a recorded payment. Courtesy accounts and the super admin are excluded. Visits and signups: distinct sessions.",
+    "notaActivacion": "Activated: published a sermon, created an exegetical work or asked their library (including topic search), at any time: older cohorts had more time. Visits and signups started go by event week; the rest, by signup week.",
+    "notaPago": "Paid: a real charge (invoice over US$0) or an active subscription already charged. Choosing a plan during the trial is not yet paying. Courtesy accounts and the super admin are excluded. Visits and signups: distinct sessions.",
     "sinFecha_one": "{{count}} older account without a signup date is not in the cohorts.",
     "sinFecha_other": "{{count}} older accounts without a signup date are not in the cohorts.",
     "generado": "Computed: {{fecha}}"

@@ -31,6 +31,7 @@ export type FunnelEventName =
     | 'checkout_completed'
     // Relanzamiento (fase 4): la prueba completa. La registra el servidor.
     | 'trial_started'
+    | 'payment_succeeded'
     // Lead magnet surface (Fase B)
     | 'lead_magnet_viewed'
     | 'lead_magnet_submitted'
@@ -142,14 +143,14 @@ function mapToMetaEvent(eventName: FunnelEventName): string | null {
     switch (eventName) {
         case 'landing_view':
             return 'PageView';
-        case 'register_started':
-            return 'InitiateCheckout';
         case 'register_completed':
             return 'CompleteRegistration';
         case 'checkout_started':
             return 'InitiateCheckout';
+        // Elegir plan no es cobrar: `Subscribe`. El `Purchase` lo manda el
+        // servidor con el cobro real (API de conversiones).
         case 'checkout_completed':
-            return 'Purchase';
+            return 'Subscribe';
         case 'trial_started':
             return 'StartTrial';
         case 'lead_magnet_submitted':
