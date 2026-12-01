@@ -280,7 +280,8 @@
     "bulkTitleStudies_one": "Eliminar {{count}} estudio",
     "bulkTitleStudies_other": "Eliminar {{count}} estudios",
     "selectedOf_one": "{{count}} seleccionado de {{total}}",
-    "selectedOf_other": "{{count}} seleccionados de {{total}}"
+    "selectedOf_other": "{{count}} seleccionados de {{total}}",
+    "sortCanonical": "Biblia"
   },
   "gaps": {
     "label": "Falta",
@@ -321,5 +322,20 @@
   },
   "passagePicker": {
     "help": "Escríbelo («heb 12:1-3») o elige libro, capítulo y versículos."
+  },
+  "archive": {
+    "title": "Filtros",
+    "active_one": "{{count}} filtro activo",
+    "active_other": "{{count}} filtros activos",
+    "book": "Libro",
+    "allBooks": "Todos los libros",
+    "year": "Año",
+    "allYears": "Todos los años",
+    "tag": "Etiqueta",
+    "allTags": "Todas las etiquetas",
+    "preached": "Predicado",
+    "preachedAll": "Todos",
+    "preachedYes": "Ya predicados",
+    "preachedNo": "Sin predicar"
   }
 }

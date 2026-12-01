@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useTranslation } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { SermonsStatusFilter, SermonsViewMode } from '../../hooks/useSermonsListView';
+import { SermonsArchiveFilters, type ArchiveFilterOptions, type ArchiveFilterState } from './SermonsArchiveFilters';
 
 interface SermonsToolbarProps {
     search: string;
@@ -22,6 +23,8 @@ interface SermonsToolbarProps {
     onSort: (v: SermonListSort) => void;
     viewMode: SermonsViewMode;
     onViewMode: (v: SermonsViewMode) => void;
+    /** Libro, año, etiqueta, predicado (fase 6.2). Solo en Sermones. */
+    archive?: { state: ArchiveFilterState; options: ArchiveFilterOptions };
 }
 
 /** Un control segmentado accesible: botones con `aria-pressed` y nombre. */
@@ -106,6 +109,8 @@ export const SermonsToolbar: React.FC<SermonsToolbarProps> = (p) => {
                 </SelectContent>
             </Select>
 
+            {p.archive && <SermonsArchiveFilters state={p.archive.state} options={p.archive.options} />}
+
             <div className="ml-auto flex items-center gap-2">
                 <Segmentos
                     label={t('list.sortLabel')}
@@ -114,6 +119,7 @@ export const SermonsToolbar: React.FC<SermonsToolbarProps> = (p) => {
                     items={[
                         { value: 'recent', label: t('list.sortRecent') },
                         { value: 'upcoming', label: t('list.sortUpcoming') },
+                        { value: 'canonical', label: t('list.sortCanonical') },
                     ]}
                 />
                 <Segmentos

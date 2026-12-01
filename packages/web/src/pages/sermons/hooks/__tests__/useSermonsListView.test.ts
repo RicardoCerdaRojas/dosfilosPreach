@@ -38,3 +38,42 @@ describe('estado de la lista (fase 3.7)', () => {
         expect(result.current.filtering).toBe(false);
     });
 });
+
+describe('archivo de años (fase 6.2)', () => {
+    const ARCHIVO = [
+        s({ id: 'jonas', bibleReferences: ['Jonás 1:1-3'], tags: ['gracia'], timesPreached: 1, lastPreachedAt: new Date(2024, 5, 1), createdAt: new Date(2023, 0, 1) }),
+        s({ id: 'juan', bibleReferences: ['juan 3:16'], tags: ['amor'], createdAt: new Date(2025, 2, 1) }),
+        s({ id: 'gen', bibleReferences: ['Génesis 1:1'], tags: ['gracia'], createdAt: new Date(2025, 6, 1) }),
+    ];
+    const op = { sermons: ARCHIVO, seedOf: () => undefined, getSeriesName: () => null, now: NOW };
+
+    it('opciones de los sermones del pastor: libros en orden canónico, años, etiquetas', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        expect(result.current.options.books.map((b) => b.name)).toEqual(['Génesis', 'Jonás', 'Juan']);
+        expect(result.current.options.years).toEqual([2025, 2024]);
+        expect(result.current.options.tags).toEqual(['amor', 'gracia']);
+    });
+
+    it('filtra por libro (también si estaba escrito suelto), año, etiqueta y predicado', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        act(() => result.current.archive.setBook('JHN'));
+        expect(result.current.listed.map((x) => x.id)).toEqual(['juan']);
+        act(() => { result.current.archive.setBook('all'); result.current.archive.setYear('2024'); });
+        expect(result.current.listed.map((x) => x.id)).toEqual(['jonas']);
+        act(() => { result.current.archive.setYear('all'); result.current.archive.setTag('gracia'); result.current.archive.setPreached('no'); });
+        expect(result.current.listed.map((x) => x.id)).toEqual(['gen']);
+        expect(result.current.archive.active).toBe(2);
+        expect(result.current.filtering).toBe(true);
+        act(() => result.current.clearFilters());
+        expect(result.current.listed).toHaveLength(3);
+    });
+
+    it('orden «Biblia» y se recuerda', () => {
+        const { result, unmount } = renderHook(() => useSermonsListView(op));
+        act(() => result.current.setSort('canonical'));
+        expect(result.current.listed.map((x) => x.id)).toEqual(['gen', 'jonas', 'juan']);
+        unmount();
+        const otra = renderHook(() => useSermonsListView(op));
+        expect(otra.result.current.sort).toBe('canonical');
+    });
+});

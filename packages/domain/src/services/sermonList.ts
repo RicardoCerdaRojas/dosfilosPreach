@@ -1,4 +1,5 @@
 import type { Sermon } from '../entities/Sermon';
+import { canonicalPassageKey } from './sermonPassage';
 
 /**
  * Las reglas de la lista de sermones (fase 3 del módulo de sermones,
@@ -10,7 +11,7 @@ import type { Sermon } from '../entities/Sermon';
  * `timesPreached` y `lastPreachedAt` en vez del contenido y el historial.
  */
 export type SermonListItem = Pick<Sermon, 'id' | 'status' | 'title' | 'bibleReferences' | 'tags' | 'updatedAt'> &
-    Partial<Pick<Sermon, 'wizardProgress' | 'sourceSermonId' | 'hasContent' | 'scheduledDate' | 'timesPreached' | 'lastPreachedAt' | 'preachingHistory'>>;
+    Partial<Pick<Sermon, 'wizardProgress' | 'sourceSermonId' | 'hasContent' | 'scheduledDate' | 'timesPreached' | 'lastPreachedAt' | 'preachingHistory' | 'createdAt'>>;
 
 // ── Qué se ve ─────────────────────────────────────────────────────────────
 
@@ -120,16 +121,37 @@ export function sermonGaps(s: SermonListItem, now: Date): SermonGap[] {
 
 // ── Orden y «esta semana» ─────────────────────────────────────────────────
 
-export type SermonListSort = 'recent' | 'upcoming';
+export type SermonListSort = 'recent' | 'upcoming' | 'canonical';
+
+/** ¿Se registró que se predicó? (resumen o historial completo). */
+export function isPreached(s: SermonListItem): boolean {
+    return (s.timesPreached ?? 0) > 0 || !!s.lastPreachedAt || (s.preachingHistory?.length ?? 0) > 0;
+}
+
+/**
+ * El año de un sermón para el archivo (fase 6.2): el de su última
+ * predicación; si no se predicó, el de su fecha programada; si no, el de su
+ * creación.
+ */
+export function sermonYear(s: SermonListItem): number | null {
+    const dia = (s.lastPreachedAt ? storedDay(s.lastPreachedAt) : null) ?? storedDay(s.scheduledDate) ?? storedDay(s.createdAt);
+    return dia ? Number(dia.slice(0, 4)) : null;
+}
 
 /**
  * `recent`: lo último editado primero (como antes).
+ * `canonical`: en el orden de la Biblia, por el primer pasaje (fase 6.2).
  * `upcoming`: primero los que tienen fecha de hoy en adelante, del más
  * cercano al más lejano; después el resto, por última edición.
  */
 export function sortSermonList<T extends SermonListItem>(list: readonly T[], sort: SermonListSort, now: Date): T[] {
     const porEdicion = (a: T, b: T) => b.updatedAt.getTime() - a.updatedAt.getTime();
     if (sort === 'recent') return [...list].sort(porEdicion);
+    if (sort === 'canonical') {
+        // Génesis a Apocalipsis, capítulo, versículo; sin pasaje al final; empates por edición.
+        const clave = new Map(list.map((s) => [s.id, canonicalPassageKey(s.bibleReferences)]));
+        return [...list].sort((a, b) => clave.get(a.id)! - clave.get(b.id)! || porEdicion(a, b));
+    }
     const hoy = localDayFrom(now);
     const proximo = (s: T) => {
         const d = storedDay(s.scheduledDate);

@@ -280,7 +280,8 @@
     "bulkTitleStudies_one": "Delete {{count}} study",
     "bulkTitleStudies_other": "Delete {{count}} studies",
     "selectedOf_one": "{{count}} selected of {{total}}",
-    "selectedOf_other": "{{count}} selected of {{total}}"
+    "selectedOf_other": "{{count}} selected of {{total}}",
+    "sortCanonical": "Bible"
   },
   "gaps": {
     "label": "Missing",
@@ -321,5 +322,20 @@
   },
   "passagePicker": {
     "help": "Type it («heb 12:1-3») or choose book, chapter and verses."
+  },
+  "archive": {
+    "title": "Filters",
+    "active_one": "{{count}} active filter",
+    "active_other": "{{count}} active filters",
+    "book": "Book",
+    "allBooks": "All books",
+    "year": "Year",
+    "allYears": "All years",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "preached": "Preached",
+    "preachedAll": "All",
+    "preachedYes": "Already preached",
+    "preachedNo": "Not preached yet"
   }
 }

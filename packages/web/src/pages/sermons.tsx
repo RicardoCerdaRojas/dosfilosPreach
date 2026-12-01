@@ -175,6 +175,7 @@ export function SermonsPage() {
                 onSort={view.setSort}
                 viewMode={view.viewMode}
                 onViewMode={view.setViewMode}
+                {...(tab === 'sermons' ? { archive: { state: view.archive, options: view.options } } : {})}
             />
 
             {loading ? (

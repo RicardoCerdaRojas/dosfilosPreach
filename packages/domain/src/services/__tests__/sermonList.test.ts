@@ -9,6 +9,8 @@ import {
     sermonGaps,
     sortSermonList,
     sermonsThisWeek,
+    isPreached,
+    sermonYear,
     type SermonListItem,
 } from '../sermonList';
 
@@ -158,5 +160,31 @@ describe('orden y semana (fase 3.1)', () => {
 
     it('esta semana: hoy hasta seis días más (el séptimo ya no), sin archivados ni pasados', () => {
         expect(sermonsThisWeek(lista, HOY).map((x) => x.id)).toEqual(['hoy', 'domingo']);
+    });
+});
+
+describe('archivo de años (fase 6.2)', () => {
+    it('predicado: por la cuenta, la última fecha o el historial', () => {
+        expect(isPreached(s({ id: 'a' }))).toBe(false);
+        expect(isPreached(s({ id: 'a', timesPreached: 2 }))).toBe(true);
+        expect(isPreached(s({ id: 'a', lastPreachedAt: dia(1) }))).toBe(true);
+        expect(isPreached(s({ id: 'a', preachingHistory: [{ date: dia(1), location: '', durationMinutes: 30 }] }))).toBe(true);
+    });
+
+    it('el año: última predicación, si no la fecha programada, si no la creación', () => {
+        expect(sermonYear(s({ id: 'a', lastPreachedAt: new Date(2024, 5, 1), scheduledDate: new Date(2026, 1, 1), createdAt: new Date(2023, 0, 1) }))).toBe(2024);
+        expect(sermonYear(s({ id: 'a', scheduledDate: new Date(Date.UTC(2027, 0, 1)), createdAt: new Date(2023, 0, 1) }))).toBe(2027);
+        expect(sermonYear(s({ id: 'a', createdAt: new Date(2023, 6, 1) }))).toBe(2023);
+        expect(sermonYear(s({ id: 'a' }))).toBeNull();
+    });
+
+    it('orden canónico: Génesis antes que Juan, Juan 3 antes que Juan 10; sin pasaje al final', () => {
+        const lista = [
+            s({ id: 'juan10', bibleReferences: ['Juan 10:1'] }),
+            s({ id: 'sin', bibleReferences: [] }),
+            s({ id: 'gen', bibleReferences: ['Génesis 1:1'] }),
+            s({ id: 'juan3', bibleReferences: ['juan 3:16'] }),
+        ];
+        expect(sortSermonList(lista, 'canonical', HOY).map((x) => x.id)).toEqual(['gen', 'juan3', 'juan10', 'sin']);
     });
 });
