@@ -5,6 +5,8 @@ import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { derechoEfectivo, idDeSuscripcionDeStripe } from '../billing/derechoEfectivo';
+import { LIMITES_DE_PRUEBA } from '../billing/planesDelRelanzamiento';
+import { setPlanQuotaAdmin, setExegesisPlanQuotaAdmin } from '../library/processingBalance';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -96,6 +98,7 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
             // Sin Stripe: la prueba completa del relanzamiento (`trial.fin`,
             // Pro hasta esa fecha; `derechoEfectivo`). Se acumula sobre la vigente.
             currentTrialEnd = (userData.trial?.fin?.toDate?.() as Date | undefined) ?? null;
+            const reabre = !currentTrialEnd || currentTrialEnd <= new Date();
             newTrialEnd = sumarDias(currentTrialEnd, days);
             await userRef.update({
                 'trial.fin': Timestamp.fromDate(newTrialEnd),
@@ -103,6 +106,13 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
                 'trial.origen': 'panel',
                 updatedAt: FieldValue.serverTimestamp(),
             });
+            // Una prueba que se abre o reabre (el regalo del relanzamiento, D5)
+            // trae sus baldes; alargar una prueba vigente no los recarga.
+            if (reabre) {
+                await setPlanQuotaAdmin(userId, 'standard', LIMITES_DE_PRUEBA.standardPagesPerMonth);
+                await setPlanQuotaAdmin(userId, 'premium', LIMITES_DE_PRUEBA.premiumPagesPerMonth);
+                await setExegesisPlanQuotaAdmin(userId, LIMITES_DE_PRUEBA.exegesisUsdPerMonth);
+            }
         }
 
         writeAuditLog({

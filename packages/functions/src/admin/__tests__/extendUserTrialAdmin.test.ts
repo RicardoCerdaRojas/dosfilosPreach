@@ -15,6 +15,11 @@ let stripeFalla = false;
 vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>()), onCall: (_o: unknown, h: unknown) => h }));
 vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
 vi.mock('../auditLog', () => ({ writeAuditLog: () => {} }));
+const baldes: Array<[string, number]> = [];
+vi.mock('../../library/processingBalance', () => ({
+    setPlanQuotaAdmin: async (_u: string, modo: string, n: number) => { baldes.push([modo, n]); },
+    setExegesisPlanQuotaAdmin: async (_u: string, usd: number) => { baldes.push(['exegesis', usd]); },
+}));
 vi.mock('../../config/stripe', () => ({
     stripe: {
         subscriptions: {
@@ -52,6 +57,7 @@ beforeEach(() => {
     updates.length = 0;
     stripeUpdates.length = 0;
     stripeFalla = false;
+    baldes.length = 0;
     docs.set('users/admin', { role: 'super_admin' });
 });
 
@@ -65,6 +71,15 @@ describe('extendUserTrialAdmin', () => {
         expect(fin - antes).toBeGreaterThanOrEqual(30 * 864e5 - 1000);
         expect(updates[0]).toMatchObject({ 'trial.nivel': 'pro', 'trial.origen': 'panel' });
         expect(updates[0]).not.toHaveProperty('subscription.status');
+        // El regalo trae los baldes de la prueba.
+        expect(baldes).toEqual([['standard', 1000], ['premium', 100], ['exegesis', 6]]);
+    });
+
+    it('alargar una prueba vigente no recarga los baldes', async () => {
+        const fin = new Date(Date.now() + 5 * 864e5);
+        docs.set('users/u1', { trial: { fin: { toDate: () => fin } } });
+        await extender('u1', 10);
+        expect(baldes).toHaveLength(0);
     });
 
     it('cortesía: se rechaza y no se escribe nada', async () => {
