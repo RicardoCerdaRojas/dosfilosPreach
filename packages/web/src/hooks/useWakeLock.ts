@@ -17,8 +17,14 @@ export function useWakeLock(active: boolean) {
         const pedir = async () => {
             try {
                 const l = await nav.wakeLock!.request('screen');
-                if (vivo) lock = l;
-                else void l.release();
+                if (!vivo) {
+                    void l.release();
+                    return;
+                }
+                // Dos vueltas seguidas a la pestaña: se suelta el bloqueo anterior.
+                const anterior = lock;
+                lock = l;
+                if (anterior && anterior !== l) void anterior.release().catch(() => undefined);
             } catch {
                 /* denegado (batería baja, sin permiso): se sigue sin bloqueo */
             }

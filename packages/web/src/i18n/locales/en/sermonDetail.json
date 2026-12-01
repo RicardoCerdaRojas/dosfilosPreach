@@ -410,7 +410,8 @@
     "confirmDelete": "Delete this preaching record?",
     "updated": "Record updated.",
     "deleted": "Record deleted.",
-    "editTitle": "Edit the preaching record"
+    "editTitle": "Edit the preaching record",
+    "gone": "That record changed somewhere else. Reopen the history."
   },
   "marks": {
     "cannotMark": "That text could not be marked. Select within one paragraph, without cutting a bold span.",
@@ -418,6 +419,10 @@
     "migrated_one": "Your highlight from this browser is now saved in your account.",
     "migrated_other": "Your {{count}} highlights from this browser are now saved in your account.",
     "remove": "Remove highlight",
-    "confirmClear": "Remove the {{count}} highlights? They also disappear from the tablet."
+    "confirmClear": "Remove the {{count}} highlights? They also disappear from the tablet.",
+    "removed": "Highlight removed.",
+    "undo": "Undo",
+    "notMigrated_one": "{{count}} old highlight from this browser could not be found in the text (the sermon changed).",
+    "notMigrated_other": "{{count}} old highlights from this browser could not be found in the text (the sermon changed)."
   }
 }

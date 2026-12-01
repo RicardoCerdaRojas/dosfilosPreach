@@ -175,11 +175,6 @@ export class SermonService {
         }
     }
 
-    /**
-     * Agrega una predicación al historial SIN reescribirlo: el detalle armaba
-     * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en
-     * dos lugares el último borraba la entrada del otro (revisión 2026-11-30).
-     */
     /** Corrige (`next`) o borra (`null`) un registro del historial (fase 5.2). */
     async replacePreachingLog(id: string, original: PreachingLog, next: PreachingLog | null): Promise<void> {
         try {
@@ -189,6 +184,11 @@ export class SermonService {
         }
     }
 
+    /**
+     * Agrega una predicación al historial SIN reescribirlo: el detalle armaba
+     * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en
+     * dos lugares el último borraba la entrada del otro (revisión 2026-11-30).
+     */
     async logPreaching(id: string, log: PreachingLog): Promise<void> {
         try {
             await this.sermonRepository.appendPreachingLog(id, log);

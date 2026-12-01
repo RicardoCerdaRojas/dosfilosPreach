@@ -8,7 +8,9 @@ import { buildAnnotationAnchor, extractSectionsWithBody } from '@dosfilos/domain
 const m = vi.hoisted(() => ({ listMarks: vi.fn(), addMark: vi.fn(), removeMark: vi.fn() }));
 vi.mock('@dosfilos/application', () => ({ sermonMarksService: m }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k}:${Object.values(o).join('|')}` : k) }) }));
+// `t` estable, como el de i18next (una función nueva por render rompería la memoización).
+const T = vi.hoisted(() => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k}:${Object.values(o).join('|')}` : k) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => T }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { describeSelection, useSermonMarks } from '@/hooks/useSermonMarks';
@@ -97,3 +99,73 @@ describe('guardar en la cuenta (fase 5.4)', () => {
         expect(m.addMark).not.toHaveBeenCalled();
     });
 });
+
+describe('revisión adversarial de la fase 5', () => {
+    const marca = () => {
+        const s = seccion(1);
+        return [{ ...buildAnnotationAnchor(s.slug, s.body, 0, 5), id: 'm1', color: 'green' as const, style: 'highlight' as const }];
+    };
+
+    it('A2: redibujar la página (el cronómetro) NO vuelve a montar el texto', () => {
+        const marks = marca();
+        const quitar = vi.fn();
+        const abrir = vi.fn();
+        const refs: string[] = [];
+        function Pagina({ tic }: { tic: number }) {
+            return <div data-tic={tic}><PreachManuscript title="T" bibleReferences={refs} content={CONTENIDO} marks={marks} fontSize={24} onRemoveMark={quitar} onOpenReference={abrir} /></div>;
+        }
+        const { rerender } = render(<Pagina tic={0} />);
+        const antes = document.querySelector('mark[data-annotation-id="m1"]');
+        rerender(<Pagina tic={1} />);
+        rerender(<Pagina tic={2} />);
+        expect(document.querySelector('mark[data-annotation-id="m1"]')).toBe(antes);
+    });
+
+    it('M2: con el texto repetido, el contexto es el de la aparición seleccionada', () => {
+        const c = '## A\n\nDios es amor, y otra vez: Dios es amor eterno.';
+        render(<PreachManuscript title="T" bibleReferences={[]} content={c} marks={[]} fontSize={24} onRemoveMark={vi.fn()} onOpenReference={vi.fn()} />);
+        const root = screen.getByTestId('preach-manuscript-body');
+        const p = root.querySelector('p')!;
+        const texto = p.firstChild!.textContent!;
+        const i = texto.lastIndexOf('Dios es amor');
+        const r = document.createRange();
+        r.setStart(p.firstChild!, i);
+        r.setEnd(p.firstChild!, i + 12);
+        const d = describeSelection(r, root)!;
+        expect(d.before.endsWith('otra vez: ')).toBe(true);
+        expect(d.after.startsWith(' eterno')).toBe(true);
+    });
+
+    it('M4: Enter sobre un versículo DENTRO de una marca abre el versículo y no quita la marca', async () => {
+        const c = '## A\n\nComo dice Juan 3:16 hoy.';
+        const s = extractSectionsWithBody(c)[0]!;
+        const anc = buildAnnotationAnchor(s.slug, s.body, 0, s.body.indexOf(' hoy'));
+        const quitar = vi.fn();
+        const abrir = vi.fn();
+        render(<PreachManuscript title="T" bibleReferences={[]} content={c} marks={[{ ...anc, id: 'm1', color: 'yellow', style: 'highlight' }]} fontSize={24} onRemoveMark={quitar} onOpenReference={abrir} />);
+        screen.getByRole('button', { name: /manuscript\.openPassage/ }).focus();
+        await userEvent.keyboard('{Enter}');
+        expect(abrir).toHaveBeenCalledWith('Juan 3:16');
+        expect(quitar).not.toHaveBeenCalled();
+    });
+
+    it('M4: hacer clic mientras hay texto seleccionado no quita la marca', async () => {
+        const quitar = vi.fn();
+        render(<PreachManuscript title="T" bibleReferences={[]} content={CONTENIDO} marks={marca()} fontSize={24} onRemoveMark={quitar} onOpenReference={vi.fn()} />);
+        const mark = document.querySelector('mark')!;
+        const sel = window.getSelection()!;
+        const r = document.createRange();
+        r.selectNodeContents(mark);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        mark.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(quitar).not.toHaveBeenCalled();
+        sel.removeAllRanges();
+    });
+
+    it('la marca se anuncia con su texto', () => {
+        render(<PreachManuscript title="T" bibleReferences={[]} content={CONTENIDO} marks={marca()} fontSize={24} onRemoveMark={vi.fn()} onOpenReference={vi.fn()} />);
+        expect(document.querySelector('mark')!.getAttribute('aria-label')).toBe('marks.remove: Jonás');
+    });
+});
+

@@ -40,6 +40,8 @@ interface Props {
     onSubmit: (log: PreachingLog) => Promise<boolean>;
     /** Un segundo botón («Salir sin registrar»). */
     secondary?: { label: string; onClick: () => void };
+    /** Se corrige un registro existente: no se propone el último lugar. */
+    editing?: boolean;
 }
 
 /**
@@ -47,7 +49,7 @@ interface Props {
  * registrar al terminar de predicar (fase 5.2). Fecha (día local), lugar (se
  * recuerda el último), ocasión, duración y notas.
  */
-export const PreachingLogDialog: React.FC<Props> = ({ open, onOpenChange, title, description, initial, submitLabel, onSubmit, secondary }) => {
+export const PreachingLogDialog: React.FC<Props> = ({ open, onOpenChange, title, description, initial, submitLabel, onSubmit, secondary, editing = false }) => {
     const { t } = useTranslation('sermonDetail');
     const [date, setDate] = useState('');
     const [location, setLocation] = useState('');
@@ -59,7 +61,8 @@ export const PreachingLogDialog: React.FC<Props> = ({ open, onOpenChange, title,
     useEffect(() => {
         if (!open) return;
         setDate(initial?.date ? sermonDayInputValue(initial.date) : todayLocalInput());
-        setLocation(initial?.location ?? lastPreachingLocation());
+        // El último lugar se propone en un registro NUEVO; al corregir uno sin lugar, queda sin lugar.
+        setLocation(initial?.location ?? (editing ? '' : lastPreachingLocation()));
         setOccasion(initial?.occasion ?? '');
         setDuration(String(initial?.durationMinutes ?? 45));
         setNotes(initial?.notes ?? '');

@@ -113,7 +113,8 @@ export function useSermonDetailActions(sermon: SermonEntity | null | undefined, 
             void reload();
             return true;
         } catch (error: any) {
-            toast.error(error?.message || t('toast.logError'));
+            // Mensajes propios, no los del servidor (en inglés).
+            toast.error(/ya no está/.test(String(error?.message)) ? t('log.gone') : t('toast.logError'));
             return false;
         }
     };

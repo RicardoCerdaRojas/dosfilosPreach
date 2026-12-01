@@ -411,7 +411,8 @@
     "confirmDelete": "¿Borrar este registro de predicación?",
     "updated": "Registro corregido.",
     "deleted": "Registro borrado.",
-    "editTitle": "Corregir la predicación"
+    "editTitle": "Corregir la predicación",
+    "gone": "Ese registro cambió en otro lugar. Vuelve a abrir el historial."
   },
   "marks": {
     "cannotMark": "No se pudo marcar ese texto. Selecciona dentro de un mismo párrafo, sin cortar una negrita.",
@@ -419,6 +420,10 @@
     "migrated_one": "Tu resaltado de este navegador quedó guardado en tu cuenta.",
     "migrated_other": "Tus {{count}} resaltados de este navegador quedaron guardados en tu cuenta.",
     "remove": "Quitar el resaltado",
-    "confirmClear": "¿Quitar los {{count}} resaltados? También desaparecen de la tablet."
+    "confirmClear": "¿Quitar los {{count}} resaltados? También desaparecen de la tablet.",
+    "removed": "Resaltado quitado.",
+    "undo": "Deshacer",
+    "notMigrated_one": "{{count}} resaltado viejo de este navegador no se pudo ubicar en el texto (el sermón cambió).",
+    "notMigrated_other": "{{count}} resaltados viejos de este navegador no se pudieron ubicar en el texto (el sermón cambió)."
   }
 }

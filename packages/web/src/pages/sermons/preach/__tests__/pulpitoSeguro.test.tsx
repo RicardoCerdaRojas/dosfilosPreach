@@ -78,15 +78,26 @@ describe('atajos seguros (fase 5.1)', () => {
         expect(isTypingTarget(input)).toBe(true);
     });
 
-    it('con un diálogo abierto tampoco; con Ctrl/⌘ tampoco; Esc siempre', () => {
+    it('con un diálogo abierto tampoco (ni Esc: es del diálogo); con Ctrl/⌘ o tecla mantenida tampoco', () => {
         const h = montar();
-        const { container } = render(<div role="dialog"><button>x</button></div>);
+        const { container, unmount } = render(<div role="dialog"><button>x</button></div>);
         container.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }));
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', metaKey: true }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', repeat: true }));
+        container.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         expect(h.fullscreen).not.toHaveBeenCalled();
         expect(h.blackout).not.toHaveBeenCalled();
-        container.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(h.escape).not.toHaveBeenCalled();
+        unmount();
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         expect(h.escape).toHaveBeenCalled();
+    });
+
+    it('dentro de un menú (búsqueda por letra) tampoco', () => {
+        const h = montar();
+        const { container } = render(<div role="menu"><div role="menuitem" tabIndex={0}>Intro</div></div>);
+        container.querySelector('[role=menuitem]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true }));
+        expect(h.blackout).not.toHaveBeenCalled();
     });
 });
 
@@ -103,6 +114,24 @@ describe('pantalla encendida (fase 5.1)', () => {
         expect(request).toHaveBeenCalledTimes(2);
         unmount();
         expect(release).toHaveBeenCalled();
+    });
+
+    it('REVISIÓN: dos vueltas a la pestaña no dejan un bloqueo sin soltar', async () => {
+        const locks: { release: ReturnType<typeof vi.fn> }[] = [];
+        const request = vi.fn().mockImplementation(async () => {
+            const l = { release: vi.fn().mockResolvedValue(undefined) };
+            locks.push(l);
+            return l;
+        });
+        Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+        Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+        const { unmount } = renderHook(() => useWakeLock(true));
+        await act(async () => {});
+        await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+        await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+        unmount();
+        expect(locks).toHaveLength(3);
+        expect(locks.every((l) => l.release.mock.calls.length >= 1)).toBe(true);
     });
 
     it('sin soporte no hace nada', () => {

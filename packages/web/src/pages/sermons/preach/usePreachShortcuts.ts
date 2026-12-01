@@ -5,7 +5,7 @@ export function isTypingTarget(target: EventTarget | null): boolean {
     const el = target as HTMLElement | null;
     if (!el || typeof el.closest !== 'function') return false;
     if (el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
-    return !!el.closest('[role="dialog"], [role="alertdialog"]');
+    return !!el.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]');
 }
 
 /**
@@ -18,9 +18,10 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 export function usePreachShortcuts(handlers: { blackout: () => void; fullscreen: () => void; escape: () => void }) {
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
             if (e.key === 'Escape') {
-                handlers.escape();
+                // Con un diálogo o un menú abierto, Esc es de ellos.
+                if (!isTypingTarget(e.target) && !document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) handlers.escape();
                 return;
             }
             if (isTypingTarget(e.target)) return;

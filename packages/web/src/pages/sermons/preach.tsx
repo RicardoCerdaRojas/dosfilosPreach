@@ -9,9 +9,6 @@ import { useSermon, useInvalidateSermonList } from '@/hooks/use-sermons';
 import { useSermonMarks } from '@/hooks/useSermonMarks';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { SermonAnnotator } from '@/components/sermons/SermonAnnotator';
 import { StudySessionPanel } from '@/components/sermons/StudySessionPanel';
@@ -22,6 +19,7 @@ import { PreachingLogDialog } from './components/detail/PreachingLogDialog';
 import { FloatingTimer } from './preach/FloatingTimer';
 import { PreachManuscript } from './preach/PreachManuscript';
 import { PreachToolbar } from './preach/PreachToolbar';
+import { TimerSettingsDialog } from './preach/TimerSettingsDialog';
 import { usePreachShortcuts } from './preach/usePreachShortcuts';
 import { usePreachTimer } from './preach/usePreachTimer';
 
@@ -53,17 +51,22 @@ export function PreachModePage() {
     const [isBlackout, setIsBlackout] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [showTimerSettings, setShowTimerSettings] = useState(false);
-    const [minutosEditados, setMinutosEditados] = useState('30');
     const [reference, setReference] = useState<string | null>(null);
     const [ofrecerRegistro, setOfrecerRegistro] = useState(false);
+    const registrado = useRef(false);
 
     const timer = usePreachTimer(30);
+    // Lo que se lee en callbacks asíncronos: el valor de AHORA, no el del primer render.
+    const timerRef = useRef(timer);
+    timerRef.current = timer;
     useWakeLock(true);
     const manuscritoRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
     const contenido = sermon?.content ?? '';
     const { marks, selection, addMark, removeMark, clearAll } = useSermonMarks(id, contenido, manuscritoRef);
     const secciones = useMemo(() => extractSections(contenido), [contenido]);
+    // Estable: el manuscrito está memoizado y no debe redibujarse con el cronómetro.
+    const quitarMarca = useCallback((markId: string) => void removeMark(markId), [removeMark]);
 
     // 5.3 — la duración y la letra que el pastor eligió para ESTE sermón.
     const preferenciasCargadas = useRef(false);
@@ -75,8 +78,10 @@ export function PreachModePage() {
             .then((p) => {
                 if (!vivo) return;
                 if (p.fontSize) setFontSize(Math.min(LETRA_MAX, Math.max(LETRA_MIN, p.fontSize)));
-                // Solo si el cronómetro no arrancó: no se le cambia la cuenta al pastor.
-                if (p.targetMinutes && !timer.running && timer.elapsedSeconds === 0) timer.setTargetMinutes(p.targetMinutes);
+                // Solo si el cronómetro no arrancó: con wifi lento la preferencia llegaba
+                // con el sermón empezado y lo reiniciaba (revisión adversarial).
+                const reloj = timerRef.current;
+                if (p.targetMinutes && !reloj.running && reloj.elapsedSeconds === 0) reloj.setTargetMinutes(p.targetMinutes);
             })
             .catch(() => undefined)
             .finally(() => {
@@ -175,7 +180,7 @@ export function PreachModePage() {
             content={sermon.content}
             marks={marks}
             fontSize={fontSize}
-            onRemoveMark={(markId) => void removeMark(markId)}
+            onRemoveMark={quitarMarca}
             onOpenReference={setReference}
         />
     );
@@ -192,10 +197,7 @@ export function PreachModePage() {
                     running: timer.running,
                     toggle: timer.toggle,
                     reset: timer.reset,
-                    openSettings: () => {
-                        setMinutosEditados(String(timer.targetMinutes));
-                        setShowTimerSettings(true);
-                    },
+                    openSettings: () => setShowTimerSettings(true),
                 }}
                 fontSize={fontSize}
                 onFont={cambiarLetra}
@@ -247,49 +249,38 @@ export function PreachModePage() {
 
             {timer.running && !showControls && <FloatingTimer timeLeft={timer.timeLeft} onShowControls={() => setShowControls(true)} />}
 
-            <Dialog open={showTimerSettings} onOpenChange={setShowTimerSettings}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>{t('preachMode.timer.settings')}</DialogTitle>
-                    </DialogHeader>
-                    <form
-                        className="space-y-4 py-4"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            const m = Math.max(1, Math.round(Number(minutosEditados) || 30));
-                            timer.setTargetMinutes(m);
-                            if (id) void sermonMarksService.savePreachSettings(id, { targetMinutes: m }).catch(() => undefined);
-                            setShowTimerSettings(false);
-                        }}
-                    >
-                        <div className="space-y-2">
-                            <Label htmlFor="preach-minutes">{t('preachMode.timer.duration')}</Label>
-                            <Input id="preach-minutes" type="number" min={1} value={minutosEditados} onChange={(e) => setMinutosEditados(e.target.value)} data-testid="preach-minutes" />
-                            <p className="text-xs text-muted-foreground">{t('preachMode.timer.savedForSermon')}</p>
-                        </div>
-                        <Button type="submit" className="w-full">{t('preachMode.timer.saveAndReset')}</Button>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <TimerSettingsDialog
+                open={showTimerSettings}
+                onOpenChange={setShowTimerSettings}
+                minutes={timer.targetMinutes}
+                onSave={(m) => {
+                    timer.setTargetMinutes(m);
+                    if (id) void sermonMarksService.savePreachSettings(id, { targetMinutes: m }).catch(() => undefined);
+                }}
+            />
 
-            <BibleVerseDialog reference={reference} onClose={() => setReference(null)} textClassName="text-lg leading-relaxed" />
+            <BibleVerseDialog reference={reference} onClose={() => setReference(null)} textClassName="max-h-[60vh] overflow-y-auto pr-2 text-lg leading-relaxed" />
 
             <PreachingLogDialog
                 open={ofrecerRegistro}
                 onOpenChange={(o) => {
                     setOfrecerRegistro(o);
-                    if (!o) navigate(`/dashboard/sermons/${id}`);
+                    // Cerrar sin elegir (Esc, afuera, la X) es «me equivoqué»: se
+                    // vuelve a predicar y el cronómetro sigue (revisión adversarial).
+                    if (!o && !registrado.current) timer.start();
                 }}
                 title={t('preachMode.logAfter.title')}
                 description={t('preachMode.logAfter.description')}
                 initial={{ date: new Date(), durationMinutes: Math.max(1, Math.round(timer.elapsedSeconds / 60)) }}
                 submitLabel={t('preachMode.logAfter.submit')}
-                secondary={{ label: t('preachMode.logAfter.skip'), onClick: () => navigate(`/dashboard/sermons/${id}`) }}
+                secondary={{ label: t('preachMode.logAfter.skip'), onClick: () => { registrado.current = true; navigate(`/dashboard/sermons/${id}`); } }}
                 onSubmit={async (log) => {
                     try {
                         await sermonService.logPreaching(sermon.id, log);
                         void invalidarLista();
                         toast.success(t('toast.logSuccess'));
+                        registrado.current = true;
+                        navigate(`/dashboard/sermons/${id}`);
                         return true;
                     } catch {
                         toast.error(t('toast.logError'));

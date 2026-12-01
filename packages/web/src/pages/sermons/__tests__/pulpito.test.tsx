@@ -101,4 +101,32 @@ describe('púlpito (fase 5)', () => {
         expect(m.savePreachSettings).toHaveBeenCalledWith('s1', { targetMinutes: 40 });
         expect(screen.getByTestId('preach-timer').textContent).toBe('40:00');
     });
+
+    it('REVISIÓN A3: la preferencia que llega tarde (wifi lento) NO reinicia el cronómetro ya corriendo', async () => {
+        let llega: (v: unknown) => void = () => undefined;
+        m.getPreachSettings.mockReturnValue(new Promise((r) => { llega = r; }));
+        vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+        vi.setSystemTime(new Date(2026, 11, 6, 11, 0));
+        abrir();
+        fireEvent.click(screen.getByTestId('preach-timer-toggle'));
+        await act(async () => { vi.setSystemTime(new Date(2026, 11, 6, 11, 2)); vi.advanceTimersByTime(300); });
+        await act(async () => { llega({ targetMinutes: 45 }); });
+        await act(async () => { vi.advanceTimersByTime(300); });
+        expect(screen.getByTestId('preach-timer').textContent).toBe('28:00');
+    });
+
+    it('REVISIÓN M6: cerrar el ofrecimiento (Esc) vuelve a predicar y el cronómetro sigue', async () => {
+        vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+        vi.setSystemTime(new Date(2026, 11, 6, 11, 0));
+        abrir();
+        fireEvent.click(screen.getByTestId('preach-timer-toggle'));
+        await act(async () => { vi.setSystemTime(new Date(2026, 11, 6, 11, 5)); vi.advanceTimersByTime(300); });
+        fireEvent.click(screen.getByTestId('preach-exit'));
+        await act(async () => { fireEvent.keyDown(screen.getByTestId('log-date'), { key: 'Escape' }); });
+        expect(screen.queryByText('DETALLE')).toBeNull();
+        await act(async () => { vi.setSystemTime(new Date(2026, 11, 6, 11, 6)); vi.advanceTimersByTime(300); });
+        expect(screen.getByTestId('preach-timer').textContent).toBe('24:00');
+        expect(m.logPreaching).not.toHaveBeenCalled();
+    });
 });
+

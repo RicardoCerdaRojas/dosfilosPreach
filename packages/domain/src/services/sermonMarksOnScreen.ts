@@ -13,6 +13,20 @@ import { resolveAnnotationAnchor, type SermonAnnotationAnchor } from '../entitie
  *    `<mark>` para dibujarlas.
  */
 
+
+const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+function decodeEntity(e: string): string | null {
+    if (e.startsWith('#x')) return String.fromCodePoint(parseInt(e.slice(2), 16));
+    if (e.startsWith('#')) return String.fromCodePoint(parseInt(e.slice(1), 10));
+    return ENTIDADES[e] ?? null;
+}
+/** ¿Este `[` abre un enlace `[texto](…)` en el mismo renglón? */
+function abreEnlace(body: string, i: number): boolean {
+    const finRenglon = body.indexOf('\n', i);
+    const tramo = body.slice(i, finRenglon === -1 ? undefined : finRenglon);
+    return /^\[[^\[\]]*\]\(/.test(tramo);
+}
+
 /** El texto como se ve, con el índice de cada letra en el cuerpo crudo. */
 export function plainViewOfMarkdown(body: string): { text: string; map: number[] } {
     const chars: string[] = [];
@@ -62,21 +76,35 @@ export function plainViewOfMarkdown(body: string): { text: string; map: number[]
                 continue;
             }
         }
-        if (c === '*' || c === '_' || c === '`') {
+        if (c === '&') {
+            // Entidades: `&amp;` se ve «&»; `&#x20;` (lo deja el editor al final
+            // del renglón) se ve espacio. Un carácter visible, con su índice crudo.
+            const ent = body.slice(i).match(/^&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/);
+            const visible = ent ? decodeEntity(ent[1]!) : null;
+            if (ent && visible !== null) {
+                empuja(visible, i);
+                i += ent[0].length;
+                continue;
+            }
+        }
+        if (c === '*' || c === '_' || c === '`' || c === '~') {
+            // Marcas de formato. Un `_` DENTRO de una palabra (snake_case) se ve.
+            if (c === '_' && /[\p{L}\p{N}]/u.test(body[i - 1] ?? '') && /[\p{L}\p{N}]/u.test(body[i + 1] ?? '')) {
+                empuja(c, i);
+                i += 1;
+                continue;
+            }
             i += 1;
             continue;
         }
-        if (c === '[') {
+        if (c === '[' && abreEnlace(body, i)) {
+            // Solo el corchete de un enlace `[texto](url)` no se ve; «[1]» sí.
             i += 1;
             continue;
         }
         if (c === ']' && body[i + 1] === '(') {
             const fin = body.indexOf(')', i);
             i = fin === -1 ? i + 1 : fin + 1;
-            continue;
-        }
-        if (c === ']') {
-            i += 1;
             continue;
         }
         empuja(c, i);
@@ -140,14 +168,20 @@ export interface ScreenMark {
 export function markIsSafe(body: string, start: number, end: number): boolean {
     const trozo = body.slice(start, end);
     if (!trozo || /\n\s*\n|[<>]/.test(trozo)) return false;
-    // Parejos dentro del rango Y desde el comienzo del párrafo hasta el
-    // rango: si no, el rango empieza o termina dentro de una negrita.
-    const inicioParrafo = Math.max(0, body.lastIndexOf('\n\n', start));
-    const antes = body.slice(inicioParrafo, start);
-    const cuenta = (t: string, re: RegExp) => (t.match(re) ?? []).length;
-    // Corridas, no caracteres: `**` abre o cierra una sola vez.
-    const marcas = [/\*+/g, /(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, /`+/g];
-    return marcas.every((re) => cuenta(trozo, re) % 2 === 0 && cuenta(antes, re) % 2 === 0);
+    // Lo que el rango contiene tiene que cerrarse adentro: un `**` que abre en
+    // el rango tiene que cerrar en él. Lo de afuera no importa: envolver una
+    // palabra DENTRO de una negrita (`**no <mark>se</mark> cansa**`) es válido
+    // (revisión: antes se pedía paridad desde el comienzo del párrafo y no se
+    // podía marcar nada dentro de una negrita ni en una lista con `*`).
+    const corridas = (re: RegExp) => (trozo.match(re) ?? []).length % 2 === 0;
+    if (![/\*+/g, /(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, /`+/g, /~+/g].every(corridas)) return false;
+    // Un enlace no se corta: los corchetes y el `](…)` quedan enteros adentro o afuera.
+    const abre = (trozo.match(/\[/g) ?? []).length;
+    const cierra = (trozo.match(/\]/g) ?? []).length;
+    if (abre !== cierra) return false;
+    // Un `](` adentro tiene que cerrar su `)` adentro.
+    if (/\]\([^)]*$/.test(trozo)) return false;
+    return true;
 }
 
 /** Envuelve los rangos (que no se pisen) en `<mark>` con sus datos. */
@@ -172,13 +206,19 @@ export interface StoredScreenMark extends SermonAnnotationAnchor {
     style?: string;
 }
 
+const escapaHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 /**
- * El markdown del sermón con las marcas guardadas, sección por sección. Sin
- * marcas devuelve el texto tal cual. Una marca cuyo texto ya no está (el
- * sermón se editó) no se dibuja: queda guardada.
+ * El markdown del sermón para el PÚLPITO, sección por sección: cada `##` sale
+ * como `<h2 data-section-slug="…">` con el slug del dominio (el mismo de la
+ * tablet) y las marcas guardadas van envueltas en `<mark>`. Antes la web
+ * contaba los `##` al dibujar: en desarrollo (StrictMode) y con encabezados
+ * raros (`> ##`, setext) las secciones se corrían una posición (revisión).
+ * Una marca cuyo texto ya no está (el sermón se editó) no se dibuja: queda
+ * guardada.
  */
 export function sermonContentWithMarks(content: string, marks: readonly StoredScreenMark[]): string {
-    if (marks.length === 0 || !content) return content;
+    if (!content) return content;
     const porSeccion = new Map<string, StoredScreenMark[]>();
     for (const m of marks) {
         const l = porSeccion.get(m.sectionSlug) ?? [];
@@ -187,14 +227,23 @@ export function sermonContentWithMarks(content: string, marks: readonly StoredSc
     }
     const partes: string[] = [];
     for (const s of extractSectionsWithBody(content)) {
-        const propias = porSeccion.get(s.slug) ?? [];
         const rangos: ScreenMark[] = [];
-        for (const m of propias) {
+        for (const m of porSeccion.get(s.slug) ?? []) {
             const r = resolveAnnotationAnchor(m, s.body);
             if (r) rangos.push({ id: m.id, start: r.start, end: r.end, color: m.color, style: m.style ?? 'highlight' });
         }
         const cuerpo = rangos.length ? insertScreenMarks(s.body, rangos) : s.body;
-        partes.push(s.title ? `## ${s.title}\n\n${cuerpo}` : cuerpo);
+        partes.push(s.title ? `<h2 data-section-slug="${s.slug}">${escapaHtml(s.title.replace(/[*_`]/g, ''))}</h2>\n\n${cuerpo}` : cuerpo);
     }
     return partes.join('\n\n');
+}
+
+/** La marca que ya está donde cae un rango nuevo (la tablet, ahí, le cambia el color). */
+export function overlappingMark<T extends StoredScreenMark>(body: string, sectionSlug: string, start: number, end: number, marks: readonly T[]): T | null {
+    for (const m of marks) {
+        if (m.sectionSlug !== sectionSlug) continue;
+        const r = resolveAnnotationAnchor(m, body);
+        if (r && r.start < end && start < r.end) return m;
+    }
+    return null;
 }

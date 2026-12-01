@@ -8,6 +8,7 @@ import {
     extractSectionsWithBody,
     locateRenderedSelection,
     markIsSafe,
+    overlappingMark,
     type HighlightColor,
     type MarkStyle,
 } from '@dosfilos/domain';
@@ -40,9 +41,15 @@ export function describeSelection(range: Range, root: HTMLElement): ScreenSelect
     const nodo = range.commonAncestorContainer;
     const bloque = (nodo.nodeType === Node.ELEMENT_NODE ? (nodo as Element) : nodo.parentElement)?.closest('p, li, blockquote, h2, h3, h4, td') ?? root;
     const todo = bloque.textContent ?? '';
-    const i = todo.indexOf(range.toString());
-    const before = i >= 0 ? todo.slice(Math.max(0, i - CONTEXTO), i) : '';
-    const after = i >= 0 ? todo.slice(i + range.toString().length, i + range.toString().length + CONTEXTO) : '';
+    // La posición REAL de la selección en el bloque (no la primera aparición
+    // del texto: con «Dios es amor… Dios es amor» se marcaba la primera).
+    const hasta = document.createRange();
+    hasta.setStart(bloque, 0);
+    hasta.setEnd(range.startContainer, range.startOffset);
+    const crudo = range.toString();
+    const inicio = hasta.toString().length + (crudo.length - crudo.trimStart().length);
+    const before = todo.slice(Math.max(0, inicio - CONTEXTO), inicio);
+    const after = todo.slice(inicio + text.length, inicio + text.length + CONTEXTO);
     return { text, range, sectionSlug, before, after };
 }
 
@@ -123,35 +130,63 @@ export function useSermonMarks(sermonId: string | undefined, content: string, ro
                 toast.error(t('marks.cannotMark'));
                 return;
             }
+            const nuevoColor = color ?? 'yellow';
+            // Encima de una marca que ya está, se le cambia el color (como la
+            // tablet): una marca superpuesta no se dibuja (revisión).
+            const seccion = extractSectionsWithBody(content).find((s) => s.slug === anchor.sectionSlug);
+            const encima = seccion ? overlappingMark(seccion.body, anchor.sectionSlug, anchor.offset, anchor.offset + anchor.length, marks) : null;
             try {
-                const nueva = await sermonMarksService.addMark(sermonId, user.uid, anchor, color ?? 'yellow', style);
+                if (encima) {
+                    await sermonMarksService.updateMark(sermonId, encima.id, nuevoColor, style);
+                    qc.setQueryData<SermonMark[]>(clave, (l) => (l ?? []).map((m) => (m.id === encima.id ? { ...m, color: nuevoColor, style } : m)));
+                    return;
+                }
+                const nueva = await sermonMarksService.addMark(sermonId, user.uid, anchor, nuevoColor, style);
                 qc.setQueryData<SermonMark[]>(clave, (l) => [...(l ?? []), nueva]);
             } catch {
                 toast.error(t('marks.failed'));
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` se arma de `sermonId`.
-        [sermonId, user, selection, anchorFor, qc, t],
+        [sermonId, user, selection, anchorFor, content, marks, qc, t],
     );
 
     const removeMark = useCallback(
-        async (id: string) => {
-            if (!sermonId) return;
+        async (id: string, { undo = true }: { undo?: boolean } = {}) => {
+            if (!sermonId || !user) return;
             const antes = qc.getQueryData<SermonMark[]>(clave) ?? [];
+            // Solo marcas de la cuenta: un `<mark data-annotation-id>` pegado en
+            // el texto no puede borrar otro documento (p. ej. la tinta, `main`).
+            const quitada = antes.find((m) => m.id === id);
+            if (!quitada) return;
             qc.setQueryData<SermonMark[]>(clave, antes.filter((m) => m.id !== id));
             try {
                 await sermonMarksService.removeMark(sermonId, id);
             } catch {
                 qc.setQueryData<SermonMark[]>(clave, antes);
                 toast.error(t('marks.failed'));
+                return;
             }
+            if (!undo) return;
+            const { id: _id, color, style, ...anchor } = quitada;
+            toast(t('marks.removed'), {
+                action: {
+                    label: t('marks.undo'),
+                    onClick: () => {
+                        void sermonMarksService
+                            .addMark(sermonId, user.uid, anchor, color, style)
+                            .then((vuelta) => qc.setQueryData<SermonMark[]>(['sermon', 'marks', sermonId], (l) => [...(l ?? []), vuelta]))
+                            .catch(() => toast.error(t('marks.failed')));
+                    },
+                },
+            });
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` se arma de `sermonId`.
-        [sermonId, qc, t],
+        [sermonId, user, qc, t],
     );
 
     const clearAll = useCallback(async () => {
-        for (const m of marks) await removeMark(m.id);
+        for (const m of marks) await removeMark(m.id, { undo: false });
     }, [marks, removeMark]);
 
     // Los resaltados viejos de ESTE navegador, una vez: se suben y se borran de aquí.
@@ -171,12 +206,24 @@ export function useSermonMarks(sermonId: string | undefined, content: string, ro
             let subidos = 0;
             // Los que no se ubican (el texto cambió) se quedan aquí: nada del pastor se pierde.
             const quedan: LegacyHighlight[] = [];
-            for (const [i, v] of viejos.entries()) {
+            const pendientes = [...viejos];
+            const guarda = () => {
+                try {
+                    const resto = [...quedan, ...pendientes];
+                    if (resto.length) window.localStorage.setItem(claveVieja, JSON.stringify(resto));
+                    else window.localStorage.removeItem(claveVieja);
+                } catch {
+                    /* */
+                }
+            };
+            while (pendientes.length) {
+                const v = pendientes[0]!;
                 const anchor = extractSectionsWithBody(content)
                     .map((s) => anchorFor({ text: v.text, sectionSlug: s.slug, before: v.contextBefore ?? '', after: v.contextAfter ?? '' }))
                     .find(Boolean);
                 if (!anchor) {
-                    quedan.push(v);
+                    quedan.push(pendientes.shift()!);
+                    guarda();
                     continue;
                 }
                 const color = COLORES.includes(v.color as HighlightColor) ? (v.color as HighlightColor) : 'yellow';
@@ -186,22 +233,14 @@ export function useSermonMarks(sermonId: string | undefined, content: string, ro
                     qc.setQueryData<SermonMark[]>(['sermon', 'marks', sermonId], (l) => [...(l ?? []), nueva]);
                     subidos += 1;
                 } catch {
-                    // Sin red: lo que falta se intenta la próxima vez; lo ya subido no se repite.
-                    try {
-                        window.localStorage.setItem(claveVieja, JSON.stringify([...quedan, ...viejos.slice(i)]));
-                    } catch {
-                        /* */
-                    }
-                    return;
+                    return; // Sin red: lo que falta queda guardado aquí y se intenta la próxima vez.
                 }
-            }
-            try {
-                if (quedan.length) window.localStorage.setItem(claveVieja, JSON.stringify(quedan));
-                else window.localStorage.removeItem(claveVieja);
-            } catch {
-                /* */
+                // Se quita de aquí apenas se sube: cerrar la pestaña a mitad no lo duplica.
+                pendientes.shift();
+                guarda();
             }
             if (subidos > 0) toast.success(t('marks.migrated', { count: subidos }));
+            if (quedan.length > 0) toast.info(t('marks.notMigrated', { count: quedan.length }));
         })();
     }, [sermonId, user, content, query.isSuccess, anchorFor, qc, t]);
 

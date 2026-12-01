@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { HIGHLIGHT_COLORS, MARK_STYLES, type HighlightColor, type MarkStyle, type SermonAnnotationAnchor } from '@dosfilos/domain';
 
 /** Un resaltado del púlpito, tal como lo guarda la tablet (`type: 'highlight'`). */
@@ -68,6 +68,11 @@ export class SermonMarksService {
             updatedBy: 'web',
         });
         return { ...anchor, id: ref.id, color, style };
+    }
+
+    /** Cambia color y trazo de una marca (lo que hace la tablet al marcar encima de otra). */
+    async updateMark(sermonId: string, markId: string, color: HighlightColor, style: MarkStyle): Promise<void> {
+        await updateDoc(doc(this.ref(sermonId), markId), { color, style, updatedAt: serverTimestamp(), updatedBy: 'web' });
     }
 
     async removeMark(sermonId: string, markId: string): Promise<void> {

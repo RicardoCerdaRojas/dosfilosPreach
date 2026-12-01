@@ -89,7 +89,7 @@ export const SermonDetailDialogs: React.FC<Props> = (p) => {
                 }}
                 title={corrigiendo ? t('log.editTitle') : t('dialogs.log.title')}
                 description={corrigiendo ? undefined : t('dialogs.log.description')}
-                {...(corrigiendo ? { initial: corrigiendo } : {})}
+                {...(corrigiendo ? { initial: corrigiendo, editing: true } : {})}
                 submitLabel={t('dialogs.log.save')}
                 onSubmit={(log) => (corrigiendo ? p.actions.replaceLog(corrigiendo, log) : p.actions.logPreaching(log))}
             />
