@@ -193,7 +193,8 @@ function SermonDetail({ id }: { id: string }) {
         title={sermon.title}
         content={sermon.content}
         authorName={sermon.authorName}
-        eyebrow={series?.title ? t('manuscript.seriesEyebrow', { title: series.title }) : null}
+        // «Serie expositiva — Jonás» ya dice «serie»: no se repite («SERIE · SERIE…», visto por el fundador).
+        eyebrow={series?.title ? (/^serie\b/i.test(series.title.trim()) ? series.title : t('manuscript.seriesEyebrow', { title: series.title })) : null}
         dateLabel={fechaCabecera}
         bibleReferences={sermon.bibleReferences}
         tags={sermon.tags}

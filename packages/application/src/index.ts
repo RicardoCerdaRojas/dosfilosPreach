@@ -1,4 +1,5 @@
 export * from './services/SermonService';
+export * from './services/SermonMarksService'; // Resaltados del púlpito en la cuenta y preferencias de predicación (fase 5)
 export * from './services/PastoralSeedService'; // 🌱 Pastoral Fidelity Phase 1 — six-step spine
 export * from './services/PastoralWordAnalysisReadService'; // 🌱 Fase 1.5 — lectura del análisis léxico cacheado
 export * from './services/ContentHistoryService'; // Historial de versiones durable (Firestore + localStorage)

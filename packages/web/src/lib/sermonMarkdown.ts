@@ -55,7 +55,7 @@ const ATRIBUTOS_PERMITIDOS = new Set([
  */
 const CLASE_PERMITIDA = new RegExp(
     '^(?:language-[\\w-]+|contains-task-list|task-list-item|footnotes|sr-only'
-    // `<mark>` de los resaltados del púlpito (preach/highlightRenderer.ts).
+    // `<mark>` de resaltados viejos con clases (antes de la fase 5.4; hoy las marcas usan data-*).
     + '|bg-transparent|border-b-2|border-primary|cursor-pointer|hover:opacity-80|transition-opacity|rounded|px-0\\.5'
     + '|(?:dark:)?bg-(?:yellow|green|pink|blue)-(?:200|900/40))$',
 );

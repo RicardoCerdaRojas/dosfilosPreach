@@ -8,11 +8,7 @@ interface FloatingTimerProps {
     onShowControls: () => void;
 }
 
-const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-};
+import { formatPreachTime as formatTime } from './usePreachTimer';
 
 /**
  * Floating timer pill shown when running and the top toolbar is hidden.

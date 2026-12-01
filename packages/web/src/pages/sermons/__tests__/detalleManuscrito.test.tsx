@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SermonEntity } from '@dosfilos/domain';
 
 const t = (k: string, o?: Record<string, unknown>) => (o ? `${k}:${Object.values(o).join('|')}` : k);
-const m = vi.hoisted(() => ({ sermon: null as unknown, family: null as unknown, publish: vi.fn() }));
+const m = vi.hoisted(() => ({ sermon: null as unknown, family: null as unknown, publish: vi.fn(), replace: vi.fn(), log: vi.fn() }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermon: () => ({ sermon: m.sermon, loading: false, fresh: true, mutate: vi.fn() }),
     useSermonFamily: () => ({ family: m.family, loading: false }),
@@ -26,7 +26,7 @@ vi.mock('@/components/sermons/SermonPublishDialogs', () => ({ SermonPublishDialo
 vi.mock('@/components/sermons/SermonPlanLinkDialog', () => ({ SermonPlanLinkDialog: () => null }));
 vi.mock('@dosfilos/application', () => ({
     exportService: {},
-    sermonService: {},
+    sermonService: { replacePreachingLog: m.replace, logPreaching: m.log },
     seriesService: { getSeries: vi.fn().mockResolvedValue({ id: 'jonas', title: 'Jonás: el Dios que persigue' }) },
 }));
 vi.mock('@/components/ui/sidebar', () => ({ useSidebar: () => ({ setOpen: vi.fn(), open: true, isMobile: false }) }));
@@ -59,6 +59,8 @@ beforeEach(() => {
     m.sermon = sermon();
     m.family = null;
     m.publish.mockReset();
+    m.replace.mockReset().mockResolvedValue(undefined);
+    m.log.mockReset().mockResolvedValue(undefined);
     try { window.localStorage.clear(); } catch { /* */ }
 });
 
@@ -172,4 +174,36 @@ describe('detalle como manuscrito (fase 4)', () => {
         abrir();
         expect(await screen.findByText(/manuscript\.seriesEyebrow:Jonás/)).toBeTruthy();
     });
+
+    describe('5.2: corregir y borrar registros del historial', () => {
+        const viejo = { date: new Date(2026, 7, 29, 11), location: 'Iglesia Central', durationMinutes: 40 };
+        const nuevo = { date: new Date(2026, 10, 29, 11), location: 'Retiro', durationMinutes: 35, occasion: 'Jóvenes' };
+
+        it('borrar pide confirmación y borra ESE registro', async () => {
+            m.sermon = sermon({ preachingHistory: [viejo, nuevo] });
+            abrir();
+            await userEvent.click(screen.getByTestId('sermon-actions-menu'));
+            await userEvent.click(screen.getByTestId('sermon-menu-history'));
+            // Lo más reciente primero: el índice 1 es el de agosto.
+            await userEvent.click(screen.getByTestId('history-delete-1'));
+            expect(m.replace).not.toHaveBeenCalled();
+            await userEvent.click(screen.getByTestId('history-confirm-delete-1'));
+            expect(m.replace).toHaveBeenCalledWith('s1', viejo, null);
+        });
+
+        it('corregir abre el formulario con el registro y guarda el cambio', async () => {
+            m.sermon = sermon({ preachingHistory: [nuevo] });
+            abrir();
+            await userEvent.click(screen.getByTestId('sermon-actions-menu'));
+            await userEvent.click(screen.getByTestId('sermon-menu-history'));
+            await userEvent.click(screen.getByTestId('history-edit-0'));
+            expect((screen.getByTestId('log-occasion') as HTMLInputElement).value).toBe('Jóvenes');
+            await userEvent.clear(screen.getByTestId('log-location'));
+            await userEvent.type(screen.getByTestId('log-location'), 'Campamento');
+            await userEvent.click(screen.getByTestId('log-submit'));
+            expect(m.replace).toHaveBeenCalledWith('s1', nuevo, expect.objectContaining({ location: 'Campamento', occasion: 'Jóvenes', durationMinutes: 35 }));
+            expect(m.log).not.toHaveBeenCalled();
+        });
+    });
 });
+

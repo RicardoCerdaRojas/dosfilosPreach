@@ -12,6 +12,23 @@ export interface PreachingLog {
     location: string;
     durationMinutes: number;
     notes?: string;
+    /** La ocasión («Culto de jóvenes», «Retiro»): fase 5.2. */
+    occasion?: string;
+}
+
+/**
+ * ¿Es el mismo registro? El historial no tiene ids: se reconoce un registro
+ * por todo lo que tiene (fase 5.2, editar y borrar). Dos registros idénticos
+ * son intercambiables.
+ */
+export function samePreachingLog(a: PreachingLog, b: PreachingLog): boolean {
+    return (
+        a.date.getTime() === b.date.getTime() &&
+        (a.location ?? '') === (b.location ?? '') &&
+        (a.durationMinutes ?? 0) === (b.durationMinutes ?? 0) &&
+        (a.notes ?? '') === (b.notes ?? '') &&
+        (a.occasion ?? '') === (b.occasion ?? '')
+    );
 }
 
 import type { SermonElement } from '../drafting/SermonElement';

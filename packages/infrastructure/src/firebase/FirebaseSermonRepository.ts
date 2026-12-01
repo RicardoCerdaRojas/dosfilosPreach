@@ -14,10 +14,11 @@ import {
     serverTimestamp,
     Timestamp,
     arrayUnion,
+    runTransaction,
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { ISermonRepository, FindOptions } from '@dosfilos/domain';
-import { SermonEntity, type PreachingLog } from '@dosfilos/domain';
+import { SermonEntity, samePreachingLog, type PreachingLog } from '@dosfilos/domain';
 import type { FidelityReport, FidelityVerdict, GateOverride } from '@dosfilos/domain';
 import type { ContraScanReport, DissentingChunk } from '@dosfilos/domain';
 import { db } from '../config/firebase';
@@ -313,6 +314,25 @@ export class FirebaseSermonRepository implements ISermonRepository {
         const q = query(collection(db, this.collectionName), where('userId', '==', userId), where('versionOf', '==', rootId));
         const snapshot = await getDocs(q);
         return snapshot.docs.map((d) => this.firestoreToSermon(d.id, d.data()));
+    }
+
+    async replacePreachingLog(sermonId: string, original: PreachingLog, next: PreachingLog | null): Promise<void> {
+        const ref = doc(db, this.collectionName, sermonId);
+        await runTransaction(db, async (tx) => {
+            const snap = await tx.get(ref);
+            const crudo: any[] = Array.isArray(snap.data()?.preachingHistory) ? snap.data()!.preachingHistory : [];
+            const comoLog = (l: any): PreachingLog => ({ ...l, date: l?.date?.toDate ? l.date.toDate() : new Date(l?.date) });
+            const i = crudo.findIndex((l) => samePreachingLog(comoLog(l), original));
+            if (i === -1) throw new Error('Ese registro de predicación ya no está (se cambió en otro lado).');
+            const nuevo = [...crudo];
+            if (next) {
+                // Firestore rechaza `undefined`.
+                nuevo[i] = Object.fromEntries(Object.entries({ ...next, date: Timestamp.fromDate(next.date) }).filter(([, v]) => v !== undefined));
+            } else {
+                nuevo.splice(i, 1);
+            }
+            tx.update(ref, { preachingHistory: nuevo, updatedAt: serverTimestamp() });
+        });
     }
 
     async updateBibleReferences(sermonId: string, references: string[]): Promise<void> {

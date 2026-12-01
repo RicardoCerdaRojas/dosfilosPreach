@@ -1,11 +1,11 @@
 import { fromStoredDate } from '@/lib/dateUtils';
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, MapPin, Plus } from 'lucide-react';
+import { BookOpen, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
-import type { SermonEntity, SermonSeriesEntity } from '@dosfilos/domain';
+import type { PreachingLog, SermonEntity, SermonSeriesEntity } from '@dosfilos/domain';
 
 interface SermonHistoryDialogProps {
     open: boolean;
@@ -13,20 +13,26 @@ interface SermonHistoryDialogProps {
     sermon: SermonEntity;
     series: SermonSeriesEntity | null;
     onAddLog: () => void;
+    /** Corregir un registro (abre el formulario con él). */
+    onEditLog: (log: PreachingLog) => void;
+    /** Borrar un registro; devuelve true si se borró. */
+    onDeleteLog: (log: PreachingLog) => Promise<boolean>;
 }
 
-export const SermonHistoryDialog: React.FC<SermonHistoryDialogProps> = ({
-    open,
-    onOpenChange,
-    sermon,
-    series,
-    onAddLog,
-}) => {
+/**
+ * El historial de predicaciones (fase 5.2: ahora se corrige y se borra; antes
+ * solo se agregaba). Lo más reciente primero. Borrar pide confirmación en el
+ * mismo renglón.
+ */
+export const SermonHistoryDialog: React.FC<SermonHistoryDialogProps> = ({ open, onOpenChange, sermon, series, onAddLog, onEditLog, onDeleteLog }) => {
     const { t, i18n } = useTranslation('sermonDetail');
     const navigate = useNavigate();
+    const [confirmando, setConfirmando] = useState<number | null>(null);
+    const [borrando, setBorrando] = useState(false);
+    const registros = [...(sermon.preachingHistory ?? [])].sort((a, b) => b.date.getTime() - a.date.getTime());
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={(o) => { setConfirmando(null); onOpenChange(o); }}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{t('history.title')}</DialogTitle>
@@ -35,64 +41,80 @@ export const SermonHistoryDialog: React.FC<SermonHistoryDialogProps> = ({
 
                 <div className="space-y-6 py-4">
                     {series && (
-                        <div className="space-y-2 pb-4 border-b">
-                            <div className="flex items-center gap-2 text-primary font-medium text-sm">
-                                <BookOpen className="h-4 w-4" />
+                        <div className="space-y-2 border-b pb-4">
+                            <div className="flex items-center gap-2 text-sm font-medium text-primary-text">
+                                <BookOpen className="h-4 w-4" aria-hidden />
                                 <h3>{t('series.partOf')}</h3>
                             </div>
-                            <div>
-                                <h4
-                                    className="font-bold text-base cursor-pointer hover:underline"
-                                    onClick={() => navigate(`/dashboard/plans/${series.id}`)}
-                                >
-                                    {series.title}
-                                </h4>
-                                <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
-                                    {series.description}
-                                </p>
-                            </div>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="w-full"
-                                onClick={() => navigate(`/dashboard/plans/${series.id}`)}
-                            >
-                                {t('series.viewFull')}
-                            </Button>
+                            <button type="button" className="text-left text-base font-bold hover:underline" onClick={() => navigate(`/dashboard/plans/${series.id}`)}>
+                                {series.title}
+                            </button>
+                            {series.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{series.description}</p>}
                         </div>
                     )}
 
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         <div className="flex items-center justify-between">
                             <h4 className="text-sm font-medium text-muted-foreground">{t('history.logTitle')}</h4>
                             <Button variant="ghost" size="sm" onClick={onAddLog}>
-                                <Plus className="h-4 w-4 mr-2" />
+                                <Plus className="mr-2 h-4 w-4" aria-hidden />
                                 {t('history.addLog')}
                             </Button>
                         </div>
 
-                        {(!sermon.preachingHistory || sermon.preachingHistory.length === 0) ? (
-                            <p className="text-sm text-muted-foreground text-center py-4 bg-muted/30 rounded-lg">
-                                {t('history.empty')}
-                            </p>
+                        {registros.length === 0 ? (
+                            <p className="rounded-lg bg-muted/30 py-4 text-center text-sm text-muted-foreground">{t('history.empty')}</p>
                         ) : (
-                            sermon.preachingHistory.map((log, index) => (
-                                <div key={index} className="text-sm border-l-2 border-primary/30 pl-3 space-y-1 py-1">
-                                    <div className="font-medium flex items-center justify-between">
-                                        <span>{fromStoredDate(new Date(log.date || new Date())).toLocaleDateString(i18n.language)}</span>
-                                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full">{log.durationMinutes} min</span>
-                                    </div>
-                                    <div className="flex items-center gap-1 text-muted-foreground">
-                                        <MapPin className="h-3 w-3" />
-                                        <span>{log.location}</span>
-                                    </div>
-                                    {log.notes && (
-                                        <p className="text-xs text-muted-foreground italic mt-1 bg-muted/20 p-2 rounded">
-                                            "{log.notes}"
-                                        </p>
-                                    )}
-                                </div>
-                            ))
+                            <ul className="space-y-2" data-testid="history-list">
+                                {registros.map((log, index) => {
+                                    const fecha = fromStoredDate(new Date(log.date)).toLocaleDateString(i18n.language, { dateStyle: 'long' });
+                                    return (
+                                        <li key={`${log.date.getTime()}-${index}`} className="space-y-1 border-l-2 border-primary/30 py-1 pl-3 text-sm">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="font-medium">{fecha}</span>
+                                                <div className="flex items-center gap-1">
+                                                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{t('log.minutes', { count: log.durationMinutes })}</span>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11" onClick={() => onEditLog(log)} aria-label={t('log.edit', { date: fecha })} data-testid={`history-edit-${index}`}>
+                                                        <Pencil className="h-3.5 w-3.5" aria-hidden />
+                                                    </Button>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11" onClick={() => setConfirmando(index)} aria-label={t('log.delete', { date: fecha })} data-testid={`history-delete-${index}`}>
+                                                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                            {(log.location || log.occasion) && (
+                                                <div className="flex items-center gap-1 text-muted-foreground">
+                                                    <MapPin className="h-3 w-3" aria-hidden />
+                                                    <span>{[log.location, log.occasion].filter(Boolean).join(' · ')}</span>
+                                                </div>
+                                            )}
+                                            {log.notes && <p className="mt-1 rounded bg-muted/20 p-2 text-xs italic text-muted-foreground">«{log.notes}»</p>}
+                                            {confirmando === index && (
+                                                <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-2">
+                                                    <span className="flex-1 text-xs text-foreground">{t('log.confirmDelete')}</span>
+                                                    <Button size="sm" variant="ghost" onClick={() => setConfirmando(null)} disabled={borrando}>{t('dialogs.delete.cancel')}</Button>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="destructive"
+                                                        disabled={borrando}
+                                                        data-testid={`history-confirm-delete-${index}`}
+                                                        onClick={async () => {
+                                                            setBorrando(true);
+                                                            try {
+                                                                if (await onDeleteLog(log)) setConfirmando(null);
+                                                            } finally {
+                                                                setBorrando(false);
+                                                            }
+                                                        }}
+                                                    >
+                                                        {t('dialogs.delete.confirm')}
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
                         )}
                     </div>
                 </div>

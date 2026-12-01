@@ -175,6 +175,15 @@ export class SermonService {
         }
     }
 
+    /** Corrige (`next`) o borra (`null`) un registro del historial (fase 5.2). */
+    async replacePreachingLog(id: string, original: PreachingLog, next: PreachingLog | null): Promise<void> {
+        try {
+            await this.sermonRepository.replacePreachingLog(id, original, next);
+        } catch (error: any) {
+            throw new Error(error.message || 'Error al cambiar el registro de predicación');
+        }
+    }
+
     /**
      * Agrega una predicación al historial SIN reescribirlo: el detalle armaba
      * la lista nueva desde lo que tenía en pantalla, y con el sermón abierto en

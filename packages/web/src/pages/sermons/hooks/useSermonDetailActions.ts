@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { exportService, sermonService } from '@dosfilos/application';
 import { sermonFileName, type PreachingLog, type SermonEntity, type SermonPrintOptions } from '@dosfilos/domain';
 import { useInvalidateSermonList } from '@/hooks/use-sermons';
-import { parseLocalDate, todayLocalInput } from '@/lib/dateUtils';
 
 /**
  * Lo que el detalle hace con el sermón abierto, fuera de la página (fase 4,
@@ -17,12 +16,6 @@ export function useSermonDetailActions(sermon: SermonEntity | null | undefined, 
     const [exporting, setExporting] = useState(false);
     const [sharing, setSharing] = useState(false);
     const [copied, setCopied] = useState(false);
-
-    const [logDate, setLogDate] = useState(() => todayLocalInput());
-    const [logLocation, setLogLocation] = useState('');
-    const [logDuration, setLogDuration] = useState('45');
-    const [logNotes, setLogNotes] = useState('');
-    const [logging, setLogging] = useState(false);
 
     const exportPdf = async () => {
         if (!sermon) return;
@@ -92,40 +85,43 @@ export function useSermonDetailActions(sermon: SermonEntity | null | undefined, 
         toast.success(t('toast.copied'));
     };
 
-    /** Devuelve true si se registró (el diálogo se cierra). */
-    const logPreaching = async (): Promise<boolean> => {
+    /** Agrega una predicación. Devuelve true si se registró (el diálogo se cierra). */
+    const logPreaching = async (log: PreachingLog): Promise<boolean> => {
         if (!sermon) return false;
-        setLogging(true);
         try {
-            const log: PreachingLog = {
-                // Día local: `new Date('2026-11-29')` es medianoche UTC y en América
-                // se mostraba como el 28 (revisión 2026-11-30).
-                date: parseLocalDate(logDate) ?? new Date(),
-                location: logLocation,
-                durationMinutes: parseInt(logDuration) || 0,
-                notes: logNotes,
-            };
             // Se AGREGA en el servidor: armar la lista desde lo que hay en pantalla
             // borraba la predicación registrada en otro lugar (revisión 2026-11-30).
             await sermonService.logPreaching(sermon.id, log);
             void invalidarLista();
             toast.success(t('toast.logSuccess'));
-            setLogLocation('');
-            setLogNotes('');
             void reload();
             return true;
         } catch (error) {
             console.error('Error logging preaching:', error);
             toast.error(t('toast.logError'));
             return false;
-        } finally {
-            setLogging(false);
+        }
+    };
+
+    /** Corrige (`next`) o borra (`null`) un registro (fase 5.2). */
+    const replaceLog = async (original: PreachingLog, next: PreachingLog | null): Promise<boolean> => {
+        if (!sermon) return false;
+        try {
+            await sermonService.replacePreachingLog(sermon.id, original, next);
+            void invalidarLista();
+            toast.success(next ? t('log.updated') : t('log.deleted'));
+            void reload();
+            return true;
+        } catch (error: any) {
+            // Mensajes propios, no los del servidor (en inglés).
+            toast.error(/ya no está/.test(String(error?.message)) ? t('log.gone') : t('toast.logError'));
+            return false;
         }
     };
 
     return {
         exporting, exportPdf, exportDocx,
         sharing, copied, toggleShare, copyLink,
-        log: { date: logDate, location: logLocation, duration: logDuration, notes: logNotes, logging, setDate: setLogDate, setLocation: setLogLocation, setDuration: setLogDuration, setNotes: setLogNotes, submit: logPreaching },
+        logPreaching, replaceLog,
     };
 }
