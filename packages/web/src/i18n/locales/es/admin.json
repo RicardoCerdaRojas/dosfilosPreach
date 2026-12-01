@@ -966,5 +966,29 @@
       "confirmBody_one": "Se devuelve {{count}} página desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual.",
       "confirmBody_other": "Se devuelven {{count}} páginas desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual."
     }
+  },
+  "embudo": {
+    "titulo": "Embudo del relanzamiento",
+    "subtitulo": "Cohortes por semana de alta: visita, registro, prueba completa, activación y pago. Se calcula desde los datos de la app.",
+    "semanas": "Semanas",
+    "actualizar": "Actualizar",
+    "cargando": "Cargando el embudo",
+    "error": "No pudimos calcular el embudo. Intenta de nuevo.",
+    "col": {
+      "semana": "Semana",
+      "visitas": "Visitas",
+      "registro": "Registro iniciado",
+      "altas": "Altas",
+      "prueba": "Con prueba",
+      "activadas": "Activadas",
+      "pagaron": "Pagaron"
+    },
+    "desglose": "sermón {{sermon}} · estudio {{estudio}} · consulta {{consulta}}",
+    "total": "Total",
+    "notaActivacion": "Activada: publicó un sermón, creó un trabajo exegético o le preguntó a su biblioteca (en cualquier momento).",
+    "notaPago": "Pagaron: suscripción de Stripe vigente o un pago registrado. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
+    "sinFecha_one": "{{count}} cuenta antigua sin fecha de alta no entra en las cohortes.",
+    "sinFecha_other": "{{count}} cuentas antiguas sin fecha de alta no entran en las cohortes.",
+    "generado": "Calculado: {{fecha}}"
   }
 }
