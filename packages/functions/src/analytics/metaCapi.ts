@@ -56,6 +56,8 @@ function mapToMetaStandardEvent(eventName: string): string | null {
             return 'InitiateCheckout';
         case 'checkout_completed':
             return 'Purchase';
+        case 'trial_started':
+            return 'StartTrial';
         case 'lead_magnet_submitted':
             return 'Lead';
         case 'plan_selected':

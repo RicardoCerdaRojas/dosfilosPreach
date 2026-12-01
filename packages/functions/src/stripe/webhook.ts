@@ -14,6 +14,7 @@ import { resend } from '../emails/resendClient';
 import { getPaymentFailedTemplate, getPaymentFailedSubject } from '../emails/templates/paymentFailed';
 import { APP_URL } from '../config/urls';
 import { idDeSuscripcionDeStripe, normalizarEstadoStripe } from '../billing/derechoEfectivo';
+import { registrarEventoDelServidor } from '../analytics/eventoDelServidor';
 
 /**
  * Reverse-resolves a Stripe Price ID to the matching plan doc id by iterating
@@ -231,6 +232,22 @@ async function handleCheckoutCompleted(
         const planSnap = await db.collection('plans').doc(planId).get();
         await creditBonusInitialIfPending(db, firebaseUID, subscription.id, planSnap.data() ?? {});
     }
+
+    // Hito del embudo (fase 4): el pago, con el valor del plan (en una prueba
+    // de Stripe el checkout es de US$0, pero la suscripción vale lo que vale).
+    const precio = subscription.items.data[0]?.price;
+    await registrarEventoDelServidor({
+        eventId: `checkout_${session.id}`,
+        eventName: 'checkout_completed',
+        userId: firebaseUID,
+        email: session.customer_details?.email ?? session.customer_email ?? null,
+        props: {
+            plan: planId,
+            value: (precio?.unit_amount ?? 0) / 100,
+            currency: (precio?.currency ?? 'usd').toUpperCase(),
+            enPrueba: subscription.status === 'trialing',
+        },
+    });
 
     console.log(`Subscription activated for user ${firebaseUID}, trial: ${subscription.trial_end ? 'yes' : 'no'}`);
 }
