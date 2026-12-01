@@ -7,8 +7,8 @@ import { MemoryRouter } from 'react-router-dom';
  * completa, sin pasar por el pago; `?plan=` queda como plan sugerido; Google
  * también registra y lleva el idioma de la app.
  */
-const registerWithTrial = vi.fn(async () => ({}));
-const loginWithGoogle = vi.fn(async () => ({}));
+const registerWithTrial = vi.fn(async (_datos: Record<string, unknown>) => ({}));
+const loginWithGoogle = vi.fn(async (_idioma?: string) => ({}));
 const createCheckoutSession = vi.fn();
 
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en-US' } }) }));
