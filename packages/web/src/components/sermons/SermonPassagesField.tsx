@@ -45,7 +45,7 @@ export const SermonPassagesField: React.FC<Props> = ({ value, onChange, suggesti
                         {t('passage.add')}
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent align="start" className="w-[22rem] max-w-[calc(100vw-2rem)]">
+                <PopoverContent align="start" className="w-[28rem] max-w-[calc(100vw-2rem)]">
                     <SermonPassageForm
                         suggestion={value.length === 0 ? suggestion : null}
                         submitLabel={t('passage.addOne')}

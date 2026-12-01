@@ -326,9 +326,6 @@
     "remove": "Remove {{passage}}",
     "addOne": "Add"
   },
-  "passagePicker": {
-    "help": "Type it («heb 12:1-3») or choose book, chapter and verses."
-  },
   "archive": {
     "title": "Filters",
     "active_one": "{{count}} active filter",

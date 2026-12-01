@@ -35,9 +35,10 @@ export const SermonPassageForm: React.FC<Props> = ({ suggestion, submitLabel, bu
             <div className="space-y-1.5">
                 <p className="text-sm font-medium">{t('passage.label')}</p>
                 <PassagePicker key={vuelta} value={valor} onChange={(ref) => setValor(ref)} displayLanguage="es" />
-                <p className="text-xs text-muted-foreground" data-testid="sermon-passage-help">
-                    {propuesta && resultado === suggestion ? t('passage.suggestedHint') : t('passagePicker.help')}
-                </p>
+                {/* El selector trae su propia ayuda; aquí solo se dice cuándo es una propuesta. */}
+                {propuesta && resultado === suggestion && (
+                    <p className="text-xs text-muted-foreground" data-testid="sermon-passage-help">{t('passage.suggestedHint')}</p>
+                )}
             </div>
             {propuesta?.ref && resultado !== suggestion && (
                 <button
