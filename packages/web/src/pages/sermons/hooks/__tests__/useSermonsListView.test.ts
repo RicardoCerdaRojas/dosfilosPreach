@@ -66,6 +66,19 @@ describe('archivo de años (fase 6.2)', () => {
         expect(result.current.filtering).toBe(true);
         act(() => result.current.clearFilters());
         expect(result.current.listed).toHaveLength(3);
+        // «Limpiar» también suelta libro y año.
+        act(() => { result.current.archive.setBook('JHN'); result.current.archive.setYear('2025'); });
+        act(() => result.current.clearFilters());
+        expect([result.current.archive.book, result.current.archive.year, result.current.archive.active]).toEqual(['all', 'all', 0]);
+    });
+
+    it('REGRESIÓN (revisión): un filtro puesto cuyo valor ya no está sigue en su lista (no dice «Todos» mientras filtra)', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        act(() => { result.current.archive.setYear('2019'); result.current.archive.setBook('RUT'); result.current.archive.setTag('perdida'); });
+        expect(result.current.listed).toHaveLength(0);
+        expect(result.current.options.years).toContain(2019);
+        expect(result.current.options.books.map((b) => b.name)).toContain('Rut');
+        expect(result.current.options.tags).toContain('perdida');
     });
 
     it('orden «Biblia» y se recuerda', () => {

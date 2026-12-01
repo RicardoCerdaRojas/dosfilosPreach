@@ -15,7 +15,10 @@ const m = vi.hoisted(() => ({
     estado: vi.fn(),
     etiqueta: vi.fn(),
     serie: vi.fn(),
+    series: [{ id: 'S1', title: 'Jonás' }] as unknown[],
+    toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
+vi.mock('sonner', () => ({ toast: m.toast }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermons: () => m.lista,
     useDeleteSermon: () => ({ deleteSermon: vi.fn(), loading: false }),
@@ -30,7 +33,7 @@ vi.mock('@/hooks/faculty/useFacultyProjects', () => ({ useFacultyProjects: () =>
 vi.mock('@/hooks/usePastoralFidelityGate', () => ({ usePastoralFidelityGate: () => ({ allowed: false }) }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@dosfilos/application', () => ({
-    seriesService: { getUserSeries: vi.fn().mockResolvedValue([{ id: 'S1', title: 'Jonás' }]), assignSermonToSeries: m.serie },
+    seriesService: { getUserSeries: vi.fn(async () => m.series), assignSermonToSeries: m.serie },
     sermonService: { changeSermonStatus: m.estado, addTagToSermon: m.etiqueta },
 }));
 vi.mock('@/components/sermons/SermonPlanLinkDialog', () => ({ SermonPlanLinkDialog: () => null }));
@@ -56,6 +59,7 @@ const pintar = () => render(<QueryClientProvider client={new QueryClient()}><Mem
 beforeEach(() => {
     m.lista = { sermons: [], loading: false, error: null, refetch: vi.fn() };
     m.seeds = new Map();
+    m.series = [{ id: 'S1', title: 'Jonás' }];
     try { window.localStorage.clear(); } catch { /* */ }
 });
 
@@ -201,5 +205,43 @@ describe('6.4: en lote', () => {
         await userEvent.click(screen.getByTestId('bulk-series'));
         await userEvent.click(await screen.findByTestId('bulk-series-S1'));
         expect(m.serie).toHaveBeenCalledWith('S1', 'a');
+    });
+
+    it('REGRESIÓN (revisión): cambiar la serie de uno que ocupa una perícopa pide confirmación antes', async () => {
+        m.series = [{ id: 'S0', title: 'Rut', metadata: { plannedSermons: [{ id: 'p1', week: 1, title: 'T', description: '', passage: 'Rut 1', draftId: 'a' }] } }, { id: 'S1', title: 'Jonás' }];
+        m.lista = { ...m.lista, sermons: [s({ id: 'a', seriesId: 'S0' }), s({ id: 'b', title: 'Otro sermón cualquiera' })] };
+        m.serie.mockReset().mockResolvedValue(undefined);
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        for (const id of ['a', 'b']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-series'));
+        await userEvent.click(await screen.findByTestId('bulk-series-S1'));
+        expect(screen.getByTestId('bulk-series-confirm').textContent).toContain('bulk.detachWarning:1');
+        expect(m.serie).not.toHaveBeenCalled();
+        await userEvent.click(screen.getByTestId('bulk-series-confirm-go'));
+        expect(m.serie.mock.calls.map((c) => c[1]).sort()).toEqual(['a', 'b']);
+    });
+
+    it('si no había nada que cambiar, lo dice', async () => {
+        m.lista = { ...m.lista, sermons: tres() };
+        m.estado.mockReset();
+        m.toast.info.mockReset();
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        await userEvent.click(screen.getByTestId('sermon-row-checkbox-b'));
+        await userEvent.click(screen.getByTestId('bulk-archive'));
+        expect(m.estado).not.toHaveBeenCalled();
+        expect(m.toast.info).toHaveBeenCalledWith('bulk.nothing');
+    });
+
+    it('REGRESIÓN (revisión): al cambiar un filtro se suelta la selección', async () => {
+        m.lista = { ...m.lista, sermons: tres() };
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        await userEvent.click(screen.getByTestId('sermon-row-checkbox-a'));
+        expect(screen.getByTestId('sermons-bulk-selection-bar')).toBeTruthy();
+        await userEvent.type(screen.getByTestId('sermons-search'), 'borrador');
+        await userEvent.clear(screen.getByTestId('sermons-search'));
+        expect(screen.queryByTestId('sermons-bulk-selection-bar')).toBeNull();
     });
 });

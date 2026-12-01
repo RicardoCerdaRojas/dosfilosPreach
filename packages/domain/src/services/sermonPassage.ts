@@ -22,11 +22,13 @@ export interface SermonPassage {
 /** Abreviaturas que usan los pastores y el canon no tiene. */
 const ALIAS_EXTRA: Record<string, string> = { flp: 'Fil' };
 
+const LIBRO = /^((?:[1-3]\s?)?[\p{L}.]+)(.*)$/u;
+
 function limpia(raw: string): string {
     let s = raw.replace(/ /g, ' ').trim();
     // «12 : 1 - 3» → «12:1-3».
     s = s.replace(/(\d)\s*([:.])\s*(?=\d)/g, '$1$2').replace(/(\d)\s*([-–—])\s*(?=\d)/g, '$1$2');
-    const m = s.match(/^((?:[1-3]\s?)?[\p{L}.]+)(.*)$/u);
+    const m = s.match(LIBRO);
     if (m) {
         const extra = ALIAS_EXTRA[normalizeAlias(m[1]!)];
         if (extra) s = extra + m[2];
@@ -34,14 +36,37 @@ function limpia(raw: string): string {
     return s;
 }
 
+/**
+ * «Jud 3»: el canon desempata «Jud» (Jueces o Judas) por número de capítulos
+ * y sale «Jueces 3», pero lo usual es el versículo 3 de Judas (un solo
+ * capítulo). Cuando uno de los libros posibles tiene un capítulo y no hay
+ * «:», no se adivina: queda como lo escribió el pastor.
+ */
+function libroAmbiguo(texto: string): boolean {
+    const m = texto.match(LIBRO);
+    if (!m || texto.includes(':')) return false;
+    const libros = findBooksByAlias(m[1]!.replace(/\.$/, ''));
+    return libros.length > 1 && libros.some((b) => b.chapterCount === 1);
+}
+
 /** Un pasaje escrito a mano → dato. Null si no es un pasaje. */
 export function parseSermonPassage(raw: string): SermonPassage | null {
     const texto = limpia(raw);
-    if (!texto) return null;
+    if (!texto || libroAmbiguo(texto)) return null;
     const r = parsePassageReference(texto);
     if (r.ok) return { book: r.book, ref: r.ref };
+    // Libro de un capítulo: «Judas 3» es el versículo 3 (Judas 1:3).
+    const err = (r as { error?: string }).error;
+    if (err === 'chapter-out-of-range' && !texto.includes(':')) {
+        const m = texto.match(LIBRO)!;
+        const libros = findBooksByAlias(m[1]!.replace(/\.$/, ''));
+        if (libros.length === 1 && libros[0]!.chapterCount === 1) {
+            const v = parsePassageReference(`${m[1]} 1:${m[2]!.trim()}`);
+            if (v.ok) return { book: v.book, ref: v.ref };
+        }
+    }
     // El libro solo: «Daniel», «filemon».
-    if (!r.ok && (r as { error?: string }).error === 'missing-chapter') {
+    if (err === 'missing-chapter') {
         const libros = findBooksByAlias(texto);
         if (libros.length === 1) return { book: libros[0]!, ref: null };
     }
@@ -62,6 +87,20 @@ export function sermonPassageFromReference(ref: PassageReference): string | null
 const separa = (r: string) => r.split(/;\s*|,\s+(?=\D)/).map((x) => x.trim()).filter(Boolean);
 
 /**
+ * Las partes de un texto con varios pasajes. La que empieza con número
+ * hereda el libro de la anterior: «Juan 3:16-18; 4:1» → Juan 4:1.
+ */
+function conLibro(partes: readonly string[]): { parte: string; p: SermonPassage | null }[] {
+    let libro: BibleCanonBook | null = null;
+    return partes.map((parte) => {
+        let p = parseSermonPassage(parte);
+        if (!p && libro && /^\d/.test(parte)) p = parseSermonPassage(`${libro.nameEs} ${parte}`);
+        if (p) libro = p.book;
+        return { parte, p };
+    });
+}
+
+/**
  * Un texto con uno o varios pasajes («Rut 1:1; Rut 2:1, Rut 3:1») → la lista
  * normalizada y sin repetidos. Lo que no se reconoce se deja como está (nunca
  * se pierde lo que escribió el pastor): `unrecognized` lo dice.
@@ -69,13 +108,19 @@ const separa = (r: string) => r.split(/;\s*|,\s+(?=\D)/).map((x) => x.trim()).fi
 export function normalizeSermonPassages(refs: readonly string[]): { references: string[]; unrecognized: string[] } {
     const references: string[] = [];
     const unrecognized: string[] = [];
+    const agrega = (s: string) => {
+        if (!references.includes(s)) references.push(s);
+    };
     for (const r of refs) {
-        for (const parte of separa(r)) {
-            const p = parseSermonPassage(parte);
-            const s = p ? formatSermonPassage(p) : parte;
-            if (!p) unrecognized.push(parte);
-            if (!references.includes(s)) references.push(s);
+        const partes = conLibro(separa(r));
+        // Si una parte no se entiende, el texto queda entero como lo escribió
+        // el pastor: partirlo dejaría una ficha suelta («4:1») sin libro.
+        if (partes.some((x) => !x.p)) {
+            unrecognized.push(r.trim());
+            agrega(r.trim());
+            continue;
         }
+        for (const x of partes) agrega(formatSermonPassage(x.p!));
     }
     return { references, unrecognized };
 }

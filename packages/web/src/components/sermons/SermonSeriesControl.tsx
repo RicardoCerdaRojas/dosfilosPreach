@@ -3,7 +3,8 @@ import { ListOrdered, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { seriesService } from '@dosfilos/application';
-import type { SermonSeriesEntity } from '@dosfilos/domain';
+import { pericopesFreedBySeriesChange, type SermonSeriesEntity } from '@dosfilos/domain';
+import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useSermonQuickEdits } from '@/hooks/use-sermons';
 import { cn } from '@/lib/utils';
@@ -27,13 +28,21 @@ export const SermonSeriesControl: React.FC<Props> = ({ sermonId, userId, seriesI
     const { setSeries, saving } = useSermonQuickEdits();
     const [open, setOpen] = useState(false);
     const [series, setSeriesList] = useState<SermonSeriesEntity[] | null>(null);
+    // Cambio que suelta perícopas del plan: se confirma antes (no hay deshacer).
+    const [pendiente, setPendiente] = useState<{ id: string | null; libres: number } | null>(null);
 
     useEffect(() => {
         if (!open || series) return;
         seriesService.getUserSeries(userId).then(setSeriesList).catch(() => setSeriesList([]));
     }, [open, series, userId]);
 
-    const elegir = async (id: string | null) => {
+    const elegir = async (id: string | null, confirmado = false) => {
+        const libres = series ? pericopesFreedBySeriesChange([{ id: sermonId, seriesId }], series, id) : 0;
+        if (libres > 0 && !confirmado) {
+            setPendiente({ id, libres });
+            return;
+        }
+        setPendiente(null);
         try {
             await setSeries(sermonId, id);
             toast.success(t('seriesControl.saved'));
@@ -45,7 +54,14 @@ export const SermonSeriesControl: React.FC<Props> = ({ sermonId, userId, seriesI
     };
 
     return (
-        <Popover open={open} onOpenChange={(o) => !saving && setOpen(o)}>
+        <Popover
+            open={open}
+            onOpenChange={(o) => {
+                if (saving) return;
+                setOpen(o);
+                if (!o) setPendiente(null);
+            }}
+        >
             <PopoverTrigger asChild>
                 <button
                     type="button"
@@ -65,17 +81,29 @@ export const SermonSeriesControl: React.FC<Props> = ({ sermonId, userId, seriesI
                     <div className="flex items-center gap-2 p-2 text-sm text-muted-foreground" role="status">
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {t('planLink.loading')}
                     </div>
+                ) : pendiente ? (
+                    <div className="space-y-3 p-2" role="alertdialog" aria-labelledby="sermon-series-detach-text" data-testid="sermon-series-confirm">
+                        <p id="sermon-series-detach-text" className="text-sm">
+                            {t('seriesControl.detachWarning', { count: pendiente.libres, series: seriesTitle ?? '' })}
+                        </p>
+                        <div className="flex justify-end gap-2">
+                            <Button type="button" variant="ghost" size="sm" onClick={() => setPendiente(null)}>{t('seriesControl.cancel')}</Button>
+                            <Button type="button" size="sm" disabled={saving} onClick={() => void elegir(pendiente.id, true)} data-testid="sermon-series-confirm-go">
+                                {t('seriesControl.confirm')}
+                            </Button>
+                        </div>
+                    </div>
                 ) : (
-                    <ul role="listbox" aria-label={t('seriesControl.change')} className="max-h-64 overflow-y-auto">
+                    <ul aria-label={t('seriesControl.change')} className="max-h-64 overflow-y-auto">
                         {series.map((s) => (
-                            <li key={s.id} role="option" aria-selected={s.id === seriesId}>
-                                <button type="button" disabled={saving} onClick={() => void elegir(s.id)} className={cn('w-full rounded px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', s.id === seriesId && 'font-semibold')} data-testid={`sermon-series-${s.id}`}>
+                            <li key={s.id}>
+                                <button type="button" disabled={saving} aria-current={s.id === seriesId ? 'true' : undefined} onClick={() => void elegir(s.id)} className={cn('w-full rounded px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', s.id === seriesId && 'font-semibold')} data-testid={`sermon-series-${s.id}`}>
                                     {s.title}
                                 </button>
                             </li>
                         ))}
                         {seriesId && (
-                            <li role="option" aria-selected={false}>
+                            <li>
                                 <button type="button" disabled={saving} onClick={() => void elegir(null)} className="w-full rounded px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="sermon-series-none">
                                     {t('seriesControl.none')}
                                 </button>

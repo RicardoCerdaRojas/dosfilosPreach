@@ -88,6 +88,15 @@ describe('SermonForm — se ve lo que falta guardar (fase 1)', () => {
         expect(estado()).toBe('form.saveState.unsaved');
     });
 
+    it('REGRESIÓN (revisión, D3): un borrador viejo con categoría no la revive ni queda «sin guardar» para siempre', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(true);
+        montar(<SermonForm defaultValues={guardado} restoredValues={{ ...guardado, category: 'adoracion' }} onSubmit={onSubmit} />);
+        expect(estado()).toBeNull();
+        fireEvent.change(screen.getByLabelText('contenido'), { target: { value: 'Otro.' } });
+        await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
+        expect(onSubmit.mock.calls[0]![0].category).toBeNull();
+    });
+
     it('REGRESIÓN: «Guardar y salir» con «Publicado» elegido guarda pero NO sale (la revisión sigue abierta)', async () => {
         const onSubmit = vi.fn().mockResolvedValue(true);
         const onBack = vi.fn();
@@ -146,6 +155,39 @@ describe('SermonForm — el pasaje a la vista (fase 4, pedido del fundador)', ()
         fireEvent.click(screen.getAllByRole('button', { name: /passage\.remove/ })[0]!);
         await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
         expect(onSubmit.mock.calls[0]![0]).toMatchObject({ bibleReferences: ['Hebreos 12:1-3'] });
+    });
+
+    it('REGRESIÓN (revisión): agregar un pasaje no reescribe los que ya estaban', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(true);
+        montar(<SermonForm defaultValues={{ ...guardado, bibleReferences: ['Juan 3:16-18; 4:1', 'Jud 3'] }} onSubmit={onSubmit} />);
+        fireEvent.click(screen.getByTestId('sermon-passages-add'));
+        fireEvent.change(await screen.findByLabelText('passage.label'), { target: { value: 'hebreos 12:1-3' } });
+        fireEvent.keyDown(screen.getByLabelText('passage.label'), { key: 'Enter' });
+        fireEvent.click(screen.getByTestId('sermon-passage-save'));
+        await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
+        expect(onSubmit.mock.calls[0]![0]).toMatchObject({ bibleReferences: ['Juan 3:16-18; 4:1', 'Jud 3', 'Hebreos 12:1-3'] });
+    });
+
+    it('como texto: el libro solo y varios a la vez (lo que el selector no cubre)', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(true);
+        montar(<SermonForm defaultValues={guardado} onSubmit={onSubmit} />);
+        fireEvent.click(screen.getByTestId('sermon-passages-add'));
+        fireEvent.click(await screen.findByTestId('sermon-passage-mode'));
+        fireEvent.change(screen.getByLabelText('passage.label'), { target: { value: 'daniel; Rut 1:1, Juan 3:16, 18' } });
+        fireEvent.click(screen.getByTestId('sermon-passage-save'));
+        await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
+        expect(onSubmit.mock.calls[0]![0]).toMatchObject({ bibleReferences: ['daniel; Rut 1:1, Juan 3:16, 18'] });
+    });
+
+    it('como texto: lo reconocido se normaliza', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(true);
+        montar(<SermonForm defaultValues={guardado} onSubmit={onSubmit} />);
+        fireEvent.click(screen.getByTestId('sermon-passages-add'));
+        fireEvent.click(await screen.findByTestId('sermon-passage-mode'));
+        fireEvent.change(screen.getByLabelText('passage.label'), { target: { value: 'daniel; rut 1:1' } });
+        fireEvent.keyDown(screen.getByLabelText('passage.label'), { key: 'Enter' });
+        await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', metaKey: true })); });
+        expect(onSubmit.mock.calls[0]![0]).toMatchObject({ bibleReferences: ['Daniel', 'Rut 1:1'] });
     });
 
     it('con pasaje, no se propone nada', () => {

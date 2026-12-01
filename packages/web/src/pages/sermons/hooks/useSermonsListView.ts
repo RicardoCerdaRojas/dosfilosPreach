@@ -3,6 +3,7 @@ import {
     isHiddenFromSermonList,
     isPreached,
     localDayFrom,
+    getBookById,
     sermonPassageBooks,
     sermonYear,
     isStudyInProgress,
@@ -91,13 +92,16 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
     // Se recalcula al cambiar el DÍA, no a cada render: con la pestaña abierta
     // pasada la medianoche, «esta semana» y «qué falta» siguen al día.
     const hoy = localDayFrom(now);
+    // Los libros de cada sermón se leen una vez por lista, no en cada tecla
+    // del buscador (revisión de la fase 6).
+    const librosDe = useMemo(() => new Map(sermons.map((s) => [s.id, sermonPassageBooks(s.bibleReferences)])), [sermons]);
     const result = useMemo(() => {
         const enPlan = (s: SermonEntity) => (plan === 'all' ? true : plan === 'none' ? !s.seriesId : s.seriesId === plan);
         const busca = (s: SermonEntity) => sermonMatchesSearch(s, search, [getSeriesName(s.seriesId), seedOf(s.id)?.passage, s.category, s.versionLabel]);
 
         const visibles = sermons.filter((s) => !isHiddenFromSermonList(s, !!seedOf(s.id)));
         const delArchivo = (s: SermonEntity) =>
-            (book === 'all' || sermonPassageBooks(s.bibleReferences).some((b) => b.id === book)) &&
+            (book === 'all' || (librosDe.get(s.id) ?? []).some((b) => b.id === book)) &&
             (year === 'all' || String(sermonYear(s)) === year) &&
             (tag === 'all' || s.tags.includes(tag)) &&
             (preached === 'all' || (preached === 'yes') === isPreached(s));
@@ -107,15 +111,23 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
             now,
         );
         // Las opciones salen de los sermones del pastor (no los 66 libros).
-        const libros = new Map<string, { id: string; name: string; order: number }>();
+        const libros = new Map<string, { id: string; name: string; nameEn: string; order: number }>();
         const anios = new Set<number>();
         const etiquetas = new Set<string>();
         for (const s of visibles) {
-            for (const b of sermonPassageBooks(s.bibleReferences)) libros.set(b.id, { id: b.id, name: b.nameEs, order: b.canonicalOrder });
+            for (const b of librosDe.get(s.id) ?? []) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder });
             const a = sermonYear(s);
             if (a) anios.add(a);
             for (const t of s.tags) if (t.trim()) etiquetas.add(t);
         }
+        // Un filtro puesto cuyo valor ya no está (se borró el único sermón de
+        // 2023) sigue a la vista en su lista, para que se vea qué filtra.
+        if (book !== 'all' && !libros.has(book)) {
+            const b = getBookById(book as never);
+            if (b) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder });
+        }
+        if (year !== 'all' && Number(year)) anios.add(Number(year));
+        if (tag !== 'all') etiquetas.add(tag);
         const options = {
             books: [...libros.values()].sort((a, b) => a.order - b.order),
             years: [...anios].sort((a, b) => b - a),
@@ -135,7 +147,7 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
             options,
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` cuenta por su día (`hoy`).
-    }, [sermons, status, plan, search, sort, hoy, seedOf, getSeriesName, book, year, tag, preached]);
+    }, [sermons, librosDe, status, plan, search, sort, hoy, seedOf, getSeriesName, book, year, tag, preached]);
 
     return {
         search, setSearch,

@@ -51,6 +51,26 @@ describe('el pasaje como dato (fase 6.1)', () => {
         expect(normalizeSermonPassages(['Juan 3:16, 18']).references).toEqual(['Juan 3:16, 18'].map(() => 'Juan 3:16, 18'));
     });
 
+    it('REGRESIÓN (revisión): tras «;» un pasaje sin libro hereda el anterior; nunca queda «4:1» suelto', () => {
+        expect(normalizeSermonPassages(['Juan 3:16-18; 4:1']).references).toEqual(['Juan 3:16-18', 'Juan 4:1']);
+        expect(normalizeSermonPassages(['Lucas 15:11-32 ; 16:1']).references).toEqual(['Lucas 15:11-32', 'Lucas 16:1']);
+        // Sin repetidos, aunque vengan escritos distinto.
+        expect(normalizeSermonPassages(['Rut 1:1', 'rut 1 : 1; Rut 1:1']).references).toEqual(['Rut 1:1']);
+        // Si una parte no se entiende, el texto queda entero.
+        expect(normalizeSermonPassages(['Juan 3:16; algo raro'])).toEqual({
+            references: ['Juan 3:16; algo raro'],
+            unrecognized: ['Juan 3:16; algo raro'],
+        });
+    });
+
+    it('REGRESIÓN (revisión): «Jud 3» no se vuelve «Jueces 3»; los libros de un capítulo leen versículo', () => {
+        expect(f('Jud 3')).toBeNull();
+        expect(f('Jud 3:5')).toBe('Jueces 3:5');
+        expect(f('Judas 3')).toBe('Judas 1:3');
+        expect(f('Filemón 4-6')).toBe('Filemón 1:4-6');
+        expect(f('Judas')).toBe('Judas');
+    });
+
     it('orden canónico y libros', () => {
         expect(canonicalPassageKey(['Génesis 1:1'])).toBeLessThan(canonicalPassageKey(['Apocalipsis 1:1']));
         expect(canonicalPassageKey(['Juan 3:16'])).toBeLessThan(canonicalPassageKey(['Juan 10:1']));

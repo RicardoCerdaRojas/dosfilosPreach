@@ -53,7 +53,9 @@ async function main() {
         if (typeof x.category !== 'string' || !x.category.trim()) continue;
         const tags: string[] = Array.isArray(x.tags) ? x.tags : [];
         const tag = legacyCategoryTag(x.category);
-        const despues = tag && !tags.includes(tag) ? [...tags, tag] : tags;
+        // Sin distinguir mayúsculas: «adoración» ya puesta vale por «Adoración».
+        const yaEsta = !!tag && tags.some((t) => typeof t === 'string' && t.toLocaleLowerCase('es') === tag.toLocaleLowerCase('es'));
+        const despues = tag && !yaEsta ? [...tags, tag] : tags;
         valores.set(`${x.category} → ${tag ?? '(se descarta)'}`, (valores.get(`${x.category} → ${tag ?? '(se descarta)'}`) ?? 0) + 1);
         cambios.push({ id: d.id, category: x.category, tagsAntes: tags, tagsDespues: despues });
     }

@@ -27,6 +27,17 @@ const s = (o: Partial<SermonListItem> & { id: string }): SermonListItem => ({
 const HOY = new Date(2026, 10, 30, 10, 0, 0);
 const dia = (d: number, m = 10, h = 12) => new Date(2026, m, d, h);
 
+describe('búsqueda por libro (revisión de la fase 6)', () => {
+    it('«Salmos» encuentra «Salmo 23» y «Sal 23»; «Psalms» también', () => {
+        const uno = { id: 'a', title: 'El buen pastor', bibleReferences: ['Salmo 23'], tags: [] } as never;
+        const dos = { id: 'b', title: 'Otro', bibleReferences: ['Sal 23'], tags: [] } as never;
+        expect(sermonMatchesSearch(uno, 'salmos')).toBe(true);
+        expect(sermonMatchesSearch(dos, 'Salmos 23')).toBe(true);
+        expect(sermonMatchesSearch(uno, 'psalms')).toBe(true);
+        expect(sermonMatchesSearch(uno, 'juan')).toBe(false);
+    });
+});
+
 describe('qué se ve en la lista (fase 3.7)', () => {
     it('working nunca; publicado y archivado siempre', () => {
         expect(isHiddenFromSermonList(s({ id: 'a', status: 'working' }), false)).toBe(true);

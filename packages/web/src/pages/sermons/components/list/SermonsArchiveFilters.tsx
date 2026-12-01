@@ -18,7 +18,7 @@ export interface ArchiveFilterState {
 }
 
 export interface ArchiveFilterOptions {
-    books: { id: string; name: string }[];
+    books: { id: string; name: string; nameEn?: string }[];
     years: number[];
     tags: string[];
 }
@@ -31,7 +31,8 @@ const SELECT = 'h-10 w-full rounded-md border border-input bg-background px-2 te
  * libros). En un globo para no llenar la barra; el botón dice cuántos hay.
  */
 export const SermonsArchiveFilters: React.FC<{ state: ArchiveFilterState; options: ArchiveFilterOptions }> = ({ state, options }) => {
-    const { t } = useTranslation('sermons');
+    const { t, i18n } = useTranslation('sermons');
+    const enIngles = i18n.language?.split('-')[0] === 'en';
     const limpiar = () => {
         state.setBook('all');
         state.setYear('all');
@@ -45,9 +46,12 @@ export const SermonsArchiveFilters: React.FC<{ state: ArchiveFilterState; option
                     <SlidersHorizontal className="h-4 w-4" aria-hidden />
                     {t('archive.title')}
                     {state.active > 0 && (
-                        <span className="rounded-full bg-primary-solid px-1.5 text-xs font-semibold text-primary-foreground" aria-label={t('archive.active', { count: state.active })}>
-                            {state.active}
-                        </span>
+                        <>
+                            <span className="rounded-full bg-primary-solid px-1.5 text-xs font-semibold text-primary-foreground" aria-hidden>
+                                {state.active}
+                            </span>
+                            <span className="sr-only">{t('archive.active', { count: state.active })}</span>
+                        </>
                     )}
                 </Button>
             </PopoverTrigger>
@@ -56,7 +60,7 @@ export const SermonsArchiveFilters: React.FC<{ state: ArchiveFilterState; option
                     <Label htmlFor="archive-book">{t('archive.book')}</Label>
                     <select id="archive-book" className={SELECT} value={state.book} onChange={(e) => state.setBook(e.target.value)} data-testid="archive-book">
                         <option value="all">{t('archive.allBooks')}</option>
-                        {options.books.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                        {options.books.map((b) => <option key={b.id} value={b.id}>{enIngles && b.nameEn ? b.nameEn : b.name}</option>)}
                     </select>
                 </div>
                 <div className="space-y-1.5">

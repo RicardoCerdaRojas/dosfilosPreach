@@ -324,7 +324,9 @@
     "failed": "No se pudo guardar el pasaje.",
     "suggestedHint": "Propuesto a partir del título o de la lectura. Revísalo y guarda.",
     "remove": "Quitar {{passage}}",
-    "addOne": "Agregar"
+    "addOne": "Agregar",
+    "typeIt": "Escribirlo como texto",
+    "usePicker": "Elegir libro, capítulo y versículos"
   },
   "archive": {
     "title": "Filtros",
@@ -351,13 +353,22 @@
     "done_one": "{{count}} sermón actualizado.",
     "done_other": "{{count}} sermones actualizados.",
     "failed_one": "{{count}} no se pudo actualizar.",
-    "failed_other": "{{count}} no se pudieron actualizar."
+    "failed_other": "{{count}} no se pudieron actualizar.",
+    "detachWarning_one": "Un sermón elegido ocupa una perícopa en el plan de su serie. Al cambiarle la serie, ese lugar del plan queda libre y habría que volver a asociarlo a mano.",
+    "detachWarning_other": "Los sermones elegidos ocupan {{count}} perícopas en el plan de su serie. Al cambiarles la serie, esos lugares del plan quedan libres y habría que volver a asociarlos a mano.",
+    "confirm": "Cambiar igual",
+    "cancel": "Cancelar",
+    "nothing": "No había nada que cambiar."
   },
   "seriesControl": {
     "set": "Poner serie",
     "change": "Cambiar la serie",
     "none": "Sin serie",
     "saved": "Serie guardada.",
-    "failed": "No se pudo cambiar la serie."
+    "failed": "No se pudo cambiar la serie.",
+    "detachWarning_one": "Este sermón ocupa una perícopa del plan de «{{series}}». Si cambias la serie, ese lugar del plan queda libre y habría que volver a asociarlo a mano.",
+    "detachWarning_other": "Este sermón ocupa {{count}} perícopas del plan de «{{series}}». Si cambias la serie, esos lugares del plan quedan libres y habría que volver a asociarlos a mano.",
+    "confirm": "Cambiar igual",
+    "cancel": "Cancelar"
   }
 }

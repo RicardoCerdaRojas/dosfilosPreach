@@ -40,8 +40,21 @@ async function planear(): Promise<{ cambios: Cambio[]; resumen: Record<string, u
     const formas = new Map<string, string>();
     const sinReconocer = new Map<string, number>();
     let conPasaje = 0;
+    let conValoresRaros = 0;
+    let asistenteSinPaso = 0;
     for (const d of snap.docs) {
-        const refs: string[] = Array.isArray(d.data().bibleReferences) ? d.data().bibleReferences.filter((r: unknown) => typeof r === 'string') : [];
+        const wp = d.data().wizardProgress;
+        // Para la lista (6.3): un progreso del asistente sin `currentStep` ni
+        // `passage` ni `lastSaved` dejaría de ocultarse. Se cuenta, no se toca.
+        if (wp && typeof wp === 'object' && wp.currentStep === undefined && wp.passage === undefined && wp.lastSaved === undefined) asistenteSinPaso += 1;
+        const crudo: unknown[] = Array.isArray(d.data().bibleReferences) ? d.data().bibleReferences : [];
+        // Un valor que no es texto no se sabe tratar: ese sermón no se toca
+        // (escribir la lista sin él lo borraría, y el respaldo no lo tendría).
+        if (crudo.some((r) => typeof r !== 'string')) {
+            conValoresRaros += 1;
+            continue;
+        }
+        const refs = crudo as string[];
         if (refs.length === 0) continue;
         conPasaje += 1;
         const { references, unrecognized } = normalizeSermonPassages(refs);
@@ -57,6 +70,8 @@ async function planear(): Promise<{ cambios: Cambio[]; resumen: Record<string, u
             sermones: snap.size,
             conPasaje,
             aCambiar: cambios.length,
+            saltadosPorValoresQueNoSonTexto: conValoresRaros,
+            asistenteSinPaso,
             formas: [...formas].map(([a, b]) => `${a}  →  ${b}`),
             sinReconocer: [...sinReconocer].map(([t, n]) => `${t} (${n})`),
         },

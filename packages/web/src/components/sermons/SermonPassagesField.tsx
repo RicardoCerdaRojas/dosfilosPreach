@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { normalizeSermonPassages } from '@dosfilos/domain';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SermonPassageForm } from './SermonPassageForm';
@@ -49,8 +48,9 @@ export const SermonPassagesField: React.FC<Props> = ({ value, onChange, suggesti
                     <SermonPassageForm
                         suggestion={value.length === 0 ? suggestion : null}
                         submitLabel={t('passage.addOne')}
-                        onSubmit={(ref) => {
-                            onChange(normalizeSermonPassages([...value, ref]).references);
+                        onSubmit={(refs) => {
+                            // Solo se suma lo nuevo: los pasajes que ya estaban no se tocan.
+                            onChange([...value, ...refs.filter((r) => !value.includes(r))]);
                             setOpen(false);
                         }}
                     />

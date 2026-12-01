@@ -46,9 +46,9 @@ export const SermonPassageControl: React.FC<Props> = ({ sermon, className }) => 
                     suggestion={sugerido}
                     submitLabel={t('passage.save')}
                     busy={saving}
-                    onSubmit={async (ref) => {
+                    onSubmit={async (refs) => {
                         try {
-                            await save(sermon.id, [ref]);
+                            await save(sermon.id, refs);
                             toast.success(t('passage.saved'));
                             setOpen(false);
                         } catch {

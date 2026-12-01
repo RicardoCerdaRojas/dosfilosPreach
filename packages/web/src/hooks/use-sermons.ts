@@ -361,6 +361,6 @@ export function useSermonQuickEdits() {
     return {
         saving,
         setSeries: (sermonId: string, seriesId: string | null) => correr(() => seriesService.assignSermonToSeries(seriesId, sermonId)),
-        setOccasion: (sermonId: string, label: string | null) => correr(() => sermonService.updateSermon(sermonId, { versionLabel: label })),
+        setOccasion: (sermonId: string, label: string | null) => correr(() => sermonService.setVersionLabel(sermonId, label)),
     };
 }

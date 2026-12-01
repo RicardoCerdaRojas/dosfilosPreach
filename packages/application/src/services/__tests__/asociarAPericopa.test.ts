@@ -3,7 +3,7 @@ import { SermonSeriesEntity } from '@dosfilos/domain';
 
 /** D6 (fase 2.7): asociar un sermón a una perícopa del plan desde el sermón. */
 const repo = vi.hoisted(() => ({ findById: vi.fn(), update: vi.fn() }));
-const sermones = vi.hoisted(() => ({ getSermon: vi.fn(), updateSermon: vi.fn() }));
+const sermones = vi.hoisted(() => ({ getSermon: vi.fn(), updateSermon: vi.fn(), setSeriesId: vi.fn() }));
 
 vi.mock('@dosfilos/infrastructure', () => {
     class Nada {}
@@ -90,7 +90,7 @@ describe('SeriesService.assignSermonToSeries (fases 6.4 y 6.5)', () => {
         expect(vieja.sermonIds).not.toContain('yo');
         expect(vieja.metadata.plannedSermons[0].draftId).toBeUndefined();
         expect(nueva.sermonIds).toContain('yo');
-        expect(sermones.updateSermon).toHaveBeenCalledWith('yo', { seriesId: 'S' });
+        expect(sermones.setSeriesId).toHaveBeenCalledWith('yo', 'S');
     });
 
     it('sacar de la serie (null) no agrega a ninguna', async () => {
@@ -98,13 +98,21 @@ describe('SeriesService.assignSermonToSeries (fases 6.4 y 6.5)', () => {
         sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'VIEJA' });
         await new SeriesService().assignSermonToSeries(null, 'yo');
         expect(repo.update).toHaveBeenCalledTimes(1);
-        expect(sermones.updateSermon).toHaveBeenCalledWith('yo', { seriesId: null });
+        expect(sermones.setSeriesId).toHaveBeenCalledWith('yo', null);
+    });
+
+    it('REGRESIÓN (revisión): si la serie nueva ya no existe, no toca la vieja', async () => {
+        repo.findById.mockImplementation(async (id: string) => (id === 'S' ? null : otra([{ id: 'p9', week: 1, title: 'T', description: '', passage: 'Rut 1', draftId: 'yo' }], ['yo'])));
+        sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'VIEJA' });
+        await expect(new SeriesService().assignSermonToSeries('S', 'yo')).rejects.toThrow('Serie no encontrada');
+        expect(repo.update).not.toHaveBeenCalled();
+        expect(sermones.setSeriesId).not.toHaveBeenCalled();
     });
 
     it('si ya está en esa serie, no escribe', async () => {
         sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'S' });
         await new SeriesService().assignSermonToSeries('S', 'yo');
         expect(repo.update).not.toHaveBeenCalled();
-        expect(sermones.updateSermon).not.toHaveBeenCalled();
+        expect(sermones.setSeriesId).not.toHaveBeenCalled();
     });
 });

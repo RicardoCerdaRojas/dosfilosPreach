@@ -79,7 +79,10 @@ export function SermonForm({
   const [guardado, setGuardado] = useState<SermonFormValues>(() => sermonFormValues(defaultValues));
   const [title, setTitle] = useState(inicial.title);
   // Sin selector (D3): la categoría que ya tenía se conserva al guardar.
-  const [category] = useState(inicial.category);
+  // D3: la categoría ya no se edita. Se toma de lo guardado, nunca de un
+  // borrador local viejo: si no, «sin guardar» no se apagaría y al guardar
+  // volvería una categoría que la migración ya pasó a etiqueta.
+  const [category] = useState(guardado.category);
   const [content, setContent] = useState(inicial.content);
   const [bibleReferences, setBibleReferences] = useState<string[]>(inicial.bibleReferences);
   const [tags, setTags] = useState<string[]>(inicial.tags);

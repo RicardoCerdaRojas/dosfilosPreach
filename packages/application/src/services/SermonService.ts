@@ -93,8 +93,6 @@ export class SermonService {
             status: 'working' | 'draft' | 'published' | 'archived';
             seriesId: string | null;
             scheduledDate: Date | null;
-            /** La ocasión de una versión («Retiro de jóvenes 2026»); `null` la quita. */
-            versionLabel: string | null;
             wizardProgress: any;
             preachingHistory: any[];
             /** Editor tutor session opened for follow-up questions (lazy-created). */
@@ -184,7 +182,18 @@ export class SermonService {
         const sermon = await this.sermonRepository.findById(id);
         if (!sermon) throw new Error('Sermón no encontrado');
         if (sermon.tags.includes(limpia)) return;
-        await this.sermonRepository.update(sermon.update({ tags: [...sermon.tags, limpia] }));
+        // Solo ese campo (arrayUnion): no pisa lo que otro lugar guarde a la vez.
+        await this.sermonRepository.addTag(id, limpia);
+    }
+
+    /** La serie del sermón, solo ese campo (fase 6). */
+    async setSeriesId(id: string, seriesId: string | null): Promise<void> {
+        await this.sermonRepository.updateSeriesId(id, seriesId);
+    }
+
+    /** La ocasión de una versión, solo ese campo (fase 6.5). Vacía = null. */
+    async setVersionLabel(id: string, label: string | null): Promise<void> {
+        await this.sermonRepository.updateVersionLabel(id, label?.trim() || null);
     }
 
     /** Corrige (`next`) o borra (`null`) un registro del historial (fase 5.2). */

@@ -59,6 +59,15 @@ export interface ISermonRepository {
      */
     updateBibleReferences(sermonId: string, references: string[]): Promise<void>;
     /**
+     * Fase 6 (revisión) — escrituras de UN campo para lo que se hace desde la
+     * lista o el detalle (etiqueta en lote, serie, ocasión). No releen ni
+     * reescriben el sermón: un registro de predicación que la tablet agregue
+     * en ese instante no se pierde.
+     */
+    addTag(sermonId: string, tag: string): Promise<void>;
+    updateSeriesId(sermonId: string, seriesId: string | null): Promise<void>;
+    updateVersionLabel(sermonId: string, label: string | null): Promise<void>;
+    /**
      * Fase 5.2 — cambia (`next`) o borra (`null`) UN registro del historial de
      * predicación, en una transacción: lee, reemplaza ese registro y escribe.
      * Lo que otro dispositivo agregó entretanto no se pierde. Si el registro

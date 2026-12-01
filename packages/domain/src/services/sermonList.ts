@@ -1,5 +1,5 @@
 import type { Sermon } from '../entities/Sermon';
-import { canonicalPassageKey } from './sermonPassage';
+import { canonicalPassageKey, sermonPassageBooks } from './sermonPassage';
 
 /**
  * Las reglas de la lista de sermones (fase 3 del módulo de sermones,
@@ -51,7 +51,12 @@ export function sermonMatchesSearch(s: SermonListItem, query: string, extra: rea
     const palabras = normalizeSearchText(query).split(' ').filter(Boolean);
     if (palabras.length === 0) return true;
     const pajar = normalizeSearchText(
-        [s.title, ...(s.bibleReferences ?? []), ...(s.tags ?? []), s.wizardProgress?.passage, ...extra]
+        [
+            s.title, ...(s.bibleReferences ?? []), ...(s.tags ?? []), s.wizardProgress?.passage, ...extra,
+            // El nombre entero del libro: «Salmos» encuentra «Salmo 23» y
+            // «Sal 23» (la forma de la app dice «Salmo» con un capítulo).
+            ...sermonPassageBooks(s.bibleReferences).flatMap((b) => [b.nameEs, b.nameEn]),
+        ]
             .filter((x): x is string => typeof x === 'string')
             .join(' \u0001 '),
     );

@@ -309,6 +309,11 @@ export class SeriesService {
         const sermon = await sermonService.getSermon(sermonId);
         if (!sermon) throw new Error('Sermón no encontrado');
         if ((sermon.seriesId ?? null) === seriesId) return;
+        // La nueva se valida ANTES de tocar la vieja: si se borró en otra
+        // pestaña, el sermón no queda fuera del plan de la que tenía.
+        const nueva = seriesId ? await this.retry(() => this.seriesRepository.findById(seriesId)) : null;
+        if (seriesId && !nueva) throw new Error('Serie no encontrada');
+        if (nueva) await this.retry(() => this.seriesRepository.update(nueva.addSermon(sermonId)));
         if (sermon.seriesId) {
             const vieja = await this.retry(() => this.seriesRepository.findById(sermon.seriesId!)).catch(() => null);
             if (vieja) {
@@ -320,12 +325,7 @@ export class SeriesService {
                 } as any)));
             }
         }
-        if (seriesId) {
-            const nueva = await this.retry(() => this.seriesRepository.findById(seriesId));
-            if (!nueva) throw new Error('Serie no encontrada');
-            await this.retry(() => this.seriesRepository.update(nueva.addSermon(sermonId)));
-        }
-        await sermonService.updateSermon(sermonId, { seriesId });
+        await sermonService.setSeriesId(sermonId, seriesId);
     }
 
     async addSermonToSeries(seriesId: string, sermonId: string): Promise<void> {

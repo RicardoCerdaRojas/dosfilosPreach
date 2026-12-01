@@ -342,6 +342,18 @@ export class FirebaseSermonRepository implements ISermonRepository {
         });
     }
 
+    async addTag(sermonId: string, tag: string): Promise<void> {
+        await updateDoc(doc(db, this.collectionName, sermonId), { tags: arrayUnion(tag), updatedAt: serverTimestamp() });
+    }
+
+    async updateSeriesId(sermonId: string, seriesId: string | null): Promise<void> {
+        await updateDoc(doc(db, this.collectionName, sermonId), { seriesId, updatedAt: serverTimestamp() });
+    }
+
+    async updateVersionLabel(sermonId: string, label: string | null): Promise<void> {
+        await updateDoc(doc(db, this.collectionName, sermonId), { versionLabel: label, updatedAt: serverTimestamp() });
+    }
+
     async updateScheduledDate(sermonId: string, date: Date | null): Promise<void> {
         await updateDoc(doc(db, this.collectionName, sermonId), {
             scheduledDate: date ? Timestamp.fromDate(date) : null,

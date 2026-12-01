@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SermonEntity } from '@dosfilos/domain';
 
-const repo = vi.hoisted(() => ({ findById: vi.fn(), findVersionsOf: vi.fn(), updateScheduledDate: vi.fn(), updateBibleReferences: vi.fn(), update: vi.fn() }));
+const repo = vi.hoisted(() => ({ findById: vi.fn(), findVersionsOf: vi.fn(), updateScheduledDate: vi.fn(), updateBibleReferences: vi.fn(), update: vi.fn(), addTag: vi.fn(), updateVersionLabel: vi.fn() }));
 vi.mock('@dosfilos/infrastructure', () => ({
     FirebaseSermonRepository: class {
         findById = repo.findById;
@@ -9,6 +9,8 @@ vi.mock('@dosfilos/infrastructure', () => ({
         updateScheduledDate = repo.updateScheduledDate;
         updateBibleReferences = repo.updateBibleReferences;
         update = repo.update;
+        addTag = repo.addTag;
+        updateVersionLabel = repo.updateVersionLabel;
     },
     AnalyticsService: class {},
 }));
@@ -73,12 +75,21 @@ describe('familia de versiones del detalle (fase 4): una consulta propia, no la 
 
     it('etiquetar en lote: agrega sin repetir; vacía no escribe (fase 6.4)', async () => {
         repo.findById.mockResolvedValue(s({ id: 'r', tags: ['gracia'] }));
-        repo.update.mockImplementation(async (x: unknown) => x);
+        repo.addTag.mockReset().mockResolvedValue(undefined);
         await new SermonService().addTagToSermon('r', ' misión ');
-        expect(repo.update.mock.calls[0]![0].tags).toEqual(['gracia', 'misión']);
+        // Solo ese campo: no reescribe el sermón entero.
+        expect(repo.addTag).toHaveBeenCalledWith('r', 'misión');
+        expect(repo.update).not.toHaveBeenCalled();
         await new SermonService().addTagToSermon('r', 'gracia');
         await new SermonService().addTagToSermon('r', '  ');
-        expect(repo.update).toHaveBeenCalledTimes(1);
+        expect(repo.addTag).toHaveBeenCalledTimes(1);
+    });
+
+    it('la ocasión se escribe sola; vacía, null', async () => {
+        repo.updateVersionLabel.mockReset().mockResolvedValue(undefined);
+        await new SermonService().setVersionLabel('r', '  Retiro  ');
+        await new SermonService().setVersionLabel('r', '   ');
+        expect(repo.updateVersionLabel.mock.calls).toEqual([['r', 'Retiro'], ['r', null]]);
     });
 });
 

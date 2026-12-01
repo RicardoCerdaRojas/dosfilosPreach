@@ -167,6 +167,25 @@ describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => 
         expect(m.savePassage).toHaveBeenCalledWith('p', ['Mateo 12:41']);
     });
 
+    it('REGRESIÓN (revisión): la propuesta abreviada («Mt 5:17») cuenta como puesta: ayuda, sin botón de más', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'p', title: 'La ley: Mt 5:17', bibleReferences: [], content: 'Texto.' })} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        expect(screen.getByTestId('sermon-passage-result').textContent).toBe('Mateo 5:17');
+        expect(screen.getByTestId('sermon-passage-help')).toBeTruthy();
+        expect(screen.queryByTestId('sermon-passage-suggestion')).toBeNull();
+    });
+
+    it('desde el detalle, varios pasajes como texto', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        await userEvent.click(screen.getByTestId('sermon-passage-mode'));
+        const campo = screen.getByLabelText('passage.label');
+        expect((campo as HTMLInputElement).value).toBe('Jonás 1:1-3');
+        await userEvent.type(campo, '; Jonás 2:1');
+        await userEvent.click(screen.getByTestId('sermon-passage-save'));
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3', 'Jonás 2:1']);
+    });
+
     it('nunca guarda solo: sin tocar «Guardar» no escribe', async () => {
         render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
@@ -190,6 +209,20 @@ describe('6.5: serie y ocasión desde el sermón', () => {
         expect(m.setSeries).toHaveBeenCalledWith('x', 'S2');
         await userEvent.click(screen.getByTestId('sermon-series-trigger'));
         await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        expect(m.setSeries).toHaveBeenCalledWith('x', null);
+    });
+
+    it('REGRESIÓN (revisión): si ocupa una perícopa, sacarlo de la serie pide confirmación', async () => {
+        m.getUserSeries.mockResolvedValue([{ id: 'S1', title: 'Jonás', metadata: { plannedSermons: [{ id: 'p1', week: 1, title: 'T', description: '', passage: 'Jonás 1', draftId: 'x' }] } }]);
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'x', seriesId: 'S1' })} family={null} userId="u1" seriesTitle="Jonás" /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-series-trigger'));
+        await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        expect(screen.getByTestId('sermon-series-confirm')).toBeTruthy();
+        expect(m.setSeries).not.toHaveBeenCalled();
+        await userEvent.click(screen.getByRole('button', { name: 'seriesControl.cancel' }));
+        expect(m.setSeries).not.toHaveBeenCalled();
+        await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        await userEvent.click(screen.getByTestId('sermon-series-confirm-go'));
         expect(m.setSeries).toHaveBeenCalledWith('x', null);
     });
 

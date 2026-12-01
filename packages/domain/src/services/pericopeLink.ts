@@ -79,3 +79,22 @@ export function detachSermonFromSeries(
         }),
     };
 }
+
+/**
+ * Cuántas perícopas del plan quedan libres si estos sermones pasan a la serie
+ * `destino` (o a ninguna). La pantalla lo dice y pide confirmación antes:
+ * rehacer cada asociación es a mano (revisión de la fase 6).
+ */
+export function pericopesFreedBySeriesChange(
+    sermons: readonly { id: string; seriesId?: string | null }[],
+    series: readonly (SeriesLike & { id: string })[],
+    destino: string | null,
+): number {
+    let n = 0;
+    for (const s of sermons) {
+        if (!s.seriesId || s.seriesId === destino) continue;
+        const actual = series.find((x) => x.id === s.seriesId);
+        n += (actual?.metadata?.plannedSermons ?? []).filter((p) => p.draftId === s.id).length;
+    }
+    return n;
+}

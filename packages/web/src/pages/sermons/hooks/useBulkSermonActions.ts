@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { sermonService, seriesService } from '@dosfilos/application';
 import { sermonStatusActions, type SermonEntity } from '@dosfilos/domain';
@@ -13,8 +13,12 @@ export function useBulkSermonActions(sermons: readonly SermonEntity[], onDone: (
     const { t } = useTranslation('sermons');
     const invalidar = useInvalidateSermonList();
     const [busy, setBusy] = useState(false);
+    const corriendo = useRef(false);
 
     const correr = async (ids: string[], accion: (id: string) => Promise<boolean>) => {
+        // Un segundo clic mientras corre no lanza otra pasada.
+        if (corriendo.current) return;
+        corriendo.current = true;
         setBusy(true);
         let hechos = 0;
         let fallidos = 0;
@@ -26,8 +30,10 @@ export function useBulkSermonActions(sermons: readonly SermonEntity[], onDone: (
             }
         }
         setBusy(false);
+        corriendo.current = false;
         if (hechos > 0) toast.success(t('bulk.done', { count: hechos }));
         if (fallidos > 0) toast.error(t('bulk.failed', { count: fallidos }));
+        if (hechos === 0 && fallidos === 0) toast.info(t('bulk.nothing'));
         await invalidar();
         onDone();
     };

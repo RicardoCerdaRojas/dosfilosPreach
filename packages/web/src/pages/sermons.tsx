@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { seriesService } from '@dosfilos/application';
-import type { SermonSeriesEntity } from '@dosfilos/domain';
+import { pericopesFreedBySeriesChange, type SermonSeriesEntity } from '@dosfilos/domain';
 import { toast } from 'sonner';
 import { BarraDePagina } from '@/components/layout/barra-de-pagina';
 import { Button } from '@/components/ui/button';
@@ -106,7 +106,13 @@ export function SermonsPage() {
     // 6.3 — se dibujan de a 30; un filtro nuevo vuelve a empezar.
     const claveFiltros = [view.search, view.status, view.plan, view.sort, view.archive.book, view.archive.year, view.archive.tag, view.archive.preached].join('|');
     const [limite, setLimite] = useState(POR_PAGINA);
-    useEffect(() => setLimite(POR_PAGINA), [claveFiltros]);
+    // Al cambiar un filtro se vuelve a la primera página y se suelta la
+    // selección: lo elegido que deja de verse no debe quedar elegido a escondidas.
+    const soltarSeleccion = sermonSelection.clear;
+    useEffect(() => {
+        setLimite(POR_PAGINA);
+        soltarSeleccion();
+    }, [claveFiltros, soltarSeleccion]);
     const grupos = view.groups.slice(0, limite);
     // La selección (y «Seleccionar todos») es de lo que se VE: borrar en lote
     // no puede llevarse sermones que todavía no se mostraron.
@@ -235,6 +241,7 @@ export function SermonsPage() {
                             onArchive: () => void enLote.archive(elegidos()),
                             series: series,
                             onAssignSeries: (id) => void enLote.assignSeries(elegidos(), id),
+                            pericopesFreed: (id) => pericopesFreedBySeriesChange(sermons.filter((s) => elegidos().includes(s.id)), series, id),
                             onTag: (tag) => void enLote.tag(elegidos(), tag),
                         }}
                     />
