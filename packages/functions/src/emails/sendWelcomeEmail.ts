@@ -53,8 +53,18 @@ async function resolveUserLocale(uid: string): Promise<Locale> {
  * Discriminating on `emailVerified` keeps the trigger stateless — it does
  * not need to know which Cloud Function or client SDK created the account.
  */
+/**
+ * Quien entró con Google (fase 1 del relanzamiento: Google también registra)
+ * ya tiene el correo verificado y no usa contraseña: la bienvenida no lleva
+ * enlace de verificación ni de «crear contraseña», solo el botón al escritorio.
+ */
+export function entroConGoogle(user: Pick<UserRecord, 'providerData'>): boolean {
+    return (user.providerData ?? []).some((p) => p.providerId === 'google.com');
+}
+
 async function buildWelcomeOptions(user: UserRecord): Promise<WelcomeEmailOptions> {
     const email = user.email!;
+    if (entroConGoogle(user)) return {};
     if (user.emailVerified) {
         // Paid flow: after the user sets their password we send them to /login
         // (they need to authenticate with the new password before the

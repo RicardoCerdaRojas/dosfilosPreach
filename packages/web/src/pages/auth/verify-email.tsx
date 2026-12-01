@@ -12,7 +12,7 @@ import { useTranslation } from '@/i18n';
  * Email-verification gate for newly-registered Free users.
  *
  * Flow:
- *   1. /register?plan=free → registerFree → sendEmailVerification fires
+ *   1. /register → registerWithTrial (perfil en el servidor, `crearCuentaEnPrueba`) → sendWelcomeEmail lleva el enlace
  *   2. /auth/verify-email → user sees "check your inbox"
  *   3. Polls auth.currentUser.reload() every 5s while open
  *   4. When emailVerified flips to true → redirect to /dashboard

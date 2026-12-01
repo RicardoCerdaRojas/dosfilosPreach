@@ -252,34 +252,10 @@ service cloud.firestore {
     }
     
     // Users collection
-    // Los flags con que nace toda cuenta (`DEFAULT_FEATURE_FLAGS` del
-    // dominio; la prueba de reglas los compara). Un usuario no se enciende
-    // otros: los demás los da el super admin por callable.
-    function soloFlagsPorDefecto(ff) {
-      let porDefecto = ['pastoral_fidelity_flow', 'pastoral_word_study', 'three_witnesses',
-                        'study_depth', 'contra_scan', 'conduccion_corazon',
-                        'passage_profile', 'sermon_draft_shadow'];
-      return ff.keys().hasOnly(porDefecto) && ff.keys().hasAll(porDefecto)
-          && ff.values().hasOnly([true]);
-    }
-
-    // La cuenta Free que crea el cliente al registrarse (las de pago las
-    // crea `completeRegistration` con Admin SDK). Nada de rol, saldo ni plan.
-    // La forma sale de `buildFreeUserProfile` (dominio), que usan el
-    // registro y la prueba de reglas.
-    function altaFreeValida(uid) {
-      let d = request.resource.data;
-      return isOwner(uid)
-          && d.keys().hasOnly(['email', 'displayName', 'photoURL', 'status', 'preferredLanguage',
-                               'subscription', 'metadata', 'featureFlags', 'createdAt', 'updatedAt'])
-          && d.email == request.auth.token.email
-          && d.status == 'active'
-          && d.subscription == {'planId': 'free', 'status': 'active', 'stripePriceId': null, 'cancelAtPeriodEnd': false}
-          && d.metadata == {'source': 'organic'}
-          && d.displayName is string && d.displayName.size() <= 200
-          && d.createdAt == request.time && d.updatedAt == request.time
-          && soloFlagsPorDefecto(d.featureFlags);
-    }
+    // Desde el relanzamiento (fase 1) el perfil lo crea SIEMPRE el servidor
+    // (`crearCuentaEnPrueba`): la prueba completa lleva fechas que el cliente
+    // no debe poder escribir. Antes el navegador creaba la cuenta Free con
+    // una forma fija (`altaFreeValida`).
 
     // Desde el 2026-10-17 el cobro de exégesis vive en el SERVIDOR
     // (`abrirReservaDeExegesis`, `runLlmPrompt`): el navegador nuevo ya no
@@ -310,7 +286,7 @@ service cloud.firestore {
       // sesión con token personalizado podía escribir el rol de CUALQUIER
       // usuario. Ahora:
       //   - leer: el propio, o el super admin (panel de usuarios);
-      //   - crear: sólo la cuenta Free, con sus valores fijos;
+      //   - crear: nunca desde el cliente (lo hace `crearCuentaEnPrueba`);
       //   - actualizar: sólo perfil, idioma, confesión y el descuento de
       //     exégesis. El rol, el plan, Stripe, los flags, el estado y la
       //     analítica los escriben las funciones (Admin SDK);
@@ -318,7 +294,7 @@ service cloud.firestore {
       //     `requestAccountDeletion` y, la de admin, `deleteUser`).
       allow get: if isOwner(userId) || isSuperAdmin();
       allow list: if isSuperAdmin();
-      allow create: if altaFreeValida(userId);
+      allow create: if false;
       allow update: if isOwner(userId)
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                          'displayName', 'photoURL', 'email', 'updatedAt', 'preferredLanguage',

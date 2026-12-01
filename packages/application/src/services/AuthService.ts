@@ -1,8 +1,8 @@
 import { FirebaseAuthRepository, db } from '@dosfilos/infrastructure';
-import { UserEntity, buildFreeUserProfile } from '@dosfilos/domain';
+import { UserEntity } from '@dosfilos/domain';
 import { httpsCallable, getFunctions } from 'firebase/functions';
 import { signInWithCustomToken, getAuth } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 
 interface CompleteRegistrationResult {
     success: boolean;
@@ -56,13 +56,11 @@ export class AuthService {
         }
     }
 
-    async loginWithGoogle(): Promise<UserEntity> {
+    /** Entra con Google; si la cuenta es nueva, nace con la prueba completa (fase 1). */
+    async loginWithGoogle(locale?: string): Promise<UserEntity> {
         try {
-            return await this.authRepository.signInWithGoogle();
+            return await this.authRepository.signInWithGoogle(locale);
         } catch (error: any) {
-            // "Not registered" is a signal for the UI to redirect to /pricing — pass
-            // it through unchanged so the caller can discriminate by code.
-            if (error?.code === 'auth/not-registered') throw error;
             throw this.translateError(error);
         }
     }
@@ -203,25 +201,21 @@ export class AuthService {
     }
 
     /**
-     * Registers a Free-tier user without going through Stripe.
+     * Alta de una cuenta nueva (relanzamiento, fase 1): crea la cuenta de Auth
+     * y pide al servidor el perfil (`crearCuentaEnPrueba`), que nace con la
+     * prueba completa de 30 días, sin tarjeta. El navegador ya no escribe el
+     * perfil: la prueba lleva fechas que el cliente no debe poder escribir.
      *
-     * Flow:
-     *   1. Create Firebase Auth account (email + password + displayName)
-     *   2. Write the Firestore `users/{uid}` profile with `subscription: { planId: 'free', ... }`
-     *
-     * Side-effects (handled by Cloud Function triggers, not here):
-     *   - `sendWelcomeEmail` fires on Auth user creation
-     *   - `onUserCreated` analytics trigger fires on Firestore user doc creation
-     *
-     * Paid signups must NOT use this — they go through Stripe Checkout +
-     * webhook + completeRegistration so the subscription is provisioned
-     * server-side with the right Stripe customer/subscription ids.
+     * Efectos en el servidor: `sendWelcomeEmail` al crear la cuenta de Auth,
+     * y `onUserCreated` (analítica) al crear el perfil. Si el perfil no llega
+     * a crearse, el login lo vuelve a pedir (`asegurarPerfil` es idempotente).
      */
-    async registerFree(input: {
+    async registerWithTrial(input: {
         email: string;
         password: string;
         displayName: string;
         locale: 'en' | 'es';
+        planSugerido?: string;
     }): Promise<UserEntity> {
         try {
             const user = await this.authRepository.signUpWithEmailPassword(
@@ -229,15 +223,11 @@ export class AuthService {
                 input.password,
                 input.displayName,
             );
-
-            await setDoc(doc(db, 'users', user.id), {
-                // El correo de Auth, no el tipeado: Auth lo guarda normalizado
-                // y las reglas exigen que coincida con el de la sesión.
-                ...buildFreeUserProfile({ email: user.email ?? input.email, displayName: input.displayName, locale: input.locale }),
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
+            await this.authRepository.asegurarPerfil({
+                displayName: input.displayName,
+                locale: input.locale,
+                ...(input.planSugerido ? { planSugerido: input.planSugerido } : {}),
             });
-
             return user;
         } catch (error: any) {
             throw this.translateError(error);

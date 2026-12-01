@@ -67,6 +67,7 @@ export { stripeWebhook } from './stripe/webhook';
 
 // Export Auth functions
 export { completeRegistration } from './auth/completeRegistration';
+export { crearCuentaEnPrueba } from './auth/crearCuentaEnPrueba';
 export { resendVerificationEmail } from './auth/resendVerificationEmail';
 // NOTE: the legacy `sendVerificationEmail` (separate transactional verification
 // email) is kept at packages/functions/src/auth/sendVerificationEmail.ts but
