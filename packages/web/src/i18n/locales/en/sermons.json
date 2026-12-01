@@ -370,5 +370,27 @@
     "detachWarning_other": "This sermon fills {{count}} pericopes in the plan of “{{series}}”. If you change the series, those slots in the plan are freed and would have to be linked again by hand.",
     "confirm": "Change anyway",
     "cancel": "Cancel"
+  },
+  "filtersPanel": {
+    "title": "Filters",
+    "status": "Status",
+    "preached": "Preaching",
+    "book": "Book",
+    "oldTestament": "Old Testament",
+    "newTestament": "New Testament",
+    "year": "Year",
+    "tags": "Tags",
+    "tagsHint": "With several, a sermon must have all of them.",
+    "plan": "Plan or series",
+    "noPlan": "No plan",
+    "anyPlan": "All",
+    "clear": "Clear",
+    "show_one": "Show {{count}} sermon",
+    "show_other": "Show {{count}} sermons",
+    "remove": "Remove the «{{label}}» filter",
+    "resultOf_one": "{{shown}} of {{count}} sermon",
+    "resultOf_other": "{{shown}} of {{count}} sermons",
+    "activeLabel": "Active filters",
+    "description": "Choose which sermons to see."
   }
 }

@@ -18,6 +18,10 @@ import { groupSermonVersions } from '../utils/groupSermonVersions';
 export type SermonsViewMode = 'grid' | 'table';
 export type SermonsStatusFilter = 'all' | 'draft' | 'published' | 'archived';
 export type SermonsTab = 'sermons' | 'studies';
+/** Lo que se puede filtrar y contar en el panel. */
+export type Faceta = 'status' | 'plan' | 'book' | 'year' | 'tags' | 'preached';
+/** Cuántos sermones da cada opción; `all`, la opción «Todos» (aparte: una etiqueta puede llamarse «all»). */
+export interface FacetCount { all: number; by: Map<string, number> }
 
 const CLAVE_VISTA = 'dosfilos.sermons.viewMode';
 const CLAVE_ORDEN = 'dosfilos.sermons.sort';
@@ -63,7 +67,9 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
     // Fase 6.2: el archivo de años.
     const [book, setBook] = useState<string>('all');
     const [year, setYear] = useState<string>('all');
-    const [tag, setTag] = useState<string>('all');
+    // Varias etiquetas a la vez: basta con que el sermón tenga una (O).
+    const [tags, setTags] = useState<readonly string[]>([]);
+    const toggleTag = useCallback((t: string) => setTags((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : [...ts, t])), []);
     const [preached, setPreached] = useState<'all' | 'yes' | 'no'>('all');
 
     const setViewMode = useCallback((v: SermonsViewMode) => {
@@ -77,7 +83,7 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
 
     // El estado no se ofrece en «Estudios en curso»: allí no cuenta como filtro.
     // Los del archivo (libro, año, etiqueta, predicado) son de Sermones, como el estado.
-    const archivo = (book !== 'all' ? 1 : 0) + (year !== 'all' ? 1 : 0) + (tag !== 'all' ? 1 : 0) + (preached !== 'all' ? 1 : 0);
+    const archivo = (book !== 'all' ? 1 : 0) + (year !== 'all' ? 1 : 0) + tags.length + (preached !== 'all' ? 1 : 0);
     const filtering = search.trim() !== '' || (tab === 'sermons' && (status !== 'all' || archivo > 0)) || plan !== 'all';
     const clearFilters = useCallback(() => {
         setSearch('');
@@ -85,7 +91,16 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
         setPlan('all');
         setBook('all');
         setYear('all');
-        setTag('all');
+        setTags([]);
+        setPreached('all');
+    }, []);
+    // «Limpiar» del panel: todo lo del panel, no la búsqueda (revisión).
+    const clearPanelFilters = useCallback(() => {
+        setStatus('all');
+        setPlan('all');
+        setBook('all');
+        setYear('all');
+        setTags([]);
         setPreached('all');
     }, []);
 
@@ -100,22 +115,54 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
         const busca = (s: SermonEntity) => sermonMatchesSearch(s, search, [getSeriesName(s.seriesId), seedOf(s.id)?.passage, s.category, s.versionLabel]);
 
         const visibles = sermons.filter((s) => !isHiddenFromSermonList(s, !!seedOf(s.id)));
-        const delArchivo = (s: SermonEntity) =>
-            (book === 'all' || (librosDe.get(s.id) ?? []).some((b) => b.id === book)) &&
-            (year === 'all' || String(sermonYear(s)) === year) &&
-            (tag === 'all' || s.tags.includes(tag)) &&
-            (preached === 'all' || (preached === 'yes') === isPreached(s));
-        const listed = sortSermonList(
-            visibles.filter((s) => (status === 'all' || s.status === status) && enPlan(s) && busca(s) && delArchivo(s)),
-            sort,
-            now,
-        );
+        // Cada filtro por separado, para contar lo que da cada opción con
+        // los OTROS filtros puestos (fase 6, panel de filtros). Cada prueba
+        // corre una vez por sermón (revisión), no una vez por faceta.
+        const pruebas: Record<Faceta | 'search', (s: SermonEntity) => boolean> = {
+            search: busca,
+            status: (s) => status === 'all' || s.status === status,
+            plan: enPlan,
+            book: (s) => book === 'all' || (librosDe.get(s.id) ?? []).some((b) => b.id === book),
+            year: (s) => year === 'all' || String(sermonYear(s)) === year,
+            // Varias etiquetas afinan: el sermón debe tenerlas todas (Y).
+            tags: (s) => tags.every((t) => s.tags.includes(t)),
+            preached: (s) => preached === 'all' || (preached === 'yes') === isPreached(s),
+        };
+        const claves = Object.keys(pruebas) as (Faceta | 'search')[];
+        const filas = visibles.map((s) => ({ s, ok: Object.fromEntries(claves.map((c) => [c, pruebas[c](s)])) as Record<Faceta | 'search', boolean> }));
+        const pasaSalvo = (ok: Record<Faceta | 'search', boolean>, salvo?: Faceta) => claves.every((c) => c === salvo || ok[c]);
+        const enLista = filas.filter((f) => pasaSalvo(f.ok)).map((f) => f.s);
+        const listed = sortSermonList(enLista, sort, now);
+        // Se cuentan sermones como se ven (con sus versiones adentro), no documentos.
+        // `salvo`: la faceta se cuenta sin su propio filtro. Las etiquetas no:
+        // con Y, cada una cuenta lo que queda si se agrega a las puestas.
+        const contar = (valores: (s: SermonEntity) => readonly string[], salvo?: Faceta): FacetCount => {
+            const base = salvo ? filas.filter((f) => pasaSalvo(f.ok, salvo)).map((f) => f.s) : enLista;
+            const por = new Map<string, SermonEntity[]>();
+            for (const s of base) {
+                for (const v of new Set(valores(s))) {
+                    const l = por.get(v);
+                    if (l) l.push(s);
+                    else por.set(v, [s]);
+                }
+            }
+            return { all: groupSermonVersions(base).length, by: new Map([...por].map(([v, ss]) => [v, groupSermonVersions(ss).length])) };
+        };
+        // Solo en Sermones: en «Estudios en curso» no se muestran.
+        const counts: Record<Faceta, FacetCount> | undefined = tab !== 'sermons' ? undefined : {
+            status: contar((s) => [s.status], 'status'),
+            plan: contar((s) => [s.seriesId || 'none'], 'plan'),
+            book: contar((s) => (librosDe.get(s.id) ?? []).map((b) => b.id), 'book'),
+            year: contar((s) => (sermonYear(s) ? [String(sermonYear(s))] : []), 'year'),
+            tags: contar((s) => s.tags.filter((t) => t.trim())),
+            preached: contar((s) => [isPreached(s) ? 'yes' : 'no'], 'preached'),
+        };
         // Las opciones salen de los sermones del pastor (no los 66 libros).
-        const libros = new Map<string, { id: string; name: string; nameEn: string; order: number }>();
+        const libros = new Map<string, { id: string; name: string; nameEn: string; order: number; testament: 'OT' | 'NT' }>();
         const anios = new Set<number>();
         const etiquetas = new Set<string>();
         for (const s of visibles) {
-            for (const b of librosDe.get(s.id) ?? []) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder });
+            for (const b of librosDe.get(s.id) ?? []) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder, testament: b.testament });
             const a = sermonYear(s);
             if (a) anios.add(a);
             for (const t of s.tags) if (t.trim()) etiquetas.add(t);
@@ -124,10 +171,10 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
         // 2023) sigue a la vista en su lista, para que se vea qué filtra.
         if (book !== 'all' && !libros.has(book)) {
             const b = getBookById(book as never);
-            if (b) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder });
+            if (b) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder, testament: b.testament });
         }
         if (year !== 'all' && Number(year)) anios.add(Number(year));
-        if (tag !== 'all') etiquetas.add(tag);
+        for (const t of tags) etiquetas.add(t);
         const options = {
             books: [...libros.values()].sort((a, b) => a.order - b.order),
             years: [...anios].sort((a, b) => b - a),
@@ -145,9 +192,12 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
             // «Esta semana» no depende de los filtros: es lo del domingo, siempre.
             thisWeek: sermonsThisWeek(visibles, now),
             options,
+            counts,
+            // Para «12 de 86»: todos los sermones de la vista, sin filtros.
+            total: groupSermonVersions(visibles).length,
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` cuenta por su día (`hoy`).
-    }, [sermons, librosDe, status, plan, search, sort, hoy, seedOf, getSeriesName, book, year, tag, preached]);
+    }, [sermons, librosDe, status, plan, search, sort, hoy, seedOf, getSeriesName, book, year, tags, preached, tab]);
 
     return {
         search, setSearch,
@@ -156,8 +206,10 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
         tab, setTab,
         viewMode, setViewMode,
         sort, setSort,
-        archive: { book, setBook, year, setYear, tag, setTag, preached, setPreached, active: archivo },
-        filtering, clearFilters,
+        archive: { book, setBook, year, setYear, tags, toggleTag, setTags, preached, setPreached, active: archivo },
+        filtering, clearFilters, clearPanelFilters,
         ...result,
     };
 }
+
+export type SermonsListView = ReturnType<typeof useSermonsListView>;
