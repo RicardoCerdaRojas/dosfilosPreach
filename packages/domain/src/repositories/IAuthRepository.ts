@@ -2,7 +2,8 @@ import { UserEntity } from '../entities/User';
 
 export interface IAuthRepository {
     signIn(email: string, password: string): Promise<UserEntity>;
-    signInWithGoogle(): Promise<UserEntity>;
+    /** `locale`: el idioma de la app, para el perfil si la cuenta de Google es nueva. */
+    signInWithGoogle(locale?: string): Promise<UserEntity>;
     signUpWithEmailPassword(
         email: string,
         password: string,
@@ -23,4 +24,10 @@ export interface IAuthRepository {
     checkActionCode(oobCode: string): Promise<void>;
     /** Forces the cached current-user record to refresh against the server. */
     reloadCurrentUser(): Promise<void>;
+    /**
+     * Crea el perfil de la sesión actual si no existe (callable
+     * `crearCuentaEnPrueba`): nace con la prueba completa de 30 días.
+     * Idempotente; lo usan el registro y el login.
+     */
+    asegurarPerfil(datos?: { displayName?: string; locale?: string; planSugerido?: string }): Promise<void>;
 }

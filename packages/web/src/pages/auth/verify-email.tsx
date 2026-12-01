@@ -12,7 +12,7 @@ import { useTranslation } from '@/i18n';
  * Email-verification gate for newly-registered Free users.
  *
  * Flow:
- *   1. /register?plan=free → registerFree → sendEmailVerification fires
+ *   1. /register → registerWithTrial (perfil en el servidor, `crearCuentaEnPrueba`) → sendWelcomeEmail lleva el enlace
  *   2. /auth/verify-email → user sees "check your inbox"
  *   3. Polls auth.currentUser.reload() every 5s while open
  *   4. When emailVerified flips to true → redirect to /dashboard
@@ -32,7 +32,7 @@ export function VerifyEmailPage() {
     useEffect(() => {
         if (!user) return;
         if (user.emailVerified) {
-            navigate('/dashboard', { replace: true });
+            void authService.activarPruebaTrasVerificar().then(() => navigate('/dashboard', { replace: true }));
             return;
         }
 
@@ -41,7 +41,9 @@ export function VerifyEmailPage() {
                 await user.reload();
                 if (user.emailVerified) {
                     clearInterval(interval);
-                    toast.success(t('verifyEmail.successToast', { defaultValue: '¡Email verificado!' }));
+                    // Con el correo verificado empieza la prueba completa (fase 1).
+                    await authService.activarPruebaTrasVerificar();
+                    toast.success(t('verifyEmail.successToast'));
                     navigate('/dashboard', { replace: true });
                 }
             } catch (err) {
@@ -54,7 +56,7 @@ export function VerifyEmailPage() {
 
     if (loading) {
         return (
-            <AuthLayout title={t('verifyEmail.title', { defaultValue: 'Confirma tu email' })} subtitle="">
+            <AuthLayout title={t('verifyEmail.title')} subtitle="">
                 <div className="flex justify-center py-12">
                     <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
@@ -72,13 +74,13 @@ export function VerifyEmailPage() {
         try {
             await authService.resendVerificationEmail();
             toast.success(
-                t('verifyEmail.resendSuccess', { defaultValue: 'Correo enviado. Revisa tu bandeja.' }),
+                t('verifyEmail.resendSuccess'),
             );
         } catch (err: any) {
             console.error('[VerifyEmail] resend failed:', err);
             toast.error(
                 err?.message ??
-                    t('verifyEmail.resendError', { defaultValue: 'No pudimos reenviar. Intenta más tarde.' }),
+                    t('verifyEmail.resendError'),
             );
         } finally {
             setResending(false);
@@ -92,10 +94,8 @@ export function VerifyEmailPage() {
 
     return (
         <AuthLayout
-            title={t('verifyEmail.title', { defaultValue: 'Confirma tu email' })}
-            subtitle={t('verifyEmail.subtitle', {
-                defaultValue: 'Te enviamos un enlace para activar tu cuenta.',
-            })}
+            title={t('verifyEmail.title')}
+            subtitle={t('verifyEmail.subtitle')}
         >
             <div className="space-y-6">
                 <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 text-center">
@@ -103,7 +103,7 @@ export function VerifyEmailPage() {
                         <Mail className="h-6 w-6 text-primary" />
                     </div>
                     <p className="text-sm text-slate-600 mb-1">
-                        {t('verifyEmail.sentTo', { defaultValue: 'Hemos enviado un correo a' })}
+                        {t('verifyEmail.sentTo')}
                     </p>
                     <p className="font-medium text-slate-900 break-all">{user.email}</p>
                 </div>
@@ -112,17 +112,13 @@ export function VerifyEmailPage() {
                     <div className="flex items-start gap-2">
                         <CheckCircle2 className="h-4 w-4 text-primary mt-[2px] flex-shrink-0" />
                         <span>
-                            {t('verifyEmail.step1', {
-                                defaultValue: 'Abre el correo y haz click en el enlace de verificación.',
-                            })}
+                            {t('verifyEmail.step1')}
                         </span>
                     </div>
                     <div className="flex items-start gap-2">
                         <CheckCircle2 className="h-4 w-4 text-primary mt-[2px] flex-shrink-0" />
                         <span>
-                            {t('verifyEmail.step2', {
-                                defaultValue: 'Esta página detectará la confirmación automáticamente.',
-                            })}
+                            {t('verifyEmail.step2')}
                         </span>
                     </div>
                 </div>
@@ -137,8 +133,8 @@ export function VerifyEmailPage() {
                     >
                         <RefreshCcw className={resending ? 'h-4 w-4 mr-2 animate-spin' : 'h-4 w-4 mr-2'} />
                         {resending
-                            ? t('verifyEmail.resending', { defaultValue: 'Reenviando...' })
-                            : t('verifyEmail.resend', { defaultValue: 'Reenviar correo de verificación' })}
+                            ? t('verifyEmail.resending')
+                            : t('verifyEmail.resend')}
                     </Button>
 
                     <Button
@@ -148,15 +144,12 @@ export function VerifyEmailPage() {
                         onClick={handleSignOut}
                     >
                         <LogOut className="h-4 w-4 mr-2" />
-                        {t('verifyEmail.signOut', { defaultValue: 'Cerrar sesión y usar otra cuenta' })}
+                        {t('verifyEmail.signOut')}
                     </Button>
                 </div>
 
                 <p className="text-[12px] text-slate-500 text-center leading-relaxed">
-                    {t('verifyEmail.spamHint', {
-                        defaultValue:
-                            '¿No ves el correo? Revisa tu carpeta de spam o "Promociones". Si registraste con un email equivocado, cierra sesión y vuelve a registrarte.',
-                    })}
+                    {t('verifyEmail.spamHint')}
                 </p>
             </div>
         </AuthLayout>

@@ -8,7 +8,6 @@ import {
 } from '@firebase/rules-unit-testing';
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, serverTimestamp, query, where } from 'firebase/firestore';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { buildFreeUserProfile } from '../../packages/domain/src/entities/User';
 
 /**
  * Reglas de `users/{uid}`.
@@ -20,8 +19,7 @@ import { buildFreeUserProfile } from '../../packages/domain/src/entities/User';
  *   - `isFunction()` dejaba a cualquier sesión con token personalizado
  *     (impersonación, recién registrados) escribir el rol de CUALQUIERA.
  *
- * Las escrituras de abajo replican las del cliente: registro Free
- * (AuthService.registerFree), login con Google y perfil
+ * Las escrituras de abajo replican las del cliente: login con Google y perfil
  * (FirebaseAuthRepository), confesión, testigos e idioma
  * (FirebaseUserProfileRepository) y el descuento de exégesis
  * (ProcessingBalanceService.consumeExegesis).
@@ -52,10 +50,12 @@ function flagsPorDefecto(): Record<string, true> {
     return Object.fromEntries([...bloque[1]!.matchAll(/'([a-z_]+)'/g)].map(m => [m[1]!, true]));
 }
 
-/** Lo que escribe `AuthService.registerFree`: la MISMA función del dominio. */
+/** Lo que escribía el registro Free hasta la fase 1 del relanzamiento. */
 function altaFree() {
     return {
-        ...buildFreeUserProfile({ email: CORREO, displayName: 'Pastor', locale: 'es' }),
+        email: CORREO, displayName: 'Pastor', photoURL: null, status: 'active', preferredLanguage: 'es',
+        subscription: { planId: 'free', status: 'active', stripePriceId: null, cancelAtPeriodEnd: false },
+        metadata: { source: 'organic' }, featureFlags: flagsPorDefecto(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
     };
@@ -75,15 +75,6 @@ async function sembrar() {
         await setDoc(doc(db, 'users', OTRO), { email: 'otro@x.org', subscription: { planId: 'free', status: 'active' } });
     });
 }
-
-describe('users — paridad', () => {
-    it('los flags por defecto de la regla son los del dominio', () => {
-        const regla = /function soloFlagsPorDefecto[\s\S]*?let porDefecto = \[([\s\S]*?)\];/.exec(readFileSync(RULES, 'utf8'));
-        expect(regla).not.toBeNull();
-        const enRegla = [...regla![1]!.matchAll(/'([a-z_]+)'/g)].map(m => m[1]).sort();
-        expect(enRegla).toEqual(Object.keys(flagsPorDefecto()).sort());
-    });
-});
 
 describe('users — leer', () => {
     it('el propio sí; otro no; listar no', async () => {
@@ -105,22 +96,12 @@ describe('users — leer', () => {
 });
 
 describe('users — crear', () => {
-    it('la cuenta Free del registro pasa', async () => {
-        await assertSucceeds(setDoc(doc(sesion(PASTOR), 'users', PASTOR), altaFree()));
-    });
-
-    it('nadie se crea con rol, saldo, otro plan, flags extra u otro correo', async () => {
+    it('desde el relanzamiento (fase 1) el cliente no crea perfiles: lo hace `crearCuentaEnPrueba`', async () => {
         const db = sesion(PASTOR);
         const ref = doc(db, 'users', PASTOR);
-        await assertFails(setDoc(ref, { ...altaFree(), role: 'super_admin' }));
-        await assertFails(setDoc(ref, { ...altaFree(), processingBalance: { planExegesisUsd: 999 } }));
-        await assertFails(setDoc(ref, { ...altaFree(), subscription: { planId: 'pro', status: 'active', stripePriceId: null, cancelAtPeriodEnd: false } }));
-        await assertFails(setDoc(ref, { ...altaFree(), featureFlags: { ...flagsPorDefecto(), modo_experto: true } }));
-        await assertFails(setDoc(ref, { ...altaFree(), featureFlags: { ...flagsPorDefecto(), study_depth: false } }));
-        await assertFails(setDoc(ref, { ...altaFree(), featureFlags: {} }));
-        await assertFails(setDoc(ref, { ...altaFree(), createdAt: 'nunca' }));
-        await assertFails(setDoc(ref, { ...altaFree(), displayName: { a: 1 } }));
-        await assertFails(setDoc(ref, { ...altaFree(), email: 'otro@x.org' }));
+        // Ni la cuenta Free que antes se aceptaba, ni con una prueba escrita a mano.
+        await assertFails(setDoc(ref, altaFree()));
+        await assertFails(setDoc(ref, { ...altaFree(), trial: { fin: new Date('2099-01-01') } }));
         await assertFails(setDoc(doc(db, 'users', OTRO), altaFree()));
     });
 });
@@ -136,31 +117,19 @@ describe('users — actualizar', () => {
         await assertSucceeds(setDoc(ref, { email: CORREO, displayName: 'Pastor', photoURL: 'https://x', updatedAt: serverTimestamp() }, { merge: true }));
     });
 
-    it('el descuento de exégesis pasa; subirse el saldo no', async () => {
+    it('fase 1 del relanzamiento: el saldo lo escribe solo el servidor; ni bajarlo ni subirlo desde el cliente', async () => {
         await sembrar();
         const ref = doc(sesion(PASTOR), 'users', PASTOR);
-        await assertSucceeds(updateDoc(ref, {
+        // El descuento que hasta el 2026-12 se toleraba para pestañas viejas.
+        await assertFails(updateDoc(ref, {
             'processingBalance.planExegesisUsd': 4.5, 'processingBalance.packExegesisUsd': 2,
             'processingBalance.exegesisUsdAvailable': 6.5, 'processingBalance.exegesisSpentTotalUsd': 1.5,
             'processingBalance.updatedAt': serverTimestamp(),
         }));
         await assertFails(updateDoc(ref, { 'processingBalance.planExegesisUsd': 999, 'processingBalance.exegesisUsdAvailable': 1001 }));
-        await assertFails(updateDoc(ref, { 'processingBalance.packExegesisUsd': 50 }));
-        await assertFails(updateDoc(ref, { 'processingBalance.exegesisSpentTotalUsd': 0 }));
         await assertFails(updateDoc(ref, { 'processingBalance.planPagesAvailable': 5000 }));
-    });
-
-    it('el primer consumo de un perfil sin el agregado `exegesisUsdAvailable` pasa; subir sólo el agregado no', async () => {
-        await env.withSecurityRulesDisabled(async (ctx) => {
-            await setDoc(doc(ctx.firestore(), 'users', PASTOR), { email: CORREO, processingBalance: { planExegesisUsd: 5, packExegesisUsd: 0 } });
-        });
-        const ref = doc(sesion(PASTOR), 'users', PASTOR);
-        await assertSucceeds(updateDoc(ref, {
-            'processingBalance.planExegesisUsd': 4.9, 'processingBalance.packExegesisUsd': 0,
-            'processingBalance.exegesisUsdAvailable': 4.9, 'processingBalance.exegesisSpentTotalUsd': 0.1,
-            'processingBalance.updatedAt': serverTimestamp(),
-        }));
-        await assertFails(updateDoc(ref, { 'processingBalance.exegesisUsdAvailable': 900 }));
+        await assertFails(updateDoc(ref, { trial: { fin: new Date('2099-01-01') } }));
+        await assertFails(updateDoc(ref, { 'trial.fin': new Date('2099-01-01') }));
     });
 
     it('fechas y nombre con su tipo', async () => {

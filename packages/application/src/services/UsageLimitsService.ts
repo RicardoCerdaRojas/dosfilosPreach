@@ -3,6 +3,7 @@ import {
     IPlanRepository,
     currentPeriodKey,
     derechoEfectivo,
+    PLAN_DE_RESPALDO,
 } from '@dosfilos/domain';
 import { db } from '@dosfilos/infrastructure';
 import { collection, query, where, getDocs, Timestamp, doc, getDoc } from 'firebase/firestore';
@@ -26,6 +27,16 @@ export class UsageLimitsService {
         private planRepo: IPlanRepository
     ) { }
 
+    /** El plan cuyos límites rigen hoy (con respaldo si el plan del relanzamiento falta). */
+    private async planDe(user: Parameters<typeof derechoEfectivo>[0]) {
+        const planId = derechoEfectivo(user, new Date()).planId;
+        const plan = await this.planRepo.getById(planId);
+        const respaldo = PLAN_DE_RESPALDO[planId];
+        if (plan || !respaldo) return plan;
+        console.error(`[UsageLimitsService] falta plans/${planId}; rige plans/${respaldo}`);
+        return this.planRepo.getById(respaldo);
+    }
+
     /**
      * Check if user can create a new sermon
      */
@@ -33,7 +44,7 @@ export class UsageLimitsService {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
 
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const limit = plan.limits.sermonsPerMonth;
@@ -66,7 +77,7 @@ export class UsageLimitsService {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
 
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const limit = plan.limits.maxPreachingPlansPerMonth ?? 0;
@@ -94,7 +105,7 @@ export class UsageLimitsService {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
 
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const limit = plan.limits.greekSessionsPerMonth;
@@ -126,7 +137,7 @@ export class UsageLimitsService {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
 
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         // `hebrewSessionsPerMonth` is optional — legacy plans without it fall
@@ -174,7 +185,7 @@ export class UsageLimitsService {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { used: 0, limit: 0, percentage: 0 };
 
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { used: 0, limit: 0, percentage: 0 };
 
         const used = await this.calculateLibraryStorageMB(userId);
@@ -198,7 +209,7 @@ export class UsageLimitsService {
     async canUploadDocument(userId: string): Promise<LimitCheckResult> {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const limit = plan.limits.libraryDocsLimit;
@@ -226,7 +237,7 @@ export class UsageLimitsService {
     async canProcessPages(userId: string, pagesToAdd: number): Promise<LimitCheckResult> {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const limit = plan.limits.pagesProcessedPerMonth;
@@ -254,7 +265,7 @@ export class UsageLimitsService {
     async canQuery(userId: string): Promise<LimitCheckResult> {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const limit = plan.limits.queriesPerMonth;
@@ -286,7 +297,7 @@ export class UsageLimitsService {
     async canCreateProject(userId: string): Promise<LimitCheckResult> {
         const user = await this.userProfileRepo.getProfile(userId);
         if (!user) return { allowed: false, reason: 'Usuario no encontrado' };
-        const plan = await this.planRepo.getById(derechoEfectivo(user, new Date()).planId);
+        const plan = await this.planDe(user);
         if (!plan) return { allowed: false, reason: 'Plan no encontrado' };
 
         const docsLimit = plan.limits.libraryDocsLimit;
@@ -323,7 +334,7 @@ export class UsageLimitsService {
         periodKey: string;
     }> {
         const user = await this.userProfileRepo.getProfile(userId);
-        const plan = user ? await this.planRepo.getById(derechoEfectivo(user, new Date()).planId) : null;
+        const plan = user ? await this.planDe(user) : null;
         const counter = await this.getUsageCounter(userId);
 
         // Parallelize the count queries — these are 5 independent Firestore

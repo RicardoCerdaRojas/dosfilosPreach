@@ -6,6 +6,7 @@ import {
     setExegesisPlanQuotaAdmin,
 } from '../library/processingBalance';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { derechoEfectivo } from '../billing/derechoEfectivo';
 
 interface ResetUserPlanQuotaRequest {
     userId: string;
@@ -68,7 +69,9 @@ export const resetUserPlanQuota = onCall<ResetUserPlanQuotaRequest>(appCheckCall
         throw new HttpsError('not-found', `User ${userId} not found`);
     }
     const userData = userDoc.data()!;
-    const planId: string = userData.subscription?.planId ?? 'free';
+    // El plan que rige HOY (`derechoEfectivo`), no el `planId` suelto: un
+    // cancelado no recupera la cuota de su plan viejo desde el panel.
+    const planId: string = derechoEfectivo(userData, new Date()).planId;
 
     // Read the plan's monthly allowances. Missing plan doc → fall back to
     // zero so a corrupted state doesn't crash the request; admin sees the

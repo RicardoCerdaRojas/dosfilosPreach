@@ -46,6 +46,17 @@ interface BalanceShape {
 }
 
 /**
+ * El balde de paquete cuando el documento no lo tiene. El disponible INCLUYE
+ * el plan: tomarlo entero como paquete (como antes) volvía «paquete» las
+ * páginas del plan, y poner el plan en cero no las quitaba (revisión
+ * adversarial, fase 1 del relanzamiento). Lo heredado es lo que sobra del plan.
+ */
+export function paqueteHeredado(pack: number | undefined, disponible: number | undefined, plan: number): number {
+    if (pack !== undefined) return pack;
+    return Math.max(0, (disponible ?? 0) - plan);
+}
+
+/**
  * Reads the user's current balance, backfilling missing buckets from the
  * legacy shape (pre-refactor docs only had `*PagesAvailable` — treat as
  * pack so they survive the next plan renewal).
@@ -62,8 +73,8 @@ export async function readBalance(userId: string): Promise<Required<Omit<Balance
     }
     const planStandard = balance.planStandardPages ?? 0;
     const planPremium = balance.planPremiumPages ?? 0;
-    const packStandard = balance.packStandardPages ?? balance.standardPagesAvailable ?? 0;
-    const packPremium = balance.packPremiumPages ?? balance.premiumPagesAvailable ?? 0;
+    const packStandard = paqueteHeredado(balance.packStandardPages, balance.standardPagesAvailable, planStandard);
+    const packPremium = paqueteHeredado(balance.packPremiumPages, balance.premiumPagesAvailable, planPremium);
     return {
         planStandardPages: planStandard,
         planPremiumPages: planPremium,

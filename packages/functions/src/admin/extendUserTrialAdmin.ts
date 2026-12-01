@@ -5,6 +5,8 @@ import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { derechoEfectivo, idDeSuscripcionDeStripe } from '../billing/derechoEfectivo';
+import { LIMITES_DE_PRUEBA } from '../billing/planesDelRelanzamiento';
+import { setPlanQuotaAdmin, setExegesisPlanQuotaAdmin } from '../library/processingBalance';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -62,17 +64,27 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
         }
         const userData = userDoc.data()!;
 
-        const derecho = derechoEfectivo(userData, new Date());
-        const stripeSubId = idDeSuscripcionDeStripe(userData.subscription);
+        let stripeSubId = idDeSuscripcionDeStripe(userData.subscription);
         let currentTrialEnd: Date | null;
         let newTrialEnd: Date;
+        let enStripe = stripeSubId ? await stripe.subscriptions.retrieve(stripeSubId) : null;
 
-        if (stripeSubId) {
+        // Una suscripción que Stripe ya terminó no cuenta: se archiva y la
+        // cuenta recibe la prueba completa como cualquiera sin Stripe (el
+        // regalo del relanzamiento, D5, a quien dejó de pagar).
+        if (enStripe && (enStripe.status === 'canceled' || enStripe.status === 'incomplete_expired')) {
+            await userRef.update({ suscripcionAnterior: userData.subscription, subscription: FieldValue.delete() });
+            delete userData.subscription;
+            stripeSubId = null;
+            enStripe = null;
+        }
+        const derecho = derechoEfectivo(userData, new Date());
+
+        if (stripeSubId && enStripe) {
             // Con Stripe: la prueba es la de Stripe. Solo si está viva, y si
             // Stripe no acepta el cambio NO se escribe nada (antes se ignoraba
             // el error y se escribía `trialing`: una suscripción cancelada en
             // Stripe quedaba en «pago» para siempre).
-            const enStripe = await stripe.subscriptions.retrieve(stripeSubId);
             if (enStripe.status !== 'trialing' && enStripe.status !== 'active') {
                 throw new HttpsError('failed-precondition', `La suscripción de Stripe está en «${enStripe.status}»; no se puede extender su prueba.`);
             }
@@ -96,6 +108,7 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
             // Sin Stripe: la prueba completa del relanzamiento (`trial.fin`,
             // Pro hasta esa fecha; `derechoEfectivo`). Se acumula sobre la vigente.
             currentTrialEnd = (userData.trial?.fin?.toDate?.() as Date | undefined) ?? null;
+            const reabre = !currentTrialEnd || currentTrialEnd <= new Date();
             newTrialEnd = sumarDias(currentTrialEnd, days);
             await userRef.update({
                 'trial.fin': Timestamp.fromDate(newTrialEnd),
@@ -103,6 +116,13 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
                 'trial.origen': 'panel',
                 updatedAt: FieldValue.serverTimestamp(),
             });
+            // Una prueba que se abre o reabre (el regalo del relanzamiento, D5)
+            // trae sus baldes; alargar una prueba vigente no los recarga.
+            if (reabre) {
+                await setPlanQuotaAdmin(userId, 'standard', LIMITES_DE_PRUEBA.standardPagesPerMonth);
+                await setPlanQuotaAdmin(userId, 'premium', LIMITES_DE_PRUEBA.premiumPagesPerMonth);
+                await setExegesisPlanQuotaAdmin(userId, LIMITES_DE_PRUEBA.exegesisUsdPerMonth);
+            }
         }
 
         writeAuditLog({

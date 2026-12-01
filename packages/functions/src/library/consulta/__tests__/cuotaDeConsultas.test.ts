@@ -22,7 +22,7 @@ vi.mock('firebase-admin/firestore', () => {
 
 const { revisarCuota } = await import('../cuotaDeConsultas');
 
-const PLANES = { 'plans/free': { limits: { queriesPerMonth: 50 } }, 'plans/basic': { limits: { queriesPerMonth: 500 } }, 'plans/pro': { limits: { queriesPerMonth: 2000 } } };
+const PLANES = { 'plans/esencial': { limits: { queriesPerMonth: 20 } }, 'plans/basic': { limits: { queriesPerMonth: 500 } }, 'plans/pro': { limits: { queriesPerMonth: 2000 } } };
 
 beforeEach(() => {
     for (const k of Object.keys(docs)) delete docs[k];
@@ -36,16 +36,16 @@ describe('revisarCuota según el derecho efectivo', () => {
     it('cuenta sin suscripción: rige el esencial (antes caía en Personal)', async () => {
         docs['users/u1'] = { email: 'x' };
         await revisarCuota('u1');
-        expect(planLeido()).toBe('plans/free');
+        expect(planLeido()).toBe('plans/esencial');
     });
 
     it('Pro moroso desde hace meses: rige el esencial, y con el mes gastado no consulta', async () => {
         docs['users/u2'] = { subscription: { id: 'sub_1', planId: 'pro', status: 'past_due', lastPaymentError: { attemptedAt: new Date('2026-04-07') } } };
         const periodo = new Date().toISOString().slice(0, 7);
-        docs[`users/u2/usage_counters/${periodo}`] = { queriesUsed: 60 };
+        docs[`users/u2/usage_counters/${periodo}`] = { queriesUsed: 25 };
         const motivo = await revisarCuota('u2');
-        expect(planLeido()).toBe('plans/free');
-        expect(motivo).toMatch(/50 consultas/);
+        expect(planLeido()).toBe('plans/esencial');
+        expect(motivo).toMatch(/20 consultas/);
     });
 
     it('cortesía Pro: rige Pro', async () => {
@@ -58,5 +58,13 @@ describe('revisarCuota según el derecho efectivo', () => {
         docs['users/u4'] = { subscription: { id: 'sub_4', planId: 'basic', status: 'active' } };
         await revisarCuota('u4');
         expect(planLeido()).toBe('plans/basic');
+    });
+
+    it('fase 1: si `plans/esencial` aún no existe, rige `free` en vez de bloquear', async () => {
+        delete docs['plans/esencial'];
+        docs['plans/free'] = { limits: { queriesPerMonth: 50 } };
+        docs['users/u5'] = {};
+        expect(await revisarCuota('u5')).toBeNull();
+        expect(leidos.filter((r) => r.startsWith('plans/'))).toEqual(['plans/esencial', 'plans/free']);
     });
 });

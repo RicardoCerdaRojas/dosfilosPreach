@@ -19,8 +19,22 @@ import { UserEntity } from '@dosfilos/domain';
 import { auth, db, functions } from '../config/firebase';
 
 export class FirebaseAuthRepository implements IAuthRepository {
+    async asegurarPerfil(datos: { displayName?: string; locale?: string; planSugerido?: string } = {}): Promise<void> {
+        // Token fresco: tras verificar el correo, el viejo aún dice
+        // `email_verified: false` y el servidor no daría la prueba.
+        await auth.currentUser?.getIdToken(true);
+        await httpsCallable(functions, 'crearCuentaEnPrueba')(datos);
+    }
+
+    /** Si la sesión no tiene perfil (alta que no llegó a crearlo, o Google nuevo), lo crea. */
+    private async asegurarPerfilSiFalta(uid: string, datos: { displayName?: string; locale?: string } = {}): Promise<void> {
+        const perfil = await getDoc(doc(db, 'users', uid));
+        if (!perfil.exists()) await this.asegurarPerfil(datos);
+    }
+
     async signIn(email: string, password: string): Promise<UserEntity> {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        await this.asegurarPerfilSiFalta(userCredential.user.uid);
 
         // Track login
         this.trackLogin().catch(err => console.warn('[Auth] Failed to track login:', err));
@@ -28,7 +42,7 @@ export class FirebaseAuthRepository implements IAuthRepository {
         return this.mapFirebaseUserToEntity(userCredential.user);
     }
 
-    async signInWithGoogle(): Promise<UserEntity> {
+    async signInWithGoogle(locale?: string): Promise<UserEntity> {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({
             prompt: 'select_account',
@@ -37,30 +51,25 @@ export class FirebaseAuthRepository implements IAuthRepository {
         const userCredential = await signInWithPopup(auth, provider);
         const user = userCredential.user;
 
-        // Google is LOGIN-ONLY. Registration is strictly payment-first, so a Google
-        // account with no matching Firestore profile means the user hasn't completed
-        // the trial sign-up yet. Delete the Auth user we just created to keep the
-        // system clean and throw a typed error so the UI can redirect to /pricing.
+        // Desde el relanzamiento (fase 1) Google también REGISTRA: una cuenta de
+        // Google sin perfil nace con la prueba completa (antes se borraba y se
+        // mandaba a precios). El servidor crea el perfil; aquí solo se pide.
         const userRef = doc(db, 'users', user.uid);
-        const profileSnap = await getDoc(userRef);
-        if (!profileSnap.exists()) {
-            try {
-                await user.delete();
-            } catch {
-                await firebaseSignOut(auth);
-            }
-            const err = new Error('GOOGLE_ACCOUNT_NOT_REGISTERED');
-            (err as any).code = 'auth/not-registered';
-            throw err;
-        }
+        // El idioma que la app está mostrando: `useLanguageSync` va del perfil a
+        // la pantalla, así que un perfil en otro idioma cambiaría la app.
+        await this.asegurarPerfilSiFalta(user.uid, {
+            displayName: user.displayName ?? undefined,
+            ...(locale ? { locale } : {}),
+        });
 
-        // Existing user — refresh profile metadata.
+        // Refresh profile metadata. Sin campos nulos: una cuenta de Google sin
+        // nombre escribía `displayName: null` y la regla lo rechaza (string).
         await setDoc(
             userRef,
             {
-                email: user.email,
-                displayName: user.displayName,
-                photoURL: user.photoURL,
+                ...(user.email ? { email: user.email } : {}),
+                ...(user.displayName ? { displayName: user.displayName } : {}),
+                ...(user.photoURL ? { photoURL: user.photoURL } : {}),
                 updatedAt: serverTimestamp(),
             },
             { merge: true }

@@ -175,3 +175,28 @@ describe('checkout.session.completed (usuario existente)', () => {
         expect(escrito.subscription.status).toBe('trialing');
     });
 });
+
+describe('REVISIÓN fase 1: pagar durante la prueba no da la cuota de Pro antes de cobrar', () => {
+    it('la factura de US$0 en `trialing` no escribe marcador de cuota mensual', async () => {
+        suscripcion = sub({ status: 'trialing' });
+        await enviar('invoice.payment_succeeded', { id: 'in_cero', subscription: 'sub_1', amount_paid: 0 });
+        expect(docs.has('users/u1/monthly_grants/in_cero')).toBe(false);
+    });
+
+    it('el primer cobro real sí da la cuota', async () => {
+        suscripcion = sub({ status: 'active' });
+        await enviar('invoice.payment_succeeded', { id: 'in_real', subscription: 'sub_1', amount_paid: 1499 });
+        expect(docs.has('users/u1/monthly_grants/in_real')).toBe(true);
+    });
+
+    it('el checkout en `trialing` no acredita el bono inicial; activa sí', async () => {
+        docs.set('plans/pro', { stripePriceIds: { monthly: 'price_pro' }, limits: {}, bonusInitial: { standardPages: 2500, premiumPages: 150 } });
+        suscripcion = sub({ status: 'active' });
+        await enviar('checkout.session.completed', { id: 'cs_1', subscription: 'sub_1', metadata: { firebaseUID: 'u1' } });
+        expect(docs.has('users/u1/bonus_grants/sub_1')).toBe(true);
+        docs.delete('users/u1/bonus_grants/sub_1');
+        suscripcion = sub({ status: 'trialing', trial_end: 1_702_600_000 });
+        await enviar('checkout.session.completed', { id: 'cs_2', subscription: 'sub_1', metadata: { firebaseUID: 'u1' } });
+        expect(docs.has('users/u1/bonus_grants/sub_1')).toBe(false);
+    });
+});
