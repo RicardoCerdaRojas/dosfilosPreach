@@ -3,8 +3,7 @@ import { stripe } from '../config/stripe';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getPackById, resolveStripePriceId } from './creditPackCatalog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
-import { esCuentaDeCortesia } from '../admin/renovarCuotaDeCortesia';
-import { idDeSuscripcionDeStripe } from '../billing/derechoEfectivo';
+import { derechoEfectivo, idDeSuscripcionDeStripe } from '../billing/derechoEfectivo';
 
 /** ¿La suscripción guardada sigue viva en Stripe? Si Stripe no la conoce, no. */
 async function tieneSuscripcionViva(sub: FirebaseFirestore.DocumentData | undefined): Promise<boolean> {
@@ -19,6 +18,22 @@ async function tieneSuscripcionViva(sub: FirebaseFirestore.DocumentData | undefi
     }
 }
 
+/** Checkout pide que el fin de una prueba quede al menos 48 h en el futuro. */
+const MINIMO_TRIAL_END_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * El `trial_end` de Stripe para quien elige plan (relanzamiento, fase 1, D4):
+ * quien paga DURANTE la prueba completa conserva sus días (el primer cobro
+ * llega el día que vence); quien paga después paga desde hoy. Nadie recibe
+ * una segunda prueba (antes cada actualización regalaba otros 30 días).
+ */
+export function finDePruebaParaStripe(cuenta: Parameters<typeof derechoEfectivo>[0], ahora: Date): number | null {
+    const derecho = derechoEfectivo(cuenta, ahora);
+    if (derecho.situacion !== 'prueba' || !derecho.hasta) return null;
+    if (derecho.hasta.getTime() - ahora.getTime() < MINIMO_TRIAL_END_MS) return null;
+    return Math.floor(derecho.hasta.getTime() / 1000);
+}
+
 interface CheckoutSessionData {
     /** When `packId` is set, `priceId` is ignored — the catalog resolves the
      *  Stripe price from env vars. Otherwise this is the subscription price. */
@@ -27,11 +42,8 @@ interface CheckoutSessionData {
     packId?: string;
     successUrl?: string;
     cancelUrl?: string;
-    // New registration metadata (subscription only)
+    /** Retirado (fase 1, D7): un navegador viejo que lo mande recibe un error claro. */
     isNewRegistration?: boolean;
-    displayName?: string;
-    email?: string;
-    locale?: 'en' | 'es';
 }
 
 export const createCheckoutSession = onCall<CheckoutSessionData>(
@@ -54,31 +66,17 @@ export const createCheckoutSession = onCall<CheckoutSessionData>(
         ],
     },
     async (request) => {
-    const {
-        priceId,
-        packId,
-        successUrl,
-        cancelUrl,
-        isNewRegistration = false,
-        displayName,
-        email,
-        locale = 'es'
-    } = request.data;
+    const { priceId, packId, successUrl, cancelUrl, isNewRegistration = false } = request.data;
 
-    // Credit-pack purchases require an authenticated existing user.
-    if (packId && !request.auth) {
-        throw new HttpsError('unauthenticated', 'Credit-pack purchases require authentication');
+    // El registro con pago primero se retiró (fase 1, D7): toda cuenta nace en
+    // la prueba completa y se paga desde dentro de la app.
+    if (isNewRegistration) {
+        throw new HttpsError('failed-precondition', 'registro-con-pago-retirado');
     }
-
-    // Auth verification: Only required for existing users
-    if (!isNewRegistration && !request.auth) {
+    if (!request.auth) {
         throw new HttpsError('unauthenticated', 'User must be authenticated');
     }
-
-    // For new registrations, email is required
-    if (isNewRegistration && !email) {
-        throw new HttpsError('invalid-argument', 'Email is required for new registrations');
-    }
+    const userId = request.auth.uid;
 
     // Resolve the Stripe price for this checkout (subscription priceId or pack catalog).
     let resolvedPriceId: string | undefined = priceId;
@@ -102,101 +100,56 @@ export const createCheckoutSession = onCall<CheckoutSessionData>(
 
     try {
         const db = getFirestore();
-        let customerId: string = '';
-        let customerEmail: string;
-        // Una cuenta de cortesía que pasa a pagar ya usó el plan gratis: paga
-        // desde hoy, sin los 30 días de prueba (decisión del fundador, 2026-11-28).
-        let sinPrueba = false;
+        const userRef = db.collection('users').doc(userId);
+        const userDoc = await userRef.get();
+        if (!userDoc.exists) {
+            throw new HttpsError('not-found', 'User profile not found');
+        }
+        const userData = userDoc.data()!;
+        let customerId: string = userData.stripeCustomerId;
 
-        // NEW REGISTRATION: no Stripe customer is pre-created — Checkout will create
-        // one from `customer_email` and attach it to the subscription, avoiding
-        // orphan customers if the session is abandoned.
-        if (isNewRegistration) {
-            customerEmail = email!;
-        } else {
-            // EXISTING USER: Get from Firebase profile
-            const userId = request.auth!.uid;
-            const userRef = db.collection('users').doc(userId);
-            const userDoc = await userRef.get();
-
-            if (!userDoc.exists) {
-                throw new HttpsError('not-found', 'User profile not found');
-            }
-
-            const userData = userDoc.data()!;
-            customerEmail = userData.email;
-            customerId = userData.stripeCustomerId;
-            sinPrueba = esCuentaDeCortesia(userData.subscription);
-
-            // Una SEGUNDA suscripción no: quien ya tiene una viva (aunque esté
-            // en mora) cambia de plan o de tarjeta sobre la suya. Dos
-            // suscripciones cobraban doble y los eventos de la vieja pisaban
-            // a la nueva (revisión adversarial, fase 0 del relanzamiento).
-            if (!packId && await tieneSuscripcionViva(userData.subscription)) {
-                throw new HttpsError('already-exists', 'ya-tiene-suscripcion');
-            }
-
-            // Create Stripe customer if doesn't exist
-            if (!customerId) {
-                const customer = await stripe.customers.create({
-                    email: userData.email,
-                    metadata: {
-                        firebaseUID: userId,
-                    },
-                });
-
-                customerId = customer.id;
-
-                // Save customer ID to Firestore
-                await userRef.update({
-                    stripeCustomerId: customerId,
-                });
-            }
+        // Una SEGUNDA suscripción no: quien ya tiene una viva (aunque esté
+        // en mora) cambia de plan o de tarjeta sobre la suya. Dos
+        // suscripciones cobraban doble y los eventos de la vieja pisaban
+        // a la nueva (revisión adversarial, fase 0 del relanzamiento).
+        if (!packId && await tieneSuscripcionViva(userData.subscription)) {
+            throw new HttpsError('already-exists', 'ya-tiene-suscripcion');
         }
 
-        // Determine success and cancel URLs
+        // Create Stripe customer if doesn't exist
+        if (!customerId) {
+            const customer = await stripe.customers.create({
+                email: userData.email,
+                metadata: { firebaseUID: userId },
+            });
+            customerId = customer.id;
+            await userRef.update({ stripeCustomerId: customerId });
+        }
+
         const baseUrl = process.env.FRONTEND_URL;
         const finalSuccessUrl = packId
             ? successUrl || `${baseUrl}/dashboard/library?packPurchase=success`
-            : isNewRegistration
-                ? `${baseUrl}/auth/registration-success?session_id={CHECKOUT_SESSION_ID}`
-                : successUrl || `${baseUrl}/dashboard/settings?success=true`;
+            : successUrl || `${baseUrl}/dashboard/settings?success=true`;
         const finalCancelUrl = cancelUrl
             || (packId ? `${baseUrl}/dashboard/library?packPurchase=canceled` : `${baseUrl}/pricing?canceled=true`);
 
-        // Prepare metadata
-        const metadata: Record<string, string> = {};
-
+        const metadata: Record<string, string> = { firebaseUID: userId };
         if (packId && pack) {
-            metadata.firebaseUID = request.auth!.uid;
             metadata.packId = packId;
             metadata.packMode = pack.mode;
             metadata.packPages = String(pack.pages);
-        } else if (isNewRegistration) {
-            metadata.isNewRegistration = 'true';
-            if (displayName) metadata.displayName = displayName;
-            if (locale) metadata.locale = locale;
-        } else {
-            metadata.firebaseUID = request.auth!.uid;
         }
 
-        // Build the Stripe Checkout Session. Three modes:
-        //   - subscription / new registration: trial 30d, customer_email
-        //   - subscription / existing user: customer-based
-        //   - credit pack: one-time payment, customer-based, no trial / no subscription_data
+        // Two modes:
+        //   - credit pack: one-time payment, no subscription_data
+        //   - subscription: customer-based; trial only to keep the days left
+        //     of the app's full trial (`finDePruebaParaStripe`)
         let session;
-
         if (packId) {
-            // Credit-pack purchase (one-time payment).
             session = await stripe.checkout.sessions.create({
                 customer: customerId,
                 payment_method_types: ['card'],
-                line_items: [
-                    {
-                        price: resolvedPriceId,
-                        quantity: 1,
-                    },
-                ],
+                line_items: [{ price: resolvedPriceId, quantity: 1 }],
                 mode: 'payment',
                 success_url: finalSuccessUrl,
                 cancel_url: finalCancelUrl,
@@ -205,48 +158,19 @@ export const createCheckoutSession = onCall<CheckoutSessionData>(
                 allow_promotion_codes: true,
                 billing_address_collection: 'required',
             });
-        } else if (isNewRegistration) {
-            // New registration: use customer_email
-            session = await stripe.checkout.sessions.create({
-                customer_email: customerEmail,
-                payment_method_types: ['card'],
-                line_items: [
-                    {
-                        price: resolvedPriceId,
-                        quantity: 1,
-                    },
-                ],
-                mode: 'subscription',
-                success_url: finalSuccessUrl,
-                cancel_url: finalCancelUrl,
-                metadata,
-                allow_promotion_codes: true,
-                billing_address_collection: 'required',
-                subscription_data: {
-                    trial_period_days: 30,
-                    metadata,
-                },
-            });
         } else {
-            // Existing user: use customer
+            const trialEnd = finDePruebaParaStripe(userData, new Date());
             session = await stripe.checkout.sessions.create({
                 customer: customerId,
                 payment_method_types: ['card'],
-                line_items: [
-                    {
-                        price: resolvedPriceId,
-                        quantity: 1,
-                    },
-                ],
+                line_items: [{ price: resolvedPriceId, quantity: 1 }],
                 mode: 'subscription',
                 success_url: finalSuccessUrl,
                 cancel_url: finalCancelUrl,
                 metadata,
                 allow_promotion_codes: true,
                 billing_address_collection: 'required',
-                subscription_data: sinPrueba
-                    ? { metadata }
-                    : { trial_period_days: 30, metadata },
+                subscription_data: trialEnd ? { trial_end: trialEnd, metadata } : { metadata },
             });
         }
 

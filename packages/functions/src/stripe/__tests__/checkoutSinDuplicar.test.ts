@@ -30,7 +30,7 @@ vi.mock('firebase-admin/firestore', () => ({
     }),
 }));
 
-const { createCheckoutSession } = await import('../createCheckoutSession');
+const { createCheckoutSession, finDePruebaParaStripe } = await import('../createCheckoutSession');
 const pagar = (data: Record<string, unknown> = { priceId: 'price_pro' }) =>
     (createCheckoutSession as unknown as (r: unknown) => Promise<unknown>)({ auth: { uid: 'u1' }, data });
 
@@ -69,5 +69,47 @@ describe('createCheckoutSession — sin segunda suscripción', () => {
         await pagar({ packId: 'standard-s' });
         expect(sesiones).toHaveLength(1);
         expect(sesiones[0]!.mode).toBe('payment');
+    });
+});
+
+describe('createCheckoutSession — prueba (fase 1)', () => {
+    const dias = (n: number) => new Date(Date.now() + n * 864e5);
+    const subData = () => sesiones[sesiones.length - 1]!.subscription_data as Record<string, unknown>;
+
+    it('pagando DURANTE la prueba: Stripe cobra el día que vence (conserva los días)', async () => {
+        const fin = dias(12);
+        docs.set('users/u1', { email: 'x@y', stripeCustomerId: 'cus_1', trial: { fin: { toDate: () => fin } } });
+        await pagar();
+        expect(subData().trial_end).toBe(Math.floor(fin.getTime() / 1000));
+        expect(subData()).not.toHaveProperty('trial_period_days');
+    });
+
+    it('pagando DESPUÉS de la prueba, o siendo cortesía: sin prueba de Stripe (antes, otros 30 días)', async () => {
+        docs.set('users/u1', { email: 'x@y', stripeCustomerId: 'cus_1', trial: { fin: { toDate: () => dias(-3) } } });
+        await pagar();
+        expect(subData()).not.toHaveProperty('trial_end');
+        expect(subData()).not.toHaveProperty('trial_period_days');
+        docs.set('users/u1', { email: 'x@y', stripeCustomerId: 'cus_1', subscription: { planId: 'pro', status: 'active' } });
+        await pagar();
+        expect(subData()).not.toHaveProperty('trial_end');
+    });
+
+    it('la metadata lleva el firebaseUID (el webhook la necesita)', async () => {
+        docs.set('users/u1', { email: 'x@y', stripeCustomerId: 'cus_1' });
+        await pagar();
+        expect(subData().metadata).toEqual({ firebaseUID: 'u1' });
+    });
+
+    it('el registro con pago primero se rechaza (D7)', async () => {
+        await expect((createCheckoutSession as unknown as (r: unknown) => Promise<unknown>)({ data: { priceId: 'p', isNewRegistration: true, email: 'a@b' } }))
+            .rejects.toMatchObject({ code: 'failed-precondition' });
+        expect(sesiones).toHaveLength(0);
+    });
+
+    it('con menos de 48 h de prueba no se pide `trial_end` (Stripe lo rechaza): cobra hoy', () => {
+        const ahora = new Date('2026-12-01T00:00:00Z');
+        const cuenta = (horas: number) => ({ trial: { fin: new Date(ahora.getTime() + horas * 3600e3) } });
+        expect(finDePruebaParaStripe(cuenta(47), ahora)).toBeNull();
+        expect(finDePruebaParaStripe(cuenta(49), ahora)).toBe(Math.floor((ahora.getTime() + 49 * 3600e3) / 1000));
     });
 });
