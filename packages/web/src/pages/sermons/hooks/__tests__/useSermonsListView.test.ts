@@ -60,7 +60,7 @@ describe('archivo de años (fase 6.2)', () => {
         expect(result.current.listed.map((x) => x.id)).toEqual(['juan']);
         act(() => { result.current.archive.setBook('all'); result.current.archive.setYear('2024'); });
         expect(result.current.listed.map((x) => x.id)).toEqual(['jonas']);
-        act(() => { result.current.archive.setYear('all'); result.current.archive.setTag('gracia'); result.current.archive.setPreached('no'); });
+        act(() => { result.current.archive.setYear('all'); result.current.archive.toggleTag('gracia'); result.current.archive.setPreached('no'); });
         expect(result.current.listed.map((x) => x.id)).toEqual(['gen']);
         expect(result.current.archive.active).toBe(2);
         expect(result.current.filtering).toBe(true);
@@ -74,7 +74,7 @@ describe('archivo de años (fase 6.2)', () => {
 
     it('REGRESIÓN (revisión): un filtro puesto cuyo valor ya no está sigue en su lista (no dice «Todos» mientras filtra)', () => {
         const { result } = renderHook(() => useSermonsListView(op));
-        act(() => { result.current.archive.setYear('2019'); result.current.archive.setBook('RUT'); result.current.archive.setTag('perdida'); });
+        act(() => { result.current.archive.setYear('2019'); result.current.archive.setBook('RUT'); result.current.archive.toggleTag('perdida'); });
         expect(result.current.listed).toHaveLength(0);
         expect(result.current.options.years).toContain(2019);
         expect(result.current.options.books.map((b) => b.name)).toContain('Rut');
@@ -88,5 +88,67 @@ describe('archivo de años (fase 6.2)', () => {
         unmount();
         const otra = renderHook(() => useSermonsListView(op));
         expect(otra.result.current.sort).toBe('canonical');
+    });
+});
+
+describe('conteos del panel de filtros (fase 6)', () => {
+    const LISTA = [
+        s({ id: 'a', bibleReferences: ['Juan 1:1'], tags: ['amor'], createdAt: new Date(2025, 0, 1) }),
+        // Una versión de «a»: se cuenta como UN sermón, como se ve en la lista.
+        s({ id: 'a2', versionOf: 'a', bibleReferences: ['Juan 1:1'], tags: ['amor'], createdAt: new Date(2025, 1, 1) }),
+        s({ id: 'b', bibleReferences: ['Rut 1:1'], tags: ['gracia'], createdAt: new Date(2024, 0, 1) }),
+    ];
+    const op = { sermons: LISTA, seedOf: () => undefined, getSeriesName: () => null, now: NOW };
+
+    it('cuenta sermones como se ven (la versión va dentro) y el total sin filtros', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        expect(result.current.counts?.book.by.get('JHN')).toBe(1);
+        expect(result.current.counts?.book.all).toBe(2);
+        expect(result.current.total).toBe(2);
+    });
+
+    it('cada faceta cuenta con los OTROS filtros puestos, no con el suyo', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        act(() => result.current.archive.setBook('RUT'));
+        // El libro no se filtra a sí mismo: siguen las dos opciones.
+        expect(result.current.counts?.book.by.get('JHN')).toBe(1);
+        // Los años sí siguen al libro: con Rut no hay 2025.
+        expect(result.current.counts?.year.by.get('2025')).toBeUndefined();
+        expect(result.current.counts?.year.by.get('2024')).toBe(1);
+        expect(result.current.total).toBe(2);
+    });
+
+    it('varias etiquetas afinan (Y): cada una cuenta lo que da AGREGARLA; tocarla de nuevo la quita', () => {
+        const ambas = [...LISTA, s({ id: 'c', bibleReferences: ['Rut 2:1'], tags: ['amor', 'gracia'], createdAt: new Date(2024, 5, 1) })];
+        const { result } = renderHook(() => useSermonsListView({ ...op, sermons: ambas }));
+        act(() => result.current.archive.toggleTag('amor'));
+        expect(result.current.groups).toHaveLength(2);
+        // «gracia» con «amor» puesta: solo «c». La puesta cuenta lo que se ve.
+        expect(result.current.counts?.tags.by.get('gracia')).toBe(1);
+        expect(result.current.counts?.tags.by.get('amor')).toBe(2);
+        act(() => result.current.archive.toggleTag('gracia'));
+        expect(result.current.groups.map((g) => g.root.id)).toEqual(['c']);
+        expect(result.current.archive.active).toBe(2);
+        act(() => result.current.archive.toggleTag('amor'));
+        expect(result.current.archive.tags).toEqual(['gracia']);
+    });
+
+    it('REVISIÓN: una etiqueta llamada «all» tiene su propio conteo (no pisa «Todos»)', () => {
+        const { result } = renderHook(() => useSermonsListView({ ...op, sermons: [...LISTA, s({ id: 'x', tags: ['all'] })] }));
+        expect(result.current.counts?.tags.by.get('all')).toBe(1);
+        expect(result.current.counts?.tags.all).toBe(3);
+    });
+
+    it('en «Estudios en curso» no se cuentan facetas', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        act(() => result.current.setTab('studies'));
+        expect(result.current.counts).toBeUndefined();
+    });
+
+    it('«Limpiar» del panel no borra la búsqueda', () => {
+        const { result } = renderHook(() => useSermonsListView(op));
+        act(() => { result.current.setSearch('juan'); result.current.archive.setYear('2025'); result.current.archive.toggleTag('amor'); });
+        act(() => result.current.clearPanelFilters());
+        expect([result.current.search, result.current.archive.year, result.current.archive.tags]).toEqual(['juan', 'all', []]);
     });
 });
