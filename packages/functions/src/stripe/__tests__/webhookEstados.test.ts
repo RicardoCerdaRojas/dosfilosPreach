@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * Lo que el webhook escribe en `users/{uid}.subscription` (relanzamiento, fase 0):
+ * estados traducidos a los de la app, gracia desde el primer fallo, el pago no
+ * pisa `trialing`, y un cambio de precio en Stripe cambia el plan.
+ */
+const BORRAR = '__borrar__';
+const AHORA = '__ahora__';
+const docs = new Map<string, Record<string, unknown>>();
+const updates: Array<{ ruta: string; data: Record<string, unknown> }> = [];
+let suscripcion: Record<string, unknown> = {};
+
+vi.mock('firebase-functions/v2/https', () => ({ onRequest: (_o: unknown, h: unknown) => h }));
+vi.mock('../../config/stripe', () => ({
+    STRIPE_WEBHOOK_SECRET: 'whsec_prueba',
+    stripe: {
+        webhooks: { constructEvent: (raw: string) => JSON.parse(raw) },
+        subscriptions: { retrieve: async () => suscripcion },
+    },
+}));
+vi.mock('../../emails/resendClient', () => ({ resend: { emails: { send: async () => ({}) } } }));
+vi.mock('../../library/processingBalance', () => ({
+    addPackAdmin: async () => {}, setPlanQuotaAdmin: async () => {},
+    addExegesisPackAdmin: async () => {}, setExegesisPlanQuotaAdmin: async () => {},
+}));
+vi.mock('firebase-admin/firestore', () => {
+    const ref = (ruta: string): Record<string, unknown> => ({
+        get: async () => ({ exists: docs.has(ruta), data: () => docs.get(ruta) }),
+        set: async (d: Record<string, unknown>) => { docs.set(ruta, d); },
+        update: async (d: Record<string, unknown>) => { updates.push({ ruta, data: d }); },
+        collection: (c: string) => coleccion(`${ruta}/${c}`),
+    });
+    const coleccion = (ruta: string) => ({
+        doc: (id: string) => ref(`${ruta}/${id}`),
+        get: async () => ({
+            docs: [...docs.entries()]
+                .filter(([k]) => k.startsWith(`${ruta}/`) && k.split('/').length === ruta.split('/').length + 1)
+                .map(([k, v]) => ({ id: k.split('/').pop(), data: () => v })),
+        }),
+    });
+    return {
+        getFirestore: () => ({ collection: coleccion }),
+        FieldValue: { delete: () => BORRAR, serverTimestamp: () => AHORA, increment: (n: number) => n },
+    };
+});
+
+const { stripeWebhook } = await import('../webhook');
+
+async function enviar(type: string, object: Record<string, unknown>) {
+    const res = { status: () => res, send: () => res, json: () => res };
+    await (stripeWebhook as unknown as (req: unknown, res: unknown) => Promise<void>)(
+        { headers: { 'stripe-signature': 'firma' }, rawBody: JSON.stringify({ type, data: { object } }) },
+        res,
+    );
+}
+
+const ultimo = () => updates[updates.length - 1]!.data;
+const sub = (extra: Record<string, unknown> = {}) => ({
+    id: 'sub_1', status: 'active', metadata: { firebaseUID: 'u1' },
+    current_period_start: 1_700_000_000, current_period_end: 1_702_600_000, cancel_at_period_end: false,
+    items: { data: [{ price: { id: 'price_pro' } }] }, ...extra,
+});
+
+beforeEach(() => {
+    docs.clear();
+    updates.length = 0;
+    docs.set('plans/pro', { stripePriceIds: { monthly: 'price_pro' }, limits: {} });
+    docs.set('plans/basic', { stripePriceIds: { monthly: 'price_basic' }, limits: {} });
+    docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'active' } });
+});
+
+describe('customer.subscription.updated', () => {
+    it('traduce `canceled` (Stripe) a `cancelled` (app)', async () => {
+        await enviar('customer.subscription.updated', sub({ status: 'canceled' }));
+        expect(ultimo()['subscription.status']).toBe('cancelled');
+    });
+
+    it('un cambio de precio en Stripe cambia el plan', async () => {
+        await enviar('customer.subscription.updated', sub({ items: { data: [{ price: { id: 'price_basic' } }] } }));
+        expect(ultimo()).toMatchObject({ 'subscription.planId': 'basic', 'subscription.stripePriceId': 'price_basic' });
+    });
+
+    it('un precio desconocido no toca el plan', async () => {
+        await enviar('customer.subscription.updated', sub({ items: { data: [{ price: { id: 'price_raro' } }] } }));
+        expect(ultimo()).not.toHaveProperty('subscription.planId');
+    });
+
+    it('al salir de la mora se borra el inicio de la gracia; en mora no', async () => {
+        await enviar('customer.subscription.updated', sub({ status: 'active' }));
+        expect(ultimo()['subscription.pastDueSince']).toBe(BORRAR);
+        await enviar('customer.subscription.updated', sub({ status: 'past_due' }));
+        expect(ultimo()).not.toHaveProperty('subscription.pastDueSince');
+    });
+});
+
+describe('invoice.payment_failed', () => {
+    it('el primer fallo marca el inicio de la gracia; un reintento no lo mueve', async () => {
+        suscripcion = sub({ status: 'past_due' });
+        await enviar('invoice.payment_failed', { id: 'in_1', subscription: 'sub_1' });
+        expect(ultimo()).toMatchObject({ 'subscription.status': 'past_due', 'subscription.pastDueSince': AHORA });
+
+        docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'past_due', pastDueSince: new Date(), failedPaymentAttempts: 1 } });
+        await enviar('invoice.payment_failed', { id: 'in_1', subscription: 'sub_1' });
+        expect(ultimo()).not.toHaveProperty('subscription.pastDueSince');
+        expect(ultimo()['subscription.failedPaymentAttempts']).toBe(2);
+    });
+
+    it('si Stripe aún dice `active`, para la app ya es mora', async () => {
+        suscripcion = sub({ status: 'active' });
+        await enviar('invoice.payment_failed', { id: 'in_2', subscription: 'sub_1' });
+        expect(ultimo()['subscription.status']).toBe('past_due');
+    });
+});
+
+describe('invoice.payment_succeeded', () => {
+    it('escribe el estado real: una prueba sigue en `trialing` (antes se forzaba `active`)', async () => {
+        suscripcion = sub({ status: 'trialing' });
+        await enviar('invoice.payment_succeeded', { id: 'in_3', subscription: 'sub_1' });
+        const escrito = updates.find((u) => u.ruta === 'users/u1')!.data;
+        expect(escrito['subscription.status']).toBe('trialing');
+        expect(escrito['subscription.pastDueSince']).toBe(BORRAR);
+    });
+});
+
+describe('customer.subscription.deleted', () => {
+    it('queda `cancelled`, sin fin de período pendiente', async () => {
+        await enviar('customer.subscription.deleted', sub({ status: 'canceled' }));
+        expect(ultimo()).toMatchObject({ 'subscription.status': 'cancelled', 'subscription.cancelAtPeriodEnd': false, 'subscription.endedAt': AHORA });
+    });
+});
+
+describe('checkout.session.completed (usuario existente)', () => {
+    it('guarda el estado de la app', async () => {
+        suscripcion = sub({ status: 'trialing', trial_end: 1_702_600_000 });
+        await enviar('checkout.session.completed', { id: 'cs_1', subscription: 'sub_1', metadata: { firebaseUID: 'u1' } });
+        const escrito = updates.find((u) => u.ruta === 'users/u1')!.data as { subscription: Record<string, unknown> };
+        expect(escrito.subscription.status).toBe('trialing');
+    });
+});

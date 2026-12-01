@@ -13,6 +13,7 @@ import { getPackById } from './creditPackCatalog';
 import { resend } from '../emails/resendClient';
 import { getPaymentFailedTemplate, getPaymentFailedSubject } from '../emails/templates/paymentFailed';
 import { APP_URL } from '../config/urls';
+import { normalizarEstadoStripe } from '../billing/derechoEfectivo';
 
 /**
  * Reverse-resolves a Stripe Price ID to the matching plan doc id by iterating
@@ -201,7 +202,8 @@ async function handleCheckoutCompleted(
     const subscriptionData: any = {
         id: subscription.id,
         planId,
-        status: subscription.status,
+        // Siempre el estado de la app (`cancelled`, no `canceled`): fase 0 del relanzamiento.
+        status: normalizarEstadoStripe(subscription.status),
         stripePriceId: priceId,
         startDate: FieldValue.serverTimestamp(),
         currentPeriodStart: new Date(subscription.current_period_start * 1000),
@@ -365,8 +367,9 @@ async function handleSubscriptionUpdated(
         return;
     }
 
-    const updateData: any = {
-        'subscription.status': subscription.status,
+    const estado = normalizarEstadoStripe(subscription.status);
+    const updateData: Record<string, unknown> = {
+        'subscription.status': estado,
         'subscription.currentPeriodStart': new Date(subscription.current_period_start * 1000),
         'subscription.currentPeriodEnd': new Date(subscription.current_period_end * 1000),
         'subscription.cancelAtPeriodEnd': subscription.cancel_at_period_end,
@@ -376,6 +379,24 @@ async function handleSubscriptionUpdated(
     // Update trial end if present
     if (subscription.trial_end) {
         updateData['subscription.trialEnd'] = new Date(subscription.trial_end * 1000);
+    }
+
+    // Al salir de la mora, la gracia se reinicia para la próxima vez.
+    if (estado !== 'past_due') {
+        updateData['subscription.pastDueSince'] = FieldValue.delete();
+    }
+
+    // Un cambio de precio hecho en Stripe (portal, panel) también cambia el plan.
+    // Antes solo `changePlan` lo escribía, y el plan quedaba desfasado del cobro.
+    const priceId = subscription.items?.data?.[0]?.price?.id;
+    if (priceId) {
+        const planId = await findPlanIdByPriceId(db, priceId);
+        if (planId) {
+            updateData['subscription.planId'] = planId;
+            updateData['subscription.stripePriceId'] = priceId;
+        } else {
+            console.warn(`[subscription.updated] priceId=${priceId} no corresponde a ningún plan; el plan no se toca`);
+        }
     }
 
     await db.collection('users').doc(firebaseUID).update(updateData);
@@ -395,6 +416,10 @@ async function handleSubscriptionDeleted(
 
     await db.collection('users').doc(firebaseUID).update({
         'subscription.status': 'cancelled',
+        // Terminada de verdad: ya no hay «fin de período» que respetar.
+        'subscription.cancelAtPeriodEnd': false,
+        'subscription.endedAt': FieldValue.serverTimestamp(),
+        'subscription.pastDueSince': FieldValue.delete(),
         'subscription.updatedAt': FieldValue.serverTimestamp(),
     });
 
@@ -418,8 +443,14 @@ async function handlePaymentFailed(
     const userData = userDoc.data();
     const currentAttempts = userData?.subscription?.failedPaymentAttempts || 0;
 
+    // La gracia (7 días, `derechoEfectivo`) corre desde el PRIMER fallo de la
+    // racha: los reintentos de Stripe no la alargan.
+    const yaEnMora = !!userData?.subscription?.pastDueSince;
+    const estado = normalizarEstadoStripe(subscription.status);
     await userRef.update({
-        'subscription.status': 'past_due',
+        // Stripe puede seguir en `active` un instante; para la app ya es mora.
+        'subscription.status': estado === 'active' ? 'past_due' : estado,
+        ...(yaEnMora ? {} : { 'subscription.pastDueSince': FieldValue.serverTimestamp() }),
         'subscription.failedPaymentAttempts': currentAttempts + 1,
         'subscription.lastPaymentError': {
             message: invoice.last_finalization_error?.message || 'Payment failed',
@@ -466,9 +497,12 @@ async function handlePaymentSucceeded(
     }
 
     await db.collection('users').doc(firebaseUID).update({
-        'subscription.status': 'active',
+        // El estado real de Stripe: la factura de US$0 que abre una prueba no
+        // convierte `trialing` en `active` (antes se forzaba `active`).
+        'subscription.status': normalizarEstadoStripe(subscription.status),
         'subscription.failedPaymentAttempts': 0,
         'subscription.lastPaymentError': FieldValue.delete(),
+        'subscription.pastDueSince': FieldValue.delete(),
         'subscription.updatedAt': FieldValue.serverTimestamp(),
     });
 
