@@ -11,7 +11,8 @@ vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid
 // `t` estable, como el de i18next (una función nueva por render rompería la memoización).
 const T = vi.hoisted(() => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k}:${Object.values(o).join('|')}` : k) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => T }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn() }));
+vi.mock('sonner', () => ({ toast: toastMock }));
 
 import { describeSelection, useSermonMarks } from '@/hooks/useSermonMarks';
 import { PreachManuscript } from '../PreachManuscript';
@@ -88,6 +89,8 @@ describe('guardar en la cuenta (fase 5.4)', () => {
         expect(anchor).toMatchObject({ sectionSlug: 'introduccion', exact: 'Dios no se cansa' });
         expect(color).toBe('pink');
         await waitFor(() => expect(JSON.parse(window.localStorage.getItem('sermon-s1-highlights')!)).toHaveLength(1));
+        // Avisa cuántos no se ubicaron (antes no se decía nada).
+        await waitFor(() => expect(toastMock.info).toHaveBeenCalledWith('marks.notMigrated:1'));
     });
 
     it('sin nada viejo, no sube nada', async () => {
