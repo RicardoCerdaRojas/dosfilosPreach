@@ -178,8 +178,8 @@ function SermonDetail({ id }: { id: string }) {
 
   const manuscrito = (
     <div className={cn('w-full space-y-8 p-4 sm:p-6 lg:p-8', showAnnotations ? 'max-w-none' : 'mx-auto max-w-4xl')}>
-      {sermon.versionOf && <SermonVersionBanner versionOf={sermon.versionOf} versionLabel={sermon.versionLabel} />}
-      <SermonDetailMeta sermon={sermon} family={family} />
+      {sermon.versionOf && <SermonVersionBanner sermonId={sermon.id} versionOf={sermon.versionOf} versionLabel={sermon.versionLabel} />}
+      <SermonDetailMeta sermon={sermon} family={family} {...(user ? { userId: user.uid } : {})} seriesTitle={series?.title ?? null} />
       {!showAnnotations && !sermon.content?.trim() && !sermon.wizardProgress?.draft && (
         <div className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-subtle p-4 sm:flex-row sm:items-center">
           <div className="flex-1">

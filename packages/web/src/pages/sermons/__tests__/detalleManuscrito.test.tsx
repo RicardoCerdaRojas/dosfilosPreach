@@ -15,6 +15,7 @@ vi.mock('@/hooks/use-sermons', () => ({
     useInvalidateSermonList: () => vi.fn(),
     useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
     useSermonPassage: () => ({ save: vi.fn(), saving: false }),
+    useSermonQuickEdits: () => ({ saving: false, setSeries: vi.fn(), setOccasion: vi.fn() }),
 }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ busy: false, publish: m.publish }) }));
@@ -27,7 +28,7 @@ vi.mock('@/components/sermons/SermonPlanLinkDialog', () => ({ SermonPlanLinkDial
 vi.mock('@dosfilos/application', () => ({
     exportService: {},
     sermonService: { replacePreachingLog: m.replace, logPreaching: m.log },
-    seriesService: { getSeries: vi.fn().mockResolvedValue({ id: 'jonas', title: 'Jonás: el Dios que persigue' }) },
+    seriesService: { getSeries: vi.fn().mockResolvedValue({ id: 'jonas', title: 'Jonás: el Dios que persigue' }), getUserSeries: vi.fn().mockResolvedValue([]) },
 }));
 vi.mock('@/components/ui/sidebar', () => ({ useSidebar: () => ({ setOpen: vi.fn(), open: true, isMobile: false }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));

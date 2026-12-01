@@ -24,6 +24,8 @@ export interface PassagePickerProps {
     onChange: (ref: PassageReference | null, error?: { code: string; hint: string }) => void;
     /** Lock the language used for book display labels. Defaults to UI language. */
     displayLanguage?: 'es' | 'en';
+    /** Id del campo, para asociarle un `<label htmlFor>` desde afuera. */
+    id?: string;
 }
 
 /**
@@ -49,6 +51,7 @@ export function PassagePicker({
     value,
     onChange,
     displayLanguage,
+    id,
 }: PassagePickerProps) {
     const { t, i18n } = useTranslation('exegesis');
     const lang = displayLanguage ?? (i18n.language?.split('-')[0] === 'en' ? 'en' : 'es');
@@ -167,6 +170,7 @@ export function PassagePicker({
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
                 <input
                     ref={inputRef}
+                    id={id}
                     type="text"
                     value={inputText}
                     onChange={(e) => {
@@ -182,7 +186,7 @@ export function PassagePicker({
                     spellCheck={false}
                     autoComplete="off"
                     className={cn(
-                        'w-full rounded-lg border bg-white dark:bg-zinc-900 pl-9 pr-9 py-2.5 text-[15px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors',
+                        'w-full rounded-lg border bg-white dark:bg-zinc-900 pl-9 pr-9 py-2.5 text-[15px] text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-colors',
                         textParseResult && !textParseResult.ok
                             ? 'border-rose-300 dark:border-rose-800'
                             : 'border-slate-200 dark:border-zinc-800',

@@ -7,11 +7,14 @@ import { SermonEntity } from '@dosfilos/domain';
 const t = (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}:${o.count}` : k);
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
-const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn() }));
+vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
+const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn(), setSeries: vi.fn(), setOccasion: vi.fn(), getUserSeries: vi.fn() }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermonSchedule: () => ({ save: m.save, saving: false }),
     useSermonPassage: () => ({ save: m.savePassage, saving: false }),
+    useSermonQuickEdits: () => ({ saving: false, setSeries: m.setSeries, setOccasion: m.setOccasion }),
 }));
+vi.mock('@dosfilos/application', () => ({ seriesService: { getUserSeries: m.getUserSeries }, sermonService: { getSermon: vi.fn().mockResolvedValue({ title: 'El original' }) } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { SermonScheduleControl } from '../SermonScheduleControl';
@@ -25,6 +28,9 @@ const s = (o: Record<string, unknown>) =>
 beforeEach(() => {
     m.save.mockReset().mockResolvedValue(undefined);
     m.savePassage.mockReset().mockResolvedValue(undefined);
+    m.setSeries.mockReset().mockResolvedValue(undefined);
+    m.setOccasion.mockReset().mockResolvedValue(undefined);
+    m.getUserSeries.mockReset().mockResolvedValue([{ id: 'S1', title: 'Jonás' }, { id: 'S2', title: 'Rut' }]);
 });
 
 describe('fecha de predicación (fase 3.1)', () => {
@@ -139,25 +145,45 @@ describe('fechas y pasajes para mostrar', () => {
 describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => {
     const sinPasaje = s({ id: 'p', title: 'El Dios que Persigue al Rebelde: Jonás 1:1-3', bibleReferences: [], content: 'Texto.' });
 
-    it('REGRESIÓN: «Falta: pasaje» no decía dónde; ahora hay «Agregar pasaje» con la sugerencia ya puesta', async () => {
+    it('REGRESIÓN: «Falta: pasaje» no decía dónde; ahora hay «Agregar pasaje» con la propuesta ya puesta', async () => {
         render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
         // El aviso no repite lo que el botón ya dice.
         expect(screen.queryByTestId('sermon-gaps')?.textContent ?? '').not.toContain('gaps.noPassage');
         await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
-        expect((screen.getByTestId('sermon-passage-input') as HTMLInputElement).value).toBe('Jonás 1:1-3');
+        expect(screen.getByTestId('sermon-passage-result').textContent).toBe('Jonás 1:1-3');
         expect(screen.getByTestId('sermon-passage-help').textContent).toBe('passage.suggestedHint');
         await userEvent.click(screen.getByTestId('sermon-passage-save'));
         expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3']);
     });
 
-    it('varios pasajes con «;»; la sugerencia vuelve con un toque', async () => {
+    it('6.1: lo escrito suelto se guarda en la forma de la app', async () => {
         render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
-        const input = screen.getByTestId('sermon-passage-input');
+        const input = screen.getByPlaceholderText('setup.passage.inputPlaceholder');
         await userEvent.clear(input);
-        await userEvent.type(input, 'Jonás 1:1-3; Mateo 12:41');
+        await userEvent.type(input, 'mateo 12:41{Enter}');
+        expect(screen.getByTestId('sermon-passage-result').textContent).toBe('Mateo 12:41');
         await userEvent.click(screen.getByTestId('sermon-passage-save'));
-        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3', 'Mateo 12:41']);
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Mateo 12:41']);
+    });
+
+    it('REGRESIÓN (revisión): la propuesta abreviada («Mt 5:17») cuenta como puesta: ayuda, sin botón de más', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'p', title: 'La ley: Mt 5:17', bibleReferences: [], content: 'Texto.' })} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        expect(screen.getByTestId('sermon-passage-result').textContent).toBe('Mateo 5:17');
+        expect(screen.getByTestId('sermon-passage-help')).toBeTruthy();
+        expect(screen.queryByTestId('sermon-passage-suggestion')).toBeNull();
+    });
+
+    it('desde el detalle, varios pasajes como texto', async () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
+        await userEvent.click(screen.getByTestId('sermon-passage-mode'));
+        const campo = screen.getByLabelText('passage.label');
+        expect((campo as HTMLInputElement).value).toBe('Jonás 1:1-3');
+        await userEvent.type(campo, '; Jonás 2:1');
+        await userEvent.click(screen.getByTestId('sermon-passage-save'));
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3', 'Jonás 2:1']);
     });
 
     it('nunca guarda solo: sin tocar «Guardar» no escribe', async () => {
@@ -172,3 +198,52 @@ describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => 
         expect(screen.queryByTestId('sermon-passage-trigger')).toBeNull();
     });
 });
+
+describe('6.5: serie y ocasión desde el sermón', () => {
+    it('elige la serie desde el detalle; con serie, también se puede sacar', async () => {
+        const sermon = s({ id: 'x', seriesId: 'S1' });
+        render(<MemoryRouter><SermonDetailMeta sermon={sermon} family={null} userId="u1" seriesTitle="Jonás" /></MemoryRouter>);
+        expect(screen.getByTestId('sermon-series-trigger').textContent).toContain('Jonás');
+        await userEvent.click(screen.getByTestId('sermon-series-trigger'));
+        await userEvent.click(await screen.findByTestId('sermon-series-S2'));
+        expect(m.setSeries).toHaveBeenCalledWith('x', 'S2');
+        await userEvent.click(screen.getByTestId('sermon-series-trigger'));
+        await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        expect(m.setSeries).toHaveBeenCalledWith('x', null);
+    });
+
+    it('REGRESIÓN (revisión): si ocupa una perícopa, sacarlo de la serie pide confirmación', async () => {
+        m.getUserSeries.mockResolvedValue([{ id: 'S1', title: 'Jonás', metadata: { plannedSermons: [{ id: 'p1', week: 1, title: 'T', description: '', passage: 'Jonás 1', draftId: 'x' }] } }]);
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'x', seriesId: 'S1' })} family={null} userId="u1" seriesTitle="Jonás" /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('sermon-series-trigger'));
+        await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        expect(screen.getByTestId('sermon-series-confirm')).toBeTruthy();
+        expect(m.setSeries).not.toHaveBeenCalled();
+        await userEvent.click(screen.getByRole('button', { name: 'seriesControl.cancel' }));
+        expect(m.setSeries).not.toHaveBeenCalled();
+        await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        await userEvent.click(screen.getByTestId('sermon-series-confirm-go'));
+        expect(m.setSeries).toHaveBeenCalledWith('x', null);
+    });
+
+    it('sin usuario no se ofrece', () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'x' })} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-series-trigger')).toBeNull();
+    });
+
+    it('la ocasión de una versión se corrige en la misma versión; vacía la quita', async () => {
+        const { SermonVersionBanner } = await import('@/pages/sermons/components/detail/SermonVersionBanner');
+        render(<MemoryRouter><SermonVersionBanner sermonId="v2" versionOf="r" versionLabel="Retiro 2025" /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('version-occasion-edit'));
+        const input = screen.getByTestId('version-occasion-input');
+        expect((input as HTMLInputElement).value).toBe('Retiro 2025');
+        await userEvent.clear(input);
+        await userEvent.type(input, 'Retiro de jóvenes 2026{Enter}');
+        expect(m.setOccasion).toHaveBeenCalledWith('v2', 'Retiro de jóvenes 2026');
+        await userEvent.click(screen.getByTestId('version-occasion-edit'));
+        await userEvent.clear(screen.getByTestId('version-occasion-input'));
+        await userEvent.type(screen.getByTestId('version-occasion-input'), '{Enter}');
+        expect(m.setOccasion).toHaveBeenLastCalledWith('v2', null);
+    });
+});
+

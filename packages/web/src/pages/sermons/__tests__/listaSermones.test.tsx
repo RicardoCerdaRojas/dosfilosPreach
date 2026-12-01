@@ -12,12 +12,19 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 
 const m = vi.hoisted(() => ({
     lista: { sermons: [] as unknown[], loading: false, error: null as string | null, refetch: vi.fn() },
     seeds: new Map<string, unknown>(),
+    estado: vi.fn(),
+    etiqueta: vi.fn(),
+    serie: vi.fn(),
+    series: [{ id: 'S1', title: 'Jonás' }] as unknown[],
+    toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
+vi.mock('sonner', () => ({ toast: m.toast }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermons: () => m.lista,
     useDeleteSermon: () => ({ deleteSermon: vi.fn(), loading: false }),
     useSermonStatusAction: () => ({ run: vi.fn(), loading: false }),
     useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
+    useInvalidateSermonList: () => vi.fn(),
 }));
 vi.mock('@/hooks/usePastoralSeedsByUser', () => ({
     usePastoralSeedsByUser: () => ({ bySermonId: m.seeds, seeds: [...m.seeds.values()], loading: false, refetch: vi.fn() }),
@@ -26,8 +33,8 @@ vi.mock('@/hooks/faculty/useFacultyProjects', () => ({ useFacultyProjects: () =>
 vi.mock('@/hooks/usePastoralFidelityGate', () => ({ usePastoralFidelityGate: () => ({ allowed: false }) }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@dosfilos/application', () => ({
-    seriesService: { getUserSeries: vi.fn().mockResolvedValue([]) },
-    sermonService: {},
+    seriesService: { getUserSeries: vi.fn(async () => m.series), assignSermonToSeries: m.serie },
+    sermonService: { changeSermonStatus: m.estado, addTagToSermon: m.etiqueta },
 }));
 vi.mock('@/components/sermons/SermonPlanLinkDialog', () => ({ SermonPlanLinkDialog: () => null }));
 // La barra única se monta por portal en el layout; aquí se dibuja en el lugar.
@@ -52,6 +59,7 @@ const pintar = () => render(<QueryClientProvider client={new QueryClient()}><Mem
 beforeEach(() => {
     m.lista = { sermons: [], loading: false, error: null, refetch: vi.fn() };
     m.seeds = new Map();
+    m.series = [{ id: 'S1', title: 'Jonás' }];
     try { window.localStorage.clear(); } catch { /* */ }
 });
 
@@ -150,5 +158,90 @@ describe('lista de sermones (fase 3)', () => {
         m.lista = { ...m.lista, sermons: [s({ id: 'a' }), s({ id: 'b', status: 'working' })] };
         pintar();
         expect(screen.getByTestId('barra-dato').textContent).toBe('list.count:1');
+    });
+});
+
+describe('6.3: de a 30', () => {
+    const muchos = () => Array.from({ length: 35 }, (_, i) => s({ id: `s${i}`, title: `Sermón número ${i + 1}`, updatedAt: new Date(2026, 9, 1, 0, i) }));
+
+    it('dibuja 30 y «Mostrar más» trae el resto', async () => {
+        m.lista = { ...m.lista, sermons: muchos() };
+        pintar();
+        expect(document.querySelectorAll('[data-testid^="sermon-card-s"]').length).toBe(30);
+        await userEvent.click(screen.getByTestId('sermons-show-more'));
+        expect(document.querySelectorAll('[data-testid^="sermon-card-s"]').length).toBe(35);
+        expect(screen.queryByTestId('sermons-show-more')).toBeNull();
+    });
+
+    it('REGRESIÓN: «Seleccionar todos» marca solo lo que se ve (no borra en lote lo no mostrado)', async () => {
+        m.lista = { ...m.lista, sermons: muchos() };
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        await userEvent.click(screen.getByTestId('sermon-row-checkbox-s34'));
+        await userEvent.click(screen.getByRole('checkbox', { name: 'list.selectAll' }));
+        expect(screen.getByTestId('sermons-bulk-selection-bar').textContent).toContain('list.selectedOf:30');
+    });
+});
+
+describe('6.4: en lote', () => {
+    const tres = () => [s({ id: 'a' }), s({ id: 'b', status: 'archived', title: 'Ya archivado de antes' }), s({ id: 'c', status: 'draft', hasContent: true, title: 'Un borrador con texto' })];
+
+    it('archivar salta los ya archivados; etiquetar y asignar serie van a cada uno', async () => {
+        m.lista = { ...m.lista, sermons: tres() };
+        m.estado.mockReset().mockResolvedValue({});
+        m.etiqueta.mockReset().mockResolvedValue(undefined);
+        m.serie.mockReset().mockResolvedValue(undefined);
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        for (const id of ['a', 'b', 'c']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-archive'));
+        expect(m.estado.mock.calls.map((c) => c[0]).sort()).toEqual(['a', 'c']);
+        for (const id of ['a', 'c']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-tag'));
+        await userEvent.type(screen.getByTestId('bulk-tag-input'), 'Navidad');
+        await userEvent.click(screen.getByTestId('bulk-tag-apply'));
+        expect(m.etiqueta.mock.calls).toEqual([['a', 'Navidad'], ['c', 'Navidad']].sort());
+        for (const id of ['a']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-series'));
+        await userEvent.click(await screen.findByTestId('bulk-series-S1'));
+        expect(m.serie).toHaveBeenCalledWith('S1', 'a');
+    });
+
+    it('REGRESIÓN (revisión): cambiar la serie de uno que ocupa una perícopa pide confirmación antes', async () => {
+        m.series = [{ id: 'S0', title: 'Rut', metadata: { plannedSermons: [{ id: 'p1', week: 1, title: 'T', description: '', passage: 'Rut 1', draftId: 'a' }] } }, { id: 'S1', title: 'Jonás' }];
+        m.lista = { ...m.lista, sermons: [s({ id: 'a', seriesId: 'S0' }), s({ id: 'b', title: 'Otro sermón cualquiera' })] };
+        m.serie.mockReset().mockResolvedValue(undefined);
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        for (const id of ['a', 'b']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-series'));
+        await userEvent.click(await screen.findByTestId('bulk-series-S1'));
+        expect(screen.getByTestId('bulk-series-confirm').textContent).toContain('bulk.detachWarning:1');
+        expect(m.serie).not.toHaveBeenCalled();
+        await userEvent.click(screen.getByTestId('bulk-series-confirm-go'));
+        expect(m.serie.mock.calls.map((c) => c[1]).sort()).toEqual(['a', 'b']);
+    });
+
+    it('si no había nada que cambiar, lo dice', async () => {
+        m.lista = { ...m.lista, sermons: tres() };
+        m.estado.mockReset();
+        m.toast.info.mockReset();
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        await userEvent.click(screen.getByTestId('sermon-row-checkbox-b'));
+        await userEvent.click(screen.getByTestId('bulk-archive'));
+        expect(m.estado).not.toHaveBeenCalled();
+        expect(m.toast.info).toHaveBeenCalledWith('bulk.nothing');
+    });
+
+    it('REGRESIÓN (revisión): al cambiar un filtro se suelta la selección', async () => {
+        m.lista = { ...m.lista, sermons: tres() };
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        await userEvent.click(screen.getByTestId('sermon-row-checkbox-a'));
+        expect(screen.getByTestId('sermons-bulk-selection-bar')).toBeTruthy();
+        await userEvent.type(screen.getByTestId('sermons-search'), 'borrador');
+        await userEvent.clear(screen.getByTestId('sermons-search'));
+        expect(screen.queryByTestId('sermons-bulk-selection-bar')).toBeNull();
     });
 });

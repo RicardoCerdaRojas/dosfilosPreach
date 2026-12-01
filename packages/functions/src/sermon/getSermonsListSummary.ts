@@ -29,6 +29,16 @@ interface ListOptions {
     limit?: number;
 }
 
+/** Lo que la lista lee de cada sermón (proyección; ver abajo). */
+export const SUMMARY_FIELDS = [
+    'userId', 'title', 'status', 'bibleReferences', 'tags', 'category',
+    'createdAt', 'updatedAt', 'publishedAt', 'scheduledDate',
+    'seriesId', 'projectId', 'sourceSermonId', 'sourceFacultySessionId', 'sourcePaperId',
+    'versionOf', 'versionLabel', 'content', 'preachingHistory',
+    'authorName', 'isShared', 'shareToken',
+    'wizardProgress.currentStep', 'wizardProgress.passage', 'wizardProgress.lastSaved',
+] as const;
+
 function toMillis(value: any): number | undefined {
     if (value === null || value === undefined) return undefined;
     if (value instanceof Timestamp) return value.toMillis();
@@ -54,7 +64,12 @@ export const getSermonsListSummary = onCall(
         q = q.orderBy(opts.orderBy ?? 'createdAt', opts.order ?? 'desc');
         if (opts.limit && opts.limit > 0) q = q.limit(opts.limit);
 
-        const snapshot = await q.get();
+        // Solo los campos que la lista usa (fase 6.3). Antes se leía el
+        // documento ENTERO —el borrador del asistente, el manifiesto de citas,
+        // el informe de fidelidad— para mandar un resumen. `content` y
+        // `preachingHistory` se leen para sacar dos datos (hay texto; cuántas
+        // veces y cuándo se predicó) y no se mandan.
+        const snapshot = await q.select(...SUMMARY_FIELDS).get();
 
         const sermons = snapshot.docs.map((doc) => {
             const d = doc.data() as any;

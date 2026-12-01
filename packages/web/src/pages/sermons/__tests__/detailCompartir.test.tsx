@@ -12,6 +12,7 @@ vi.mock('@/hooks/use-sermons', () => ({
     useSermonFamily: () => ({ family: null, loading: false }),
     useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
     useSermonPassage: () => ({ save: vi.fn(), saving: false }),
+    useSermonQuickEdits: () => ({ saving: false, setSeries: vi.fn(), setOccasion: vi.fn() }),
 }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@/hooks/useSermonPublishFlow', () => ({ useSermonPublishFlow: () => ({ busy: false, publish: vi.fn() }) }));

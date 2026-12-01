@@ -162,7 +162,11 @@
     "confirm": "Crear versión",
     "creating": "Creando…",
     "createSuccess": "Versión creada",
-    "createError": "Error al crear la versión"
+    "createError": "Error al crear la versión",
+    "editOccasion": "Cambiar ocasión",
+    "occasionSaved": "Ocasión guardada.",
+    "occasionFailed": "No se pudo guardar la ocasión.",
+    "save": "Guardar"
   },
   "public": {
     "preparedWith": "Preparado con",
@@ -280,7 +284,10 @@
     "bulkTitleStudies_one": "Eliminar {{count}} estudio",
     "bulkTitleStudies_other": "Eliminar {{count}} estudios",
     "selectedOf_one": "{{count}} seleccionado de {{total}}",
-    "selectedOf_other": "{{count}} seleccionados de {{total}}"
+    "selectedOf_other": "{{count}} seleccionados de {{total}}",
+    "sortCanonical": "Biblia",
+    "showMore_one": "Mostrar {{count}} más",
+    "showMore_other": "Mostrar {{count}} más"
   },
   "gaps": {
     "label": "Falta",
@@ -315,6 +322,53 @@
     "save": "Guardar",
     "saved": "Pasaje guardado.",
     "failed": "No se pudo guardar el pasaje.",
-    "suggestedHint": "Propuesto a partir del título o de la lectura. Revísalo y guarda."
+    "suggestedHint": "Propuesto a partir del título o de la lectura. Revísalo y guarda.",
+    "remove": "Quitar {{passage}}",
+    "addOne": "Agregar",
+    "typeIt": "Escribirlo como texto",
+    "usePicker": "Elegir libro, capítulo y versículos"
+  },
+  "archive": {
+    "title": "Filtros",
+    "active_one": "{{count}} filtro activo",
+    "active_other": "{{count}} filtros activos",
+    "book": "Libro",
+    "allBooks": "Todos los libros",
+    "year": "Año",
+    "allYears": "Todos los años",
+    "tag": "Etiqueta",
+    "allTags": "Todas las etiquetas",
+    "preached": "Predicado",
+    "preachedAll": "Todos",
+    "preachedYes": "Ya predicados",
+    "preachedNo": "Sin predicar"
+  },
+  "bulk": {
+    "archive": "Archivar",
+    "series": "Serie…",
+    "noSeries": "Sin serie",
+    "tag": "Etiqueta…",
+    "tagPlaceholder": "Ej.: Navidad",
+    "apply": "Aplicar",
+    "done_one": "{{count}} sermón actualizado.",
+    "done_other": "{{count}} sermones actualizados.",
+    "failed_one": "{{count}} no se pudo actualizar.",
+    "failed_other": "{{count}} no se pudieron actualizar.",
+    "detachWarning_one": "Un sermón elegido ocupa una perícopa en el plan de su serie. Al cambiarle la serie, ese lugar del plan queda libre y habría que volver a asociarlo a mano.",
+    "detachWarning_other": "Los sermones elegidos ocupan {{count}} perícopas en el plan de su serie. Al cambiarles la serie, esos lugares del plan quedan libres y habría que volver a asociarlos a mano.",
+    "confirm": "Cambiar igual",
+    "cancel": "Cancelar",
+    "nothing": "No había nada que cambiar."
+  },
+  "seriesControl": {
+    "set": "Poner serie",
+    "change": "Cambiar la serie",
+    "none": "Sin serie",
+    "saved": "Serie guardada.",
+    "failed": "No se pudo cambiar la serie.",
+    "detachWarning_one": "Este sermón ocupa una perícopa del plan de «{{series}}». Si cambias la serie, ese lugar del plan queda libre y habría que volver a asociarlo a mano.",
+    "detachWarning_other": "Este sermón ocupa {{count}} perícopas del plan de «{{series}}». Si cambias la serie, esos lugares del plan quedan libres y habría que volver a asociarlos a mano.",
+    "confirm": "Cambiar igual",
+    "cancel": "Cancelar"
   }
 }

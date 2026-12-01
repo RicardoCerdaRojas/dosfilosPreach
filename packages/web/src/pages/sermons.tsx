@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { seriesService } from '@dosfilos/application';
-import type { SermonSeriesEntity } from '@dosfilos/domain';
+import { pericopesFreedBySeriesChange, type SermonSeriesEntity } from '@dosfilos/domain';
 import { toast } from 'sonner';
 import { BarraDePagina } from '@/components/layout/barra-de-pagina';
+import { Button } from '@/components/ui/button';
 import { useFirebase } from '@/context/firebase-context';
 import { useFacultyProjects } from '@/hooks/faculty/useFacultyProjects';
 import { usePastoralSeedsByUser } from '@/hooks/usePastoralSeedsByUser';
@@ -23,6 +24,9 @@ import { useBulkSelection } from './sermons/hooks/useBulkSelection';
 import { useCreateVersionFlow } from './sermons/hooks/useCreateVersionFlow';
 import { useLinkSermonToProject } from './sermons/hooks/useLinkSermonToProject';
 import { useSermonsListView, type SermonsTab } from './sermons/hooks/useSermonsListView';
+import { useBulkSermonActions } from './sermons/hooks/useBulkSermonActions';
+
+const POR_PAGINA = 30;
 
 /**
  * La lista de sermones (fase 3: «la lista sirve para el domingo»).
@@ -99,7 +103,22 @@ export function SermonsPage() {
 
     const hayEstudios = view.studies.length > 0 || sermons.some((s) => !!seedOf(s.id) && s.status === 'draft' && !s.hasContent);
     const tab: SermonsTab = hayEstudios ? view.tab : 'sermons';
-    const pool = view.groups.map((g) => g.root.id);
+    // 6.3 — se dibujan de a 30; un filtro nuevo vuelve a empezar.
+    const claveFiltros = [view.search, view.status, view.plan, view.sort, view.archive.book, view.archive.year, view.archive.tag, view.archive.preached].join('|');
+    const [limite, setLimite] = useState(POR_PAGINA);
+    // Al cambiar un filtro se vuelve a la primera página y se suelta la
+    // selección: lo elegido que deja de verse no debe quedar elegido a escondidas.
+    const soltarSeleccion = sermonSelection.clear;
+    useEffect(() => {
+        setLimite(POR_PAGINA);
+        soltarSeleccion();
+    }, [claveFiltros, soltarSeleccion]);
+    const grupos = view.groups.slice(0, limite);
+    // La selección (y «Seleccionar todos») es de lo que se VE: borrar en lote
+    // no puede llevarse sermones que todavía no se mostraron.
+    const pool = grupos.map((g) => g.root.id);
+    const enLote = useBulkSermonActions(sermons, sermonSelection.clear);
+    const elegidos = () => sermonSelection.selectedIn(pool);
 
     const barra = (
         <BarraDePagina
@@ -175,6 +194,7 @@ export function SermonsPage() {
                 onSort={view.setSort}
                 viewMode={view.viewMode}
                 onViewMode={view.setViewMode}
+                {...(tab === 'sermons' ? { archive: { state: view.archive, options: view.options } } : {})}
             />
 
             {loading ? (
@@ -216,10 +236,18 @@ export function SermonsPage() {
                         onClear={sermonSelection.clear}
                         onDelete={() => setBulk({ ids: sermonSelection.selectedIn(pool), surface: 'sermons' })}
                         deleting={bulkDeleting}
+                        extra={{
+                            busy: enLote.busy,
+                            onArchive: () => void enLote.archive(elegidos()),
+                            series: series,
+                            onAssignSeries: (id) => void enLote.assignSeries(elegidos(), id),
+                            pericopesFreed: (id) => pericopesFreedBySeriesChange(sermons.filter((s) => elegidos().includes(s.id)), series, id),
+                            onTag: (tag) => void enLote.tag(elegidos(), tag),
+                        }}
                     />
                     {view.viewMode === 'table' ? (
                         <SermonsTable
-                            groups={view.groups}
+                            groups={grupos}
                             getSeriesName={getSeriesName}
                             projectById={projectById}
                             now={now}
@@ -232,7 +260,7 @@ export function SermonsPage() {
                         />
                     ) : (
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                            {view.groups.map(({ root, versions }) => (
+                            {grupos.map(({ root, versions }) => (
                                 <SermonCard
                                     key={root.id}
                                     sermon={root}
@@ -248,6 +276,13 @@ export function SermonsPage() {
                                     }}
                                 />
                             ))}
+                        </div>
+                    )}
+                    {view.groups.length > limite && (
+                        <div className="flex justify-center pt-2">
+                            <Button variant="outline" onClick={() => setLimite((l) => l + POR_PAGINA)} data-testid="sermons-show-more">
+                                {t('list.showMore', { count: view.groups.length - limite })}
+                            </Button>
                         </div>
                     )}
                 </section>

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SermonEntity, FindOptions, SermonEditConflictError, type PublishOverrideInput, type SermonEditableSnapshot, type SermonStatusAction } from '@dosfilos/domain';
 import { useTranslation } from 'react-i18next';
-import { sermonService, facultyService } from '@dosfilos/application';
+import { sermonService, facultyService, seriesService } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { toast } from 'sonner';
 import { parseLocalDate } from '@/lib/dateUtils';
@@ -339,4 +339,28 @@ export function useSermonPassage() {
         }
     };
     return { save, saving };
+}
+
+/**
+ * Cambios chicos desde el detalle (fase 6.5): la serie (con la limpieza del
+ * plan, `assignSermonToSeries`) y la ocasión de una versión (`versionLabel`).
+ * Después se relee el sermón y se marca vieja la lista.
+ */
+export function useSermonQuickEdits() {
+    const [saving, setSaving] = useState(false);
+    const invalidar = useInvalidateSermonList();
+    const correr = async (fn: () => Promise<unknown>) => {
+        setSaving(true);
+        try {
+            await fn();
+            await invalidar();
+        } finally {
+            setSaving(false);
+        }
+    };
+    return {
+        saving,
+        setSeries: (sermonId: string, seriesId: string | null) => correr(() => seriesService.assignSermonToSeries(seriesId, sermonId)),
+        setOccasion: (sermonId: string, label: string | null) => correr(() => sermonService.setVersionLabel(sermonId, label)),
+    };
 }

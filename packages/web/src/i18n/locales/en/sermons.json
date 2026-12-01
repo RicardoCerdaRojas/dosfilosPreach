@@ -162,7 +162,11 @@
     "confirm": "Create version",
     "creating": "Creating…",
     "createSuccess": "Version created",
-    "createError": "Failed to create version"
+    "createError": "Failed to create version",
+    "editOccasion": "Change occasion",
+    "occasionSaved": "Occasion saved.",
+    "occasionFailed": "The occasion could not be saved.",
+    "save": "Save"
   },
   "public": {
     "preparedWith": "Prepared with",
@@ -280,7 +284,10 @@
     "bulkTitleStudies_one": "Delete {{count}} study",
     "bulkTitleStudies_other": "Delete {{count}} studies",
     "selectedOf_one": "{{count}} selected of {{total}}",
-    "selectedOf_other": "{{count}} selected of {{total}}"
+    "selectedOf_other": "{{count}} selected of {{total}}",
+    "sortCanonical": "Bible",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more"
   },
   "gaps": {
     "label": "Missing",
@@ -315,6 +322,53 @@
     "save": "Save",
     "saved": "Passage saved.",
     "failed": "The passage could not be saved.",
-    "suggestedHint": "Suggested from the title or the reading. Check it and save."
+    "suggestedHint": "Suggested from the title or the reading. Check it and save.",
+    "remove": "Remove {{passage}}",
+    "addOne": "Add",
+    "typeIt": "Type it as text",
+    "usePicker": "Pick book, chapter and verses"
+  },
+  "archive": {
+    "title": "Filters",
+    "active_one": "{{count}} active filter",
+    "active_other": "{{count}} active filters",
+    "book": "Book",
+    "allBooks": "All books",
+    "year": "Year",
+    "allYears": "All years",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "preached": "Preached",
+    "preachedAll": "All",
+    "preachedYes": "Already preached",
+    "preachedNo": "Not preached yet"
+  },
+  "bulk": {
+    "archive": "Archive",
+    "series": "Series…",
+    "noSeries": "No series",
+    "tag": "Tag…",
+    "tagPlaceholder": "E.g. Christmas",
+    "apply": "Apply",
+    "done_one": "{{count}} sermon updated.",
+    "done_other": "{{count}} sermons updated.",
+    "failed_one": "{{count}} could not be updated.",
+    "failed_other": "{{count}} could not be updated.",
+    "detachWarning_one": "One selected sermon fills a pericope in its series plan. Changing its series frees that slot, and it would have to be linked again by hand.",
+    "detachWarning_other": "The selected sermons fill {{count}} pericopes in their series plans. Changing their series frees those slots, and they would have to be linked again by hand.",
+    "confirm": "Change anyway",
+    "cancel": "Cancel",
+    "nothing": "There was nothing to change."
+  },
+  "seriesControl": {
+    "set": "Set series",
+    "change": "Change the series",
+    "none": "No series",
+    "saved": "Series saved.",
+    "failed": "The series could not be changed.",
+    "detachWarning_one": "This sermon fills a pericope in the plan of “{{series}}”. If you change the series, that slot in the plan is freed and would have to be linked again by hand.",
+    "detachWarning_other": "This sermon fills {{count}} pericopes in the plan of “{{series}}”. If you change the series, those slots in the plan are freed and would have to be linked again by hand.",
+    "confirm": "Change anyway",
+    "cancel": "Cancel"
   }
 }

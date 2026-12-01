@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { SermonPreview } from './SermonPreview';
 import { SermonSettingsSheet } from './SermonSettingsSheet';
 import { RichSermonEditor } from '@/components/ui/RichSermonEditor';
-import { Save, Eye, PenLine, User, ArrowLeft, BookOpen, Lightbulb } from 'lucide-react';
+import { Save, Eye, PenLine, User, ArrowLeft, BookOpen } from 'lucide-react';
 import { suggestSermonPassage } from '@dosfilos/domain';
-import { TagInput } from './tag-input';
+import { SermonPassagesField } from './SermonPassagesField';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { es, enUS } from 'date-fns/locale';
@@ -70,7 +70,6 @@ export function SermonForm({
   statusOptions,
 }: SermonFormProps) {
   const { t } = useTranslation('sermonDetail');
-  const { t: tSermons } = useTranslation('sermons');
   
   // Use localized label if default, otherwise respect prop
   const resolvedSubmitLabel = submitLabel === 'Guardar' ? t('form.save') : submitLabel;
@@ -79,7 +78,11 @@ export function SermonForm({
   const inicial = useMemo(() => sermonFormValues(restoredValues ?? defaultValues), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [guardado, setGuardado] = useState<SermonFormValues>(() => sermonFormValues(defaultValues));
   const [title, setTitle] = useState(inicial.title);
-  const [category, setCategory] = useState(inicial.category);
+  // Sin selector (D3): la categoría que ya tenía se conserva al guardar.
+  // D3: la categoría ya no se edita. Se toma de lo guardado, nunca de un
+  // borrador local viejo: si no, «sin guardar» no se apagaría y al guardar
+  // volvería una categoría que la migración ya pasó a etiqueta.
+  const [category] = useState(guardado.category);
   const [content, setContent] = useState(inicial.content);
   const [bibleReferences, setBibleReferences] = useState<string[]>(inicial.bibleReferences);
   const [tags, setTags] = useState<string[]>(inicial.tags);
@@ -256,8 +259,6 @@ export function SermonForm({
           <div className="h-5 w-px bg-border mx-0.5 hidden sm:block" />
 
           <SermonSettingsSheet
-            category={category}
-            setCategory={setCategory}
             authorName={authorName}
             setAuthorName={setAuthorName}
             tags={tags}
@@ -336,18 +337,7 @@ export function SermonForm({
                       <BookOpen className="h-4 w-4" aria-hidden />
                       <span id="sermon-form-passage-label">{t('form.bibleRefs')}</span>
                     </div>
-                    <TagInput tags={bibleReferences} onChange={setBibleReferences} placeholder={t('form.bibleRefsPlaceholder')} disabled={loading} />
-                    {bibleReferences.length === 0 && sugerido && (
-                      <button
-                        type="button"
-                        onClick={() => setBibleReferences([sugerido])}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-info/30 bg-info-subtle px-2.5 py-1 text-xs font-medium text-info-subtle-foreground hover:border-info/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        data-testid="sermon-form-passage-suggestion"
-                      >
-                        <Lightbulb className="h-3 w-3" aria-hidden />
-                        {tSermons('passage.useSuggestion', { passage: sugerido })}
-                      </button>
-                    )}
+                    <SermonPassagesField value={bibleReferences} onChange={setBibleReferences} suggestion={sugerido} disabled={loading} />
                   </div>
                   
                   {errors.title && (
