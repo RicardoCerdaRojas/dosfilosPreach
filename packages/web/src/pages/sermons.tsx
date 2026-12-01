@@ -104,7 +104,7 @@ export function SermonsPage() {
     const hayEstudios = view.studies.length > 0 || sermons.some((s) => !!seedOf(s.id) && s.status === 'draft' && !s.hasContent);
     const tab: SermonsTab = hayEstudios ? view.tab : 'sermons';
     // 6.3 — se dibujan de a 30; un filtro nuevo vuelve a empezar.
-    const claveFiltros = [view.search, view.status, view.plan, view.sort, view.archive.book, view.archive.year, view.archive.tag, view.archive.preached].join('|');
+    const claveFiltros = [view.search, view.status, view.plan, view.sort, view.archive.book, view.archive.year, view.archive.tags.join(','), view.archive.preached].join('|');
     const [limite, setLimite] = useState(POR_PAGINA);
     // Al cambiar un filtro se vuelve a la primera página y se suelta la
     // selección: lo elegido que deja de verse no debe quedar elegido a escondidas.
@@ -180,22 +180,7 @@ export function SermonsPage() {
                 </section>
             )}
 
-            <SermonsToolbar
-                search={view.search}
-                onSearch={view.setSearch}
-                status={view.status}
-                onStatus={view.setStatus}
-                showStatus={tab === 'sermons'}
-                plan={view.plan}
-                onPlan={view.setPlan}
-                series={series}
-                getSeriesName={getSeriesName}
-                sort={view.sort}
-                onSort={view.setSort}
-                viewMode={view.viewMode}
-                onViewMode={view.setViewMode}
-                {...(tab === 'sermons' ? { archive: { state: view.archive, options: view.options } } : {})}
-            />
+            <SermonsToolbar view={view} tab={tab} series={series} getSeriesName={getSeriesName} />
 
             {loading ? (
                 <SermonsListSkeleton viewMode={view.viewMode} />

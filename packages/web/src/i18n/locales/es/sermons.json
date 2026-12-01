@@ -370,5 +370,27 @@
     "detachWarning_other": "Este sermón ocupa {{count}} perícopas del plan de «{{series}}». Si cambias la serie, esos lugares del plan quedan libres y habría que volver a asociarlos a mano.",
     "confirm": "Cambiar igual",
     "cancel": "Cancelar"
+  },
+  "filtersPanel": {
+    "title": "Filtros",
+    "status": "Estado",
+    "preached": "Predicación",
+    "book": "Libro",
+    "oldTestament": "Antiguo Testamento",
+    "newTestament": "Nuevo Testamento",
+    "year": "Año",
+    "tags": "Etiquetas",
+    "tagsHint": "Con varias, el sermón debe tenerlas todas.",
+    "plan": "Plan o serie",
+    "noPlan": "Sin plan",
+    "anyPlan": "Todos",
+    "clear": "Limpiar",
+    "show_one": "Ver {{count}} sermón",
+    "show_other": "Ver {{count}} sermones",
+    "remove": "Quitar el filtro «{{label}}»",
+    "resultOf_one": "{{shown}} de {{count}} sermón",
+    "resultOf_other": "{{shown}} de {{count}} sermones",
+    "activeLabel": "Filtros puestos",
+    "description": "Elige qué sermones ver."
   }
 }

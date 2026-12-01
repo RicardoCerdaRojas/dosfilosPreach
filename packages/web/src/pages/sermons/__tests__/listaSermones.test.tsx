@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -243,5 +243,142 @@ describe('6.4: en lote', () => {
         await userEvent.type(screen.getByTestId('sermons-search'), 'borrador');
         await userEvent.clear(screen.getByTestId('sermons-search'));
         expect(screen.queryByTestId('sermons-bulk-selection-bar')).toBeNull();
+    });
+});
+
+describe('panel de filtros (fase 6, tras la prueba del fundador)', () => {
+    const archivo = () => [
+        s({ id: 'jonas', title: 'Jonás huye', bibleReferences: ['Jonás 1:1-3'], tags: ['gracia'], createdAt: new Date(2024, 0, 1) }),
+        s({ id: 'juan', title: 'El Verbo', bibleReferences: ['Juan 1:1'], tags: ['amor'], createdAt: new Date(2025, 0, 1) }),
+        s({ id: 'gen', title: 'En el principio', bibleReferences: ['Génesis 1:1'], tags: ['gracia'], status: 'draft', hasContent: true, createdAt: new Date(2025, 5, 1) }),
+    ];
+    const abrir = async () => {
+        await userEvent.click(screen.getByTestId('sermons-filters'));
+        return screen.findByTestId('filter-panel');
+    };
+
+    it('el libro como índice de una Biblia (AT y NT, con conteo); elegirlo filtra y queda a la vista con su ✕', async () => {
+        m.lista = { ...m.lista, sermons: archivo() };
+        pintar();
+        const panel = await abrir();
+        expect(within(panel).getByText('filtersPanel.oldTestament')).toBeTruthy();
+        expect(within(panel).getByText('filtersPanel.newTestament')).toBeTruthy();
+        expect(within(panel).getByTestId('filter-book-JON').textContent).toContain('1');
+        await userEvent.click(within(panel).getByTestId('filter-book-JHN'));
+        expect(within(panel).getByTestId('filter-book-JHN').getAttribute('aria-pressed')).toBe('true');
+        expect(within(panel).getByTestId('filter-panel-show').textContent).toBe('filtersPanel.show:1');
+        await userEvent.click(within(panel).getByTestId('filter-panel-show'));
+        expect(screen.queryByTestId('filter-panel')).toBeNull();
+        expect(screen.getByText('El Verbo')).toBeTruthy();
+        expect(screen.queryByText('Jonás huye')).toBeNull();
+        // El plural va con el total (3), no con lo que se ve (1).
+        expect(screen.getByTestId('sermons-result-of').textContent).toBe('filtersPanel.resultOf:3');
+        await userEvent.click(screen.getByTestId('active-filter-book'));
+        expect(screen.getByText('Jonás huye')).toBeTruthy();
+        expect(screen.queryByTestId('sermons-active-filters')).toBeNull();
+    });
+
+    it('los conteos siguen a los otros filtros; una opción que no daría nada no se ofrece', async () => {
+        m.lista = { ...m.lista, sermons: archivo() };
+        pintar();
+        const panel = await abrir();
+        await userEvent.click(within(panel).getByTestId('filter-tag-gracia'));
+        // Con «gracia»: Juan no tiene ninguno; 2025 solo Génesis.
+        expect((within(panel).getByTestId('filter-book-JHN') as HTMLButtonElement).disabled).toBe(true);
+        expect(within(panel).getByTestId('filter-year-2025').textContent).toContain('1');
+        expect(within(panel).getByTestId('filter-status-draft').textContent).toContain('1');
+    });
+
+    it('varias etiquetas afinan: el sermón debe tenerlas todas (y cada una tiene su ✕)', async () => {
+        m.lista = { ...m.lista, sermons: [...archivo(), s({ id: 'ambas', title: 'Amor y gracia', tags: ['amor', 'gracia'] })] };
+        pintar();
+        const panel = await abrir();
+        await userEvent.click(within(panel).getByTestId('filter-tag-amor'));
+        expect(within(panel).getByTestId('filter-tag-gracia').textContent).toContain('1');
+        await userEvent.click(within(panel).getByTestId('filter-tag-gracia'));
+        expect(within(panel).getByTestId('filter-panel-show').textContent).toBe('filtersPanel.show:1');
+        expect(screen.getByTestId('active-filter-tag-amor')).toBeTruthy();
+        expect(screen.getByTestId('active-filter-tag-gracia')).toBeTruthy();
+        expect(screen.getByTestId('sermons-filters').textContent).toContain('2');
+    });
+
+    it('REVISIÓN: «Todos» siempre se puede elegir, aunque con la búsqueda dé 0', async () => {
+        m.lista = { ...m.lista, sermons: archivo() };
+        pintar();
+        const panel = await abrir();
+        await userEvent.click(within(panel).getByTestId('filter-status-archived'));
+        expect((within(panel).getByTestId('filter-status-all') as HTMLButtonElement).disabled).toBe(false);
+        await userEvent.click(within(panel).getByTestId('filter-status-all'));
+        expect(within(panel).getByTestId('filter-panel-show').textContent).toBe('filtersPanel.show:3');
+    });
+
+    it('REVISIÓN: el globo tiene nombre', async () => {
+        m.lista = { ...m.lista, sermons: archivo() };
+        pintar();
+        const panel = await abrir();
+        const id = panel.getAttribute('aria-labelledby');
+        expect(id && document.getElementById(id)?.textContent).toBe('filtersPanel.title');
+    });
+
+    it('«Limpiar» del panel quita todo menos la búsqueda', async () => {
+        m.lista = { ...m.lista, sermons: archivo() };
+        pintar();
+        await userEvent.type(screen.getByTestId('sermons-search'), 'e');
+        const panel = await abrir();
+        await userEvent.click(within(panel).getByTestId('filter-status-draft'));
+        await userEvent.click(within(panel).getByTestId('filter-year-2025'));
+        expect(within(panel).getByTestId('filter-panel-show').textContent).toBe('filtersPanel.show:1');
+        await userEvent.click(within(panel).getByTestId('filter-panel-clear'));
+        expect(within(panel).getByTestId('filter-status-all').getAttribute('aria-pressed')).toBe('true');
+        expect(within(panel).getByTestId('filter-year-2025').getAttribute('aria-pressed')).toBe('false');
+        // …salvo la búsqueda, que está a la vista y se borra aparte.
+        expect((screen.getByTestId('sermons-search') as HTMLInputElement).value).toBe('e');
+    });
+
+    it('el plan se elige en el mismo panel, con su conteo', async () => {
+        m.lista = { ...m.lista, sermons: [...archivo(), s({ id: 'p', title: 'De la serie', seriesId: 'S1' })] };
+        pintar();
+        const panel = await abrir();
+        await screen.findByTestId('filter-plan-S1');
+        expect(within(panel).getByTestId('filter-plan-S1').textContent).toContain('1');
+        await userEvent.click(within(panel).getByTestId('filter-plan-S1'));
+        await userEvent.click(within(panel).getByTestId('filter-panel-show'));
+        expect(screen.getByText('De la serie')).toBeTruthy();
+        expect(screen.queryByText('El Verbo')).toBeNull();
+        expect(screen.getByTestId('active-filter-plan').textContent).toContain('Jonás');
+    });
+    it('en el teléfono el panel sube desde abajo y «Ver N» lo cierra', async () => {
+        const ancho = window.innerWidth;
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: 500 });
+        try {
+            m.lista = { ...m.lista, sermons: archivo() };
+            pintar();
+            await userEvent.click(screen.getByTestId('sermons-filters'));
+            const hoja = await screen.findByRole('dialog');
+            expect(screen.queryByTestId('filter-panel')).toBeNull();
+            await userEvent.click(within(hoja).getByTestId('filter-book-GEN'));
+            await userEvent.click(within(hoja).getByTestId('filter-panel-show'));
+            expect(screen.queryByRole('dialog')).toBeNull();
+            // REVISIÓN: al cerrar, el foco vuelve al botón «Filtros».
+            await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('sermons-filters')));
+            expect(screen.getByText('En el principio')).toBeTruthy();
+            expect(screen.queryByText('El Verbo')).toBeNull();
+        } finally {
+            Object.defineProperty(window, 'innerWidth', { configurable: true, value: ancho });
+        }
+    });
+    it('en «Estudios en curso» el panel ofrece solo el plan (el resto no aplica)', async () => {
+        m.seeds = new Map([['curso', { sermonId: 'curso', passage: 'Rut 1', completedSteps: 2, totalSteps: 8, completed: false, updatedAt: new Date() }]]);
+        m.lista = { ...m.lista, sermons: [...archivo(), s({ id: 'curso', status: 'draft', hasContent: false, seriesId: 'S1', wizardProgress: { currentStep: 2, passage: 'Rut 1' } })] };
+        pintar();
+        await userEvent.click(screen.getByTestId('sermons-tab-studies'));
+        const panel = await abrir();
+        expect(within(panel).queryByTestId('filter-status-all')).toBeNull();
+        expect(within(panel).queryByTestId('filter-book-JHN')).toBeNull();
+        await screen.findByTestId('filter-plan-S1');
+        await userEvent.click(within(panel).getByTestId('filter-plan-none'));
+        expect(within(panel).getByTestId('filter-panel-show').textContent).toBe('filtersPanel.show:0');
+        await userEvent.click(within(panel).getByTestId('filter-plan-S1'));
+        expect(within(panel).getByTestId('filter-panel-show').textContent).toBe('filtersPanel.show:1');
     });
 });
