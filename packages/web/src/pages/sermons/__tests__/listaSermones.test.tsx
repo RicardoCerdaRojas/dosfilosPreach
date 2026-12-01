@@ -12,12 +12,16 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 
 const m = vi.hoisted(() => ({
     lista: { sermons: [] as unknown[], loading: false, error: null as string | null, refetch: vi.fn() },
     seeds: new Map<string, unknown>(),
+    estado: vi.fn(),
+    etiqueta: vi.fn(),
+    serie: vi.fn(),
 }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermons: () => m.lista,
     useDeleteSermon: () => ({ deleteSermon: vi.fn(), loading: false }),
     useSermonStatusAction: () => ({ run: vi.fn(), loading: false }),
     useSermonSchedule: () => ({ save: vi.fn(), saving: false }),
+    useInvalidateSermonList: () => vi.fn(),
 }));
 vi.mock('@/hooks/usePastoralSeedsByUser', () => ({
     usePastoralSeedsByUser: () => ({ bySermonId: m.seeds, seeds: [...m.seeds.values()], loading: false, refetch: vi.fn() }),
@@ -26,8 +30,8 @@ vi.mock('@/hooks/faculty/useFacultyProjects', () => ({ useFacultyProjects: () =>
 vi.mock('@/hooks/usePastoralFidelityGate', () => ({ usePastoralFidelityGate: () => ({ allowed: false }) }));
 vi.mock('@/context/firebase-context', () => ({ useFirebase: () => ({ user: { uid: 'u1' } }) }));
 vi.mock('@dosfilos/application', () => ({
-    seriesService: { getUserSeries: vi.fn().mockResolvedValue([]) },
-    sermonService: {},
+    seriesService: { getUserSeries: vi.fn().mockResolvedValue([{ id: 'S1', title: 'Jonás' }]), assignSermonToSeries: m.serie },
+    sermonService: { changeSermonStatus: m.estado, addTagToSermon: m.etiqueta },
 }));
 vi.mock('@/components/sermons/SermonPlanLinkDialog', () => ({ SermonPlanLinkDialog: () => null }));
 // La barra única se monta por portal en el layout; aquí se dibuja en el lugar.
@@ -172,5 +176,30 @@ describe('6.3: de a 30', () => {
         await userEvent.click(screen.getByTestId('sermon-row-checkbox-s34'));
         await userEvent.click(screen.getByRole('checkbox', { name: 'list.selectAll' }));
         expect(screen.getByTestId('sermons-bulk-selection-bar').textContent).toContain('list.selectedOf:30');
+    });
+});
+
+describe('6.4: en lote', () => {
+    const tres = () => [s({ id: 'a' }), s({ id: 'b', status: 'archived', title: 'Ya archivado de antes' }), s({ id: 'c', status: 'draft', hasContent: true, title: 'Un borrador con texto' })];
+
+    it('archivar salta los ya archivados; etiquetar y asignar serie van a cada uno', async () => {
+        m.lista = { ...m.lista, sermons: tres() };
+        m.estado.mockReset().mockResolvedValue({});
+        m.etiqueta.mockReset().mockResolvedValue(undefined);
+        m.serie.mockReset().mockResolvedValue(undefined);
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        for (const id of ['a', 'b', 'c']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-archive'));
+        expect(m.estado.mock.calls.map((c) => c[0]).sort()).toEqual(['a', 'c']);
+        for (const id of ['a', 'c']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-tag'));
+        await userEvent.type(screen.getByTestId('bulk-tag-input'), 'Navidad');
+        await userEvent.click(screen.getByTestId('bulk-tag-apply'));
+        expect(m.etiqueta.mock.calls).toEqual([['a', 'Navidad'], ['c', 'Navidad']].sort());
+        for (const id of ['a']) await userEvent.click(screen.getByTestId(`sermon-row-checkbox-${id}`));
+        await userEvent.click(screen.getByTestId('bulk-series'));
+        await userEvent.click(await screen.findByTestId('bulk-series-S1'));
+        expect(m.serie).toHaveBeenCalledWith('S1', 'a');
     });
 });

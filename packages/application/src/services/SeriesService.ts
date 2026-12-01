@@ -299,6 +299,35 @@ export class SeriesService {
         return { replaced: r.replaced };
     }
 
+    /**
+     * Pone un sermón en una serie SIN elegir perícopa, o lo saca (`null`)
+     * (fases 6.4 y 6.5: desde el sermón y en lote). Como al asociar a una
+     * perícopa: sale del plan de la serie anterior (si no, quedaba en dos) y
+     * entra a la lista de la nueva.
+     */
+    async assignSermonToSeries(seriesId: string | null, sermonId: string): Promise<void> {
+        const sermon = await sermonService.getSermon(sermonId);
+        if (!sermon) throw new Error('Sermón no encontrado');
+        if ((sermon.seriesId ?? null) === seriesId) return;
+        if (sermon.seriesId) {
+            const vieja = await this.retry(() => this.seriesRepository.findById(sermon.seriesId!)).catch(() => null);
+            if (vieja) {
+                const fuera = detachSermonFromSeries(vieja, sermonId);
+                await this.retry(() => this.seriesRepository.update(vieja.update({
+                    draftIds: fuera.draftIds,
+                    sermonIds: fuera.sermonIds,
+                    metadata: { ...vieja.metadata, plannedSermons: fuera.plannedSermons },
+                } as any)));
+            }
+        }
+        if (seriesId) {
+            const nueva = await this.retry(() => this.seriesRepository.findById(seriesId));
+            if (!nueva) throw new Error('Serie no encontrada');
+            await this.retry(() => this.seriesRepository.update(nueva.addSermon(sermonId)));
+        }
+        await sermonService.updateSermon(sermonId, { seriesId });
+    }
+
     async addSermonToSeries(seriesId: string, sermonId: string): Promise<void> {
         try {
             const series = await this.retry(() => this.seriesRepository.findById(seriesId));

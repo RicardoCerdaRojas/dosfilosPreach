@@ -339,5 +339,17 @@
     "preachedAll": "All",
     "preachedYes": "Already preached",
     "preachedNo": "Not preached yet"
+  },
+  "bulk": {
+    "archive": "Archive",
+    "series": "Series…",
+    "noSeries": "No series",
+    "tag": "Tag…",
+    "tagPlaceholder": "E.g. Christmas",
+    "apply": "Apply",
+    "done_one": "{{count}} sermon updated.",
+    "done_other": "{{count}} sermons updated.",
+    "failed_one": "{{count}} could not be updated.",
+    "failed_other": "{{count}} could not be updated."
   }
 }

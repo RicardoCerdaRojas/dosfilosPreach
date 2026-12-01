@@ -339,5 +339,17 @@
     "preachedAll": "Todos",
     "preachedYes": "Ya predicados",
     "preachedNo": "Sin predicar"
+  },
+  "bulk": {
+    "archive": "Archivar",
+    "series": "Serie…",
+    "noSeries": "Sin serie",
+    "tag": "Etiqueta…",
+    "tagPlaceholder": "Ej.: Navidad",
+    "apply": "Aplicar",
+    "done_one": "{{count}} sermón actualizado.",
+    "done_other": "{{count}} sermones actualizados.",
+    "failed_one": "{{count}} no se pudo actualizar.",
+    "failed_other": "{{count}} no se pudieron actualizar."
   }
 }

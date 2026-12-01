@@ -175,6 +175,16 @@ export class SermonService {
         }
     }
 
+    /** Agrega una etiqueta (sin repetir) — en lote desde la lista (fase 6.4). */
+    async addTagToSermon(id: string, tag: string): Promise<void> {
+        const limpia = tag.trim();
+        if (!limpia) return;
+        const sermon = await this.sermonRepository.findById(id);
+        if (!sermon) throw new Error('Sermón no encontrado');
+        if (sermon.tags.includes(limpia)) return;
+        await this.sermonRepository.update(sermon.update({ tags: [...sermon.tags, limpia] }));
+    }
+
     /** Corrige (`next`) o borra (`null`) un registro del historial (fase 5.2). */
     async replacePreachingLog(id: string, original: PreachingLog, next: PreachingLog | null): Promise<void> {
         try {

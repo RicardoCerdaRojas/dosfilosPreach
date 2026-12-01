@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SermonEntity } from '@dosfilos/domain';
 
-const repo = vi.hoisted(() => ({ findById: vi.fn(), findVersionsOf: vi.fn(), updateScheduledDate: vi.fn(), updateBibleReferences: vi.fn() }));
+const repo = vi.hoisted(() => ({ findById: vi.fn(), findVersionsOf: vi.fn(), updateScheduledDate: vi.fn(), updateBibleReferences: vi.fn(), update: vi.fn() }));
 vi.mock('@dosfilos/infrastructure', () => ({
     FirebaseSermonRepository: class {
         findById = repo.findById;
         findVersionsOf = repo.findVersionsOf;
         updateScheduledDate = repo.updateScheduledDate;
         updateBibleReferences = repo.updateBibleReferences;
+        update = repo.update;
     },
     AnalyticsService: class {},
 }));
@@ -69,4 +70,15 @@ describe('familia de versiones del detalle (fase 4): una consulta propia, no la 
         await expect(new SermonService().setBibleReferences('r', ['  '])).rejects.toThrow();
         expect(repo.updateBibleReferences).toHaveBeenCalledTimes(1);
     });
+
+    it('etiquetar en lote: agrega sin repetir; vacía no escribe (fase 6.4)', async () => {
+        repo.findById.mockResolvedValue(s({ id: 'r', tags: ['gracia'] }));
+        repo.update.mockImplementation(async (x: unknown) => x);
+        await new SermonService().addTagToSermon('r', ' misión ');
+        expect(repo.update.mock.calls[0]![0].tags).toEqual(['gracia', 'misión']);
+        await new SermonService().addTagToSermon('r', 'gracia');
+        await new SermonService().addTagToSermon('r', '  ');
+        expect(repo.update).toHaveBeenCalledTimes(1);
+    });
 });
+

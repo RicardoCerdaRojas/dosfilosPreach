@@ -41,7 +41,7 @@ export function parseSermonPassage(raw: string): SermonPassage | null {
     const r = parsePassageReference(texto);
     if (r.ok) return { book: r.book, ref: r.ref };
     // El libro solo: «Daniel», «filemon».
-    if (r.error === 'missing-chapter') {
+    if (!r.ok && (r as { error?: string }).error === 'missing-chapter') {
         const libros = findBooksByAlias(texto);
         if (libros.length === 1) return { book: libros[0]!, ref: null };
     }

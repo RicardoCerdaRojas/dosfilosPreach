@@ -75,3 +75,36 @@ describe('SeriesService.linkSermonToPericope', () => {
         expect(guardadaVieja.metadata.plannedSermons[0].draftId).toBeUndefined();
     });
 });
+
+describe('SeriesService.assignSermonToSeries (fases 6.4 y 6.5)', () => {
+    const otra = (plan: object[], sermonIds: string[] = []) =>
+        SermonSeriesEntity.create({ id: 'VIEJA', userId: 'u1', title: 'Rut', description: '', startDate: new Date(), sermonIds, metadata: { plannedSermons: plan } } as never);
+
+    it('entra a la serie nueva y sale del plan de la anterior', async () => {
+        repo.findById.mockImplementation(async (id: string) => (id === 'S' ? serie([]) : otra([{ id: 'p9', week: 1, title: 'T', description: '', passage: 'Rut 1', draftId: 'yo' }], ['yo'])));
+        sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'VIEJA' });
+        await new SeriesService().assignSermonToSeries('S', 'yo');
+        const escritas = repo.update.mock.calls.map((c) => c[0]);
+        const vieja = escritas.find((x) => x.id === 'VIEJA');
+        const nueva = escritas.find((x) => x.id === 'S');
+        expect(vieja.sermonIds).not.toContain('yo');
+        expect(vieja.metadata.plannedSermons[0].draftId).toBeUndefined();
+        expect(nueva.sermonIds).toContain('yo');
+        expect(sermones.updateSermon).toHaveBeenCalledWith('yo', { seriesId: 'S' });
+    });
+
+    it('sacar de la serie (null) no agrega a ninguna', async () => {
+        repo.findById.mockResolvedValue(otra([], ['yo']));
+        sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'VIEJA' });
+        await new SeriesService().assignSermonToSeries(null, 'yo');
+        expect(repo.update).toHaveBeenCalledTimes(1);
+        expect(sermones.updateSermon).toHaveBeenCalledWith('yo', { seriesId: null });
+    });
+
+    it('si ya está en esa serie, no escribe', async () => {
+        sermones.getSermon.mockResolvedValue({ id: 'yo', seriesId: 'S' });
+        await new SeriesService().assignSermonToSeries('S', 'yo');
+        expect(repo.update).not.toHaveBeenCalled();
+        expect(sermones.updateSermon).not.toHaveBeenCalled();
+    });
+});

@@ -24,6 +24,7 @@ import { useBulkSelection } from './sermons/hooks/useBulkSelection';
 import { useCreateVersionFlow } from './sermons/hooks/useCreateVersionFlow';
 import { useLinkSermonToProject } from './sermons/hooks/useLinkSermonToProject';
 import { useSermonsListView, type SermonsTab } from './sermons/hooks/useSermonsListView';
+import { useBulkSermonActions } from './sermons/hooks/useBulkSermonActions';
 
 const POR_PAGINA = 30;
 
@@ -110,6 +111,8 @@ export function SermonsPage() {
     // La selección (y «Seleccionar todos») es de lo que se VE: borrar en lote
     // no puede llevarse sermones que todavía no se mostraron.
     const pool = grupos.map((g) => g.root.id);
+    const enLote = useBulkSermonActions(sermons, sermonSelection.clear);
+    const elegidos = () => sermonSelection.selectedIn(pool);
 
     const barra = (
         <BarraDePagina
@@ -227,6 +230,13 @@ export function SermonsPage() {
                         onClear={sermonSelection.clear}
                         onDelete={() => setBulk({ ids: sermonSelection.selectedIn(pool), surface: 'sermons' })}
                         deleting={bulkDeleting}
+                        extra={{
+                            busy: enLote.busy,
+                            onArchive: () => void enLote.archive(elegidos()),
+                            series: series,
+                            onAssignSeries: (id) => void enLote.assignSeries(elegidos(), id),
+                            onTag: (tag) => void enLote.tag(elegidos(), tag),
+                        }}
                     />
                     {view.viewMode === 'table' ? (
                         <SermonsTable
