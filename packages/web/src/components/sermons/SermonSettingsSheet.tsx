@@ -23,8 +23,6 @@ import {
 import { Settings } from 'lucide-react';
 
 interface SermonSettingsSheetProps {
-  category: string;
-  setCategory: (value: string) => void;
   authorName: string;
   setAuthorName: (value: string) => void;
   tags: string[];
@@ -40,8 +38,6 @@ interface SermonSettingsSheetProps {
 }
 
 export function SermonSettingsSheet({
-  category,
-  setCategory,
   authorName,
   setAuthorName,
   tags,
@@ -91,31 +87,7 @@ export function SermonSettingsSheet({
             </div>
             )}
 
-            {/* Category */}
-            <div className="space-y-2">
-              <Label htmlFor="category">{t('form.category')}</Label>
-              <Select
-                value={category}
-                onValueChange={setCategory}
-                disabled={loading}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('form.categoryPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="evangelismo">{t('form.categories.evangelismo')}</SelectItem>
-                  <SelectItem value="discipulado">{t('form.categories.discipulado')}</SelectItem>
-                  <SelectItem value="adoracion">{t('form.categories.adoracion')}</SelectItem>
-                  <SelectItem value="familia">{t('form.categories.familia')}</SelectItem>
-                  <SelectItem value="juventud">{t('form.categories.juventud')}</SelectItem>
-                  <SelectItem value="matrimonio">{t('form.categories.matrimonio')}</SelectItem>
-                  <SelectItem value="finanzas">{t('form.categories.finanzas')}</SelectItem>
-                  <SelectItem value="oracion">{t('form.categories.oracion')}</SelectItem>
-                  <SelectItem value="otro">{t('form.categories.otro')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
+            {/* La categoría de valores fijos se quitó (D3, fase 6.5): sus valores pasan a etiquetas. */}
             {/* Author Name */}
             <div className="space-y-2">
               <Label htmlFor="authorName">{t('form.author')}</Label>

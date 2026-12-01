@@ -8,11 +8,13 @@ const t = (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
-const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn() }));
+const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn(), setSeries: vi.fn(), setOccasion: vi.fn(), getUserSeries: vi.fn() }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermonSchedule: () => ({ save: m.save, saving: false }),
     useSermonPassage: () => ({ save: m.savePassage, saving: false }),
+    useSermonQuickEdits: () => ({ saving: false, setSeries: m.setSeries, setOccasion: m.setOccasion }),
 }));
+vi.mock('@dosfilos/application', () => ({ seriesService: { getUserSeries: m.getUserSeries }, sermonService: { getSermon: vi.fn().mockResolvedValue({ title: 'El original' }) } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { SermonScheduleControl } from '../SermonScheduleControl';
@@ -26,6 +28,9 @@ const s = (o: Record<string, unknown>) =>
 beforeEach(() => {
     m.save.mockReset().mockResolvedValue(undefined);
     m.savePassage.mockReset().mockResolvedValue(undefined);
+    m.setSeries.mockReset().mockResolvedValue(undefined);
+    m.setOccasion.mockReset().mockResolvedValue(undefined);
+    m.getUserSeries.mockReset().mockResolvedValue([{ id: 'S1', title: 'Jonás' }, { id: 'S2', title: 'Rut' }]);
 });
 
 describe('fecha de predicación (fase 3.1)', () => {
@@ -174,3 +179,38 @@ describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => 
         expect(screen.queryByTestId('sermon-passage-trigger')).toBeNull();
     });
 });
+
+describe('6.5: serie y ocasión desde el sermón', () => {
+    it('elige la serie desde el detalle; con serie, también se puede sacar', async () => {
+        const sermon = s({ id: 'x', seriesId: 'S1' });
+        render(<MemoryRouter><SermonDetailMeta sermon={sermon} family={null} userId="u1" seriesTitle="Jonás" /></MemoryRouter>);
+        expect(screen.getByTestId('sermon-series-trigger').textContent).toContain('Jonás');
+        await userEvent.click(screen.getByTestId('sermon-series-trigger'));
+        await userEvent.click(await screen.findByTestId('sermon-series-S2'));
+        expect(m.setSeries).toHaveBeenCalledWith('x', 'S2');
+        await userEvent.click(screen.getByTestId('sermon-series-trigger'));
+        await userEvent.click(await screen.findByTestId('sermon-series-none'));
+        expect(m.setSeries).toHaveBeenCalledWith('x', null);
+    });
+
+    it('sin usuario no se ofrece', () => {
+        render(<MemoryRouter><SermonDetailMeta sermon={s({ id: 'x' })} family={null} /></MemoryRouter>);
+        expect(screen.queryByTestId('sermon-series-trigger')).toBeNull();
+    });
+
+    it('la ocasión de una versión se corrige en la misma versión; vacía la quita', async () => {
+        const { SermonVersionBanner } = await import('@/pages/sermons/components/detail/SermonVersionBanner');
+        render(<MemoryRouter><SermonVersionBanner sermonId="v2" versionOf="r" versionLabel="Retiro 2025" /></MemoryRouter>);
+        await userEvent.click(screen.getByTestId('version-occasion-edit'));
+        const input = screen.getByTestId('version-occasion-input');
+        expect((input as HTMLInputElement).value).toBe('Retiro 2025');
+        await userEvent.clear(input);
+        await userEvent.type(input, 'Retiro de jóvenes 2026{Enter}');
+        expect(m.setOccasion).toHaveBeenCalledWith('v2', 'Retiro de jóvenes 2026');
+        await userEvent.click(screen.getByTestId('version-occasion-edit'));
+        await userEvent.clear(screen.getByTestId('version-occasion-input'));
+        await userEvent.type(screen.getByTestId('version-occasion-input'), '{Enter}');
+        expect(m.setOccasion).toHaveBeenLastCalledWith('v2', null);
+    });
+});
+

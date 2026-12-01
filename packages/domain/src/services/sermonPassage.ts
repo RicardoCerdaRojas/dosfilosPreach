@@ -102,3 +102,20 @@ export function sermonPassageBooks(refs: readonly string[] | undefined): BibleCa
     }
     return out;
 }
+
+/**
+ * D3 (fase 6.5): la categoría de valores fijos se quita y su valor pasa a
+ * etiqueta. Los valores eran claves («adoracion»); la etiqueta es el nombre
+ * («Adoración»). «otro» no dice nada: no se vuelve etiqueta. Un valor que
+ * no es de la lista queda tal cual.
+ */
+const CATEGORIAS: Record<string, string | null> = {
+    evangelismo: 'Evangelismo', discipulado: 'Discipulado', adoracion: 'Adoración', familia: 'Familia',
+    juventud: 'Juventud', matrimonio: 'Matrimonio', finanzas: 'Finanzas', oracion: 'Oración', otro: null,
+};
+export function legacyCategoryTag(category: string | null | undefined): string | null {
+    const c = (category ?? '').trim();
+    if (!c) return null;
+    const clave = c.toLowerCase();
+    return clave in CATEGORIAS ? CATEGORIAS[clave]! : c;
+}

@@ -162,7 +162,11 @@
     "confirm": "Create version",
     "creating": "Creating…",
     "createSuccess": "Version created",
-    "createError": "Failed to create version"
+    "createError": "Failed to create version",
+    "editOccasion": "Change occasion",
+    "occasionSaved": "Occasion saved.",
+    "occasionFailed": "The occasion could not be saved.",
+    "save": "Save"
   },
   "public": {
     "preparedWith": "Prepared with",
@@ -351,5 +355,12 @@
     "done_other": "{{count}} sermons updated.",
     "failed_one": "{{count}} could not be updated.",
     "failed_other": "{{count}} could not be updated."
+  },
+  "seriesControl": {
+    "set": "Set series",
+    "change": "Change the series",
+    "none": "No series",
+    "saved": "Series saved.",
+    "failed": "The series could not be changed."
   }
 }

@@ -78,7 +78,8 @@ export function SermonForm({
   const inicial = useMemo(() => sermonFormValues(restoredValues ?? defaultValues), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [guardado, setGuardado] = useState<SermonFormValues>(() => sermonFormValues(defaultValues));
   const [title, setTitle] = useState(inicial.title);
-  const [category, setCategory] = useState(inicial.category);
+  // Sin selector (D3): la categoría que ya tenía se conserva al guardar.
+  const [category] = useState(inicial.category);
   const [content, setContent] = useState(inicial.content);
   const [bibleReferences, setBibleReferences] = useState<string[]>(inicial.bibleReferences);
   const [tags, setTags] = useState<string[]>(inicial.tags);
@@ -255,8 +256,6 @@ export function SermonForm({
           <div className="h-5 w-px bg-border mx-0.5 hidden sm:block" />
 
           <SermonSettingsSheet
-            category={category}
-            setCategory={setCategory}
             authorName={authorName}
             setAuthorName={setAuthorName}
             tags={tags}

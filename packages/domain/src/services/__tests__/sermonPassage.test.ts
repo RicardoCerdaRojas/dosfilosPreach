@@ -58,3 +58,15 @@ describe('el pasaje como dato (fase 6.1)', () => {
         expect(sermonPassageBooks(['Rut 1:1; Juan 3:16', 'rut 2:1']).map((b) => b.nameEs)).toEqual(['Rut', 'Juan']);
     });
 });
+
+import { legacyCategoryTag } from '../sermonPassage';
+describe('D3: categoría → etiqueta', () => {
+    it('las claves viejas pasan a su nombre; «otro» y vacía no dan etiqueta; lo demás queda', () => {
+        expect(legacyCategoryTag('adoracion')).toBe('Adoración');
+        expect(legacyCategoryTag('Familia')).toBe('Familia');
+        expect(legacyCategoryTag('otro')).toBeNull();
+        expect(legacyCategoryTag('  ')).toBeNull();
+        expect(legacyCategoryTag(undefined)).toBeNull();
+        expect(legacyCategoryTag('Semana Santa')).toBe('Semana Santa');
+    });
+});

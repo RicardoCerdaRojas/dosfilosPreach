@@ -93,6 +93,8 @@ export class SermonService {
             status: 'working' | 'draft' | 'published' | 'archived';
             seriesId: string | null;
             scheduledDate: Date | null;
+            /** La ocasión de una versión («Retiro de jóvenes 2026»); `null` la quita. */
+            versionLabel: string | null;
             wizardProgress: any;
             preachingHistory: any[];
             /** Editor tutor session opened for follow-up questions (lazy-created). */

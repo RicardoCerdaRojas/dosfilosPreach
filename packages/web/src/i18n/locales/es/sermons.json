@@ -162,7 +162,11 @@
     "confirm": "Crear versión",
     "creating": "Creando…",
     "createSuccess": "Versión creada",
-    "createError": "Error al crear la versión"
+    "createError": "Error al crear la versión",
+    "editOccasion": "Cambiar ocasión",
+    "occasionSaved": "Ocasión guardada.",
+    "occasionFailed": "No se pudo guardar la ocasión.",
+    "save": "Guardar"
   },
   "public": {
     "preparedWith": "Preparado con",
@@ -351,5 +355,12 @@
     "done_other": "{{count}} sermones actualizados.",
     "failed_one": "{{count}} no se pudo actualizar.",
     "failed_other": "{{count}} no se pudieron actualizar."
+  },
+  "seriesControl": {
+    "set": "Poner serie",
+    "change": "Cambiar la serie",
+    "none": "Sin serie",
+    "saved": "Serie guardada.",
+    "failed": "No se pudo cambiar la serie."
   }
 }
