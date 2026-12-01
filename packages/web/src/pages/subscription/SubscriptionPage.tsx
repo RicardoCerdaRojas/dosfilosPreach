@@ -18,6 +18,8 @@ import { UsageDashboard } from '@/components/usage/UsageDashboard';
 import { ProcessingQuotaUsageCard } from '@/components/usage/ProcessingQuotaUsageCard';
 import { CortesiaPaymentCard } from '@/components/subscription/CortesiaPaymentCard';
 import { estadoDeSuscripcionEnPagina } from './estadoDeSuscripcion';
+import { useEventoDePagoCompletado } from './hooks/useEventoDePagoCompletado'; // pago completado → embudo (fase 4)
+import { track } from '@/lib/analytics/track';
 
 const userProfileRepository = new FirebaseUserProfileRepository();
 
@@ -25,9 +27,9 @@ export default function SubscriptionPage() {
   const { user } = useFirebase();
   const { t } = useTranslation('subscription');
   const { plans, loading: plansLoading } = usePlans();
+  useEventoDePagoCompletado();
   const [userProfile, setUserProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  
   // Dialog states
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [planChangeDialogOpen, setPlanChangeDialogOpen] = useState(false);
@@ -55,9 +57,10 @@ export default function SubscriptionPage() {
   const handleSubscribe = async (priceId: string) => {
     try {
       setLoading(true);
+      track('checkout_started', { priceId });
       const { url } = await authService.createCheckoutSession({
         priceId,
-        successUrl: `${window.location.origin}/dashboard/settings?tab=subscription&success=true`,
+        successUrl: `${window.location.origin}/dashboard/settings?tab=subscription&success=true&session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/dashboard/settings?tab=subscription&canceled=true`,
       });
       if (url) window.location.href = url;

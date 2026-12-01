@@ -29,6 +29,8 @@ export type FunnelEventName =
     | 'plan_selected'
     | 'checkout_started'
     | 'checkout_completed'
+    // Relanzamiento (fase 4): la prueba completa. La registra el servidor.
+    | 'trial_started'
     // Lead magnet surface (Fase B)
     | 'lead_magnet_viewed'
     | 'lead_magnet_submitted'
@@ -50,6 +52,20 @@ export type FunnelEventName =
 
 export type EventProps = Record<string, string | number | boolean | undefined>;
 
+export interface TrackOptions {
+    /**
+     * Id del evento. Con el mismo id que el servidor (`alta_<uid>`,
+     * `checkout_<sesión>`), Meta cuenta el píxel y la API de conversiones
+     * como UNO solo. Sin él, se genera uno nuevo.
+     */
+    eventId?: string;
+    /**
+     * El servidor ya guardó este hito en `funnel_events`: no se vuelve a
+     * espejar (pisaría su documento). Solo GA4, píxel y Clarity.
+     */
+    soloNavegador?: boolean;
+}
+
 /**
  * Unified analytics dispatch. Fires the event into every configured
  * adapter — GA4 via `gtag`, Meta via `fbq`, Clarity as a custom
@@ -66,9 +82,12 @@ export type EventProps = Record<string, string | number | boolean | undefined>;
  * `utm.ts` so the same UTMs ride along on every event regardless
  * of how deep the visitor is in the funnel.
  */
-export function track(eventName: FunnelEventName, props: EventProps = {}): void {
+export function track(eventName: FunnelEventName, props: EventProps = {}, opciones: TrackOptions = {}): void {
     const utm = readPersistedUtm();
     const enrichedProps: EventProps = { ...utm, ...props };
+    // UN id para el píxel y el espejo del servidor (y la API de conversiones):
+    // antes el píxel salía sin `eventID` y Meta contaba el evento dos veces.
+    const eventId = opciones.eventId ?? generateEventId();
 
     // GA4
     const w = window as any;
@@ -85,9 +104,9 @@ export function track(eventName: FunnelEventName, props: EventProps = {}): void 
         try {
             const metaEventName = mapToMetaEvent(eventName);
             if (metaEventName) {
-                w.fbq('track', metaEventName, enrichedProps);
+                w.fbq('track', metaEventName, enrichedProps, { eventID: eventId });
             } else {
-                w.fbq('trackCustom', eventName, enrichedProps);
+                w.fbq('trackCustom', eventName, enrichedProps, { eventID: eventId });
             }
         } catch (err) {
             console.debug('[analytics] Meta dispatch failed:', err);
@@ -107,8 +126,8 @@ export function track(eventName: FunnelEventName, props: EventProps = {}): void 
     // Server-side Firestore mirror — fire-and-forget. Survives
     // ad blockers + iOS ATT that may suppress client-side trackers.
     // Keeps a permanent audit trail independent of GA4's retention.
-    if (isAnalyticsEnabled()) {
-        mirrorToServer(eventName, enrichedProps).catch(err => {
+    if (isAnalyticsEnabled() && !opciones.soloNavegador) {
+        mirrorToServer(eventName, enrichedProps, eventId).catch(err => {
             console.debug('[analytics] Server mirror failed:', err);
         });
     }
@@ -131,6 +150,8 @@ function mapToMetaEvent(eventName: FunnelEventName): string | null {
             return 'InitiateCheckout';
         case 'checkout_completed':
             return 'Purchase';
+        case 'trial_started':
+            return 'StartTrial';
         case 'lead_magnet_submitted':
             return 'Lead';
         case 'plan_selected':
@@ -146,10 +167,9 @@ function mapToMetaEvent(eventName: FunnelEventName): string | null {
  * so the server can deduplicate against Meta Conversions API
  * events when both fire for the same conversion.
  */
-async function mirrorToServer(eventName: FunnelEventName, props: EventProps): Promise<void> {
+async function mirrorToServer(eventName: FunnelEventName, props: EventProps, eventId: string): Promise<void> {
     const functions = getFunctions();
     const callable = httpsCallable(functions, 'trackFunnelEvent');
-    const eventId = generateEventId();
     await callable({
         eventId,
         eventName,

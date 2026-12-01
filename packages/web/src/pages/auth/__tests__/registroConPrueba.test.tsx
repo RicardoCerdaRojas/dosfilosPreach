@@ -7,12 +7,14 @@ import { MemoryRouter } from 'react-router-dom';
  * completa, sin pasar por el pago; `?plan=` queda como plan sugerido; Google
  * también registra y lleva el idioma de la app.
  */
-const registerWithTrial = vi.fn(async (_datos: Record<string, unknown>) => ({}));
+const registerWithTrial = vi.fn(async (_datos: Record<string, unknown>) => ({ id: 'u-nuevo' }));
 const loginWithGoogle = vi.fn(async (_idioma?: string) => ({}));
 const createCheckoutSession = vi.fn();
 
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en-US' } }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const eventos: unknown[][] = [];
+vi.mock('@/lib/analytics/track', () => ({ track: (...a: unknown[]) => { eventos.push(a); } }));
 vi.mock('@dosfilos/application', () => ({ authService: { registerWithTrial, loginWithGoogle, createCheckoutSession } }));
 vi.mock('@/components/auth/auth-layout', () => ({ AuthLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 
@@ -30,7 +32,7 @@ async function llenarYEnviar() {
     fireEvent.click(screen.getByRole('button', { name: 'register.createAccount' }));
 }
 
-beforeEach(() => { cleanup(); vi.clearAllMocks(); });
+beforeEach(() => { cleanup(); vi.clearAllMocks(); eventos.length = 0; });
 
 describe('RegisterPage (prueba completa)', () => {
     it('con ?plan=pro crea la cuenta en prueba y guarda Pro como sugerido; nunca abre el pago', async () => {
@@ -52,5 +54,13 @@ describe('RegisterPage (prueba completa)', () => {
         abrir('/register');
         fireEvent.click(screen.getByRole('button', { name: 'register.google' }));
         await waitFor(() => expect(loginWithGoogle).toHaveBeenCalledWith('en'));
+    });
+
+    it('fase 4: registro iniciado y completado; el completado con el id del servidor y sin espejo', async () => {
+        abrir('/register?plan=pro');
+        await llenarYEnviar();
+        await waitFor(() => expect(eventos).toHaveLength(2));
+        expect(eventos[0]).toEqual(['register_started', { metodo: 'correo', planSugerido: 'pro' }]);
+        expect(eventos[1]).toEqual(['register_completed', { metodo: 'correo' }, { eventId: 'alta_u-nuevo', soloNavegador: true }]);
     });
 });
