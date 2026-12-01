@@ -315,6 +315,11 @@
     "save": "Guardar",
     "saved": "Pasaje guardado.",
     "failed": "No se pudo guardar el pasaje.",
-    "suggestedHint": "Propuesto a partir del título o de la lectura. Revísalo y guarda."
+    "suggestedHint": "Propuesto a partir del título o de la lectura. Revísalo y guarda.",
+    "remove": "Quitar {{passage}}",
+    "addOne": "Agregar"
+  },
+  "passagePicker": {
+    "help": "Escríbelo («heb 12:1-3») o elige libro, capítulo y versículos."
   }
 }

@@ -7,6 +7,7 @@ import { SermonEntity } from '@dosfilos/domain';
 const t = (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}:${o.count}` : k);
 vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
+vi.mock('@/i18n', () => ({ useTranslation: () => ({ t, i18n: { language: 'es' } }) }));
 const m = vi.hoisted(() => ({ save: vi.fn(), savePassage: vi.fn() }));
 vi.mock('@/hooks/use-sermons', () => ({
     useSermonSchedule: () => ({ save: m.save, saving: false }),
@@ -139,25 +140,26 @@ describe('fechas y pasajes para mostrar', () => {
 describe('agregar pasaje desde el detalle (fase 4, pedido del fundador)', () => {
     const sinPasaje = s({ id: 'p', title: 'El Dios que Persigue al Rebelde: Jonás 1:1-3', bibleReferences: [], content: 'Texto.' });
 
-    it('REGRESIÓN: «Falta: pasaje» no decía dónde; ahora hay «Agregar pasaje» con la sugerencia ya puesta', async () => {
+    it('REGRESIÓN: «Falta: pasaje» no decía dónde; ahora hay «Agregar pasaje» con la propuesta ya puesta', async () => {
         render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
         // El aviso no repite lo que el botón ya dice.
         expect(screen.queryByTestId('sermon-gaps')?.textContent ?? '').not.toContain('gaps.noPassage');
         await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
-        expect((screen.getByTestId('sermon-passage-input') as HTMLInputElement).value).toBe('Jonás 1:1-3');
+        expect(screen.getByTestId('sermon-passage-result').textContent).toBe('Jonás 1:1-3');
         expect(screen.getByTestId('sermon-passage-help').textContent).toBe('passage.suggestedHint');
         await userEvent.click(screen.getByTestId('sermon-passage-save'));
         expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3']);
     });
 
-    it('varios pasajes con «;»; la sugerencia vuelve con un toque', async () => {
+    it('6.1: lo escrito suelto se guarda en la forma de la app', async () => {
         render(<MemoryRouter><SermonDetailMeta sermon={sinPasaje} family={null} /></MemoryRouter>);
         await userEvent.click(screen.getByTestId('sermon-passage-trigger'));
-        const input = screen.getByTestId('sermon-passage-input');
+        const input = screen.getByPlaceholderText('setup.passage.inputPlaceholder');
         await userEvent.clear(input);
-        await userEvent.type(input, 'Jonás 1:1-3; Mateo 12:41');
+        await userEvent.type(input, 'mateo 12:41{Enter}');
+        expect(screen.getByTestId('sermon-passage-result').textContent).toBe('Mateo 12:41');
         await userEvent.click(screen.getByTestId('sermon-passage-save'));
-        expect(m.savePassage).toHaveBeenCalledWith('p', ['Jonás 1:1-3', 'Mateo 12:41']);
+        expect(m.savePassage).toHaveBeenCalledWith('p', ['Mateo 12:41']);
     });
 
     it('nunca guarda solo: sin tocar «Guardar» no escribe', async () => {

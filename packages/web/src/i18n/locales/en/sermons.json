@@ -315,6 +315,11 @@
     "save": "Save",
     "saved": "Passage saved.",
     "failed": "The passage could not be saved.",
-    "suggestedHint": "Suggested from the title or the reading. Check it and save."
+    "suggestedHint": "Suggested from the title or the reading. Check it and save.",
+    "remove": "Remove {{passage}}",
+    "addOne": "Add"
+  },
+  "passagePicker": {
+    "help": "Type it («heb 12:1-3») or choose book, chapter and verses."
   }
 }
