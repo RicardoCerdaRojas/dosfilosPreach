@@ -33,7 +33,7 @@ vi.mock('../../config/stripe', () => ({
     },
 }));
 vi.mock('firebase-admin/firestore', () => ({
-    FieldValue: { serverTimestamp: () => '__ahora__' },
+    FieldValue: { serverTimestamp: () => '__ahora__', delete: () => '__borrar__' },
     Timestamp: { fromDate: (d: Date) => ({ toDate: () => d }) },
 }));
 vi.mock('firebase-admin', () => ({
@@ -88,10 +88,21 @@ describe('extendUserTrialAdmin', () => {
         expect(updates).toHaveLength(0);
     });
 
-    it('suscripción cancelada en Stripe: se rechaza y no se escribe nada', async () => {
-        docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'past_due' } });
+    it('REVISIÓN: suscripción ya terminada en Stripe (la Pro de abril): se archiva y recibe la prueba completa', async () => {
+        const vieja = { id: 'sub_1', planId: 'pro', status: 'past_due' };
+        docs.set('users/u1', { subscription: vieja });
         enStripe = { status: 'canceled', trial_end: null };
-        await expect(extender()).rejects.toThrow(/canceled/);
+        await extender();
+        expect(updates[0]).toEqual({ suscripcionAnterior: vieja, subscription: '__borrar__' });
+        expect(updates[1]).toMatchObject({ 'trial.nivel': 'pro', 'trial.origen': 'panel' });
+        expect(stripeUpdates).toHaveLength(0);
+        expect(baldes).toEqual([['standard', 1000], ['premium', 100], ['exegesis', 6]]);
+    });
+
+    it('suscripción viva pero impaga: se rechaza y no se escribe nada', async () => {
+        docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'past_due' } });
+        enStripe = { status: 'unpaid', trial_end: null };
+        await expect(extender()).rejects.toThrow(/unpaid/);
         expect(updates).toHaveLength(0);
         expect(stripeUpdates).toHaveLength(0);
     });

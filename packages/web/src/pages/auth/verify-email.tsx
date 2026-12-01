@@ -32,7 +32,7 @@ export function VerifyEmailPage() {
     useEffect(() => {
         if (!user) return;
         if (user.emailVerified) {
-            navigate('/dashboard', { replace: true });
+            void authService.activarPruebaTrasVerificar().then(() => navigate('/dashboard', { replace: true }));
             return;
         }
 
@@ -41,6 +41,8 @@ export function VerifyEmailPage() {
                 await user.reload();
                 if (user.emailVerified) {
                     clearInterval(interval);
+                    // Con el correo verificado empieza la prueba completa (fase 1).
+                    await authService.activarPruebaTrasVerificar();
                     toast.success(t('verifyEmail.successToast'));
                     navigate('/dashboard', { replace: true });
                 }

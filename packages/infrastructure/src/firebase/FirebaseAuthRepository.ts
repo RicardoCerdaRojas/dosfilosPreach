@@ -20,6 +20,9 @@ import { auth, db, functions } from '../config/firebase';
 
 export class FirebaseAuthRepository implements IAuthRepository {
     async asegurarPerfil(datos: { displayName?: string; locale?: string; planSugerido?: string } = {}): Promise<void> {
+        // Token fresco: tras verificar el correo, el viejo aún dice
+        // `email_verified: false` y el servidor no daría la prueba.
+        await auth.currentUser?.getIdToken(true);
         await httpsCallable(functions, 'crearCuentaEnPrueba')(datos);
     }
 
@@ -59,13 +62,14 @@ export class FirebaseAuthRepository implements IAuthRepository {
             ...(locale ? { locale } : {}),
         });
 
-        // Refresh profile metadata.
+        // Refresh profile metadata. Sin campos nulos: una cuenta de Google sin
+        // nombre escribía `displayName: null` y la regla lo rechaza (string).
         await setDoc(
             userRef,
             {
-                email: user.email,
-                displayName: user.displayName,
-                photoURL: user.photoURL,
+                ...(user.email ? { email: user.email } : {}),
+                ...(user.displayName ? { displayName: user.displayName } : {}),
+                ...(user.photoURL ? { photoURL: user.photoURL } : {}),
                 updatedAt: serverTimestamp(),
             },
             { merge: true }

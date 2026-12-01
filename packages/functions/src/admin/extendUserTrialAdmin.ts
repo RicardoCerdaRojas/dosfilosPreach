@@ -64,17 +64,27 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
         }
         const userData = userDoc.data()!;
 
-        const derecho = derechoEfectivo(userData, new Date());
-        const stripeSubId = idDeSuscripcionDeStripe(userData.subscription);
+        let stripeSubId = idDeSuscripcionDeStripe(userData.subscription);
         let currentTrialEnd: Date | null;
         let newTrialEnd: Date;
+        let enStripe = stripeSubId ? await stripe.subscriptions.retrieve(stripeSubId) : null;
 
-        if (stripeSubId) {
+        // Una suscripción que Stripe ya terminó no cuenta: se archiva y la
+        // cuenta recibe la prueba completa como cualquiera sin Stripe (el
+        // regalo del relanzamiento, D5, a quien dejó de pagar).
+        if (enStripe && (enStripe.status === 'canceled' || enStripe.status === 'incomplete_expired')) {
+            await userRef.update({ suscripcionAnterior: userData.subscription, subscription: FieldValue.delete() });
+            delete userData.subscription;
+            stripeSubId = null;
+            enStripe = null;
+        }
+        const derecho = derechoEfectivo(userData, new Date());
+
+        if (stripeSubId && enStripe) {
             // Con Stripe: la prueba es la de Stripe. Solo si está viva, y si
             // Stripe no acepta el cambio NO se escribe nada (antes se ignoraba
             // el error y se escribía `trialing`: una suscripción cancelada en
             // Stripe quedaba en «pago» para siempre).
-            const enStripe = await stripe.subscriptions.retrieve(stripeSubId);
             if (enStripe.status !== 'trialing' && enStripe.status !== 'active') {
                 throw new HttpsError('failed-precondition', `La suscripción de Stripe está en «${enStripe.status}»; no se puede extender su prueba.`);
             }

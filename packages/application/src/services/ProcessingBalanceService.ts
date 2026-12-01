@@ -3,36 +3,12 @@ import {
     getDoc,
     getFirestore,
     onSnapshot,
-    serverTimestamp,
-    setDoc,
-    updateDoc,
 } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { llamarConReintentoDeSesion } from '@dosfilos/infrastructure';
 import type { ProcessingBalance, ProcessingMode } from '@dosfilos/domain';
 
 export type { ProcessingMode } from '@dosfilos/domain';
-
-interface InsufficientBalanceErrorData {
-    needed: number;
-    available: number;
-    mode: ProcessingMode;
-}
-
-/**
- * Thrown by `consume()` when the user doesn't have enough pages of the
- * requested mode. UI catches it and prompts to buy a pack.
- */
-export class InsufficientBalanceError extends Error {
-    readonly code = 'insufficient-balance' as const;
-    readonly data: InsufficientBalanceErrorData;
-    constructor(data: InsufficientBalanceErrorData) {
-        super(
-            `Not enough ${data.mode} pages: needed ${data.needed}, available ${data.available}`,
-        );
-        this.data = data;
-    }
-}
 
 /**
  * Thrown by `consumeExegesis()` when the user's exégesis bucket is
@@ -170,143 +146,10 @@ export class ProcessingBalanceService {
         return available >= pages;
     }
 
-    /**
-     * Atomically debits `pages` from the user's balance for the given mode and
-     * increments the `*SpentTotal` counter. Plan bucket drains first (it
-     * resets monthly so wasting it makes no sense), then the pack bucket.
-     * Throws `InsufficientBalanceError` if the combined buckets can't cover
-     * the request.
-     */
-    async consume(userId: string, mode: ProcessingMode, pages: number): Promise<void> {
-        if (pages <= 0) return;
-        const balance = await this.getBalance(userId);
-        const planAvailable = mode === 'standard' ? balance.planStandardPages : balance.planPremiumPages;
-        const packAvailable = mode === 'standard' ? balance.packStandardPages : balance.packPremiumPages;
-        const total = planAvailable + packAvailable;
-        if (total < pages) {
-            throw new InsufficientBalanceError({ needed: pages, available: total, mode });
-        }
-
-        const fromPlan = Math.min(planAvailable, pages);
-        const fromPack = pages - fromPlan;
-
-        const newPlan = planAvailable - fromPlan;
-        const newPack = packAvailable - fromPack;
-
-        const db = getFirestore();
-        const ref = doc(db, this.USERS, userId);
-        const planField = mode === 'standard'
-            ? 'processingBalance.planStandardPages'
-            : 'processingBalance.planPremiumPages';
-        const packField = mode === 'standard'
-            ? 'processingBalance.packStandardPages'
-            : 'processingBalance.packPremiumPages';
-        const availableField = mode === 'standard'
-            ? 'processingBalance.standardPagesAvailable'
-            : 'processingBalance.premiumPagesAvailable';
-        const spentField = mode === 'standard'
-            ? 'processingBalance.standardSpentTotal'
-            : 'processingBalance.premiumSpentTotal';
-
-        // Use SET semantics (not increment) for the bucket fields because
-        // we computed exact new values above based on the consumption split
-        // — concurrent decrements would corrupt that split. The
-        // `*SpentTotal` counter still uses increment because it's
-        // monotonic and order-independent.
-        await updateDoc(ref, {
-            [planField]: newPlan,
-            [packField]: newPack,
-            [availableField]: newPlan + newPack,
-            [spentField]: (mode === 'standard'
-                ? balance.standardSpentTotal
-                : balance.premiumSpentTotal) + pages,
-            'processingBalance.updatedAt': serverTimestamp(),
-        });
-    }
-
-    /**
-     * Credits `pages` to the user's PACK bucket. Used by the Stripe webhook
-     * when a credit pack is purchased. Idempotent given a stable caller (the
-     * webhook deduplicates per Stripe session id before invoking).
-     */
-    async addPack(userId: string, mode: ProcessingMode, pages: number): Promise<void> {
-        if (pages <= 0) return;
-        const balance = await this.getBalance(userId);
-        const newPack = (mode === 'standard' ? balance.packStandardPages : balance.packPremiumPages) + pages;
-        const newPlan = mode === 'standard' ? balance.planStandardPages : balance.planPremiumPages;
-
-        const db = getFirestore();
-        const ref = doc(db, this.USERS, userId);
-
-        // Only seed the zero-bucket structure when the balance doesn't
-        // exist yet. Unconditional `set merge: true` overwrites leaf
-        // values back to 0 between successive calls — successive
-        // addPack/setPlanQuota invocations on the same user would
-        // wipe what each other just wrote.
-        const snap = await getDoc(ref);
-        if (!snap.exists() || !snap.data()?.processingBalance) {
-            await setDoc(
-                ref,
-                { processingBalance: { ...ZERO_BALANCE } },
-                { merge: true },
-            );
-        }
-
-        const packField = mode === 'standard'
-            ? 'processingBalance.packStandardPages'
-            : 'processingBalance.packPremiumPages';
-        const availableField = mode === 'standard'
-            ? 'processingBalance.standardPagesAvailable'
-            : 'processingBalance.premiumPagesAvailable';
-
-        await updateDoc(ref, {
-            [packField]: newPack,
-            [availableField]: newPlan + newPack,
-            'processingBalance.updatedAt': serverTimestamp(),
-        });
-    }
-
-    /**
-     * SETs the user's PLAN bucket to the given page count for the given
-     * mode. Used by the monthly billing-cycle webhook to reset the plan
-     * quota at the start of each billing period (no rollover). Pack pages
-     * are untouched. Called by both `setPlanQuota` (server, admin SDK) and
-     * the bonus-inicial flow during subscription activation.
-     */
-    async setPlanQuota(userId: string, mode: ProcessingMode, pages: number): Promise<void> {
-        const balance = await this.getBalance(userId);
-        const newPlan = Math.max(0, pages);
-        const packAvailable = mode === 'standard' ? balance.packStandardPages : balance.packPremiumPages;
-
-        const db = getFirestore();
-        const ref = doc(db, this.USERS, userId);
-
-        // Same conditional pre-ensure as `addPack` — see the comment
-        // there. Crucially: `set merge: true` with leaf objects
-        // OVERWRITES leaf values, so two consecutive setPlanQuota calls
-        // (one per mode) would erase each other's writes.
-        const snap = await getDoc(ref);
-        if (!snap.exists() || !snap.data()?.processingBalance) {
-            await setDoc(
-                ref,
-                { processingBalance: { ...ZERO_BALANCE } },
-                { merge: true },
-            );
-        }
-
-        const planField = mode === 'standard'
-            ? 'processingBalance.planStandardPages'
-            : 'processingBalance.planPremiumPages';
-        const availableField = mode === 'standard'
-            ? 'processingBalance.standardPagesAvailable'
-            : 'processingBalance.premiumPagesAvailable';
-
-        await updateDoc(ref, {
-            [planField]: newPlan,
-            [availableField]: newPlan + packAvailable,
-            'processingBalance.updatedAt': serverTimestamp(),
-        });
-    }
+    // `consume`, `addPack` y `setPlanQuota` escribían el saldo de páginas
+    // desde el navegador. No los llamaba nadie (el consumo y los abonos los
+    // hace el servidor) y desde la fase 1 del relanzamiento las reglas
+    // cierran `processingBalance` al cliente: se quitaron.
 
     // ── Exégesis bucket (USD-based, separate from page buckets) ──
     //

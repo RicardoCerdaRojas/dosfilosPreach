@@ -21,7 +21,11 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0
 
 /** ¿Esta cuenta tiene saldo de plan sin derecho a él? Puro. */
 export function tieneCuotaSinDerecho(cuenta: FirebaseFirestore.DocumentData, ahora: Date): boolean {
-    if (derechoEfectivo(cuenta, ahora).situacion !== 'esencial') return false;
+    const derecho = derechoEfectivo(cuenta, ahora);
+    if (derecho.situacion !== 'esencial') return false;
+    // `past_due` que llegó antes que `invoice.payment_failed`: todavía no se
+    // sabe desde cuándo corre la gracia. Se espera a la fecha; no se cierra.
+    if (derecho.motivo === 'stripe-mora-sin-fecha') return false;
     const b = cuenta.processingBalance ?? {};
     return num(b.planStandardPages) > 0 || num(b.planPremiumPages) > 0 || num(b.planExegesisUsd) > 0;
 }

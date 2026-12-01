@@ -1,6 +1,7 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { setExegesisPlanQuotaAdmin, setPlanQuotaAdmin } from '../library/processingBalance';
+import { PLAN_DE_PRUEBA, PLAN_ESENCIAL } from '../billing/derechoEfectivo';
 
 /**
  * Renovación mensual de la cuota de las cuentas de CORTESÍA.
@@ -46,9 +47,13 @@ const esIdDeStripe = (v: unknown) => typeof v === 'string' && v.startsWith('sub_
  * uno solo tomaba por cortesía a quien paga. Copia de
  * `esSuscripcionDeCortesia` en domain (functions no importa domain, ADR-025).
  */
+const PLANES_SIN_CORTESIA = ['', 'free', PLAN_ESENCIAL, PLAN_DE_PRUEBA];
+
 export function esCuentaDeCortesia(sub: SuscripcionGuardada | undefined | null): boolean {
     if (!sub || sub.status !== 'active') return false;
-    if (typeof sub.planId !== 'string' || sub.planId === '' || sub.planId === 'free') return false;
+    // `prueba` y `esencial` (fase 1) tampoco se pagan: la regla de acceso no
+    // los trata como cortesía, y la renovación no les da cuota.
+    if (typeof sub.planId !== 'string' || PLANES_SIN_CORTESIA.includes(sub.planId)) return false;
     return !esIdDeStripe(sub.id) && !esIdDeStripe(sub.stripeSubscriptionId);
 }
 

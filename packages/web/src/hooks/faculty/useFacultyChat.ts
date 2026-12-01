@@ -229,6 +229,9 @@ export function useFacultyChat(sessionId: string) {
                     message, response, capturedSources, effectiveMode,
                     lengthPreference === 'auto', undefined, undefined, optimisticUserId,
                 );
+                // El mensaje directo también es una consulta (antes solo se
+                // contaba el orquestado). Sin esperar: no demora la respuesta.
+                void quotaService.incrementQuery();
                 return response;
             } catch (err) {
                 rollbackOptimisticUserMessage(optimisticUserId);

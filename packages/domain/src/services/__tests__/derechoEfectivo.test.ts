@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     DIAS_DE_GRACIA,
+    DIAS_DE_PRUEBA,
     PLAN_DE_PRUEBA,
     PLAN_ESENCIAL,
     aFecha,
@@ -29,6 +30,7 @@ describe('derechoEfectivo — las cuentas que hay hoy en producción', () => {
     it('fase 1: el esencial y la prueba tienen sus propios planes', () => {
         expect(PLAN_ESENCIAL).toBe('esencial');
         expect(PLAN_DE_PRUEBA).toBe('prueba');
+        expect(DIAS_DE_PRUEBA).toBe(30); // decisión D4
     });
 
     it('un plan sin pago (free, esencial, prueba) «activo» y sin Stripe no es cortesía', () => {
@@ -82,8 +84,8 @@ describe('derechoEfectivo — Stripe', () => {
         expect(derechoEfectivo(cuenta, AHORA).situacion).toBe('esencial');
     });
 
-    it('past_due sin ninguna fecha: esencial (no se regala gracia sin saber desde cuándo)', () => {
-        expect(derechoEfectivo(stripe({ status: 'past_due' }), AHORA).situacion).toBe('esencial');
+    it('past_due sin ninguna fecha: esencial (no se regala gracia sin saber desde cuándo), con su motivo', () => {
+        expect(derechoEfectivo(stripe({ status: 'past_due' }), AHORA)).toMatchObject({ situacion: 'esencial', motivo: 'stripe-mora-sin-fecha' });
     });
 
     it('cancelada al fin del período: pago hasta ese día, después esencial', () => {

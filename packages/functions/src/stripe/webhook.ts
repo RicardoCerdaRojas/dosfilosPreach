@@ -224,8 +224,13 @@ async function handleCheckoutCompleted(
     });
 
     // Credit the plan's bonusInitial to processingBalance — once per subscription id.
-    const planSnap = await db.collection('plans').doc(planId).get();
-    await creditBonusInitialIfPending(db, firebaseUID, subscription.id, planSnap.data() ?? {});
+    // No mientras Stripe esté en prueba (fase 1): quien paga durante la prueba
+    // completa sigue con los topes de su prueba hasta el primer cobro real;
+    // si cancelaba antes, se llevaba la cuota de Pro sin pagar.
+    if (subscription.status !== 'trialing') {
+        const planSnap = await db.collection('plans').doc(planId).get();
+        await creditBonusInitialIfPending(db, firebaseUID, subscription.id, planSnap.data() ?? {});
+    }
 
     console.log(`Subscription activated for user ${firebaseUID}, trial: ${subscription.trial_end ? 'yes' : 'no'}`);
 }
@@ -573,6 +578,13 @@ async function applyMonthlyQuotaIfPending(
     subscription: Stripe.Subscription,
 ) {
     const invoiceId = invoice.id;
+    // La factura de US$0 que abre una prueba de Stripe no da cuota (fase 1):
+    // la cuota llega con el primer cobro real. Sin marcador: no hay nada que
+    // deduplicar.
+    if (invoice.amount_paid === 0 && subscription.status === 'trialing') {
+        console.log(`[MonthlyQuota] invoice=${invoiceId} de US$0 en prueba; la cuota espera al primer cobro`);
+        return;
+    }
     const grantRef = db
         .collection('users').doc(firebaseUID)
         .collection('monthly_grants').doc(invoiceId);

@@ -144,6 +144,8 @@ export const NOT_PERSONAL: Readonly<Record<string, string>> = {
     daily_metrics: 'métricas agregadas, sin datos personales',
     metricas_cobro_exegesis: 'conteo diario de llamadas por etiqueta, sin usuario',
     renovaciones_cortesia: 'resumen mensual de la renovación de cuentas de cortesía: sólo conteos por plan, sin usuario',
+    cierres_de_cuota: 'resumen diario del cierre de cuotas sin derecho: sólo conteos, sin usuario',
+    pruebas_usadas: 'una prueba por correo: el id es el sha256 del correo y no guarda el uid; se conserva para que borrar la cuenta y volver no dé otra prueba',
     global_metrics: 'métricas agregadas, sin datos personales',
     global_metrics_daily: 'métricas agregadas, sin datos personales',
     admin_audit_log: 'registro de auditoría: se conserva por obligación (el borrado mismo queda anotado, sin correo)',

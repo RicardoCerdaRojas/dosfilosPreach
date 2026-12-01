@@ -23,6 +23,11 @@ describe('tieneCuotaSinDerecho', () => {
         expect(tieneCuotaSinDerecho({ ...conSaldo, subscription: { id: 'sub_1', planId: 'pro', status: 'active' } }, AHORA)).toBe(false);
         expect(tieneCuotaSinDerecho({ ...conSaldo, subscription: { planId: 'pro', status: 'active' } }, AHORA)).toBe(false);
     });
+    it('REVISIÓN: mora recién llegada, sin fecha todavía: no se cierra (se espera a `payment_failed`)', () => {
+        expect(tieneCuotaSinDerecho({ ...conSaldo, subscription: { id: 'sub_1', planId: 'pro', status: 'past_due' } }, AHORA)).toBe(false);
+        expect(tieneCuotaSinDerecho({ ...conSaldo, subscription: { id: 'sub_1', planId: 'pro', status: 'past_due', pastDueSince: new Date('2026-12-01') } }, AHORA)).toBe(true);
+    });
+
     it('esencial sin saldo de plan (solo paquetes): no hay nada que cerrar', () => {
         expect(tieneCuotaSinDerecho({ processingBalance: { packExegesisUsd: 9 } }, AHORA)).toBe(false);
     });

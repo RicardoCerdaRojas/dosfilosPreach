@@ -180,6 +180,23 @@ export class AuthService {
         await this.authRepository.reloadCurrentUser().catch(() => {
             // Reload is best-effort — the action already succeeded server-side.
         });
+        // Con el correo verificado empieza la prueba completa (fase 1). Si el
+        // enlace se abrió sin sesión, la página de verificación lo pedirá.
+        await this.activarPruebaTrasVerificar();
+    }
+
+    /**
+     * Pide al servidor la prueba completa que esperaba la verificación del
+     * correo (`pruebaPendiente`), o el perfil si no llegó a crearse. Idempotente
+     * y sin errores hacia arriba: si falla, se vuelve a pedir en la próxima
+     * entrada (login o página de verificación).
+     */
+    async activarPruebaTrasVerificar(): Promise<void> {
+        try {
+            await this.authRepository.asegurarPerfil();
+        } catch (error) {
+            console.warn('[AuthService] no se pudo activar la prueba tras verificar:', error);
+        }
     }
 
     /** Validates a reset code and returns the email it was issued for. */
@@ -223,11 +240,14 @@ export class AuthService {
                 input.password,
                 input.displayName,
             );
+            // La cuenta de Auth ya existe: si el perfil no llega a crearse, no se
+            // corta el registro (reintentar daría «correo en uso»). Se vuelve a
+            // pedir al verificar el correo o al entrar.
             await this.authRepository.asegurarPerfil({
                 displayName: input.displayName,
                 locale: input.locale,
                 ...(input.planSugerido ? { planSugerido: input.planSugerido } : {}),
-            });
+            }).catch((error) => console.warn('[AuthService] perfil pendiente tras el alta:', error));
             return user;
         } catch (error: any) {
             throw this.translateError(error);

@@ -10,7 +10,8 @@ const genai = vi.fn();
 vi.mock('firebase-functions/v2/https', () => ({ onRequest: (_o: unknown, h: unknown) => h }));
 vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: async () => ({ uid: 'u1' }) }) }));
 vi.mock('firebase-admin/app-check', () => ({ getAppCheck: () => ({ verifyToken: async () => ({}) }) }));
-vi.mock('firebase-admin', () => ({ firestore: () => ({}) }));
+let cuenta: Record<string, unknown> = { subscription: { planId: 'pro', status: 'active' } };
+vi.mock('firebase-admin', () => ({ firestore: () => ({ collection: () => ({ doc: () => ({ get: async () => ({ data: () => cuenta }) }) }) }) }));
 vi.mock('@google/genai', () => ({ GoogleGenAI: vi.fn(() => { genai(); throw new Error('no debería llamarse'); }) }));
 vi.mock('../../llm/llmUsageRecorder', () => ({ recordLlmUsage: async () => {} }));
 vi.mock('../../llm/llmCost', () => ({ LLM_PRICING: { 'modelo-rapido': {} } }));
@@ -33,7 +34,7 @@ function llamar(body: Record<string, unknown>) {
         { method: 'POST', headers: { authorization: 'Bearer token' }, body }, res).then(() => res);
 }
 
-beforeEach(() => { motivo = null; genai.mockClear(); });
+beforeEach(() => { motivo = null; genai.mockClear(); cuenta = { subscription: { planId: 'pro', status: 'active' } }; });
 
 describe('facultyChatStream — cuota en el servidor', () => {
     it('sin cuota: 403 `cuota-agotada` con el motivo, y no se llama al modelo', async () => {
@@ -49,6 +50,14 @@ describe('facultyChatStream — cuota en el servidor', () => {
         const res = await llamar({ message: 'hola', feature: 'sermonGenerator' });
         expect(res.estado).not.toBe(403);
         expect(genai).toHaveBeenCalled();
+    });
+
+    it('REVISIÓN: en el esencial, otro uso del stream se pausa (cambiar la etiqueta no salta la cuota)', async () => {
+        cuenta = {};
+        const res = await llamar({ message: 'hola', feature: 'sermon.generateDraft' });
+        expect(res.estado).toBe(403);
+        expect(res.cuerpo).toMatchObject({ code: 'funcion-pausada' });
+        expect(genai).not.toHaveBeenCalled();
     });
 
     it('con cuota, sigue al modelo', async () => {

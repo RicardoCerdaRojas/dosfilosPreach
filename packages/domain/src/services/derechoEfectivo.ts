@@ -53,6 +53,8 @@ export type MotivoDeDerecho =
     | 'prueba-vencida'
     | 'stripe-terminada'
     | 'stripe-gracia-vencida'
+    /** `past_due` sin fecha de mora todavía (llegó antes que `invoice.payment_failed`). */
+    | 'stripe-mora-sin-fecha'
     | 'stripe-sin-pago'
     | 'plan-gratuito'
     | 'sin-suscripcion'
@@ -175,7 +177,7 @@ export function derechoEfectivo(cuenta: CuentaParaDerecho | null | undefined, ah
             const desde = aFecha(sub.pastDueSince) ?? aFecha(sub.lastPaymentError?.attemptedAt);
             const fin = desde ? new Date(desde.getTime() + DIAS_DE_GRACIA * DIA_MS) : null;
             if (fin && ahora < fin) return { situacion: 'pago', planId, motivo: 'stripe-en-gracia', hasta: fin };
-            return esencial('stripe-gracia-vencida');
+            return esencial(fin ? 'stripe-gracia-vencida' : 'stripe-mora-sin-fecha');
         }
         if (estado === 'cancelled') {
             const fin = aFecha(sub.currentPeriodEnd);

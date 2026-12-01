@@ -8,6 +8,7 @@ import { consumeRateLimitToken } from '../shared/rateLimit';
 import * as admin from 'firebase-admin';
 import { MODEL_FAST } from '../llm/modelCatalog';
 import { revisarCuota } from '../library/consulta/cuotaDeConsultas';
+import { derechoEfectivo } from '../billing/derechoEfectivo';
 
 /**
  * Chat de Faculty en el SERVIDOR, con streaming.
@@ -97,11 +98,20 @@ export const facultyChatStream = onRequest(
         //    relanzamiento): con la prueba abierta a todos, el tope no puede
         //    vivir solo en el navegador. Solo el chat de Tutores cuenta como
         //    consulta; otros usos del stream no.
+        //    Lo demás que pasa por este stream (el asistente del sermón) genera
+        //    trabajo nuevo con el asistente: en el acceso esencial se pausa (D3).
+        //    Así, cambiar la etiqueta `feature` no salta la cuota del esencial.
         const feature = String((req.body ?? {}).feature ?? 'facultyChat');
         if (feature === 'facultyChat') {
             const sinCuota = await revisarCuota(uid);
             if (sinCuota) {
                 res.status(403).json({ error: sinCuota, code: 'cuota-agotada' });
+                return;
+            }
+        } else {
+            const cuenta = (await admin.firestore().collection('users').doc(uid).get()).data();
+            if (derechoEfectivo(cuenta ?? null, new Date()).situacion === 'esencial') {
+                res.status(403).json({ error: 'Elige un plan para volver a trabajar con el asistente.', code: 'funcion-pausada' });
                 return;
             }
         }

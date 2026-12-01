@@ -17,6 +17,11 @@ describe('esCuentaDeCortesia', () => {
         expect(esCuentaDeCortesia({ status: 'active', planId: 'pro', id: '' })).toBe(true);
     });
 
+    it('REVISIÓN fase 1: los planes «prueba» y «esencial» no son cortesía ni se renuevan', () => {
+        expect(esCuentaDeCortesia({ status: 'active', planId: 'prueba' })).toBe(false);
+        expect(esCuentaDeCortesia({ status: 'active', planId: 'esencial' })).toBe(false);
+    });
+
     it('el plan gratuito no se renueva', () => {
         expect(esCuentaDeCortesia({ status: 'active', planId: 'free' })).toBe(false);
     });
