@@ -2,6 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { stripe } from '../config/stripe';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { normalizarEstadoStripe } from '../billing/derechoEfectivo';
 
 export const reactivateSubscription = onCall(
     { ...appCheckCallableOptions(), secrets: ['STRIPE_SECRET_KEY'] },
@@ -21,7 +22,8 @@ export const reactivateSubscription = onCall(
         }
 
         const userData = userDoc.data()!;
-        const subscriptionId = userData.subscription?.id;
+        // El registro con pago primero guardaba el id en `stripeSubscriptionId`.
+        const subscriptionId = userData.subscription?.id ?? userData.subscription?.stripeSubscriptionId;
         const cancelAtPeriodEnd = userData.subscription?.cancelAtPeriodEnd;
 
         if (!subscriptionId) {
@@ -33,13 +35,13 @@ export const reactivateSubscription = onCall(
         }
 
         // Reactivate subscription
-        await stripe.subscriptions.update(subscriptionId, {
+        const reactivada = await stripe.subscriptions.update(subscriptionId, {
             cancel_at_period_end: false,
         });
 
-        // Update Firestore
+        // El estado real (una prueba reactivada sigue en `trialing`).
         await db.collection('users').doc(userId).update({
-            'subscription.status': 'active',
+            'subscription.status': normalizarEstadoStripe(reactivada.status),
             'subscription.cancelledAt': FieldValue.delete(),
             'subscription.cancelAtPeriodEnd': false,
             'subscription.updatedAt': FieldValue.serverTimestamp(),

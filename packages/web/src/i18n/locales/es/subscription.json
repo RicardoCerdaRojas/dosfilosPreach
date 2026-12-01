@@ -65,5 +65,9 @@
         "title": "Tu plan {{plan}} es de cortesía",
         "body": "Te lo asignó el equipo de Dos Filos y no tiene cobro. Si quieres seguir con él pagando con tu tarjeta, activa el pago: el cobro empieza hoy y tu cuota mensual se renueva con cada factura.",
         "activateButton": "Activar pago con tarjeta"
+    },
+    "errors": {
+        "checkoutError": "No pudimos abrir el pago. Intenta de nuevo en un momento.",
+        "alreadySubscribed": "Ya tienes una suscripción activa. Cambia de plan o actualiza tu tarjeta en lugar de suscribirte de nuevo."
     }
 }

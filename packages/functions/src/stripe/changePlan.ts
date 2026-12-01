@@ -30,7 +30,8 @@ export const changePlan = onCall<ChangePlanData>(
         }
 
         const userData = userDoc.data()!;
-        const subscriptionId = userData.subscription?.id;
+        // El registro con pago primero guardaba el id en `stripeSubscriptionId`.
+        const subscriptionId = userData.subscription?.id ?? userData.subscription?.stripeSubscriptionId;
 
         if (!subscriptionId) {
             throw new HttpsError('failed-precondition', 'No active subscription found');

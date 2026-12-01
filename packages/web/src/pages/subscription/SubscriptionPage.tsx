@@ -17,6 +17,7 @@ import { PlanCard } from '@/components/plans';
 import { UsageDashboard } from '@/components/usage/UsageDashboard';
 import { ProcessingQuotaUsageCard } from '@/components/usage/ProcessingQuotaUsageCard';
 import { CortesiaPaymentCard } from '@/components/subscription/CortesiaPaymentCard';
+import { estadoDeSuscripcionEnPagina } from './estadoDeSuscripcion';
 
 const userProfileRepository = new FirebaseUserProfileRepository();
 
@@ -62,7 +63,9 @@ export default function SubscriptionPage() {
       if (url) window.location.href = url;
     } catch (error: any) {
       console.error('Error creating checkout:', error);
-      toast.error(error.message || t('errors.checkoutError'));
+      // El servidor no abre una segunda suscripción sobre una viva. Y el
+      // mensaje crudo del servidor no se muestra: viene en inglés técnico.
+      toast.error(t(error?.code === 'functions/already-exists' ? 'errors.alreadySubscribed' : 'errors.checkoutError'));
     } finally {
       setLoading(false);
     }
@@ -80,8 +83,11 @@ export default function SubscriptionPage() {
   };
 
   const currentPlanId = userProfile?.subscription?.planId || 'free';
-  const isSubscriptionActive = userProfile?.subscription?.status === 'active' || userProfile?.subscription?.status === 'trialing';
-  const isSubscriptionCancelled = userProfile?.subscription?.status === 'cancelled';
+  const {
+    activa: isSubscriptionActive,
+    cancelaAlFinDelPeriodo,
+    cancelada: isSubscriptionCancelled,
+  } = estadoDeSuscripcionEnPagina(userProfile?.subscription);
   const currentPlan = plans.find(p => p.id === currentPlanId);
   const isFreeUser = currentPlanId === 'free';
   // Plan asignado desde el panel, sin Stripe: se paga por el checkout, no se cancela ni se cambia por Stripe.
@@ -148,7 +154,7 @@ export default function SubscriptionPage() {
                 <CardDescription className="mt-2">
                   {isSubscriptionActive && userProfile.subscription.currentPeriodEnd ? (
                     <>
-                      {t('currentPlan.renewalDate')}: {new Date(
+                      {t(cancelaAlFinDelPeriodo ? 'currentPlan.accessUntil' : 'currentPlan.renewalDate')}: {new Date(
                         userProfile.subscription.currentPeriodEnd.seconds 
                           ? userProfile.subscription.currentPeriodEnd.seconds * 1000 
                           : userProfile.subscription.currentPeriodEnd
@@ -167,7 +173,7 @@ export default function SubscriptionPage() {
                   )}
                 </CardDescription>
               </div>
-              {isSubscriptionActive && !esCortesia && !isFreeUser && (
+              {isSubscriptionActive && !cancelaAlFinDelPeriodo && !esCortesia && !isFreeUser && (
                 <Button 
                   variant="outline" 
                   size="sm"
@@ -176,7 +182,7 @@ export default function SubscriptionPage() {
                   {t('currentPlan.cancelButton')}
                 </Button>
               )}
-              {isSubscriptionCancelled && (
+              {cancelaAlFinDelPeriodo && (
                 <Button 
                   variant="default" 
                   size="sm"

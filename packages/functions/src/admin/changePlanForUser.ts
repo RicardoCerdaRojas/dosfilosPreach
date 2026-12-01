@@ -8,6 +8,7 @@ import {
     setExegesisPlanQuotaAdmin,
 } from '../library/processingBalance';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { normalizarEstadoStripe } from '../billing/derechoEfectivo';
 
 type BillingCycle = 'monthly' | 'yearly';
 
@@ -98,15 +99,23 @@ export const changePlanForUser = onCall<ChangePlanForUserRequest>(
             // user keeps current-period access without further billing.
             const customerId: string | undefined = userData.stripeCustomerId;
             let haySuscripcionEnStripe = false;
+            let estadoEnStripe: string | null = null;
+            let idEnStripe: string | null = null;
 
             if (customerId) {
+                // Viva es todo lo que no terminó (prueba, mora, impaga, pausada):
+                // con solo `active`, a quien estaba en prueba se le daba
+                // cortesía y su suscripción de Stripe seguía viva y le cobraba.
                 const subscriptions = await stripe.subscriptions.list({
                     customer: customerId,
-                    status: 'active',
-                    limit: 1,
+                    status: 'all',
+                    limit: 10,
                 });
-                const subscription = subscriptions.data[0];
+                const subscription = subscriptions.data.find((s) =>
+                    s.status !== 'canceled' && s.status !== 'incomplete_expired');
+                idEnStripe = subscription?.id ?? null;
                 haySuscripcionEnStripe = Boolean(subscription);
+                estadoEnStripe = subscription?.status ?? null;
 
                 if (subscription) {
                     if (goingToFree) {
@@ -134,7 +143,11 @@ export const changePlanForUser = onCall<ChangePlanForUserRequest>(
                 ...(newPriceId && !goingToFree
                     ? { 'subscription.stripePriceId': newPriceId }
                     : {}),
-                'subscription.status': goingToFree ? 'cancelled' : 'active',
+                // Con suscripción en Stripe, su estado real (una prueba sigue en
+                // prueba, una mora sigue en mora); sin ella, cortesía activa.
+                'subscription.status': goingToFree
+                    ? 'cancelled'
+                    : estadoEnStripe ? normalizarEstadoStripe(estadoEnStripe) : 'active',
                 'subscription.cancelAtPeriodEnd': goingToFree,
                 // Plan pagado sin suscripción activa en Stripe = cortesía. Se
                 // borra el id de una suscripción ya muerta (un ex cliente):
@@ -143,6 +156,9 @@ export const changePlanForUser = onCall<ChangePlanForUserRequest>(
                 ...(!goingToFree && !haySuscripcionEnStripe
                     ? { 'subscription.id': FieldValue.delete(), 'subscription.stripeSubscriptionId': FieldValue.delete() }
                     : {}),
+                // Con suscripción viva, su id queda guardado: sin él el webhook
+                // ignora sus eventos y la regla no la reconoce como de pago.
+                ...(idEnStripe ? { 'subscription.id': idEnStripe } : {}),
                 'subscription.updatedAt': FieldValue.serverTimestamp(),
                 updatedAt: FieldValue.serverTimestamp(),
             });

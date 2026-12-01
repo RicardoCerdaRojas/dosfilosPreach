@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFacultyAgents, useFacultySessions } from '../../hooks/faculty';
 import { useFirebase } from '@/context/firebase-context';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useStudyDepthGate } from '@/hooks/usePastoralFidelityGate';
 import { AIAgent, resolveLocalized } from '@dosfilos/domain';
 import type { SupportedLanguage } from '@dosfilos/domain';
@@ -79,6 +80,7 @@ export function FacultyDirectoryPage() {
 
     const { data: agents = [], isLoading: isLoadingAgents } = useFacultyAgents();
     const { user } = useFirebase();
+    const { subscription } = useSubscription();
     const { sessions, isLoading: isLoadingSessions, createSession } = useFacultySessions();
     const { t, i18n } = useTranslation('faculty');
     const activeLanguage: SupportedLanguage = i18n.language?.split('-')[0] === 'en' ? 'en' : 'es';
@@ -159,7 +161,9 @@ export function FacultyDirectoryPage() {
     // Free-tier starter card — visible only until the user fires their first
     // query. Hito 5.1: closes the activation gap that the existing always-on
     // chips weren't moving the needle on.
-    const planId = user?.subscription?.planId;
+    // El plan vive en el perfil (Firestore), no en el usuario de Auth: leerlo
+    // de Auth daba siempre «sin plan» y la tarjeta salía a todos.
+    const planId = subscription?.planId;
     const isFreeTier = !planId || planId === 'free';
     const showFreeStarter = isFreeTier && !isLoadingSessions && sessions.length === 0;
 

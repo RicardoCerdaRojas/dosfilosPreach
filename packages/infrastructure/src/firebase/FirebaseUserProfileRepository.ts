@@ -52,6 +52,9 @@ export class FirebaseUserProfileRepository implements IUserProfileRepository {
             displayName: data.displayName ?? null,
             photoURL: data.photoURL ?? null,
             stripeCustomerId: data.stripeCustomerId,
+            // `derechoEfectivo` lo necesita: el super admin no cae al esencial.
+            role: data.role,
+            trial: data.trial?.fin?.toDate ? { ...data.trial, fin: data.trial.fin.toDate() } : undefined,
             subscription: data.subscription ? this.mapSubscription(data.subscription) : undefined,
             preferredLanguage: data.preferredLanguage,
             featureFlags: data.featureFlags ?? undefined,
@@ -213,8 +216,11 @@ export class FirebaseUserProfileRepository implements IUserProfileRepository {
             failedPaymentAttempts: data.failedPaymentAttempts,
             lastPaymentError: data.lastPaymentError ? {
                 message: data.lastPaymentError.message,
-                attemptedAt: data.lastPaymentError.attemptedAt?.toDate() ?? new Date(),
+                // Sin fecha no se inventa «ahora»: daría gracia perpetua en el
+                // navegador mientras el servidor ya aplica el esencial.
+                attemptedAt: data.lastPaymentError.attemptedAt?.toDate?.(),
             } : undefined,
+            pastDueSince: data.pastDueSince?.toDate?.(),
             trialEnd: data.trialEnd?.toDate(),
             updatedAt: data.updatedAt?.toDate() ?? new Date(),
         };

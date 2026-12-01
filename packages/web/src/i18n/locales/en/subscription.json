@@ -65,5 +65,9 @@
         "title": "Your {{plan}} plan is complimentary",
         "body": "The Dos Filos team assigned it to you and it has no charge. If you want to keep it paying with your card, activate payment: billing starts today and your monthly quota renews with each invoice.",
         "activateButton": "Activate card payment"
+    },
+    "errors": {
+        "checkoutError": "We couldn't open the checkout. Please try again in a moment.",
+        "alreadySubscribed": "You already have an active subscription. Change your plan or update your card instead of subscribing again."
     }
 }

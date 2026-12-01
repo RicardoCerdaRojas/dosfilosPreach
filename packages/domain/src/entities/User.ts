@@ -478,6 +478,11 @@ export interface User {
     // Subscription fields
     stripeCustomerId?: string;    // Stripe customer ID (at root level)
     subscription?: Subscription;  // Current subscription details
+    /**
+     * La prueba completa, sin tarjeta (relanzamiento): Pro hasta `fin`. Solo la
+     * escribe el servidor. `derechoEfectivo` la lee.
+     */
+    trial?: { fin: Date; nivel?: string; origen?: string };
 
     // Processing balance (credit-pack model)
     processingBalance?: ProcessingBalance;

@@ -12,6 +12,10 @@ describe('esSuscripcionDeCortesia', () => {
         expect(esSuscripcionDeCortesia({ status: activa, planId: 'pro', id: 'sub_1Snh5U' })).toBe(false);
     });
 
+    it('REVISIÓN (fase 0): el id en `stripeSubscriptionId` también es de Stripe (paridad con functions)', () => {
+        expect(esSuscripcionDeCortesia({ status: activa, planId: 'pro', id: undefined as unknown as string, stripeSubscriptionId: 'sub_9' })).toBe(false);
+    });
+
     it('gratis, en prueba o cancelada no es de cortesía', () => {
         expect(esSuscripcionDeCortesia({ status: activa, planId: 'free', id: '' })).toBe(false);
         expect(esSuscripcionDeCortesia({ status: SubscriptionStatus.TRIALING, planId: 'pro', id: '' })).toBe(false);

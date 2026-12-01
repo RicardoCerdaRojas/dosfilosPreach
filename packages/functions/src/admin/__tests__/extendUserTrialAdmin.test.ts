@@ -1,0 +1,108 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * «Extender prueba» del panel respeta la regla de acceso (revisión adversarial,
+ * fase 0 del relanzamiento). Antes escribía `trialing` sobre cualquier cuenta:
+ * una suscripción cancelada en Stripe quedaba en «pago» para siempre, una
+ * cortesía perdía su plan al vencer, y en una cuenta sin plan no hacía nada.
+ */
+const updates: Array<Record<string, unknown>> = [];
+const stripeUpdates: Array<{ id: string; data: Record<string, unknown> }> = [];
+const docs = new Map<string, Record<string, unknown>>();
+let enStripe: Record<string, unknown> = {};
+let stripeFalla = false;
+
+vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>()), onCall: (_o: unknown, h: unknown) => h }));
+vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
+vi.mock('../auditLog', () => ({ writeAuditLog: () => {} }));
+vi.mock('../../config/stripe', () => ({
+    stripe: {
+        subscriptions: {
+            retrieve: async () => enStripe,
+            update: async (id: string, data: Record<string, unknown>) => {
+                if (stripeFalla) throw new Error('Stripe no acepta');
+                stripeUpdates.push({ id, data });
+                return {};
+            },
+        },
+    },
+}));
+vi.mock('firebase-admin/firestore', () => ({
+    FieldValue: { serverTimestamp: () => '__ahora__' },
+    Timestamp: { fromDate: (d: Date) => ({ toDate: () => d }) },
+}));
+vi.mock('firebase-admin', () => ({
+    firestore: () => ({
+        collection: (c: string) => ({
+            doc: (id: string) => ({
+                get: async () => ({ exists: docs.has(`${c}/${id}`), data: () => docs.get(`${c}/${id}`) }),
+                update: async (d: Record<string, unknown>) => { updates.push(d); },
+            }),
+        }),
+    }),
+}));
+
+const { extendUserTrialAdmin, sumarDias } = await import('../extendUserTrialAdmin');
+const extender = (userId = 'u1', days = 30) =>
+    (extendUserTrialAdmin as unknown as (r: unknown) => Promise<{ newTrialEnd: string }>)(
+        { auth: { uid: 'admin' }, data: { userId, days, reason: 'regalo del relanzamiento' } });
+
+beforeEach(() => {
+    docs.clear();
+    updates.length = 0;
+    stripeUpdates.length = 0;
+    stripeFalla = false;
+    docs.set('users/admin', { role: 'super_admin' });
+});
+
+describe('extendUserTrialAdmin', () => {
+    it('cuenta sin plan: escribe la prueba completa (`trial.fin`), no toca la suscripción', async () => {
+        docs.set('users/u1', { email: 'x' });
+        const antes = Date.now();
+        await extender();
+        expect(updates).toHaveLength(1);
+        const fin = (updates[0]!['trial.fin'] as { toDate(): Date }).toDate().getTime();
+        expect(fin - antes).toBeGreaterThanOrEqual(30 * 864e5 - 1000);
+        expect(updates[0]).toMatchObject({ 'trial.nivel': 'pro', 'trial.origen': 'panel' });
+        expect(updates[0]).not.toHaveProperty('subscription.status');
+    });
+
+    it('cortesía: se rechaza y no se escribe nada', async () => {
+        docs.set('users/u1', { subscription: { planId: 'pro', status: 'active' } });
+        await expect(extender()).rejects.toThrow(/cortesía/);
+        expect(updates).toHaveLength(0);
+    });
+
+    it('suscripción cancelada en Stripe: se rechaza y no se escribe nada', async () => {
+        docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'past_due' } });
+        enStripe = { status: 'canceled', trial_end: null };
+        await expect(extender()).rejects.toThrow(/canceled/);
+        expect(updates).toHaveLength(0);
+        expect(stripeUpdates).toHaveLength(0);
+    });
+
+    it('si Stripe no acepta el cambio, Firestore no se toca', async () => {
+        docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'trialing' } });
+        enStripe = { status: 'trialing', trial_end: null };
+        stripeFalla = true;
+        await expect(extender()).rejects.toThrow();
+        expect(updates).toHaveLength(0);
+    });
+
+    it('prueba viva en Stripe: se alarga en Stripe y en la cuenta', async () => {
+        docs.set('users/u1', { subscription: { stripeSubscriptionId: 'sub_9', planId: 'pro', status: 'trialing' } });
+        enStripe = { status: 'trialing', trial_end: Math.floor(Date.now() / 1000) + 5 * 86400 };
+        await extender('u1', 10);
+        expect(stripeUpdates[0]!.id).toBe('sub_9');
+        expect(updates[0]).toMatchObject({ 'subscription.status': 'trialing' });
+    });
+});
+
+describe('sumarDias', () => {
+    const ahora = new Date('2026-12-01T00:00:00Z');
+    it('una prueba vigente se alarga desde su fin; una vencida se reabre desde hoy', () => {
+        expect(sumarDias(new Date('2026-12-05T00:00:00Z'), 10, ahora)).toEqual(new Date('2026-12-15T00:00:00Z'));
+        expect(sumarDias(new Date('2026-11-01T00:00:00Z'), 10, ahora)).toEqual(new Date('2026-12-11T00:00:00Z'));
+        expect(sumarDias(null, 30, ahora)).toEqual(new Date('2026-12-31T00:00:00Z'));
+    });
+});

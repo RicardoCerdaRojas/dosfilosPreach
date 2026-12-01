@@ -11,6 +11,7 @@ export * from './entities/Confession';
 export * from './entities/CreditPack';
 export * from './entities/ExegesisOperationCatalog';
 export * from './services/computeExegesisQuotaState';
+export * from './services/derechoEfectivo';
 export * from './services/plannedSermonDone';
 export * from './services/sermonEditConflict';
 export * from './services/sermonStatus'; // Tabla única de transiciones de estado del sermón (fase 2)
