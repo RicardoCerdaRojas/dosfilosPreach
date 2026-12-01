@@ -100,18 +100,20 @@ export const changePlanForUser = onCall<ChangePlanForUserRequest>(
             const customerId: string | undefined = userData.stripeCustomerId;
             let haySuscripcionEnStripe = false;
             let estadoEnStripe: string | null = null;
+            let idEnStripe: string | null = null;
 
             if (customerId) {
-                // También una prueba (`trialing`) o una en mora: con solo
-                // `active`, a quien estaba en prueba se le daba cortesía y su
-                // suscripción de Stripe seguía viva y le cobraba al terminar.
+                // Viva es todo lo que no terminó (prueba, mora, impaga, pausada):
+                // con solo `active`, a quien estaba en prueba se le daba
+                // cortesía y su suscripción de Stripe seguía viva y le cobraba.
                 const subscriptions = await stripe.subscriptions.list({
                     customer: customerId,
                     status: 'all',
                     limit: 10,
                 });
                 const subscription = subscriptions.data.find((s) =>
-                    s.status === 'active' || s.status === 'trialing' || s.status === 'past_due');
+                    s.status !== 'canceled' && s.status !== 'incomplete_expired');
+                idEnStripe = subscription?.id ?? null;
                 haySuscripcionEnStripe = Boolean(subscription);
                 estadoEnStripe = subscription?.status ?? null;
 
@@ -154,6 +156,9 @@ export const changePlanForUser = onCall<ChangePlanForUserRequest>(
                 ...(!goingToFree && !haySuscripcionEnStripe
                     ? { 'subscription.id': FieldValue.delete(), 'subscription.stripeSubscriptionId': FieldValue.delete() }
                     : {}),
+                // Con suscripción viva, su id queda guardado: sin él el webhook
+                // ignora sus eventos y la regla no la reconoce como de pago.
+                ...(idEnStripe ? { 'subscription.id': idEnStripe } : {}),
                 'subscription.updatedAt': FieldValue.serverTimestamp(),
                 updatedAt: FieldValue.serverTimestamp(),
             });

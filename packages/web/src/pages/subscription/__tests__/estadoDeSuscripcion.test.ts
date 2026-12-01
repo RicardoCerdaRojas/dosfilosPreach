@@ -18,6 +18,11 @@ describe('estadoDeSuscripcionEnPagina', () => {
             .toEqual({ activa: false, cancelaAlFinDelPeriodo: false, cancelada: true });
     });
 
+    it('terminada con `cancelAtPeriodEnd` aún marcado: no ofrece «Reactivar» (Stripe ya no puede)', () => {
+        expect(estadoDeSuscripcionEnPagina({ status: 'cancelled', cancelAtPeriodEnd: true }))
+            .toEqual({ activa: false, cancelaAlFinDelPeriodo: false, cancelada: true });
+    });
+
     it('sin suscripción: nada', () => {
         expect(estadoDeSuscripcionEnPagina(undefined)).toEqual({ activa: false, cancelaAlFinDelPeriodo: false, cancelada: false });
     });

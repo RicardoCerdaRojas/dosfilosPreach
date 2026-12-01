@@ -4,6 +4,20 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getPackById, resolveStripePriceId } from './creditPackCatalog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { esCuentaDeCortesia } from '../admin/renovarCuotaDeCortesia';
+import { idDeSuscripcionDeStripe } from '../billing/derechoEfectivo';
+
+/** ¿La suscripción guardada sigue viva en Stripe? Si Stripe no la conoce, no. */
+async function tieneSuscripcionViva(sub: FirebaseFirestore.DocumentData | undefined): Promise<boolean> {
+    const id = idDeSuscripcionDeStripe(sub);
+    if (!id) return false;
+    try {
+        const enStripe = await stripe.subscriptions.retrieve(id);
+        return enStripe.status !== 'canceled' && enStripe.status !== 'incomplete_expired';
+    } catch (error) {
+        console.warn(`[createCheckoutSession] ${id} no se pudo leer en Stripe; se trata como terminada`, error);
+        return false;
+    }
+}
 
 interface CheckoutSessionData {
     /** When `packId` is set, `priceId` is ignored — the catalog resolves the
@@ -113,6 +127,14 @@ export const createCheckoutSession = onCall<CheckoutSessionData>(
             customerEmail = userData.email;
             customerId = userData.stripeCustomerId;
             sinPrueba = esCuentaDeCortesia(userData.subscription);
+
+            // Una SEGUNDA suscripción no: quien ya tiene una viva (aunque esté
+            // en mora) cambia de plan o de tarjeta sobre la suya. Dos
+            // suscripciones cobraban doble y los eventos de la vieja pisaban
+            // a la nueva (revisión adversarial, fase 0 del relanzamiento).
+            if (!packId && await tieneSuscripcionViva(userData.subscription)) {
+                throw new HttpsError('already-exists', 'ya-tiene-suscripcion');
+            }
 
             // Create Stripe customer if doesn't exist
             if (!customerId) {
@@ -230,6 +252,7 @@ export const createCheckoutSession = onCall<CheckoutSessionData>(
 
         return { sessionId: session.id, url: session.url };
     } catch (error: any) {
+        if (error instanceof HttpsError) throw error;
         console.error('Error creating checkout session:', error);
         throw new HttpsError('internal', error.message || 'Failed to create checkout session');
     }

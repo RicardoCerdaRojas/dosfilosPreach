@@ -70,27 +70,63 @@ beforeEach(() => {
     docs.set('users/u1', { subscription: { id: 'sub_1', planId: 'pro', status: 'active' } });
 });
 
+/** `updated` lee la suscripción fresca de Stripe: el evento y Stripe dicen lo mismo, salvo que se pruebe lo contrario. */
+async function actualizada(s: Record<string, unknown>) {
+    suscripcion = s;
+    await enviar('customer.subscription.updated', s);
+}
+
 describe('customer.subscription.updated', () => {
     it('traduce `canceled` (Stripe) a `cancelled` (app)', async () => {
-        await enviar('customer.subscription.updated', sub({ status: 'canceled' }));
+        await actualizada(sub({ status: 'canceled' }));
         expect(ultimo()['subscription.status']).toBe('cancelled');
     });
 
     it('un cambio de precio en Stripe cambia el plan', async () => {
-        await enviar('customer.subscription.updated', sub({ items: { data: [{ price: { id: 'price_basic' } }] } }));
+        await actualizada(sub({ items: { data: [{ price: { id: 'price_basic' } }] } }));
         expect(ultimo()).toMatchObject({ 'subscription.planId': 'basic', 'subscription.stripePriceId': 'price_basic' });
     });
 
     it('un precio desconocido no toca el plan', async () => {
-        await enviar('customer.subscription.updated', sub({ items: { data: [{ price: { id: 'price_raro' } }] } }));
+        await actualizada(sub({ items: { data: [{ price: { id: 'price_raro' } }] } }));
         expect(ultimo()).not.toHaveProperty('subscription.planId');
     });
 
     it('al salir de la mora se borra el inicio de la gracia; en mora no', async () => {
-        await enviar('customer.subscription.updated', sub({ status: 'active' }));
+        await actualizada(sub({ status: 'active' }));
         expect(ultimo()['subscription.pastDueSince']).toBe(BORRAR);
-        await enviar('customer.subscription.updated', sub({ status: 'past_due' }));
+        await actualizada(sub({ status: 'past_due' }));
         expect(ultimo()).not.toHaveProperty('subscription.pastDueSince');
+    });
+});
+
+describe('REVISIÓN: solo se aplica el evento de la suscripción guardada', () => {
+    it('un evento de OTRA suscripción no toca la cuenta (updated, deleted, failed, succeeded)', async () => {
+        docs.set('users/u1', { subscription: { id: 'sub_nueva', planId: 'pro', status: 'active' } });
+        suscripcion = sub({ id: 'sub_vieja', status: 'past_due' });
+        await enviar('customer.subscription.updated', suscripcion);
+        await enviar('customer.subscription.deleted', sub({ id: 'sub_vieja', status: 'canceled' }));
+        await enviar('invoice.payment_failed', { id: 'in_v', subscription: 'sub_vieja' });
+        await enviar('invoice.payment_succeeded', { id: 'in_v2', subscription: 'sub_vieja' });
+        expect(updates).toHaveLength(0);
+    });
+
+    it('el id guardado en `stripeSubscriptionId` también cuenta', async () => {
+        docs.set('users/u1', { subscription: { stripeSubscriptionId: 'sub_1', planId: 'pro', status: 'active' } });
+        await actualizada(sub({ status: 'past_due' }));
+        expect(ultimo()['subscription.status']).toBe('past_due');
+    });
+
+    it('una cortesía (sin id guardado) no recibe eventos de una suscripción suelta', async () => {
+        docs.set('users/u1', { subscription: { planId: 'pro', status: 'active' } });
+        await enviar('customer.subscription.deleted', sub({ status: 'canceled' }));
+        expect(updates).toHaveLength(0);
+    });
+
+    it('`updated` usa la suscripción fresca de Stripe, no la foto atrasada del evento', async () => {
+        suscripcion = sub({ status: 'canceled' });
+        await enviar('customer.subscription.updated', sub({ status: 'active', cancel_at_period_end: true }));
+        expect(ultimo()['subscription.status']).toBe('cancelled');
     });
 });
 
@@ -106,10 +142,11 @@ describe('invoice.payment_failed', () => {
         expect(ultimo()['subscription.failedPaymentAttempts']).toBe(2);
     });
 
-    it('si Stripe aún dice `active`, para la app ya es mora', async () => {
+    it('REVISIÓN: un fallo entregado tarde, con el cobro ya recuperado (Stripe `active`), no pone en mora', async () => {
         suscripcion = sub({ status: 'active' });
         await enviar('invoice.payment_failed', { id: 'in_2', subscription: 'sub_1' });
-        expect(ultimo()['subscription.status']).toBe('past_due');
+        expect(ultimo()['subscription.status']).toBe('active');
+        expect(ultimo()).not.toHaveProperty('subscription.pastDueSince');
     });
 });
 

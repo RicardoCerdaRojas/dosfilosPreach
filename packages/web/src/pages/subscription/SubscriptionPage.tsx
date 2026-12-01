@@ -63,7 +63,9 @@ export default function SubscriptionPage() {
       if (url) window.location.href = url;
     } catch (error: any) {
       console.error('Error creating checkout:', error);
-      toast.error(error.message || t('errors.checkoutError'));
+      // El servidor no abre una segunda suscripción sobre una viva. Y el
+      // mensaje crudo del servidor no se muestra: viene en inglés técnico.
+      toast.error(t(error?.code === 'functions/already-exists' ? 'errors.alreadySubscribed' : 'errors.checkoutError'));
     } finally {
       setLoading(false);
     }

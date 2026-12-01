@@ -60,6 +60,9 @@ describe('derechoEfectivo — Stripe', () => {
         expect(en(dias(-6.9))).toMatchObject({ situacion: 'pago', motivo: 'stripe-en-gracia' });
         expect(en(dias(-6.9)).hasta).toEqual(dias(0.1));
         expect(en(dias(-DIAS_DE_GRACIA))).toMatchObject({ situacion: 'esencial', motivo: 'stripe-gracia-vencida' });
+        // La gracia es de SIETE días (decisión D10), escrito en número y no solo en la constante.
+        expect(en(dias(-7.5)).situacion).toBe('esencial');
+        expect(en(dias(-6.5)).situacion).toBe('pago');
     });
 
     it('past_due: `pastDueSince` manda sobre el último intento (reintentos no alargan la gracia)', () => {
@@ -75,6 +78,22 @@ describe('derechoEfectivo — Stripe', () => {
         const cuenta = (fin: Date) => stripe({ status: 'cancelled', cancelAtPeriodEnd: true, currentPeriodEnd: fin });
         expect(derechoEfectivo(cuenta(dias(3)), AHORA)).toMatchObject({ situacion: 'pago', motivo: 'cancelada-hasta-fin-de-periodo' });
         expect(derechoEfectivo(cuenta(dias(-1)), AHORA)).toMatchObject({ situacion: 'esencial', motivo: 'stripe-terminada' });
+    });
+
+    it('cancelada SIN fin de período pedido: esencial aunque el período no haya terminado', () => {
+        const cuenta = stripe({ status: 'cancelled', cancelAtPeriodEnd: false, currentPeriodEnd: dias(10) });
+        expect(derechoEfectivo(cuenta, AHORA)).toMatchObject({ situacion: 'esencial', motivo: 'stripe-terminada' });
+    });
+
+    it('REVISIÓN: activa con la cancelación pedida vale hasta el fin del período, aunque no llegue `deleted`', () => {
+        const cuenta = (fin: Date) => stripe({ status: 'active', cancelAtPeriodEnd: true, currentPeriodEnd: fin });
+        expect(derechoEfectivo(cuenta(dias(3)), AHORA)).toMatchObject({ situacion: 'pago', motivo: 'cancelada-hasta-fin-de-periodo', hasta: dias(3) });
+        expect(derechoEfectivo(cuenta(dias(-1)), AHORA)).toMatchObject({ situacion: 'esencial', motivo: 'stripe-terminada' });
+        expect(derechoEfectivo(cuenta(AHORA), AHORA).situacion).toBe('esencial');
+    });
+
+    it('activa SIN cancelación y con el período vencido (renovación aún sin evento): sigue en pago', () => {
+        expect(derechoEfectivo(stripe({ status: 'active', currentPeriodEnd: dias(-2) }), AHORA).situacion).toBe('pago');
     });
 
     it('terminada (con una o dos eles, o vencida sin pagar): esencial', () => {

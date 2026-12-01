@@ -4,6 +4,15 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { derechoEfectivo, idDeSuscripcionDeStripe } from '../billing/derechoEfectivo';
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+/** Desde la fecha MÁS TARDÍA entre hoy y el fin vigente: una vencida se reabre, una vigente se alarga. */
+export function sumarDias(finVigente: Date | null, dias: number, ahora: Date = new Date()): Date {
+    const ancla = finVigente && finVigente > ahora ? finVigente : ahora;
+    return new Date(ancla.getTime() + dias * DIA_MS);
+}
 
 interface ExtendUserTrialAdminRequest {
     userId: string;
@@ -53,35 +62,48 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
         }
         const userData = userDoc.data()!;
 
-        const currentTrialEnd: Date | null = userData.subscription?.trialEnd?.toDate?.() ?? null;
-        // Anchor the extension on the LATER of "now" or the existing trial end.
-        // This way an expired trial can be reopened and a still-active trial
-        // gets extended cumulatively.
-        const anchor = currentTrialEnd && currentTrialEnd > new Date() ? currentTrialEnd : new Date();
-        const newTrialEnd = new Date(anchor.getTime() + days * 24 * 60 * 60 * 1000);
+        const derecho = derechoEfectivo(userData, new Date());
+        const stripeSubId = idDeSuscripcionDeStripe(userData.subscription);
+        let currentTrialEnd: Date | null;
+        let newTrialEnd: Date;
 
-        // Update Stripe trial if there's a live subscription. Stripe accepts
-        // `trial_end` as a unix timestamp.
-        const stripeSubId: string | undefined = userData.subscription?.id;
         if (stripeSubId) {
-            try {
-                await stripe.subscriptions.update(stripeSubId, {
-                    trial_end: Math.floor(newTrialEnd.getTime() / 1000),
-                    proration_behavior: 'none',
-                });
-            } catch (err) {
-                console.warn(`[extendUserTrialAdmin] Stripe update failed for sub ${stripeSubId}:`, err);
-                // Continue — Firestore is the source of truth for the UI; Stripe
-                // will be reconciled on the next webhook event.
+            // Con Stripe: la prueba es la de Stripe. Solo si está viva, y si
+            // Stripe no acepta el cambio NO se escribe nada (antes se ignoraba
+            // el error y se escribía `trialing`: una suscripción cancelada en
+            // Stripe quedaba en «pago» para siempre).
+            const enStripe = await stripe.subscriptions.retrieve(stripeSubId);
+            if (enStripe.status !== 'trialing' && enStripe.status !== 'active') {
+                throw new HttpsError('failed-precondition', `La suscripción de Stripe está en «${enStripe.status}»; no se puede extender su prueba.`);
             }
+            currentTrialEnd = enStripe.trial_end ? new Date(enStripe.trial_end * 1000) : null;
+            newTrialEnd = sumarDias(currentTrialEnd, days);
+            await stripe.subscriptions.update(stripeSubId, {
+                trial_end: Math.floor(newTrialEnd.getTime() / 1000),
+                proration_behavior: 'none',
+            });
+            await userRef.update({
+                'subscription.trialEnd': Timestamp.fromDate(newTrialEnd),
+                'subscription.status': 'trialing',
+                'subscription.updatedAt': FieldValue.serverTimestamp(),
+                updatedAt: FieldValue.serverTimestamp(),
+            });
+        } else if (derecho.situacion === 'cortesia') {
+            // Una cortesía ya tiene su plan completo; pasarla a `trialing` le
+            // quitaba la cortesía al vencer y la sacaba de la renovación mensual.
+            throw new HttpsError('failed-precondition', 'La cuenta tiene un plan de cortesía; no necesita prueba.');
+        } else {
+            // Sin Stripe: la prueba completa del relanzamiento (`trial.fin`,
+            // Pro hasta esa fecha; `derechoEfectivo`). Se acumula sobre la vigente.
+            currentTrialEnd = (userData.trial?.fin?.toDate?.() as Date | undefined) ?? null;
+            newTrialEnd = sumarDias(currentTrialEnd, days);
+            await userRef.update({
+                'trial.fin': Timestamp.fromDate(newTrialEnd),
+                'trial.nivel': 'pro',
+                'trial.origen': 'panel',
+                updatedAt: FieldValue.serverTimestamp(),
+            });
         }
-
-        await userRef.update({
-            'subscription.trialEnd': Timestamp.fromDate(newTrialEnd),
-            'subscription.status': 'trialing',
-            'subscription.updatedAt': FieldValue.serverTimestamp(),
-            updatedAt: FieldValue.serverTimestamp(),
-        });
 
         writeAuditLog({
             actorUid: callerUid,

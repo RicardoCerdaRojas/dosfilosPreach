@@ -14,6 +14,17 @@ const DASHBOARD_URL = `${APP_URL}/dashboard`;
 
 const WARNING_THRESHOLD = 0.8; // 80%
 
+/**
+ * El plan cuya cuota se vigila, o `null` si no hay aviso que dar: solo quien
+ * tiene una cuota de plan que se renueva (pago, cortesía o prueba). El
+ * esencial no la tiene, y el super admin no necesita el correo.
+ */
+export function planConCuotaQueAvisar(cuenta: Parameters<typeof derechoEfectivo>[0], ahora: Date): string | null {
+    const derecho = derechoEfectivo(cuenta, ahora);
+    if (derecho.situacion === 'esencial' || derecho.situacion === 'admin') return null;
+    return derecho.planId;
+}
+
 type Locale = 'es' | 'en';
 type Mode = 'standard' | 'premium';
 
@@ -87,12 +98,10 @@ export const notifyApproachingQuota = onSchedule(
         for (const userDoc of usersSnap.docs) {
             summary.scanned++;
             const data = userDoc.data();
-            // Solo a quien tiene una cuota de plan que se renueva: pago, cortesía
-            // o prueba. El esencial no tiene cuota que avisar.
-            const derecho = derechoEfectivo(data, new Date());
-            if (derecho.situacion === 'esencial' || derecho.situacion === 'admin') continue;
+            const planConCuota = planConCuotaQueAvisar(data, new Date());
+            if (!planConCuota) continue;
 
-            const quotas = planQuotas.get(derecho.planId);
+            const quotas = planQuotas.get(planConCuota);
             if (!quotas || (quotas.standard === 0 && quotas.premium === 0)) {
                 summary.skippedNoQuota++;
                 continue;

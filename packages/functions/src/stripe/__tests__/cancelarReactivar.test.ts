@@ -13,6 +13,7 @@ const updates: Array<{ ruta: string; data: Record<string, unknown> }> = [];
 const stripeUpdates: Array<{ id: string; data: Record<string, unknown> }> = [];
 let respuestaStripe: Record<string, unknown> = {};
 let listaStripe: Array<Record<string, unknown>> = [];
+const listados: Array<Record<string, unknown>> = [];
 
 vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>()), onCall: (_o: unknown, h: unknown) => h }));
 vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
@@ -20,7 +21,7 @@ vi.mock('../../config/stripe', () => ({
     stripe: {
         subscriptions: {
             update: async (id: string, data: Record<string, unknown>) => { stripeUpdates.push({ id, data }); return respuestaStripe; },
-            list: async () => ({ data: listaStripe }),
+            list: async (p: Record<string, unknown>) => { listados.push(p); return { data: listaStripe }; },
         },
     },
 }));
@@ -94,9 +95,18 @@ describe('changePlanForUser (panel)', () => {
             { id: 'sub_1', status: 'trialing', items: { data: [{ id: 'si_1' }] } },
         ];
         await llamar(changePlanForUser, 'admin', { userId: 'u1', newPlanId: 'team' });
+        expect(listados[listados.length - 1]).toMatchObject({ status: 'all' });
         expect(stripeUpdates[0]!.id).toBe('sub_1');
         expect(ultimo()['subscription.status']).toBe('trialing');
-        expect(ultimo()).not.toHaveProperty('subscription.id');
+        expect(ultimo()['subscription.id']).toBe('sub_1');
+    });
+
+    it('REVISIÓN: una suscripción impaga también está viva; su id queda guardado aunque faltara', async () => {
+        docs.set('users/u1', { stripeCustomerId: 'cus_1', subscription: { planId: 'pro', status: 'active' } });
+        listaStripe = [{ id: 'sub_7', status: 'unpaid', items: { data: [{ id: 'si_7' }] } }];
+        await llamar(changePlanForUser, 'admin', { userId: 'u1', newPlanId: 'team' });
+        expect(stripeUpdates[0]!.id).toBe('sub_7');
+        expect(ultimo()).toMatchObject({ 'subscription.status': 'unpaid', 'subscription.id': 'sub_7' });
     });
 
     it('sin suscripción viva en Stripe: cortesía activa y se borra el id muerto', async () => {

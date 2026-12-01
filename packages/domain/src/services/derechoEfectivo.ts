@@ -115,7 +115,17 @@ export function aFecha(valor: FechaCruda): Date | null {
     return null;
 }
 
-const esIdDeStripe = (v: unknown): boolean => typeof v === 'string' && v.startsWith('sub_');
+const esIdDeStripe = (v: unknown): v is string => typeof v === 'string' && v.startsWith('sub_');
+
+/**
+ * El id de la suscripción de Stripe guardada. Vive en `id` (webhook de un
+ * usuario existente) o en `stripeSubscriptionId` (registro con pago primero).
+ */
+export function idDeSuscripcionDeStripe(sub: CuentaParaDerecho['subscription']): string | null {
+    if (esIdDeStripe(sub?.id)) return sub.id;
+    if (esIdDeStripe(sub?.stripeSubscriptionId)) return sub.stripeSubscriptionId;
+    return null;
+}
 const esPlanPagado = (p: string | null | undefined): p is string => !!p && p !== PLAN_ESENCIAL;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -129,12 +139,19 @@ export function derechoEfectivo(cuenta: CuentaParaDerecho | null | undefined, ah
     }
 
     // 1. Una suscripción de Stripe manda: es lo que se paga.
-    if (sub && (esIdDeStripe(sub.id) || esIdDeStripe(sub.stripeSubscriptionId))) {
+    if (sub && idDeSuscripcionDeStripe(sub)) {
         const planId = esPlanPagado(sub.planId) ? sub.planId : null;
         const estado = normalizarEstadoStripe(sub.status);
         if (!planId) return esencial('plan-gratuito');
         if (estado === 'active' || estado === 'trialing') {
-            return { situacion: 'pago', planId, motivo: 'stripe-vigente', hasta: aFecha(sub.currentPeriodEnd) };
+            const fin = aFecha(sub.currentPeriodEnd);
+            if (sub.cancelAtPeriodEnd) {
+                // Pedida la cancelación (Stripe sigue `active` hasta el fin):
+                // pasado el fin terminó, aunque no haya llegado `deleted`.
+                if (fin && ahora >= fin) return esencial('stripe-terminada');
+                return { situacion: 'pago', planId, motivo: 'cancelada-hasta-fin-de-periodo', hasta: fin };
+            }
+            return { situacion: 'pago', planId, motivo: 'stripe-vigente', hasta: fin };
         }
         if (estado === 'past_due') {
             const desde = aFecha(sub.pastDueSince) ?? aFecha(sub.lastPaymentError?.attemptedAt);

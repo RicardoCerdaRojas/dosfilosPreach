@@ -26,7 +26,7 @@ export interface Subscription {
     failedPaymentAttempts?: number; // Counter 0-3 before auto-cancel
     lastPaymentError?: {
         message: string;
-        attemptedAt: Date;
+        attemptedAt?: Date;
     };
     /** Primer pago fallido de esta racha: desde aquí corren los días de gracia. */
     pastDueSince?: Date;
@@ -56,8 +56,9 @@ export function esSuscripcionDeCortesia(
 ): boolean {
     if (!sub || sub.status !== SubscriptionStatus.ACTIVE) return false;
     if (!sub.planId || sub.planId === 'free') return false;
-    // Los dos campos donde vive el id, como `esCuentaDeCortesia` en functions:
-    // la página de Suscripción lee el documento crudo, sin el mapeo del perfil.
+    // Los dos campos donde vive el id, como `esCuentaDeCortesia` en functions.
+    // El perfil ya mapea `id ?? stripeSubscriptionId`; esto cubre a quien lea
+    // el documento sin ese mapeo.
     const esDeStripe = (v: unknown) => typeof v === 'string' && v.startsWith('sub_');
     return !esDeStripe(sub.id) && !esDeStripe(sub.stripeSubscriptionId);
 }
