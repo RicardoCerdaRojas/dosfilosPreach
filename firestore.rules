@@ -257,28 +257,6 @@ service cloud.firestore {
     // no debe poder escribir. Antes el navegador creaba la cuenta Free con
     // una forma fija (`altaFreeValida`).
 
-    // Desde el 2026-10-17 el cobro de exégesis vive en el SERVIDOR
-    // (`abrirReservaDeExegesis`, `runLlmPrompt`): el navegador nuevo ya no
-    // escribe el saldo. Esto queda para los navegadores con la versión vieja
-    // abierta: sólo pueden BAJAR el saldo (hasta el 2026-10-16 se podían
-    // poner el que quisieran). Cuando el cobro pase a obligatorio, se cierra
-    // `processingBalance` al cliente.
-    function soloDescuentoDeExegesis() {
-      let antes = resource.data.get('processingBalance', {});
-      let despues = request.resource.data.processingBalance;
-      return despues.diff(antes).affectedKeys().hasOnly(['planExegesisUsd', 'packExegesisUsd',
-                                                         'exegesisUsdAvailable', 'exegesisSpentTotalUsd', 'updatedAt'])
-          && despues.get('planExegesisUsd', 0) >= 0
-          && despues.get('packExegesisUsd', 0) >= 0
-          && despues.get('planExegesisUsd', 0) <= antes.get('planExegesisUsd', 0)
-          && despues.get('packExegesisUsd', 0) <= antes.get('packExegesisUsd', 0)
-          // El agregado se acota contra los baldes NUEVOS, no contra el
-          // agregado viejo: un perfil sin `exegesisUsdAvailable` (o con uno
-          // desfasado) no puede quedar sin poder usar la exégesis.
-          && despues.get('exegesisUsdAvailable', 0) <= despues.get('planExegesisUsd', 0) + despues.get('packExegesisUsd', 0)
-          && despues.get('exegesisSpentTotalUsd', 0) >= antes.get('exegesisSpentTotalUsd', 0);
-    }
-
     match /users/{userId} {
       // Hasta el 2026-10-16 cualquier sesión leía y listaba todos los
       // usuarios (correos, planes), cada uno podía escribirse cualquier campo
@@ -287,9 +265,12 @@ service cloud.firestore {
       // usuario. Ahora:
       //   - leer: el propio, o el super admin (panel de usuarios);
       //   - crear: nunca desde el cliente (lo hace `crearCuentaEnPrueba`);
-      //   - actualizar: sólo perfil, idioma, confesión y el descuento de
-      //     exégesis. El rol, el plan, Stripe, los flags, el estado y la
-      //     analítica los escriben las funciones (Admin SDK);
+      //   - actualizar: sólo perfil, idioma y confesión. El rol, el plan,
+      //     Stripe, la prueba, el saldo, los flags, el estado y la analítica
+      //     los escriben las funciones (Admin SDK). El saldo se cerró al
+      //     cliente con el cobro de exégesis obligatorio (relanzamiento,
+      //     fase 1): desde el 2026-10-17 la reserva la hace el servidor;
+      //     seis semanas de métricas sin una llamada sin reserva;
       //   - borrar: nunca desde el cliente (lo hacen las callables
       //     `requestAccountDeletion` y, la de admin, `deleteUser`).
       allow get: if isOwner(userId) || isSuperAdmin();
@@ -299,13 +280,11 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                          'displayName', 'photoURL', 'email', 'updatedAt', 'preferredLanguage',
                          'declaredConfession', 'confessionVisibility', 'confessionAffirmedAt',
-                         'useConfessionalWitnesses', 'processingBalance'])
+                         'useConfessionalWitnesses'])
                     // El correo queda como estaba o pasa a ser el de la sesión (el
                     // login con Google lo reescribe desde Auth).
                     && (request.resource.data.get('email', null) == resource.data.get('email', null)
                         || request.resource.data.get('email', null) == request.auth.token.email)
-                    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['processingBalance'])
-                        || soloDescuentoDeExegesis())
                     && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt'])
                         || request.resource.data.updatedAt == request.time)
                     && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['displayName'])

@@ -117,31 +117,19 @@ describe('users — actualizar', () => {
         await assertSucceeds(setDoc(ref, { email: CORREO, displayName: 'Pastor', photoURL: 'https://x', updatedAt: serverTimestamp() }, { merge: true }));
     });
 
-    it('el descuento de exégesis pasa; subirse el saldo no', async () => {
+    it('fase 1 del relanzamiento: el saldo lo escribe solo el servidor; ni bajarlo ni subirlo desde el cliente', async () => {
         await sembrar();
         const ref = doc(sesion(PASTOR), 'users', PASTOR);
-        await assertSucceeds(updateDoc(ref, {
+        // El descuento que hasta el 2026-12 se toleraba para pestañas viejas.
+        await assertFails(updateDoc(ref, {
             'processingBalance.planExegesisUsd': 4.5, 'processingBalance.packExegesisUsd': 2,
             'processingBalance.exegesisUsdAvailable': 6.5, 'processingBalance.exegesisSpentTotalUsd': 1.5,
             'processingBalance.updatedAt': serverTimestamp(),
         }));
         await assertFails(updateDoc(ref, { 'processingBalance.planExegesisUsd': 999, 'processingBalance.exegesisUsdAvailable': 1001 }));
-        await assertFails(updateDoc(ref, { 'processingBalance.packExegesisUsd': 50 }));
-        await assertFails(updateDoc(ref, { 'processingBalance.exegesisSpentTotalUsd': 0 }));
         await assertFails(updateDoc(ref, { 'processingBalance.planPagesAvailable': 5000 }));
-    });
-
-    it('el primer consumo de un perfil sin el agregado `exegesisUsdAvailable` pasa; subir sólo el agregado no', async () => {
-        await env.withSecurityRulesDisabled(async (ctx) => {
-            await setDoc(doc(ctx.firestore(), 'users', PASTOR), { email: CORREO, processingBalance: { planExegesisUsd: 5, packExegesisUsd: 0 } });
-        });
-        const ref = doc(sesion(PASTOR), 'users', PASTOR);
-        await assertSucceeds(updateDoc(ref, {
-            'processingBalance.planExegesisUsd': 4.9, 'processingBalance.packExegesisUsd': 0,
-            'processingBalance.exegesisUsdAvailable': 4.9, 'processingBalance.exegesisSpentTotalUsd': 0.1,
-            'processingBalance.updatedAt': serverTimestamp(),
-        }));
-        await assertFails(updateDoc(ref, { 'processingBalance.exegesisUsdAvailable': 900 }));
+        await assertFails(updateDoc(ref, { trial: { fin: new Date('2099-01-01') } }));
+        await assertFails(updateDoc(ref, { 'trial.fin': new Date('2099-01-01') }));
     });
 
     it('fechas y nombre con su tipo', async () => {
