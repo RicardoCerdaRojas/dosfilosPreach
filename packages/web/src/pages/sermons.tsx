@@ -4,6 +4,7 @@ import { seriesService } from '@dosfilos/application';
 import type { SermonSeriesEntity } from '@dosfilos/domain';
 import { toast } from 'sonner';
 import { BarraDePagina } from '@/components/layout/barra-de-pagina';
+import { Button } from '@/components/ui/button';
 import { useFirebase } from '@/context/firebase-context';
 import { useFacultyProjects } from '@/hooks/faculty/useFacultyProjects';
 import { usePastoralSeedsByUser } from '@/hooks/usePastoralSeedsByUser';
@@ -23,6 +24,8 @@ import { useBulkSelection } from './sermons/hooks/useBulkSelection';
 import { useCreateVersionFlow } from './sermons/hooks/useCreateVersionFlow';
 import { useLinkSermonToProject } from './sermons/hooks/useLinkSermonToProject';
 import { useSermonsListView, type SermonsTab } from './sermons/hooks/useSermonsListView';
+
+const POR_PAGINA = 30;
 
 /**
  * La lista de sermones (fase 3: «la lista sirve para el domingo»).
@@ -99,7 +102,14 @@ export function SermonsPage() {
 
     const hayEstudios = view.studies.length > 0 || sermons.some((s) => !!seedOf(s.id) && s.status === 'draft' && !s.hasContent);
     const tab: SermonsTab = hayEstudios ? view.tab : 'sermons';
-    const pool = view.groups.map((g) => g.root.id);
+    // 6.3 — se dibujan de a 30; un filtro nuevo vuelve a empezar.
+    const claveFiltros = [view.search, view.status, view.plan, view.sort, view.archive.book, view.archive.year, view.archive.tag, view.archive.preached].join('|');
+    const [limite, setLimite] = useState(POR_PAGINA);
+    useEffect(() => setLimite(POR_PAGINA), [claveFiltros]);
+    const grupos = view.groups.slice(0, limite);
+    // La selección (y «Seleccionar todos») es de lo que se VE: borrar en lote
+    // no puede llevarse sermones que todavía no se mostraron.
+    const pool = grupos.map((g) => g.root.id);
 
     const barra = (
         <BarraDePagina
@@ -220,7 +230,7 @@ export function SermonsPage() {
                     />
                     {view.viewMode === 'table' ? (
                         <SermonsTable
-                            groups={view.groups}
+                            groups={grupos}
                             getSeriesName={getSeriesName}
                             projectById={projectById}
                             now={now}
@@ -233,7 +243,7 @@ export function SermonsPage() {
                         />
                     ) : (
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                            {view.groups.map(({ root, versions }) => (
+                            {grupos.map(({ root, versions }) => (
                                 <SermonCard
                                     key={root.id}
                                     sermon={root}
@@ -249,6 +259,13 @@ export function SermonsPage() {
                                     }}
                                 />
                             ))}
+                        </div>
+                    )}
+                    {view.groups.length > limite && (
+                        <div className="flex justify-center pt-2">
+                            <Button variant="outline" onClick={() => setLimite((l) => l + POR_PAGINA)} data-testid="sermons-show-more">
+                                {t('list.showMore', { count: view.groups.length - limite })}
+                            </Button>
                         </div>
                     )}
                 </section>

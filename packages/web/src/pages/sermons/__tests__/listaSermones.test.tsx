@@ -152,3 +152,25 @@ describe('lista de sermones (fase 3)', () => {
         expect(screen.getByTestId('barra-dato').textContent).toBe('list.count:1');
     });
 });
+
+describe('6.3: de a 30', () => {
+    const muchos = () => Array.from({ length: 35 }, (_, i) => s({ id: `s${i}`, title: `Sermón número ${i + 1}`, updatedAt: new Date(2026, 9, 1, 0, i) }));
+
+    it('dibuja 30 y «Mostrar más» trae el resto', async () => {
+        m.lista = { ...m.lista, sermons: muchos() };
+        pintar();
+        expect(document.querySelectorAll('[data-testid^="sermon-card-s"]').length).toBe(30);
+        await userEvent.click(screen.getByTestId('sermons-show-more'));
+        expect(document.querySelectorAll('[data-testid^="sermon-card-s"]').length).toBe(35);
+        expect(screen.queryByTestId('sermons-show-more')).toBeNull();
+    });
+
+    it('REGRESIÓN: «Seleccionar todos» marca solo lo que se ve (no borra en lote lo no mostrado)', async () => {
+        m.lista = { ...m.lista, sermons: muchos() };
+        pintar();
+        await userEvent.click(screen.getByRole('button', { name: 'list.viewTable' }));
+        await userEvent.click(screen.getByTestId('sermon-row-checkbox-s34'));
+        await userEvent.click(screen.getByRole('checkbox', { name: 'list.selectAll' }));
+        expect(screen.getByTestId('sermons-bulk-selection-bar').textContent).toContain('list.selectedOf:30');
+    });
+});

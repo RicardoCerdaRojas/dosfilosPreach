@@ -281,7 +281,9 @@
     "bulkTitleStudies_other": "Eliminar {{count}} estudios",
     "selectedOf_one": "{{count}} seleccionado de {{total}}",
     "selectedOf_other": "{{count}} seleccionados de {{total}}",
-    "sortCanonical": "Biblia"
+    "sortCanonical": "Biblia",
+    "showMore_one": "Mostrar {{count}} más",
+    "showMore_other": "Mostrar {{count}} más"
   },
   "gaps": {
     "label": "Falta",
