@@ -14,11 +14,29 @@
 
 // @copia-desde-aqui
 
-/** Plan cuyos límites rigen en el acceso esencial. En la fase 1 tendrá el suyo. */
-export const PLAN_ESENCIAL = 'free';
+/**
+ * Plan cuyos límites rigen en el acceso esencial (`plans/esencial`, fase 1):
+ * 20 consultas al mes, sin libros nuevos ni proyectos (decisión D3).
+ */
+export const PLAN_ESENCIAL = 'esencial';
 
-/** Plan de la prueba completa (decisión D1 del relanzamiento). */
-export const PLAN_DE_PRUEBA = 'pro';
+/**
+ * Plan de la prueba completa (`plans/prueba`, fase 1): las funciones de Pro con
+ * los topes de prueba (decisiones D1 y D2).
+ */
+export const PLAN_DE_PRUEBA = 'prueba';
+
+/** Días de la prueba completa, sin tarjeta (decisión D4). */
+export const DIAS_DE_PRUEBA = 30;
+
+/**
+ * Si `plans/esencial` o `plans/prueba` faltaran (despliegue antes de sembrarlos),
+ * rigen estos en vez de bloquear al pastor con «Plan no encontrado».
+ */
+export const PLAN_DE_RESPALDO: Readonly<Record<string, string>> = { [PLAN_ESENCIAL]: 'free', [PLAN_DE_PRUEBA]: 'pro' };
+
+/** Planes que no se pagan: no hacen cortesía ni pago aunque estén «activos». */
+const PLANES_SIN_PAGO: readonly string[] = ['free', PLAN_ESENCIAL, PLAN_DE_PRUEBA];
 
 /** Días de gracia desde el primer pago fallido (decisión D10). */
 export const DIAS_DE_GRACIA = 7;
@@ -126,7 +144,7 @@ export function idDeSuscripcionDeStripe(sub: CuentaParaDerecho['subscription']):
     if (esIdDeStripe(sub?.stripeSubscriptionId)) return sub.stripeSubscriptionId;
     return null;
 }
-const esPlanPagado = (p: string | null | undefined): p is string => !!p && p !== PLAN_ESENCIAL;
+const esPlanPagado = (p: string | null | undefined): p is string => !!p && !PLANES_SIN_PAGO.includes(p);
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 export function derechoEfectivo(cuenta: CuentaParaDerecho | null | undefined, ahora: Date): DerechoEfectivo {

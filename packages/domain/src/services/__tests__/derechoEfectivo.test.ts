@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     DIAS_DE_GRACIA,
+    PLAN_DE_PRUEBA,
     PLAN_ESENCIAL,
     aFecha,
     derechoEfectivo,
@@ -23,6 +24,17 @@ describe('derechoEfectivo — las cuentas que hay hoy en producción', () => {
     it('plan free: acceso esencial', () => {
         expect(derechoEfectivo({ subscription: { planId: 'free', status: 'active' } }, AHORA))
             .toMatchObject({ situacion: 'esencial', motivo: 'plan-gratuito' });
+    });
+
+    it('fase 1: el esencial y la prueba tienen sus propios planes', () => {
+        expect(PLAN_ESENCIAL).toBe('esencial');
+        expect(PLAN_DE_PRUEBA).toBe('prueba');
+    });
+
+    it('un plan sin pago (free, esencial, prueba) «activo» y sin Stripe no es cortesía', () => {
+        for (const planId of ['free', 'esencial', 'prueba']) {
+            expect(derechoEfectivo({ subscription: { planId, status: 'active' } }, AHORA).situacion).toBe('esencial');
+        }
     });
 
     it('cortesía (plan pagado, activo, sin Stripe): conserva su plan', () => {
@@ -117,7 +129,7 @@ describe('derechoEfectivo — Stripe', () => {
 describe('derechoEfectivo — prueba', () => {
     it('prueba completa vigente: Pro hasta su fin; vencida: esencial', () => {
         expect(derechoEfectivo({ trial: { fin: dias(12) } }, AHORA))
-            .toMatchObject({ situacion: 'prueba', planId: 'pro', hasta: dias(12) });
+            .toMatchObject({ situacion: 'prueba', planId: PLAN_DE_PRUEBA, hasta: dias(12) });
         expect(derechoEfectivo({ trial: { fin: dias(-1) } }, AHORA))
             .toMatchObject({ situacion: 'esencial', motivo: 'prueba-vencida' });
     });
