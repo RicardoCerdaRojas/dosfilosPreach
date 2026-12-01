@@ -2,6 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { stripe } from '../config/stripe';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { normalizarEstadoStripe } from '../billing/derechoEfectivo';
 
 export const cancelSubscription = onCall(
     { ...appCheckCallableOptions(), secrets: ['STRIPE_SECRET_KEY'] },
@@ -21,7 +22,8 @@ export const cancelSubscription = onCall(
         }
 
         const userData = userDoc.data()!;
-        const subscriptionId = userData.subscription?.id;
+        // El registro con pago primero guardaba el id en `stripeSubscriptionId`.
+        const subscriptionId = userData.subscription?.id ?? userData.subscription?.stripeSubscriptionId;
 
         if (!subscriptionId) {
             throw new HttpsError('failed-precondition', 'No active subscription found');
@@ -32,9 +34,11 @@ export const cancelSubscription = onCall(
             cancel_at_period_end: true,
         });
 
-        // Update Firestore
+        // El estado sigue siendo el de Stripe (`active` o `trialing`) hasta el
+        // fin del período; lo que cambia es `cancelAtPeriodEnd`. Escribir
+        // `cancelled` aquí hacía oscilar el estado con el webhook.
         await db.collection('users').doc(userId).update({
-            'subscription.status': 'cancelled',
+            'subscription.status': normalizarEstadoStripe(subscription.status),
             'subscription.cancelledAt': FieldValue.serverTimestamp(),
             'subscription.cancelAtPeriodEnd': true,
             'subscription.updatedAt': FieldValue.serverTimestamp(),
