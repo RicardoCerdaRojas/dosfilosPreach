@@ -73,7 +73,7 @@ export const captureLead = onCall<CaptureLeadRequest, Promise<CaptureLeadRespons
         // leía de `process.env`, horneado desde `packages/functions/.env` en el
         // deploy — un archivo que CI no tiene, así que producción se quedaba sin
         // clave en cada despliegue automático.
-        secrets: ['RESEND_API_KEY'],
+        secrets: ['RESEND_API_KEY', 'META_CAPI_ACCESS_TOKEN'],
     },
     async (request) => {
         const { email, name, leadMagnet, utm, sessionId, website } = request.data;

@@ -109,7 +109,7 @@ export function perfilDeAlta(entrada: {
 }
 
 export const crearCuentaEnPrueba = onCall<CrearCuentaEnPruebaRequest>(
-    { ...appCheckCallableOptions() },
+    { ...appCheckCallableOptions(), secrets: ['META_CAPI_ACCESS_TOKEN'] },
     async (request): Promise<CrearCuentaEnPruebaResponse> => {
         if (!request.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
         const uid = request.auth.uid;

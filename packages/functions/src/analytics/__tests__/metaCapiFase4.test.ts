@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dispatchToMetaCapi } from '../metaCapi';
+import { dispatchToMetaCapi, PIXEL_DE_META } from '../metaCapi';
 
 const enviados: Array<{ url: string; cuerpo: { data: Array<Record<string, unknown>> }; conTiempo: boolean }> = [];
 beforeEach(() => {
@@ -36,5 +36,18 @@ describe('dispatchToMetaCapi (fase 4)', () => {
     it('con tiempo máximo: nunca demora un alta o un webhook', async () => {
         await dispatchToMetaCapi({ ...base, eventName: 'trial_started' });
         expect(enviados[0]!.conTiempo).toBe(true);
+    });
+
+    it('el token viene del secreto; el píxel, si no hay variable, es el público del sitio', async () => {
+        delete process.env.META_PIXEL_ID;
+        await dispatchToMetaCapi({ ...base, eventName: 'trial_started' });
+        expect(PIXEL_DE_META).toBe('860436937085301');
+        expect(enviados[0]!.url).toContain(`/${PIXEL_DE_META}/events`);
+    });
+
+    it('sin token no manda nada', async () => {
+        delete process.env.META_CAPI_ACCESS_TOKEN;
+        await dispatchToMetaCapi({ ...base, eventName: 'trial_started' });
+        expect(enviados).toHaveLength(0);
     });
 });

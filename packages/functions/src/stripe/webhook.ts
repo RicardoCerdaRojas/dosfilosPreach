@@ -41,7 +41,7 @@ async function findPlanIdByPriceId(db: Firestore, priceId: string): Promise<stri
 
 export const stripeWebhook = onRequest(
     {
-        secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY'],
+        secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY', 'META_CAPI_ACCESS_TOKEN'],
     },
     async (request, response) => {
     const sig = request.headers['stripe-signature'];

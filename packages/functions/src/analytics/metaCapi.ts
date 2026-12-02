@@ -78,12 +78,17 @@ function mapToMetaStandardEvent(eventName: string): string | null {
  * logs and returns on error so a CAPI outage doesn't break the
  * Firestore write that called us.
  *
- * No-op when env vars are missing (e.g. dev environment without
- * Meta credentials). The function check makes this safe to call
- * unconditionally from trackFunnelEvent / captureLead.
+ * Sin token no hace nada (dev, pruebas). El token es un secreto de Secret
+ * Manager: cada función que llega hasta aquí declara
+ * `secrets: ['META_CAPI_ACCESS_TOKEN']`. Antes se leía de
+ * `packages/functions/.env`, que CI no tiene, así que producción desplegaba
+ * sin token y esto callaba (lo mismo que pasó con los correos). El id del
+ * píxel es público: el navegador ya lo publica.
  */
+export const PIXEL_DE_META = '860436937085301';
+
 export async function dispatchToMetaCapi(input: MetaCapiEventInput): Promise<void> {
-    const pixelId = process.env.META_PIXEL_ID;
+    const pixelId = process.env.META_PIXEL_ID || PIXEL_DE_META;
     const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
     if (!pixelId || !accessToken) {
         return; // CAPI not configured — silent no-op

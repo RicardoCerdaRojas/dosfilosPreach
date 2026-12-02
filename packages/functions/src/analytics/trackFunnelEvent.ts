@@ -54,7 +54,7 @@ export function esIdDeNavegador(eventId: string): boolean {
 }
 
 export const trackFunnelEvent = onCall<TrackFunnelEventRequest>(
-    { ...appCheckCallableOptions(), region: 'us-central1' },
+    { ...appCheckCallableOptions(), region: 'us-central1', secrets: ['META_CAPI_ACCESS_TOKEN'] },
     async (request) => {
         const { eventId, eventName, props, timestamp, url, referrer, userAgent, sessionId } = request.data;
 
