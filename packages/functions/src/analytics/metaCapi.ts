@@ -48,14 +48,22 @@ function mapToMetaStandardEvent(eventName: string): string | null {
     switch (eventName) {
         case 'landing_view':
             return 'PageView';
-        case 'register_started':
-            return 'InitiateCheckout';
         case 'register_completed':
             return 'CompleteRegistration';
         case 'checkout_started':
             return 'InitiateCheckout';
+        // Fase 4: elegir plan no es cobrar (en la prueba, el checkout es de
+        // US$0). `Subscribe` al elegir; `Purchase` solo con el cobro real.
         case 'checkout_completed':
+            return 'Subscribe';
+        case 'payment_succeeded':
             return 'Purchase';
+        case 'trial_started':
+            return 'StartTrial';
+        // El registro no es un checkout: como `InitiateCheckout` ensuciaba la
+        // optimización de los anuncios. Va como evento propio.
+        case 'register_started':
+            return null;
         case 'lead_magnet_submitted':
             return 'Lead';
         case 'plan_selected':
@@ -70,12 +78,17 @@ function mapToMetaStandardEvent(eventName: string): string | null {
  * logs and returns on error so a CAPI outage doesn't break the
  * Firestore write that called us.
  *
- * No-op when env vars are missing (e.g. dev environment without
- * Meta credentials). The function check makes this safe to call
- * unconditionally from trackFunnelEvent / captureLead.
+ * Sin token no hace nada (dev, pruebas). El token es un secreto de Secret
+ * Manager: cada función que llega hasta aquí declara
+ * `secrets: ['META_CAPI_ACCESS_TOKEN']`. Antes se leía de
+ * `packages/functions/.env`, que CI no tiene, así que producción desplegaba
+ * sin token y esto callaba (lo mismo que pasó con los correos). El id del
+ * píxel es público: el navegador ya lo publica.
  */
+export const PIXEL_DE_META = '860436937085301';
+
 export async function dispatchToMetaCapi(input: MetaCapiEventInput): Promise<void> {
-    const pixelId = process.env.META_PIXEL_ID;
+    const pixelId = process.env.META_PIXEL_ID || PIXEL_DE_META;
     const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
     if (!pixelId || !accessToken) {
         return; // CAPI not configured — silent no-op
@@ -101,7 +114,9 @@ export async function dispatchToMetaCapi(input: MetaCapiEventInput): Promise<voi
         event_name: eventName,
         event_time: eventTime,
         event_id: input.eventId,
-        action_source: 'website',
+        // Sin navegador (webhook de Stripe) no hay user agent: Meta exige uno
+        // para `website`; esos eventos van como `system_generated`.
+        action_source: input.userAgent ? 'website' : 'system_generated',
         user_data: userData,
     };
 
@@ -113,6 +128,8 @@ export async function dispatchToMetaCapi(input: MetaCapiEventInput): Promise<voi
     const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${pixelId}/events`;
     try {
         const response = await fetch(url, {
+            // Nunca demora un alta o un webhook por la analítica.
+            signal: AbortSignal.timeout(3000),
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

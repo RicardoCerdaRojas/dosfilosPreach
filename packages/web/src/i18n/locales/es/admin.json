@@ -966,5 +966,29 @@
       "confirmBody_one": "Se devuelve {{count}} página desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual.",
       "confirmBody_other": "Se devuelven {{count}} páginas desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual."
     }
+  },
+  "embudo": {
+    "titulo": "Embudo del relanzamiento",
+    "subtitulo": "Cohortes por semana de alta: visita, registro, prueba completa, activación y pago. Se calcula desde los datos de la app.",
+    "semanas": "Semanas",
+    "actualizar": "Actualizar",
+    "cargando": "Cargando el embudo",
+    "error": "No pudimos calcular el embudo. Intenta de nuevo.",
+    "col": {
+      "semana": "Semana",
+      "visitas": "Visitas",
+      "registro": "Registro iniciado",
+      "altas": "Altas",
+      "prueba": "Con prueba",
+      "activadas": "Activadas",
+      "pagaron": "Pagaron"
+    },
+    "desglose": "sermón {{sermon}} · estudio {{estudio}} · consulta {{consulta}}",
+    "total": "Total",
+    "notaActivacion": "Activada: publicó un sermón, creó un trabajo exegético o le preguntó a su biblioteca (también «Buscar temas»), en cualquier momento: las cohortes viejas tuvieron más tiempo. Visitas y registros iniciados van por la semana del evento; lo demás, por la semana de alta.",
+    "notaPago": "Pagaron: un cobro real (factura de más de US$0) o una suscripción activa ya cobrada. Elegir plan durante la prueba todavía no es pagar. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
+    "sinFecha_one": "{{count}} cuenta antigua sin fecha de alta no entra en las cohortes.",
+    "sinFecha_other": "{{count}} cuentas antiguas sin fecha de alta no entran en las cohortes.",
+    "generado": "Calculado: {{fecha}}"
   }
 }

@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Crown } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { authService } from '@dosfilos/application';
 import { esSuscripcionDeCortesia } from '@dosfilos/domain';
 import { FirebaseUserProfileRepository } from '@dosfilos/infrastructure';
 import { toast } from 'sonner';
@@ -18,6 +17,7 @@ import { UsageDashboard } from '@/components/usage/UsageDashboard';
 import { ProcessingQuotaUsageCard } from '@/components/usage/ProcessingQuotaUsageCard';
 import { CortesiaPaymentCard } from '@/components/subscription/CortesiaPaymentCard';
 import { estadoDeSuscripcionEnPagina } from './estadoDeSuscripcion';
+import { abrirCheckout, useEventoDePagoCompletado } from './hooks/useEventoDePagoCompletado'; // pago → embudo (fase 4)
 
 const userProfileRepository = new FirebaseUserProfileRepository();
 
@@ -25,9 +25,9 @@ export default function SubscriptionPage() {
   const { user } = useFirebase();
   const { t } = useTranslation('subscription');
   const { plans, loading: plansLoading } = usePlans();
+  useEventoDePagoCompletado();
   const [userProfile, setUserProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  
   // Dialog states
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [planChangeDialogOpen, setPlanChangeDialogOpen] = useState(false);
@@ -55,12 +55,8 @@ export default function SubscriptionPage() {
   const handleSubscribe = async (priceId: string) => {
     try {
       setLoading(true);
-      const { url } = await authService.createCheckoutSession({
-        priceId,
-        successUrl: `${window.location.origin}/dashboard/settings?tab=subscription&success=true`,
-        cancelUrl: `${window.location.origin}/dashboard/settings?tab=subscription&canceled=true`,
-      });
-      if (url) window.location.href = url;
+      const plan = plans.find((p) => p.stripePriceIds?.monthly === priceId);
+      await abrirCheckout(priceId, { monthly: plan?.pricing?.monthly, currency: plan?.pricing?.currency, plan: plan?.id });
     } catch (error: any) {
       console.error('Error creating checkout:', error);
       // El servidor no abre una segunda suscripción sobre una viva. Y el

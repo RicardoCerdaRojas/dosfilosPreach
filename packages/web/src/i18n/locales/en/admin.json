@@ -966,5 +966,29 @@
       "confirmBody_one": "{{count}} page is restored from the backup taken before batch “{{lote}}”. The rest of the book stays as it is. A backup of the current text is saved first.",
       "confirmBody_other": "{{count}} pages are restored from the backup taken before batch “{{lote}}”. The rest of the book stays as it is. A backup of the current text is saved first."
     }
+  },
+  "embudo": {
+    "titulo": "Relaunch funnel",
+    "subtitulo": "Cohorts by signup week: visit, signup, full trial, activation and payment. Computed from app data.",
+    "semanas": "Weeks",
+    "actualizar": "Refresh",
+    "cargando": "Loading the funnel",
+    "error": "We couldn't compute the funnel. Please try again.",
+    "col": {
+      "semana": "Week",
+      "visitas": "Visits",
+      "registro": "Signup started",
+      "altas": "Signups",
+      "prueba": "With trial",
+      "activadas": "Activated",
+      "pagaron": "Paid"
+    },
+    "desglose": "sermon {{sermon}} · study {{estudio}} · query {{consulta}}",
+    "total": "Total",
+    "notaActivacion": "Activated: published a sermon, created an exegetical work or asked their library (including topic search), at any time: older cohorts had more time. Visits and signups started go by event week; the rest, by signup week.",
+    "notaPago": "Paid: a real charge (invoice over US$0) or an active subscription already charged. Choosing a plan during the trial is not yet paying. Courtesy accounts and the super admin are excluded. Visits and signups: distinct sessions.",
+    "sinFecha_one": "{{count}} older account without a signup date is not in the cohorts.",
+    "sinFecha_other": "{{count}} older accounts without a signup date are not in the cohorts.",
+    "generado": "Computed: {{fecha}}"
   }
 }

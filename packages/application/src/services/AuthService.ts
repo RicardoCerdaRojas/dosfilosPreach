@@ -57,7 +57,7 @@ export class AuthService {
     }
 
     /** Entra con Google; si la cuenta es nueva, nace con la prueba completa (fase 1). */
-    async loginWithGoogle(locale?: string): Promise<UserEntity> {
+    async loginWithGoogle(locale?: string): Promise<{ user: UserEntity; cuentaNueva: boolean }> {
         try {
             return await this.authRepository.signInWithGoogle(locale);
         } catch (error: any) {

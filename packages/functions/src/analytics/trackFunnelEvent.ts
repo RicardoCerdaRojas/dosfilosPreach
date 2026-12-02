@@ -41,8 +41,20 @@ interface TrackFunnelEventRequest {
  * key also lets us later match Meta CAPI server-to-server events
  * with their browser counterparts.
  */
+class YaRegistrado extends Error {}
+
+/** Los hitos que solo registra el servidor (`registrarEventoDelServidor`). */
+export const EVENTOS_SOLO_DEL_SERVIDOR: ReadonlySet<string> = new Set([
+    'register_completed', 'trial_started', 'checkout_completed', 'payment_succeeded',
+]);
+
+/** El id que genera `track()` en el navegador: `evt_<ms>_<base36>`. */
+export function esIdDeNavegador(eventId: string): boolean {
+    return /^evt_\d{10,16}_[a-z0-9]{1,16}$/.test(eventId);
+}
+
 export const trackFunnelEvent = onCall<TrackFunnelEventRequest>(
-    { ...appCheckCallableOptions(), region: 'us-central1' },
+    { ...appCheckCallableOptions(), region: 'us-central1', secrets: ['META_CAPI_ACCESS_TOKEN'] },
     async (request) => {
         const { eventId, eventName, props, timestamp, url, referrer, userAgent, sessionId } = request.data;
 
@@ -51,6 +63,15 @@ export const trackFunnelEvent = onCall<TrackFunnelEventRequest>(
         }
         if (!eventName || typeof eventName !== 'string') {
             throw new HttpsError('invalid-argument', 'eventName is required');
+        }
+        // El navegador no escribe hitos del servidor (relanzamiento, fase 4):
+        // sin esto, cualquiera fingía un pago en el tablero o pisaba el alta de
+        // otro (`alta_<uid>`), y con CAPI activa mandaba a Meta un Purchase.
+        if (!esIdDeNavegador(eventId)) {
+            throw new HttpsError('invalid-argument', 'eventId inválido');
+        }
+        if (EVENTOS_SOLO_DEL_SERVIDOR.has(eventName)) {
+            throw new HttpsError('permission-denied', 'Ese evento lo registra el servidor');
         }
 
         const db = getFirestore();
@@ -69,7 +90,8 @@ export const trackFunnelEvent = onCall<TrackFunnelEventRequest>(
 
         const ip = (request.rawRequest?.headers['x-forwarded-for'] as string | undefined) ?? null;
 
-        await db.collection('funnel_events').doc(eventId).set({
+        // `create`: un id repetido no pisa lo que ya está.
+        const nuevo = await db.collection('funnel_events').doc(eventId).create({
             eventName,
             props: cleanProps,
             userId,
@@ -83,7 +105,12 @@ export const trackFunnelEvent = onCall<TrackFunnelEventRequest>(
             // when accessible. Use the X-Forwarded-For header (Firebase
             // sets it from Cloud Load Balancer) when present.
             ip,
-        });
+        }).catch((error: { code?: number | string }) => {
+            // Ya existe (reintento del mismo evento): no se pisa ni se repite en Meta.
+            if (error?.code === 6 || error?.code === 'already-exists') throw new YaRegistrado();
+            throw error;
+        }).then(() => true, (error) => { if (error instanceof YaRegistrado) return false; throw error; });
+        if (!nuevo) return { ok: true, eventId };
 
         // Mirror to Meta Conversions API server-side. Same eventId
         // as the browser pixel so Meta dedups the pair. Fail-soft:

@@ -46,6 +46,7 @@ export * from './services/ExtractionShareService';
 export * from './services/UserIntegrationsService';
 export * from './services/CoreLibraryAdminService';
 export * from './services/ProcessingBalanceService';
+export * from './services/EmbudoService';
 export * from './services/AdminDashboardService';
 export * from './services/AdminUserService';
 export * from './services/AdminConfessionService';

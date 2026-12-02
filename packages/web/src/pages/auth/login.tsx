@@ -13,6 +13,7 @@ import { useTranslation } from '@/i18n';
 import { useTrackActivity } from '@/hooks/useTrackActivity';
 import { destinoTrasEntrar } from '@/lib/conexionMcp';
 import { GoogleButton } from '@/components/auth/GoogleButton';
+import { track } from '@/lib/analytics/track';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ export function LoginPage() {
     try {
       await authService.login(data.email, data.password);
       trackLogin();
+      track('login_completed', { metodo: 'correo' });
       toast.success(t('login.welcome'));
       navigate(destinoTrasEntrar());
     } catch (error: any) {
@@ -53,8 +55,11 @@ export function LoginPage() {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      await authService.loginWithGoogle(i18n.language?.startsWith('en') ? 'en' : 'es');
+      const { user: cuenta, cuentaNueva } = await authService.loginWithGoogle(i18n.language?.startsWith('en') ? 'en' : 'es');
       trackLogin();
+      // Una cuenta de Google nueva es un ALTA (mismo id que el servidor), no un login.
+      if (cuentaNueva) track('register_completed', { metodo: 'google' }, { eventId: `alta_${cuenta.id}`, soloNavegador: true });
+      else track('login_completed', { metodo: 'google' });
       toast.success(t('login.welcome'));
       navigate(destinoTrasEntrar());
     } catch (error: any) {

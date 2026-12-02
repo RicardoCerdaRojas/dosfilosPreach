@@ -26,7 +26,8 @@
         "admin": "Admin",
         "contactLeads": "Contact Leads",
         "extractionRuns": "Book extraction",
-        "batchReprocess": "Batch reprocessing"
+        "batchReprocess": "Batch reprocessing",
+        "relaunchFunnel": "Relaunch funnel"
     },
     "groups": {
         "study": "My Studies",

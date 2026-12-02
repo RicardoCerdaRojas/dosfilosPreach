@@ -81,6 +81,7 @@ const ConfessionsAdmin = lazy(() => import('@/pages/admin/ConfessionsAdmin').the
 const CrossReferencesAdmin = lazy(() => import('@/pages/admin/CrossReferencesAdmin').then(m => ({ default: m.CrossReferencesAdmin })));
 const VerifiedMisreadingsAdmin = lazy(() => import('@/pages/admin/VerifiedMisreadingsAdmin').then(m => ({ default: m.VerifiedMisreadingsAdmin })));
 const AnalyticsDashboard = lazy(() => import('@/pages/admin/AnalyticsDashboard').then(m => ({ default: m.AnalyticsDashboard })));
+const EmbudoDashboard = lazy(() => import('@/pages/admin/EmbudoDashboard').then(m => ({ default: m.EmbudoDashboard })));
 const GeographicDashboard = lazy(() => import('@/pages/admin/GeographicDashboard').then(m => ({ default: m.GeographicDashboard })));
 const UserManagement = lazy(() => import('@/pages/admin/UserManagement').then(m => ({ default: m.UserManagement })));
 const UserDetailPage = lazy(() => import('@/pages/admin/users/UserDetailPage').then(m => ({ default: m.UserDetailPage })));
@@ -398,6 +399,7 @@ function App() {
             <Route path="admin/cross-references" element={<CrossReferencesAdmin />} />
             <Route path="admin/verified-misreadings" element={<VerifiedMisreadingsAdmin />} />
             <Route path="admin/analytics" element={<AnalyticsDashboard />} />
+            <Route path="admin/embudo" element={<EmbudoDashboard />} />
             <Route path="admin/geographic" element={<GeographicDashboard />} />
             <Route path="admin/users" element={<UserManagement />} />
             <Route path="admin/users/:uid" element={<UserDetailPage />} />

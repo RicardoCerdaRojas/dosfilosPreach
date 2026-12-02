@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import {
   Home, FileText, Sparkles, Settings, LogOut,
-  BookOpen, BookMarked, Library, ChevronUp, ChevronDown, User2, Bell, Users, CreditCard, Database, GraduationCap, BarChart3, Book, MessageSquareQuote, Bot, BookOpenText, FolderKanban, Gauge, ScrollText, NotebookPen, Zap, Download, Mail, Globe, Presentation, ShieldCheck, Coins, FileScan, Layers } from 'lucide-react';
+  BookOpen, BookMarked, Library, ChevronUp, ChevronDown, User2, Bell, Users, CreditCard, Database, GraduationCap, BarChart3, Book, MessageSquareQuote, Bot, BookOpenText, FolderKanban, Gauge, ScrollText, NotebookPen, Zap, Download, Mail, Globe, Presentation, ShieldCheck, Coins, FileScan, Layers, Filter } from 'lucide-react';
 import { useFirebase } from '@/context/firebase-context';
 import { authService } from '../../../../application/src/services/AuthService';
 import { toast } from 'sonner';
@@ -164,6 +164,7 @@ export function AppSidebar() {
     { name: t('menu.generateSermon'), href: '/dashboard/generate-sermon', icon: Sparkles },
     { name: 'Suite de Enseñanza', href: '/dashboard/teaching-suite', icon: Presentation },
     { name: 'Analytics', href: '/dashboard/admin/analytics', icon: BarChart3 },
+    { name: t('menu.relaunchFunnel'), href: '/dashboard/admin/embudo', icon: Filter },
     { name: 'Gestión de Usuarios', href: '/dashboard/admin/users', icon: Users },
     { name: 'Tutores', href: '/dashboard/admin/tutors', icon: Bot },
     { name: 'Pistas Hebreo', href: '/dashboard/admin/hebrew-tutor-hints', icon: BookOpen },

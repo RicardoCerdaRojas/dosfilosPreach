@@ -25,6 +25,7 @@ import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { buildDefaultFeatureFlags } from './defaultFeatureFlags';
 import { DIAS_DE_PRUEBA } from '../billing/derechoEfectivo';
 import { LIMITES_DE_PRUEBA } from '../billing/planesDelRelanzamiento';
+import { registrarEventoDelServidor } from '../analytics/eventoDelServidor';
 
 export interface CrearCuentaEnPruebaRequest {
     displayName?: string;
@@ -108,7 +109,7 @@ export function perfilDeAlta(entrada: {
 }
 
 export const crearCuentaEnPrueba = onCall<CrearCuentaEnPruebaRequest>(
-    { ...appCheckCallableOptions() },
+    { ...appCheckCallableOptions(), secrets: ['META_CAPI_ACCESS_TOKEN'] },
     async (request): Promise<CrearCuentaEnPruebaResponse> => {
         if (!request.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
         const uid = request.auth.uid;
@@ -140,10 +141,10 @@ export const crearCuentaEnPrueba = onCall<CrearCuentaEnPruebaRequest>(
                         updatedAt: FieldValue.serverTimestamp(),
                     });
                     if (darPrueba) tx.set(usadaRef, { creadaEn: FieldValue.serverTimestamp() });
-                    return { creada: false, prueba: darPrueba, fin: darPrueba ? finNuevo : null };
+                    return { creada: false, prueba: darPrueba, pruebaNueva: darPrueba, fin: darPrueba ? finNuevo : null };
                 }
                 const fin = (perfil.get('trial.fin') as Timestamp | undefined)?.toDate() ?? null;
-                return { creada: false, prueba: !!fin && fin > ahora, fin };
+                return { creada: false, prueba: !!fin && fin > ahora, pruebaNueva: false, fin };
             }
 
             tx.set(userRef, {
@@ -158,8 +159,20 @@ export const crearCuentaEnPrueba = onCall<CrearCuentaEnPruebaRequest>(
             // Sin el uid: el registro sobrevive al borrado de la cuenta (para que
             // no haya otra prueba) y no debe apuntar a nadie.
             if (darPrueba) tx.set(usadaRef, { creadaEn: FieldValue.serverTimestamp() });
-            return { creada: true, prueba: darPrueba, fin: darPrueba ? finNuevo : null };
+            return { creada: true, prueba: darPrueba, pruebaNueva: darPrueba, fin: darPrueba ? finNuevo : null };
         });
+
+        // Hitos del embudo (fase 4): el alta y la prueba, con id estable.
+        const metodo = token.firebase?.sign_in_provider === 'google.com' ? 'google' : 'correo';
+        const pedido = request.rawRequest?.headers ?? {};
+        const ip = String(pedido['x-forwarded-for'] ?? '').split(',')[0]?.trim() || null;
+        const userAgent = typeof pedido['user-agent'] === 'string' ? pedido['user-agent'] : null;
+        if (resultado.creada) {
+            await registrarEventoDelServidor({ eventId: `alta_${uid}`, eventName: 'register_completed', userId: uid, email, ip, userAgent, props: { metodo, verificado } });
+        }
+        if (resultado.pruebaNueva) {
+            await registrarEventoDelServidor({ eventId: `prueba_${uid}`, eventName: 'trial_started', userId: uid, email, ip, userAgent, props: { metodo } });
+        }
 
         console.log(`[crearCuentaEnPrueba] ${uid.substring(0, 8)}… creada=${resultado.creada} prueba=${resultado.prueba} verificado=${verificado}`);
         return { creada: resultado.creada, prueba: resultado.prueba, finDePrueba: resultado.fin?.toISOString() ?? null };

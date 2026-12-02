@@ -19,17 +19,19 @@ import { UserEntity } from '@dosfilos/domain';
 import { auth, db, functions } from '../config/firebase';
 
 export class FirebaseAuthRepository implements IAuthRepository {
-    async asegurarPerfil(datos: { displayName?: string; locale?: string; planSugerido?: string } = {}): Promise<void> {
+    async asegurarPerfil(datos: { displayName?: string; locale?: string; planSugerido?: string } = {}): Promise<{ creada: boolean }> {
         // Token fresco: tras verificar el correo, el viejo aún dice
         // `email_verified: false` y el servidor no daría la prueba.
         await auth.currentUser?.getIdToken(true);
-        await httpsCallable(functions, 'crearCuentaEnPrueba')(datos);
+        const r = await httpsCallable<typeof datos, { creada?: boolean }>(functions, 'crearCuentaEnPrueba')(datos);
+        return { creada: r.data?.creada === true };
     }
 
-    /** Si la sesión no tiene perfil (alta que no llegó a crearlo, o Google nuevo), lo crea. */
-    private async asegurarPerfilSiFalta(uid: string, datos: { displayName?: string; locale?: string } = {}): Promise<void> {
+    /** Si la sesión no tiene perfil (alta que no llegó a crearlo, o Google nuevo), lo crea. `true` si nació ahora. */
+    private async asegurarPerfilSiFalta(uid: string, datos: { displayName?: string; locale?: string } = {}): Promise<boolean> {
         const perfil = await getDoc(doc(db, 'users', uid));
-        if (!perfil.exists()) await this.asegurarPerfil(datos);
+        if (perfil.exists()) return false;
+        return (await this.asegurarPerfil(datos)).creada;
     }
 
     async signIn(email: string, password: string): Promise<UserEntity> {
@@ -42,7 +44,7 @@ export class FirebaseAuthRepository implements IAuthRepository {
         return this.mapFirebaseUserToEntity(userCredential.user);
     }
 
-    async signInWithGoogle(locale?: string): Promise<UserEntity> {
+    async signInWithGoogle(locale?: string): Promise<{ user: UserEntity; cuentaNueva: boolean }> {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({
             prompt: 'select_account',
@@ -57,7 +59,7 @@ export class FirebaseAuthRepository implements IAuthRepository {
         const userRef = doc(db, 'users', user.uid);
         // El idioma que la app está mostrando: `useLanguageSync` va del perfil a
         // la pantalla, así que un perfil en otro idioma cambiaría la app.
-        await this.asegurarPerfilSiFalta(user.uid, {
+        const cuentaNueva = await this.asegurarPerfilSiFalta(user.uid, {
             displayName: user.displayName ?? undefined,
             ...(locale ? { locale } : {}),
         });
@@ -77,7 +79,7 @@ export class FirebaseAuthRepository implements IAuthRepository {
 
         this.trackLogin().catch(err => console.warn('[Auth] Failed to track login:', err));
 
-        return this.mapFirebaseUserToEntity(user);
+        return { user: this.mapFirebaseUserToEntity(user), cuentaNueva };
     }
 
     /**

@@ -157,6 +157,7 @@ export { grantUserCredits } from './admin/grantUserCredits';
 export { resetUserPlanQuota } from './admin/resetUserPlanQuota';
 export { renovarCuotaDeCortesia } from './admin/renovarCuotaDeCortesia';
 export { cerrarCuotasSinDerecho } from './billing/cerrarCuotasSinDerecho';
+export { embudoDelRelanzamiento } from './analytics/embudoDelRelanzamiento';
 export { extendUserTrialAdmin } from './admin/extendUserTrialAdmin';
 export { setUserFeatureFlags } from './admin/setUserFeatureFlags';
 export { ingestCoreLibraryConfessions } from './admin/confessions/ingestCoreLibrary';

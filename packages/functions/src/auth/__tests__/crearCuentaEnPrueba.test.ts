@@ -10,6 +10,8 @@ const BORRAR = '__borrar__';
 
 vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>()), onCall: (_o: unknown, h: unknown) => h }));
 vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
+const eventos: Array<{ eventId: string; eventName: string; props?: Record<string, unknown> }> = [];
+vi.mock('../../analytics/eventoDelServidor', () => ({ registrarEventoDelServidor: async (d: { eventId: string; eventName: string }) => { eventos.push(d); } }));
 vi.mock('firebase-admin/firestore', () => {
     const leer = (d: Record<string, unknown> | undefined, campo: string) =>
         campo.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], d);
@@ -41,7 +43,7 @@ const alta = (uid: string, email: string, verificado = true, data: Record<string
         { auth: { uid, token: { email, email_verified: verificado, name: 'Juan Pérez' } }, data });
 const saldo = (uid: string) => docs.get(`users/${uid}`)?.processingBalance as Record<string, number> | undefined;
 
-beforeEach(() => { docs.clear(); });
+beforeEach(() => { docs.clear(); eventos.length = 0; });
 
 describe('crearCuentaEnPrueba', () => {
     it('correo verificado: perfil con 30 días de prueba y sus baldes en el mismo documento', async () => {
@@ -110,5 +112,27 @@ describe('normalizarCorreo', () => {
         expect(normalizarCorreo('A.Na+x@googlemail.com')).toBe('ana@gmail.com');
         expect(normalizarCorreo('juan.perez+tp@iglesia.org')).toBe('juan.perez@iglesia.org');
         expect(normalizarCorreo('  Mixto@Dominio.ORG ')).toBe('mixto@dominio.org');
+    });
+});
+
+describe('crearCuentaEnPrueba — hitos del embudo (fase 4)', () => {
+    it('alta verificada: `register_completed` y `trial_started`, con ids estables', async () => {
+        await alta('u1', 'ana@iglesia.org');
+        expect(eventos.map((e) => [e.eventId, e.eventName])).toEqual([['alta_u1', 'register_completed'], ['prueba_u1', 'trial_started']]);
+        expect(eventos[0]!.props).toMatchObject({ metodo: 'correo', verificado: true });
+    });
+
+    it('sin verificar: solo el alta; la prueba se registra al verificar, una vez', async () => {
+        await alta('u1', 'ana@iglesia.org', false);
+        expect(eventos.map((e) => e.eventName)).toEqual(['register_completed']);
+        await alta('u1', 'ana@iglesia.org', true);
+        await alta('u1', 'ana@iglesia.org', true);
+        expect(eventos.map((e) => e.eventName)).toEqual(['register_completed', 'trial_started']);
+    });
+
+    it('perfil existente: ningún evento', async () => {
+        docs.set('users/u1', { email: 'x@y.org' });
+        await alta('u1', 'x@y.org');
+        expect(eventos).toHaveLength(0);
     });
 });

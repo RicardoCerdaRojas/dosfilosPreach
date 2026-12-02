@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authService } from '@dosfilos/application';
 import { useTranslation } from '@/i18n';
+import { track } from '@/lib/analytics/track';
 
 /** Planes que se pueden sugerir desde precios (`/register?plan=pro`). */
 const PLANES_SUGERIBLES = ['basic', 'pro', 'team'];
@@ -55,14 +56,17 @@ export function RegisterPage() {
   // confirmar el correo (ProtectedRoute). Cierra la puerta a bots y typos.
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
+    track('register_started', { metodo: 'correo', planSugerido });
     try {
-      await authService.registerWithTrial({
+      const nueva = await authService.registerWithTrial({
         email: data.email,
         password: data.password,
         displayName: data.displayName,
         locale: idioma,
         ...(planSugerido ? { planSugerido } : {}),
       });
+      // Mismo id que el servidor (`crearCuentaEnPrueba`): Meta cuenta una sola alta.
+      track('register_completed', { metodo: 'correo' }, { eventId: `alta_${nueva.id}`, soloNavegador: true });
       toast.success(t('register.success'));
       navigate('/auth/verify-email', { replace: true });
     } catch (error: any) {
@@ -74,8 +78,10 @@ export function RegisterPage() {
 
   const conGoogle = async () => {
     setIsGoogleLoading(true);
+    track('register_started', { metodo: 'google', planSugerido });
     try {
-      await authService.loginWithGoogle(idioma);
+      const { user: cuenta, cuentaNueva } = await authService.loginWithGoogle(idioma);
+      if (cuentaNueva) track('register_completed', { metodo: 'google' }, { eventId: `alta_${cuenta.id}`, soloNavegador: true });
       toast.success(t('register.success'));
       navigate('/dashboard', { replace: true });
     } catch (error: any) {

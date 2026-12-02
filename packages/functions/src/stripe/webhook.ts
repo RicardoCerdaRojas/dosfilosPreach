@@ -14,6 +14,7 @@ import { resend } from '../emails/resendClient';
 import { getPaymentFailedTemplate, getPaymentFailedSubject } from '../emails/templates/paymentFailed';
 import { APP_URL } from '../config/urls';
 import { idDeSuscripcionDeStripe, normalizarEstadoStripe } from '../billing/derechoEfectivo';
+import { registrarEventoDelServidor } from '../analytics/eventoDelServidor';
 
 /**
  * Reverse-resolves a Stripe Price ID to the matching plan doc id by iterating
@@ -40,7 +41,7 @@ async function findPlanIdByPriceId(db: Firestore, priceId: string): Promise<stri
 
 export const stripeWebhook = onRequest(
     {
-        secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY'],
+        secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY', 'META_CAPI_ACCESS_TOKEN'],
     },
     async (request, response) => {
     const sig = request.headers['stripe-signature'];
@@ -231,6 +232,24 @@ async function handleCheckoutCompleted(
         const planSnap = await db.collection('plans').doc(planId).get();
         await creditBonusInitialIfPending(db, firebaseUID, subscription.id, planSnap.data() ?? {});
     }
+
+    // Hito del embudo (fase 4): el pago, con el valor del plan (en una prueba
+    // de Stripe el checkout es de US$0, pero la suscripción vale lo que vale).
+    const item = subscription.items.data[0];
+    const precio = item?.price;
+    await registrarEventoDelServidor({
+        eventId: `checkout_${session.id}`,
+        eventName: 'checkout_completed',
+        userId: firebaseUID,
+        email: session.customer_details?.email ?? session.customer_email ?? null,
+        props: {
+            plan: planId,
+            // Precios por tramo o por uso no tienen `unit_amount`: sin valor.
+            ...(typeof precio?.unit_amount === 'number' ? { value: (precio.unit_amount * (item?.quantity ?? 1)) / 100 } : {}),
+            currency: (precio?.currency ?? 'usd').toUpperCase(),
+            enPrueba: subscription.status === 'trialing',
+        },
+    });
 
     console.log(`Subscription activated for user ${firebaseUID}, trial: ${subscription.trial_end ? 'yes' : 'no'}`);
 }
@@ -530,6 +549,19 @@ async function handlePaymentSucceeded(
     const cuenta = await cuentaDeLaSuscripcion(db, subscription, 'invoice.payment_succeeded');
     if (!cuenta) return;
     const firebaseUID = cuenta.uid;
+
+    // Hito del embudo (fase 4): el COBRO real. Una factura de US$0 (la que
+    // abre una prueba) no es un pago. Id estable por factura: un reintento no
+    // duplica.
+    if (invoice.amount_paid > 0) {
+        await registrarEventoDelServidor({
+            eventId: `cobro_${invoice.id}`,
+            eventName: 'payment_succeeded',
+            userId: cuenta.uid,
+            email: invoice.customer_email ?? null,
+            props: { value: invoice.amount_paid / 100, currency: (invoice.currency ?? 'usd').toUpperCase() },
+        });
+    }
 
     await cuenta.ref.update({
         // El estado real de Stripe: la factura de US$0 que abre una prueba no

@@ -26,7 +26,8 @@
         "admin": "Admin",
         "contactLeads": "Leads de Contacto",
         "extractionRuns": "Extracción de libros",
-        "batchReprocess": "Reproceso en lote"
+        "batchReprocess": "Reproceso en lote",
+        "relaunchFunnel": "Embudo del relanzamiento"
     },
     "groups": {
         "study": "Mis Estudios",

@@ -129,7 +129,7 @@ export const createCheckoutSession = onCall<CheckoutSessionData>(
         const baseUrl = process.env.FRONTEND_URL;
         const finalSuccessUrl = packId
             ? successUrl || `${baseUrl}/dashboard/library?packPurchase=success`
-            : successUrl || `${baseUrl}/dashboard/settings?success=true`;
+            : successUrl || `${baseUrl}/dashboard/settings?tab=subscription&success=true&session_id={CHECKOUT_SESSION_ID}`;
         const finalCancelUrl = cancelUrl
             || (packId ? `${baseUrl}/dashboard/library?packPurchase=canceled` : `${baseUrl}/pricing?canceled=true`);
 
