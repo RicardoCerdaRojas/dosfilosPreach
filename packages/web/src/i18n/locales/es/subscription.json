@@ -18,10 +18,6 @@
         "cancelled": "Cancelado",
         "expired": "Expirado"
     },
-    "freePlan": {
-        "upgradeTitle": "🎁 Estás usando el Plan Gratuito",
-        "upgradeMessage": "Desbloquea todo el potencial de DosFilos.Preach con acceso a tutores Griego/Hebreo ilimitados, búsqueda semántica en tu biblioteca personal, y mucho más."
-    },
     "trialExtension": {
         "title": "¡Espera! Te regalamos 7 días más",
         "subtitle": "Sabemos que a veces necesitas más tiempo para descubrir todo el potencial de DosFilos.Preach",
@@ -69,5 +65,31 @@
     "errors": {
         "checkoutError": "No pudimos abrir el pago. Intenta de nuevo en un momento.",
         "alreadySubscribed": "Ya tienes una suscripción activa. Cambia de plan o actualiza tu tarjeta en lugar de suscribirte de nuevo."
+    },
+    "cuenta": {
+        "prueba": {
+            "titulo_one": "Prueba completa · queda {{count}} día",
+            "titulo_other": "Prueba completa · quedan {{count}} días",
+            "texto": "Tienes Pro completo hasta el {{fecha}}, sin tarjeta. Si eliges un plan hoy, no pierdes esos días: el primer cobro llega cuando termina la prueba."
+        },
+        "pendiente": {
+            "titulo": "Verifica tu correo para empezar tu prueba",
+            "texto": "Tu mes de prueba completo empieza cuando confirmas tu correo. Revisa tu bandeja de entrada."
+        },
+        "pagoEnPrueba": {
+            "titulo": "Elegiste {{plan}}",
+            "texto": "Sigues en tu mes de prueba. El primer cobro será el {{fecha}}."
+        },
+        "gracia": {
+            "titulo": "No pudimos cobrar tu plan",
+            "texto_one": "Sigues con tu plan {{count}} día más. Actualiza tu tarjeta para no pasar al acceso esencial.",
+            "texto_other": "Sigues con tu plan {{count}} días más. Actualiza tu tarjeta para no pasar al acceso esencial."
+        },
+        "esencial": {
+            "titulo": "Acceso esencial",
+            "texto": "Tus sermones, trabajos y libros siguen aquí: puedes leerlos, editarlos, imprimirlos y predicarlos. Elige un plan para volver a estudiar con el asistente."
+        },
+        "cobroTrasLaPrueba": "Sin cobro hasta el {{fecha}}, cuando termina tu prueba",
+        "sugerido": "Sugerido para ti"
     }
 }
