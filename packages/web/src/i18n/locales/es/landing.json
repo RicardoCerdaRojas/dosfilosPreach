@@ -2,7 +2,7 @@
     "nav": {
         "links": ["Problema", "Pilares", "Cómo funciona", "Principios", "Casos de uso", "Precios", "FAQ"],
         "signIn": "Iniciar sesión",
-        "startFree": "Empezar gratis",
+        "startFree": "Probar 30 días",
         "menu": "Menu"
     },
     "trustStrip": {
@@ -21,9 +21,9 @@
         "title": "Estudia con rigor. Predica con fidelidad.",
         "subtitle": "Reúne tu biblioteca, los idiomas bíblicos y tutores especializados en un solo lugar.",
         "disclaimer": "Preach no predica por ti ni hace tu tesis. Te ayuda a estudiar mejor para que prediques, enseñes y aconsejes con fidelidad.",
-        "ctaPrimary": "Empezar gratis",
+        "ctaPrimary": "Probar 30 días",
         "ctaSecondary": "Ver cómo funciona",
-        "noCommitment": "Sin tarjeta · Sin compromiso.",
+        "noCommitment": "Prueba completa, sin tarjeta. Al terminar no se cobra nada.",
         "leadMagnetPrefix": "¿No estás listo?",
         "leadMagnetText": "Descarga el manual de predicación gratis",
         "footerLead": "Una herramienta seria para quienes trabajan con la Palabra.",
@@ -241,16 +241,15 @@
     },
     "pricing": {
         "eyebrow": "Precios",
-        "heading": "Elige cómo quieres empezar.",
-        "subtitle": "Puedes probar Preach gratis sin tarjeta, o activar 30 días gratis en cualquier plan pagado. Cancelas cuando quieras.",
+        "heading": "Un mes completo para probar. Después, tú decides.",
+        "subtitle": "Toda cuenta nueva empieza con 30 días de Preach completo, sin tarjeta. Al terminar no se cobra nada: sigues en acceso esencial con todo lo tuyo y eliges un plan cuando quieras.",
         "loading": "Cargando planes...",
-        "ctaLabel": "Empezar 30 días gratis",
-        "honestMicrocopy": "Los planes pagados piden tarjeta para activar los 30 días gratis. No se te cobra hoy; cancela antes del día 30 y no pagas nada.",
+        "ctaLabel": "Probar 30 días",
+        "honestMicrocopy": "Si eliges un plan durante la prueba, no pierdes los días que te quedan: el primer cobro llega cuando termina. Cancelas cuando quieras.",
         "fullDetailsLink": "Ver detalle completo de planes",
-        "freeTier": {
-            "prompt": "¿Solo quieres probar?",
-            "label": "Empezar gratis · sin tarjeta",
-            "hint": "50 consultas/mes"
+        "esencial": {
+            "title": "Y si no eliges un plan: acceso esencial",
+            "body": "Tu cuenta sigue abierta. Tus sermones, series y estudios siguen contigo, y puedes seguir escribiendo e imprimiendo tus sermones, con 20 consultas al mes. Para volver a estudiar con el asistente, eliges un plan."
         }
     },
     "leadMagnet": {
@@ -307,8 +306,8 @@
                 "a": "Cuando haces una pregunta, un enrutador analiza el contenido y elige automáticamente al especialista adecuado. Si detecta una pregunta interdisciplinaria, puede consultar a varios tutores y sintetizar la respuesta manteniendo la atribución."
             },
             {
-                "q": "¿Qué pasa cuando termina el trial de 30 días?",
-                "a": "Si no cancelas antes del día 30, se cobra automáticamente el primer mes del plan que elegiste. Puedes cancelar en cualquier momento desde tu cuenta sin letra chica. Si cancelas durante el trial, no se cobra nada."
+                "q": "¿Qué pasa cuando terminan los 30 días?",
+                "a": "No se cobra nada: la prueba no pide tarjeta. Tu cuenta pasa a acceso esencial: tus sermones, series y estudios siguen contigo, y puedes seguir escribiendo e imprimiendo tus sermones, con 20 consultas al mes. Si eliges un plan, vuelves a tenerlo todo; si lo eliges durante la prueba, no pierdes los días que te quedan."
             },
             {
                 "q": "¿Hay material gratuito para empezar a usar mejor el tiempo de estudio?",
@@ -319,8 +318,8 @@
     "finalCta": {
         "heading": "Estudia con rigor. Predica con fidelidad.",
         "description": "Preach reúne biblioteca, idiomas bíblicos, tutores especializados y producción ministerial para ayudarte a preparar sermones y estudios con mayor fidelidad, trazabilidad y profundidad.",
-        "cta": "Empezar gratis",
-        "disclaimer": "No necesitas tarjeta para comenzar."
+        "cta": "Probar 30 días",
+        "disclaimer": "Sin tarjeta. Al terminar no se cobra nada."
     },
     "footer": {
         "tagline": "Sistema de gestión del conocimiento para el ministerio pastoral. Estudio profundo. Exposición fiel. Aplicación clara.",

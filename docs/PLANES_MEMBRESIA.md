@@ -8,6 +8,14 @@
 > - IDs canónicos: [`packages/domain/src/config/planIds.ts`](../packages/domain/src/config/planIds.ts)
 > - Gating módulos/features: [`packages/application/src/services/AuthorizationService.ts`](../packages/application/src/services/AuthorizationService.ts) + enums [`packages/domain/src/entities/Feature.ts`](../packages/domain/src/entities/Feature.ts)
 
+
+> ## ⚠️ Vigente desde el relanzamiento (2026-12)
+> Este documento es de 2026-06 y conserva el detalle de cuotas y módulos. Lo que cambió, y manda sobre lo de abajo (plan: `docs/FASE_RELANZAMIENTO_2026-12.md`):
+> - **No hay plan gratuito.** Toda cuenta nueva empieza con una **prueba completa de 30 días, sin tarjeta** (`plans/prueba`, nivel Pro con topes). Al terminar no se cobra nada: pasa a **acceso esencial** (`plans/esencial`: sus sermones, series y estudios siguen; 20 consultas al mes). La regla vive en `derechoEfectivo` (dominio, con copia en functions).
+> - **Precios** (`plans/` en producción, 2026-12-03): Personal **US$9**, Pro **US$14,99**, Equipo **US$44,99** al mes; 90 / 150 / 450 al año. Pagar durante la prueba conserva los días (`trial_end` en Stripe).
+> - **Equipo no tiene varios usuarios** todavía: `maxMembers` y `team:multi_user` no se usan en ninguna parte del código. No se promete.
+> - El landing copia estos precios en `packages/landing/src/config/plans.ts`; una prueba (`packages/web/src/__tests__/preciosDelLanding.test.ts`) lo compara con `planMetadata.ts` y con las métricas del admin.
+
 ---
 
 ## 1. Planes existentes
@@ -15,9 +23,9 @@
 | ID interno | Nombre visible | Precio/mes | Público | Trial | Stripe Price ID |
 |------------|----------------|-----------:|:-------:|:-----:|-----------------|
 | `free`  | Free *(legacy/sampling)* | $0     | No\* | — | — (sin Stripe) |
-| `basic` | **Personal** | $9.99  | Sí | 30 días | `price_1Snh3X08MCNNnSDL4izMKQex` |
-| `pro`   | **Pro**      | $14.99 | Sí | 30 días | `price_1Snh5U08MCNNnSDLVggbHmWm` |
-| `team`  | **Equipo**   | $24.99 | Sí | 30 días | `price_1SgDiK08MCNNnSDL3mCVFwl4` |
+| `basic` | **Personal** | $9     | Sí | — | `price_1TQqnE08MCNNnSDLuJzaqRDh` |
+| `pro`   | **Pro**      | $14.99 | Sí | — | `price_1Snh5U08MCNNnSDLVggbHmWm` |
+| `team`  | **Equipo**   | $44.99 | Sí | — | `price_1TQqsS08MCNNnSDLEnA83nUM` |
 
 \* `free` está marcado `isPublic: false` (nombre "Gratis (Legacy)") — se mantiene como **tier de muestra con funciones limitadas**, no como producto promocionado. Cuando un usuario no tiene suscripción activa, el sistema cae al comportamiento "Free" por defecto (ver §5).
 
@@ -31,9 +39,9 @@ Leyenda: ✅ incluido · ❌ no incluido · ∞ ilimitado · 🔒 bloqueado.
 
 | | **Free** | **Personal** | **Pro** | **Equipo** |
 |---|:---:|:---:|:---:|:---:|
-| **Precio/mes** | $0 | $9.99 | $14.99 | $24.99 |
+| **Precio/mes** | $0 | $9 | $14.99 | $44.99 |
 | **ID interno** | `free` | `basic` | `pro` | `team` |
-| **Trial** | — | 30 días | 30 días | 30 días |
+| **Trial** | — | — (prueba común) | — (prueba común) | — (prueba común) |
 | **— MÓDULOS —** | | | | |
 | Dashboard | ✅ | ✅ | ✅ | ✅ |
 | Sermones (editor) | ✅ | ✅ | ✅ | ✅ |
@@ -227,7 +235,7 @@ Free (sampling, no promocionado) — $0
   Cuotas: 50 consultas/mes · 2 sesiones hebreo · 0 páginas · 0 exégesis · 0 docs
   Exégesis: BLOQUEADO
 
-Personal (basic) — $9.99/mes
+Personal (basic) — $9/mes
   Módulos: + generar, biblioteca
   Features: + sermon:ai_assistant
   Cuotas: 500 consultas · 5 hebreo · 800 std + 40 prem págs · 15 docs · 500 MB
@@ -239,7 +247,7 @@ Pro — $14.99/mes
   Cuotas: 2,000 consultas · hebreo ∞ · 2,500 std + 150 prem · 50 docs · 2 GB
   Exégesis: $10/mes (≈5 estudios)
 
-Equipo (team) — $24.99/mes
+Equipo (team) — $44.99/mes
   Módulos: todos
   Features: + advanced_homiletics, custom_templates
   Cuotas: consultas ∞ · hebreo ∞ · 5,000 std + 300 prem · 200 docs · 10 GB

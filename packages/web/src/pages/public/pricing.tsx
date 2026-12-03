@@ -1,9 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { PlanCard } from '@/components/subscription/PlanCard';
-import { FreeTierBanner } from '@/components/subscription/FreeTierBanner';
 import { usePlans, getPlanPriceId } from '@/hooks/usePlans';
-import { LanguageSwitcher } from '@/i18n';
+import { LanguageSwitcher, useTranslation } from '@/i18n';
 
 /**
  * Public pricing page — decision surface.
@@ -13,6 +12,8 @@ import { LanguageSwitcher } from '@/i18n';
 export function PricingPage() {
   const navigate = useNavigate();
   const { plans, loading } = usePlans();
+  // El texto de la prueba y del acceso esencial es el mismo del landing (fase 5).
+  const { t } = useTranslation('landing');
 
   const handlePlanSelect = (planId: string) => {
     navigate(`/register?plan=${planId}`);
@@ -66,7 +67,7 @@ export function PricingPage() {
               <span>Precios</span>
               <span className="text-slate-300 normal-case tracking-normal">·</span>
               <span className="text-slate-500 normal-case tracking-normal">
-                Plan gratis · 30 días en pagados · sin compromiso
+                {t('hero.noCommitment')}
               </span>
             </div>
             <h1 className="font-reading text-[26px] md:text-[34px] leading-[1.05] tracking-[-0.02em] text-slate-900">
@@ -74,7 +75,7 @@ export function PricingPage() {
             </h1>
           </div>
 
-          {/* Paid plans grid — Free is promoted to a standalone CTA below */}
+          {/* Planes pagados; no hay plan gratuito: la prueba es para todos (fase 5). */}
           {loading ? (
             <div className="text-center text-slate-500 py-12">Cargando planes…</div>
           ) : (
@@ -84,7 +85,7 @@ export function PricingPage() {
                   .filter((p) => p.isPublic && p.pricing.monthly > 0)
                   .sort((a, b) => a.sortOrder - b.sortOrder)
                   .map((plan) => {
-                    const isPopular = plan.highlightText === 'Más Popular';
+                    const isPopular = !!plan.highlightText;
                     return (
                       <PlanCard
                         key={plan.id}
@@ -102,14 +103,17 @@ export function PricingPage() {
                         premiumPagesPerMonth={plan.limits?.premiumPagesPerMonth}
                         exegesisUsdPerMonth={plan.limits?.exegesisUsdPerMonth}
                         isPopular={isPopular}
-                        ctaLabel="Empezar 30 días gratis"
+                        ctaLabel={t('pricing.ctaLabel')}
                         onCtaClick={() => handlePlanSelect(plan.id)}
                       />
                     );
                   })}
               </div>
 
-              <FreeTierBanner onCtaClick={() => handlePlanSelect('free')} />
+              <div className="mt-8 max-w-2xl mx-auto rounded-xl border border-slate-200 bg-white px-5 py-4 text-center">
+                <p className="text-[14px] font-semibold text-slate-900">{t('pricing.esencial.title')}</p>
+                <p className="text-[13px] text-slate-600 leading-snug mt-1">{t('pricing.esencial.body')}</p>
+              </div>
             </>
           )}
 
@@ -124,7 +128,7 @@ export function PricingPage() {
             Volver al inicio
           </Link>
           <p className="text-center md:text-right leading-relaxed">
-            Sin cargos los primeros 30 días · Cancela cuando quieras ·{' '}
+            {t('finalCta.disclaimer')} ·{' '}
             <a href="/terms" className="underline hover:text-slate-900">Términos</a> ·{' '}
             <a href="/privacy" className="underline hover:text-slate-900">Privacidad</a>
           </p>

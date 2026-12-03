@@ -2,7 +2,7 @@
     "nav": {
         "links": ["Problem", "Pillars", "How it works", "Principles", "Use cases", "Pricing", "FAQ"],
         "signIn": "Sign in",
-        "startFree": "Start free",
+        "startFree": "Try 30 days",
         "menu": "Menu"
     },
     "trustStrip": {
@@ -21,9 +21,9 @@
         "title": "Study with rigor. Preach with faithfulness.",
         "subtitle": "Your library, the biblical languages, and specialized tutors — together in one place.",
         "disclaimer": "Preach won't preach for you or write your thesis. It helps you study deeper — so you can preach, teach, and counsel with faithfulness.",
-        "ctaPrimary": "Start free",
+        "ctaPrimary": "Try 30 days",
         "ctaSecondary": "See how it works",
-        "noCommitment": "No card · No commitment.",
+        "noCommitment": "Full trial, no card. Nothing is charged when it ends.",
         "leadMagnetPrefix": "Not ready yet?",
         "leadMagnetText": "Download the free preaching manual",
         "footerLead": "A serious tool for those who handle the Word.",
@@ -241,16 +241,15 @@
     },
     "pricing": {
         "eyebrow": "Pricing",
-        "heading": "Choose how you want to start.",
-        "subtitle": "Try Preach free, no card required — or start a 30-day free trial on any paid plan. Cancel anytime.",
+        "heading": "A full month to try it. Then you decide.",
+        "subtitle": "Every new account starts with 30 days of full Preach, no card. Nothing is charged when it ends: you stay on essential access with all your work and choose a plan whenever you want.",
         "loading": "Loading plans...",
-        "ctaLabel": "Start 30-day free trial",
-        "honestMicrocopy": "Paid plans require a card to start the 30-day free trial. You won't be charged today — cancel before day 30 and you pay nothing.",
+        "ctaLabel": "Try 30 days",
+        "honestMicrocopy": "If you choose a plan during the trial, you keep the days you have left: the first charge comes when it ends. Cancel anytime.",
         "fullDetailsLink": "See full plan details",
-        "freeTier": {
-            "prompt": "Just want to try it out?",
-            "label": "Start free · no card",
-            "hint": "50 queries/month"
+        "esencial": {
+            "title": "And if you don't choose a plan: essential access",
+            "body": "Your account stays open. Your sermons, series and studies stay with you, and you can keep writing and printing your sermons, with 20 queries a month. To study with the assistant again, choose a plan."
         }
     },
     "leadMagnet": {
@@ -307,8 +306,8 @@
                 "a": "When you ask a question, a router reads it and automatically picks the right specialist. For an interdisciplinary question, it can consult several tutors and synthesize the answer while keeping each attribution."
             },
             {
-                "q": "What happens when the 30-day trial ends?",
-                "a": "If you don't cancel before day 30, your plan's first month is charged automatically. You can cancel anytime from your account — no fine print. Cancel during the trial and you're never charged."
+                "q": "What happens when the 30 days end?",
+                "a": "Nothing is charged: the trial asks for no card. Your account moves to essential access: your sermons, series and studies stay with you, and you can keep writing and printing your sermons, with 20 queries a month. Choose a plan and you get everything back; choose it during the trial and you keep the days you have left."
             },
             {
                 "q": "Is there free material to make better use of my study time?",
@@ -319,8 +318,8 @@
     "finalCta": {
         "heading": "Study with rigor. Preach with faithfulness.",
         "description": "Preach brings your library, the biblical languages, specialized tutors, and ministry production together — so you can prepare sermons and studies with more faithfulness, traceability, and depth.",
-        "cta": "Start free",
-        "disclaimer": "No card required to get started."
+        "cta": "Try 30 days",
+        "disclaimer": "No card. Nothing is charged when it ends."
     },
     "footer": {
         "tagline": "A knowledge platform for pastoral ministry. Deep study. Faithful exposition. Clear application.",

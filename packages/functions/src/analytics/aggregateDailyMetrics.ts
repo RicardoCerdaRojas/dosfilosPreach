@@ -1,5 +1,6 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { precioMensual } from '../billing/preciosDeLosPlanes';
 
 /**
  * Cloud Function: Aggregate Daily Metrics
@@ -72,8 +73,7 @@ export const aggregateDailyMetrics = onSchedule({
 
             // Calculate MRR (only active subscriptions)
             if (userData.subscription?.status === 'active') {
-                if (planId === 'pro') mrr += 9.99;
-                else if (planId === 'team') mrr += 24.99;
+                mrr += precioMensual(planId);
             }
         });
 
