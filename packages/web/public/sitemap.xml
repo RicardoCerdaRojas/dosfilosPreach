@@ -1,37 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas públicas de la APP (app.preach.dosfilos.com). El landing tiene su
+     propio sitemap en preach.dosfilos.com/sitemap.xml (fase 5: un solo landing). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://preach.dosfilos.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://preach.dosfilos.com/pricing</loc>
+    <loc>https://app.preach.dosfilos.com/pricing</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://preach.dosfilos.com/recursos/manual-para-predicadores</loc>
+    <loc>https://app.preach.dosfilos.com/recursos/manual-para-predicadores</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://preach.dosfilos.com/terms</loc>
+    <loc>https://app.preach.dosfilos.com/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://preach.dosfilos.com/privacy</loc>
+    <loc>https://app.preach.dosfilos.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://preach.dosfilos.com/dmca</loc>
+    <loc>https://app.preach.dosfilos.com/dmca</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://preach.dosfilos.com/credits</loc>
+    <loc>https://app.preach.dosfilos.com/credits</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

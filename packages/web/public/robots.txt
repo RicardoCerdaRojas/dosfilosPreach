@@ -5,4 +5,5 @@ Allow: /
 Disallow: /dashboard
 Disallow: /auth/
 
+Sitemap: https://app.preach.dosfilos.com/sitemap.xml
 Sitemap: https://preach.dosfilos.com/sitemap.xml

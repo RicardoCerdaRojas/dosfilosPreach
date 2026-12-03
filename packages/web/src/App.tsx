@@ -14,8 +14,7 @@ import { LanguageSyncBridge } from '@/i18n';
 // so first paint isn't blocked by an extra network round trip. Auth
 // pages are also eager because they're tiny and almost always the next
 // step after a landing visit.
-import { Landing } from '@/pages/Landing';
-import { LandingV0 } from '@/pages/LandingV0';
+import { RaizDeLaApp } from '@/pages/RaizDeLaApp';
 import { ManualPredicacionLandingPage } from '@/pages/recursos/ManualPredicacionLandingPage';
 import { ManualPredicacionThankYouPage } from '@/pages/recursos/ManualPredicacionThankYouPage';
 import { LoginPage } from '@/pages/auth/login';
@@ -192,13 +191,8 @@ function App() {
         <LanguageSyncBridge />
         <Suspense fallback={<RouteFallback />}>
         <Routes>
-          {/* Public Landing Page - Root */}
-          <Route path="/" element={<Landing />} />
-          {/* Frozen v0 snapshot for visual side-by-side comparison
-              while the conversion-optimization rewrite ships. Remove
-              this route + the LandingV0 import + the pages/landing-v0
-              folder when the new landing is finalized. */}
-          <Route path="/landing-v0" element={<LandingV0 />} />
+          {/* Un solo landing (fase 5): la raíz lleva al de marketing o al panel. */}
+          <Route path="/" element={<RaizDeLaApp />} />
           {/* Lead-magnet funnel (Fase B). Public, no auth. */}
           <Route path="/recursos/manual-para-predicadores" element={<ManualPredicacionLandingPage />} />
           <Route path="/recursos/manual-para-predicadores/gracias" element={<ManualPredicacionThankYouPage />} />
