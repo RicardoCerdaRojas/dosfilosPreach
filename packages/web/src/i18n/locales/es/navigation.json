@@ -87,5 +87,23 @@
         "alMes": "al mes",
         "seguir": "Seguir con acceso esencial",
         "elegirPlan": "Elegir plan"
+    },
+    "funcionPausada": {
+        "titulo": "Esta función está en pausa",
+        "tituloCuota": "Usaste tus consultas de este mes",
+        "queHaria": {
+            "estudio": "El asistente te acompañaría a estudiar el pasaje y armar el sermón paso a paso, con tus fuentes.",
+            "exegesis": "El asistente trabajaría contigo el análisis del texto, versículo por versículo, con las citas de tus libros.",
+            "biblioteca": "Preach leería tu libro página por página para que puedas buscarlo y citarlo con su página impresa.",
+            "proyectos": "Un proyecto reúne tu curso o tu serie con sus trabajos, fuentes y fechas en un solo lugar.",
+            "series": "El asistente te ayudaría a planificar la serie: el objetivo, las perícopas y su estudio.",
+            "analizador": "El asistente leería el versículo contigo: rango de sentido, sintaxis y traducciones.",
+            "tutores": "Los tutores seguirían respondiendo tus preguntas sobre el texto y tus fuentes.",
+            "consultar": "Preach buscaría la respuesta en tus libros y te la mostraría con sus páginas.",
+            "asistente": "El asistente seguiría trabajando contigo en esto."
+        },
+        "intacto": "Todo tu trabajo sigue intacto: puedes leerlo, editarlo, imprimirlo y predicarlo.",
+        "ahoraNo": "Ahora no",
+        "elegirPlan": "Elegir plan"
     }
 }

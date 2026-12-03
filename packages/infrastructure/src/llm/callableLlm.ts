@@ -1,3 +1,4 @@
+import { avisarSiEsPausa } from './avisoDePausa';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getAuth } from 'firebase/auth';
 import { getToken as pedirTokenDeAppCheck } from 'firebase/app-check';
@@ -122,6 +123,8 @@ export async function runLlmPromptWithUsage(
     try {
         return await pedirleAlProxy(options, transport);
     } catch (err) {
+        // Acceso esencial (fase 2): la web abre el diálogo de función pausada.
+        if (avisarSiEsPausa(err)) throw err;
         // Con imagen adjunta no se reintenta: la foto de una rúbrica pesa
         // megabytes y reenviarla desde el navegador es justo lo que el
         // reintento del SERVIDOR existe para no hacer.

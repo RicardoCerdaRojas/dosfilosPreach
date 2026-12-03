@@ -1,3 +1,4 @@
+import { leerPausa } from '@dosfilos/domain';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import {
@@ -184,6 +185,12 @@ export function useGeneratorChat({
             ));
 
         } catch (error: any) {
+            // Acceso esencial (fase 2): ya se abrió el diálogo de función pausada;
+            // se quita la burbuja vacía en vez de mostrar «Error: sseChat: 403…».
+            if (leerPausa(error)) {
+                setMessages(prev => prev.filter(msg => msg.id !== assistantMsgId));
+                return;
+            }
             console.error('Chat error:', error);
             setMessages(prev => prev.map(msg =>
                 msg.id === assistantMsgId

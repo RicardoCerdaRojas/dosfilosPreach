@@ -1,3 +1,4 @@
+import { leerPausa } from '@dosfilos/domain';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     borrarConsulta,
@@ -63,8 +64,8 @@ export function useConsultas(userId: string | null | undefined) {
             }
             return r.consultaId;
         } catch (err) {
-            const mensaje = err instanceof Error ? err.message : String(err);
-            setError(mensaje);
+            // Sin consultas del mes: ya se abrió el diálogo de función pausada (fase 2).
+            if (!leerPausa(err)) setError(err instanceof Error ? err.message : String(err));
             return null;
         } finally {
             enviando.current = false;

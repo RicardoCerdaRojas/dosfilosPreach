@@ -53,4 +53,12 @@ describe('revisarPausaDelEsencial', () => {
             code: 'resource-exhausted', details: { code: 'cuota-agotada' },
         });
     });
+
+    it('lo pagado aparte se respeta: con saldo de paquete de exégesis, la exégesis sigue', async () => {
+        cuenta = { ...vencida, processingBalance: { packExegesisUsd: 2.5 } };
+        await expect(revisarPausaDelEsencial('u1', 'exegesis.composeVerse')).resolves.toEqual({ contarConsulta: false });
+        await expect(revisarPausaDelEsencial('u1', 'sermon.generateDraft')).rejects.toMatchObject({ details: { code: 'funcion-pausada' } });
+        cuenta = { ...vencida, processingBalance: { packExegesisUsd: 0 } };
+        await expect(revisarPausaDelEsencial('u1', 'exegesis.composeVerse')).rejects.toMatchObject({ details: { code: 'funcion-pausada' } });
+    });
 });

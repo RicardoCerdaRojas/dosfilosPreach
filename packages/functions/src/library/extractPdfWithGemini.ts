@@ -1,3 +1,4 @@
+import { saldoDePaquete } from '../llm/pausaDelEsencial';
 import { derechoEfectivo } from '../billing/derechoEfectivo';
 import { onObjectFinalized } from 'firebase-functions/v2/storage';
 import { getStorage } from 'firebase-admin/storage';
@@ -344,9 +345,10 @@ export const extractPdfWithGemini = onObjectFinalized(
             fichaAbierta = true;
 
             // Acceso esencial (relanzamiento, fase 2): subir y leer libros nuevos
-            // se pausa. El navegador ya lo frena; esto cubre una subida directa.
+            // se pausa (salvo con páginas de un paquete comprado aparte). El
+            // navegador ya lo frena; esto cubre una subida directa.
             const cuenta = (await db.collection('users').doc(userId).get()).data();
-            if (derechoEfectivo(cuenta ?? null, new Date()).situacion === 'esencial') {
+            if (derechoEfectivo(cuenta ?? null, new Date()).situacion === 'esencial' && saldoDePaquete(cuenta, 'paginas') <= 0) {
                 console.log(`⏸️ [Extract] ${resourceId}: cuenta en acceso esencial; no se extrae`);
                 await resourceRef.update({
                     textExtractionStatus: 'failed',

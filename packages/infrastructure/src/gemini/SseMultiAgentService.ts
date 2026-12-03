@@ -1,3 +1,4 @@
+import { avisarSiEsPausa } from '../llm/avisoDePausa';
 import { getAuth } from 'firebase/auth';
 import { getToken } from 'firebase/app-check';
 import type {
@@ -83,9 +84,10 @@ export class SseMultiAgentService implements IAIGeneratorService {
             // el motivo para el pastor, como el aviso del navegador.
             if (res.status === 403) {
                 const cuerpo = (() => { try { return JSON.parse(texto) as { code?: string; error?: string }; } catch { return null; } })();
-                if (cuerpo?.code === 'cuota-agotada') {
+                if (cuerpo?.code === 'cuota-agotada' || cuerpo?.code === 'funcion-pausada') {
                     const error = new Error(cuerpo.error ?? texto);
-                    error.name = 'CuotaAgotada';
+                    error.name = cuerpo.code === 'cuota-agotada' ? 'CuotaAgotada' : 'FuncionPausada';
+                    avisarSiEsPausa(error); // acceso esencial: diálogo de función pausada (fase 2)
                     throw error;
                 }
             }

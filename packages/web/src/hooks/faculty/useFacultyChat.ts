@@ -1,3 +1,4 @@
+import { usePausa } from '@/components/cuenta/FuncionPausada';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { facultyService, type ApprovedSermonOutline } from '@dosfilos/application';
 import { UsageLimitsService } from '@dosfilos/application/src/services/UsageLimitsService';
@@ -44,14 +45,19 @@ class QuotaExceededError extends Error {
     }
 }
 
-/** El servidor también corta por cuota (fase 1 del relanzamiento). */
-function esCuotaDelServidor(error: unknown): error is Error {
-    return error instanceof Error && error.name === 'CuotaAgotada';
+/**
+ * El servidor también corta por cuota (fase 1) o pausa la función en el acceso
+ * esencial (fase 2). En los dos casos el cliente del stream ya avisó y la web
+ * abrió el diálogo de función pausada: aquí no se agrega otro aviso.
+ */
+function esCuotaDelServidor(error: unknown): boolean {
+    return error instanceof Error && (error.name === 'CuotaAgotada' || error.name === 'FuncionPausada');
 }
 
 import { useState } from 'react';
 
 export function useFacultyChat(sessionId: string) {
+    const mostrarPausa = usePausa();
     const { user } = useFirebase();
     const { isAdmin } = useAuthorization();
     const queryClient = useQueryClient();
@@ -247,11 +253,10 @@ export function useFacultyChat(sessionId: string) {
             queryClient.invalidateQueries({ queryKey: allSessionsQueryKey });
         },
         onError: (error) => {
-            if (error instanceof QuotaExceededError || esCuotaDelServidor(error)) {
-                toast.error(error instanceof QuotaExceededError ? error.reason : error.message, {
-                    description: 'Haz upgrade de plan para continuar.',
-                    action: { label: 'Ver planes', onClick: () => { window.location.href = '/dashboard/subscription'; } },
-                });
+            if (esCuotaDelServidor(error)) return;
+            if (error instanceof QuotaExceededError) {
+                // El tope lo vio el navegador antes de llamar: mismo diálogo, sin error.
+                mostrarPausa('tutores', 'cuota');
                 return;
             }
             console.error('[useFacultyChat] Direct message failed:', error);
@@ -362,11 +367,10 @@ export function useFacultyChat(sessionId: string) {
             queryClient.invalidateQueries({ queryKey: allSessionsQueryKey });
         },
         onError: (error) => {
-            if (error instanceof QuotaExceededError || esCuotaDelServidor(error)) {
-                toast.error(error instanceof QuotaExceededError ? error.reason : error.message, {
-                    description: 'Haz upgrade de plan para continuar.',
-                    action: { label: 'Ver planes', onClick: () => { window.location.href = '/dashboard/subscription'; } },
-                });
+            if (esCuotaDelServidor(error)) return;
+            if (error instanceof QuotaExceededError) {
+                // El tope lo vio el navegador antes de llamar: mismo diálogo, sin error.
+                mostrarPausa('tutores', 'cuota');
                 return;
             }
             console.error('[useFacultyChat] Orchestrated message failed:', error);

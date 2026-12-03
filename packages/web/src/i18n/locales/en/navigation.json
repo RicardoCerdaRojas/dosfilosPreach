@@ -87,5 +87,23 @@
         "alMes": "per month",
         "seguir": "Continue with essential access",
         "elegirPlan": "Choose a plan"
+    },
+    "funcionPausada": {
+        "titulo": "This feature is paused",
+        "tituloCuota": "You used this month's queries",
+        "queHaria": {
+            "estudio": "The assistant would walk you through studying the passage and building the sermon step by step, with your sources.",
+            "exegesis": "The assistant would work through the text with you, verse by verse, citing your books.",
+            "biblioteca": "Preach would read your book page by page so you can search it and cite it with its printed page.",
+            "proyectos": "A project keeps your course or series together with its papers, sources and dates.",
+            "series": "The assistant would help you plan the series: its aim, its pericopes and their study.",
+            "analizador": "The assistant would read the verse with you: range of meaning, syntax and translations.",
+            "tutores": "The tutors would keep answering your questions about the text and your sources.",
+            "consultar": "Preach would find the answer in your books and show it with its pages.",
+            "asistente": "The assistant would keep working with you on this."
+        },
+        "intacto": "All your work stays intact: you can read, edit, print and preach it.",
+        "ahoraNo": "Not now",
+        "elegirPlan": "Choose a plan"
     }
 }

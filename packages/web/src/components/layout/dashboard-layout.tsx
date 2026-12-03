@@ -14,6 +14,7 @@ import { DashboardTour, useDashboardTourTrigger } from '@/components/onboarding/
 import { ImpersonationBanner } from '@/components/admin/ImpersonationBanner';
 import { FranjaDelEsencial } from '@/components/cuenta/FranjaDelEsencial';
 import { BienvenidaAlEsencial } from '@/components/cuenta/BienvenidaAlEsencial';
+import { ProveedorDePausa } from '@/components/cuenta/FuncionPausada';
 
 export function DashboardLayout() {
   const location = useLocation();
@@ -52,6 +53,7 @@ export function DashboardLayout() {
     <SourceViewerProvider>
     <BarraDePaginaContexto.Provider value={espacioDeLaBarra}>
     <SidebarProvider>
+      <ProveedorDePausa>
       <AutoCollapseOnFaculty />
       <AppSidebar />
       <SidebarInset className={cn(
@@ -91,6 +93,7 @@ export function DashboardLayout() {
       <FloatingHelpButton />
       <BienvenidaAlEsencial />
       <DashboardTour run={tour.run} onComplete={tour.markComplete} />
+      </ProveedorDePausa>
     </SidebarProvider>
     </BarraDePaginaContexto.Provider>
     </SourceViewerProvider>
