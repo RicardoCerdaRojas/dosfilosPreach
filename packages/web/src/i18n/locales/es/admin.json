@@ -547,6 +547,32 @@
       "confirm": "Extender",
       "loading": "Extendiendo..."
     },
+    "regaloDialog": {
+      "boton": "Regalo del relanzamiento",
+      "title": "Regalo del relanzamiento",
+      "description": "Abre 30 días de prueba completa a cada cuenta marcada y le manda el correo «Preach cambió mucho. Te regalo un mes para verlo», firmado por ti; las respuestas te llegan a ti. Una sola vez por cuenta.",
+      "loading": "Buscando cuentas en acceso esencial…",
+      "empty": "No hay cuentas en acceso esencial sin regalo.",
+      "yaRecibieron_one": "{{count}} cuenta ya lo recibió.",
+      "yaRecibieron_other": "{{count}} cuentas ya lo recibieron.",
+      "todas": "Marcar todas",
+      "ninguna": "Desmarcar todas",
+      "creada": "Cuenta del {{fecha}}",
+      "confirm_one": "Regalar un mes a {{count}} cuenta",
+      "confirm_other": "Regalar un mes a {{count}} cuentas",
+      "sending": "Regalando…",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "listError": "No se pudo leer la lista de cuentas.",
+      "sendError": "No se pudo dar el regalo.",
+      "resultado": {
+        "regalado": "Regalado hasta el {{fecha}}",
+        "correoFallo": "Regalado hasta el {{fecha}}, pero el correo no salió: escríbele a mano",
+        "ya-recibio": "Ya lo había recibido",
+        "no-corresponde": "Ya no está en acceso esencial",
+        "error": "No se pudo: {{detalle}}"
+      }
+    },
     "stats": {
       "total": "Total",
       "subscribers": "Suscriptores",
@@ -1001,6 +1027,14 @@
     "notaPago": "Pagaron: un cobro real (factura de más de US$0) o una suscripción activa ya cobrada. Elegir plan durante la prueba todavía no es pagar. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
     "sinFecha_one": "{{count}} cuenta antigua sin fecha de alta no entra en las cohortes.",
     "sinFecha_other": "{{count}} cuentas antiguas sin fecha de alta no entran en las cohortes.",
-    "generado": "Calculado: {{fecha}}"
+    "generado": "Calculado: {{fecha}}",
+    "regalo": {
+      "titulo": "Regalo del relanzamiento",
+      "nota": "Cuentas que recibieron el mes de regalo. Solo cuenta lo que hicieron después de recibirlo: entrar, publicar un sermón, crear un trabajo o consultar su biblioteca, y pagar.",
+      "recibieron": "Lo recibieron",
+      "volvieron": "Volvieron",
+      "activaron": "Se activaron",
+      "pagaron": "Pagaron"
+    }
   }
 }

@@ -48,6 +48,7 @@ import { UserStatsHeader } from './users/UserStatsHeader';
 import { UserTableSkeletonRow, UserStatsSkeleton } from './users/UserTableSkeleton';
 import { GrantCreditsDialog } from '@/components/admin/GrantCreditsDialog';
 import { ExtendTrialDialog } from '@/components/admin/ExtendTrialDialog';
+import { RegaloDelRelanzamiento } from '@/components/admin/RegaloDelRelanzamiento';
 import type { User, UserFilters, UserSortOptions, UserAdminStatus } from '@dosfilos/domain';
 
 const STATUS_FILTER_VALUES = [
@@ -321,12 +322,15 @@ export function UserManagement() {
                     </div>
                 </div>
 
-                <Button onClick={handleExportCSV} disabled={!users.length} className="shrink-0">
-                    <Download className="h-4 w-4 mr-2" />
-                    {filtersActive
-                        ? t('users.exportCsvFiltered', { count: visibleCount })
-                        : t('users.exportCsv')}
-                </Button>
+                <div className="flex items-center gap-2 shrink-0">
+                    <RegaloDelRelanzamiento />
+                    <Button onClick={handleExportCSV} disabled={!users.length} className="shrink-0">
+                        <Download className="h-4 w-4 mr-2" />
+                        {filtersActive
+                            ? t('users.exportCsvFiltered', { count: visibleCount })
+                            : t('users.exportCsv')}
+                    </Button>
+                </div>
             </div>
 
             {usersLoading && allUsers.length === 0

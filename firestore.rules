@@ -653,6 +653,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Regalo del relanzamiento (fase 5): un reclamo por cuenta. Solo lo escribe
+    // la función `regaloDelRelanzamiento`; el cliente nunca, ni el super admin
+    // (abrir la prueba sin el reclamo regalaría dos veces).
+    match /regalosDelRelanzamiento/{uid} {
+      allow read, write: if false;
+    }
+
     match /lead_magnet_submissions/{submissionId} {
       allow read, update, delete: if isSuperAdmin();
       // No client-side create — the captureLead callable is the only

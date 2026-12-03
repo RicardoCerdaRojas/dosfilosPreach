@@ -1,5 +1,6 @@
 import * as admin from 'firebase-admin';
 import type { Locale, PrecioDePlan } from '../templates/ciclo/CorreoDelCiclo';
+import { PRECIO_MENSUAL_USD } from '../../billing/preciosDeLosPlanes';
 
 /**
  * Lo que necesitan el envío del ciclo Y su vista previa, sin arrastrar el
@@ -10,8 +11,8 @@ const db = () => admin.firestore();
 
 export const REMITENTE_DEL_FUNDADOR = 'Ricardo Cerda <ricardo@dosfilos.com>';
 
-/** Precios confirmados (D9), por si `plans` no se pudiera leer. */
-const PRECIOS_DE_RESPALDO: Record<string, number> = { basic: 9, pro: 14.99, team: 44.99 };
+/** Precios confirmados (D9), por si `plans` no se pudiera leer: los de siempre, en un solo lugar. */
+const PRECIOS_DE_RESPALDO: Record<string, number> = { ...PRECIO_MENSUAL_USD };
 const NOMBRES: Record<Locale, Record<string, string>> = {
     es: { basic: 'Personal', pro: 'Pro', team: 'Equipo' },
     en: { basic: 'Personal', pro: 'Pro', team: 'Team' },

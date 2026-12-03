@@ -4,7 +4,7 @@ vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>
 vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
 vi.mock('firebase-admin/firestore', () => ({ getFirestore: () => ({}), Timestamp: class {} }));
 
-const { armarEmbudo, lunesDe } = await import('../embudoDelRelanzamiento');
+const { armarEmbudo, armarRegalo, lunesDe } = await import('../embudoDelRelanzamiento');
 
 const AHORA = new Date('2026-12-16T12:00:00Z'); // miércoles
 const dia = (iso: string) => new Date(`${iso}T15:00:00Z`);
@@ -67,5 +67,32 @@ describe('armarEmbudo', () => {
         });
         expect(r.semanas[1]).toMatchObject({ visitas: 4, registrosIniciados: 1 });
         expect(r.semanas[0]!.visitas).toBe(0);
+    });
+});
+
+describe('la fila del regalo del relanzamiento (fase 5)', () => {
+    const regalada = (id: string, extra: Partial<{ ultimoIngreso: Date | null; pagando: boolean }> = {}) =>
+        ({ id, inicio: dia('2026-12-10'), ultimoIngreso: null, pagando: false, ...extra });
+
+    it('solo cuenta lo que pasó DESPUÉS del regalo: un sermón de hace un año no es activación', () => {
+        const r = armarRegalo({
+            cuentas: [regalada('vieja'), regalada('activa'), regalada('entro', { ultimoIngreso: dia('2026-12-12') }), regalada('antes', { ultimoIngreso: dia('2026-12-01') })],
+            activaciones: new Map([
+                ['vieja', [dia('2025-11-02')]],
+                ['activa', [dia('2025-11-02'), dia('2026-12-11')]],
+            ]),
+            eventos: [],
+        });
+        expect(r).toEqual({ recibieron: 4, volvieron: 2, activaron: 1, pagaron: 0 });
+    });
+
+    it('pagó: suscripción activa ya cobrada, o un cobro del servidor después del regalo', () => {
+        const pago = (userId: string, fecha: string, delServidor = true) => ({ nombre: 'payment_succeeded', fecha: dia(fecha), userId, sessionId: null, delServidor });
+        const r = armarRegalo({
+            cuentas: [regalada('stripe', { pagando: true }), regalada('cobro'), regalada('cobroViejo'), regalada('delNavegador')],
+            activaciones: new Map(),
+            eventos: [pago('cobro', '2026-12-15'), pago('cobroViejo', '2026-04-01'), pago('delNavegador', '2026-12-15', false)],
+        });
+        expect(r.pagaron).toBe(2);
     });
 });

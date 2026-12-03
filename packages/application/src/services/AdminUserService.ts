@@ -34,6 +34,18 @@ export interface ExtendTrialArgs {
     reason: string;
 }
 
+/** Regalo del relanzamiento (fase 5, D5): una cuenta en acceso esencial que lo recibiría. */
+export interface CandidataAlRegalo {
+    uid: string;
+    nombre: string;
+    correo: string;
+    creada: string | null;
+}
+
+export type ResultadoDelRegalo =
+    | { uid: string; resultado: 'regalado'; fin: string; correo: 'enviado' | 'fallo' }
+    | { uid: string; resultado: 'ya-recibio' | 'no-corresponde' | 'error'; detalle?: string };
+
 export interface ResetUserPlanQuotaArgs {
     userId: string;
     reason: string;
@@ -112,6 +124,18 @@ export class AdminUserService {
     async extendUserTrial(args: ExtendTrialArgs): Promise<void> {
         const fn = httpsCallable(getFunctions(), 'extendUserTrialAdmin');
         await fn(args);
+    }
+
+    /** Quiénes recibirían el regalo del relanzamiento. No escribe nada. */
+    async listarRegaloDelRelanzamiento(): Promise<{ candidatas: CandidataAlRegalo[]; yaRecibieron: number }> {
+        const fn = httpsCallable<Record<string, never>, { candidatas: CandidataAlRegalo[]; yaRecibieron: number }>(getFunctions(), 'regaloDelRelanzamiento');
+        return (await fn({})).data;
+    }
+
+    /** Abre 30 días y manda el anuncio a cada cuenta elegida (una vez por cuenta). */
+    async darRegaloDelRelanzamiento(uids: string[]): Promise<ResultadoDelRegalo[]> {
+        const fn = httpsCallable<{ confirmar: true; uids: string[] }, { resultados: ResultadoDelRegalo[] }>(getFunctions(), 'regaloDelRelanzamiento');
+        return (await fn({ confirmar: true, uids })).data.resultados;
     }
 
     async grantUserCredits(args: GrantUserCreditsArgs): Promise<void> {

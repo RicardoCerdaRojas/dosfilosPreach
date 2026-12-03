@@ -12,9 +12,18 @@ export interface SemanaDelEmbudo {
     pagaron: number;
 }
 
+/** Las cuentas que recibieron el regalo del relanzamiento (fase 5): lo que hicieron DESPUÉS. */
+export interface RegaloDelEmbudo {
+    recibieron: number;
+    volvieron: number;
+    activaron: number;
+    pagaron: number;
+}
+
 export interface Embudo {
     semanas: SemanaDelEmbudo[];
     sinFecha: number;
+    regalo: RegaloDelEmbudo;
     generado: string;
 }
 

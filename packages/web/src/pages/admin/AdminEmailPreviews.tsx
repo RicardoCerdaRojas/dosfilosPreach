@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFirebase } from '@/context/firebase-context';
-import { leadMagnetSubmissionsService, extractionShareService, welcomeEmailService, type ClaveDelCicloDePrueba } from '@dosfilos/application';
+import { leadMagnetSubmissionsService, extractionShareService, welcomeEmailService, type ClaveDeVistaPreviaDelCiclo } from '@dosfilos/application';
 import { ArrowLeft, Mail, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -20,11 +20,11 @@ type WelcomeFlow = 'free' | 'paid' | 'google';
 type ActiveTemplate =
     | { kind: 'nurture'; stage: NurtureStage }
     | { kind: 'welcome'; flow: WelcomeFlow }
-    | { kind: 'ciclo'; clave: ClaveDelCicloDePrueba }
+    | { kind: 'ciclo'; clave: ClaveDeVistaPreviaDelCiclo }
     | { kind: 'share' };
 
 /** El ciclo de la prueba (fase 3 del relanzamiento, §6). */
-const CICLO: ReadonlyArray<{ clave: ClaveDelCicloDePrueba; label: string; description: string }> = [
+const CICLO: ReadonlyArray<{ clave: ClaveDeVistaPreviaDelCiclo; label: string; description: string }> = [
     { clave: 'dia2', label: 'Día 2 — Tu biblioteca responde', description: 'Novedad. Consultar y citas con su página.' },
     { clave: 'dia5', label: 'Día 5 — Estudios, series y sermones', description: 'Novedad. Todo guardado y conectado.' },
     { clave: 'dia7', label: 'Día 7 — Griego y hebreo, con método', description: 'Novedad. Analizador y tutores.' },
@@ -32,6 +32,7 @@ const CICLO: ReadonlyArray<{ clave: ClaveDelCicloDePrueba; label: string; descri
     { clave: 'faltan7', label: 'Día 23 — Te quedan 7 días', description: 'Aviso. Qué pasa al vencer; sin cobro.' },
     { clave: 'manana', label: 'Día 29 — Mañana termina', description: 'Aviso. Elegir plan.' },
     { clave: 'esencial', label: 'Día 30 — Acceso esencial', description: 'Aviso. Qué sigue, qué se pausa, cómo volver.' },
+    { clave: 'anuncio', label: 'Regalo — Preach cambió mucho', description: 'Aviso, firma el fundador. Acompaña al regalo del relanzamiento (fase 5).' },
 ];
 
 const NURTURE_STAGES: ReadonlyArray<{

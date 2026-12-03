@@ -111,6 +111,8 @@ export const OWNED_BY_DOC_ID: readonly string[] = [
     'user_analytics',
     'academicVoiceProfiles',
     'termGlossaries',
+    // El reclamo del regalo del relanzamiento (fase 5): id = uid.
+    'regalosDelRelanzamiento',
 ];
 
 /** Colecciones que guardan el EMAIL de la persona (antes de tener cuenta, o sin uid). */

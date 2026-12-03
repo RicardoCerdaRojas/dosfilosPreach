@@ -127,6 +127,49 @@ export function armarEmbudo(entrada: {
 
 const fecha = (v: unknown): Date | null => (v instanceof Timestamp ? v.toDate() : aFecha(v as never));
 
+/** Una cuenta que recibió el regalo del relanzamiento (fase 5, `trial.origen = 'regalo'`). */
+export interface CuentaRegalada {
+    id: string;
+    /** Inicio de la prueba regalada: solo cuenta lo que pasó DESPUÉS. */
+    inicio: Date;
+    ultimoIngreso: Date | null;
+    pagando: boolean;
+}
+
+export interface RegaloDelEmbudo {
+    recibieron: number;
+    /** Entraron, o hicieron algo, después del regalo. */
+    volvieron: number;
+    /** Publicaron un sermón, crearon un trabajo o consultaron su biblioteca después del regalo. */
+    activaron: number;
+    pagaron: number;
+}
+
+/**
+ * La fila del regalo: lo que hicieron las cuentas DESPUÉS de recibirlo. La
+ * activación de las cohortes cuenta «alguna vez»; aquí no sirve, porque quien
+ * recibe el regalo es una cuenta vieja que pudo publicar hace un año.
+ */
+export function armarRegalo(entrada: {
+    cuentas: readonly CuentaRegalada[];
+    /** Fechas de activación (sermón publicado, trabajo, consulta) por cuenta. */
+    activaciones: ReadonlyMap<string, readonly Date[]>;
+    eventos: readonly EventoDelEmbudo[];
+}): RegaloDelEmbudo {
+    const r: RegaloDelEmbudo = { recibieron: 0, volvieron: 0, activaron: 0, pagaron: 0 };
+    for (const c of entrada.cuentas) {
+        r.recibieron++;
+        const activo = (entrada.activaciones.get(c.id) ?? []).some((d) => d >= c.inicio);
+        const entro = !!c.ultimoIngreso && c.ultimoIngreso >= c.inicio;
+        if (activo) r.activaron++;
+        if (activo || entro) r.volvieron++;
+        const pagoDespues = entrada.eventos.some((e) =>
+            e.nombre === 'payment_succeeded' && e.delServidor && e.userId === c.id && !!e.fecha && e.fecha >= c.inicio);
+        if (c.pagando || pagoDespues) r.pagaron++;
+    }
+    return r;
+}
+
 export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
     { ...appCheckCallableOptions(), memory: '512MiB', timeoutSeconds: 120 },
     async (request) => {
@@ -141,17 +184,54 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
         const desde = Timestamp.fromDate(new Date(ahora.getTime() - semanas * SEMANA_MS));
 
         const [usuarios, eventos, sermones, trabajos, consultas] = await Promise.all([
-            db.collection('users').select('createdAt', 'trial', 'role', 'subscription').get(),
+            db.collection('users').select('createdAt', 'trial', 'role', 'subscription', 'analytics.lastLoginAt').get(),
             db.collection('funnel_events').where('serverTimestamp', '>=', desde).select('eventName', 'serverTimestamp', 'userId', 'sessionId').get(),
-            db.collection('sermons').where('status', '==', 'published').select('userId').get(),
-            db.collection('exegeticalPapers').select('ownerId').get(),
-            db.collection('library_consultations').select('userId').get(),
+            db.collection('sermons').where('status', '==', 'published').select('userId', 'publishedAt').get(),
+            db.collection('exegeticalPapers').select('ownerId', 'createdAt').get(),
+            db.collection('library_consultations').select('userId', 'createdAt').get(),
         ]);
         // Cobros de cualquier fecha: un pago viejo también es pago.
-        const pagos = await db.collection('funnel_events').where('eventName', '==', 'payment_succeeded').select('eventName', 'userId', 'origen').get();
+        const pagos = await db.collection('funnel_events').where('eventName', '==', 'payment_succeeded').select('eventName', 'userId', 'origen', 'serverTimestamp').get();
 
         const ids = (snap: FirebaseFirestore.QuerySnapshot, campo: string) =>
             new Set(snap.docs.map((d) => d.get(campo)).filter((v): v is string => typeof v === 'string'));
+
+        const losEventos: EventoDelEmbudo[] = [...eventos.docs, ...pagos.docs].map((e) => ({
+            nombre: String(e.get('eventName') ?? ''),
+            fecha: fecha(e.get('serverTimestamp')),
+            userId: (e.get('userId') as string | null) ?? null,
+            sessionId: (e.get('sessionId') as string | null) ?? null,
+            delServidor: e.get('origen') === 'servidor',
+        }));
+
+        // Fechas de activación por cuenta, para la fila del regalo.
+        const fechadas = new Map<string, Date[]>();
+        const anotar = (snap: FirebaseFirestore.QuerySnapshot, campo: string, cuando: string) => {
+            for (const d of snap.docs) {
+                const uid = d.get(campo);
+                const f = fecha(d.get(cuando));
+                if (typeof uid !== 'string' || !f) continue;
+                fechadas.set(uid, [...(fechadas.get(uid) ?? []), f]);
+            }
+        };
+        anotar(sermones, 'userId', 'publishedAt');
+        anotar(trabajos, 'ownerId', 'createdAt');
+        anotar(consultas, 'userId', 'createdAt');
+        const regalo = armarRegalo({
+            cuentas: usuarios.docs.flatMap((u) => {
+                const d = u.data();
+                const inicio = fecha(d.trial?.inicio);
+                if (d.trial?.origen !== 'regalo' || !inicio || d.role === 'super_admin') return [];
+                return [{
+                    id: u.id,
+                    inicio,
+                    ultimoIngreso: fecha(d.analytics?.lastLoginAt),
+                    pagando: derechoEfectivo(d, ahora).situacion === 'pago' && d.subscription?.status === 'active',
+                }];
+            }),
+            activaciones: fechadas,
+            eventos: losEventos,
+        });
 
         const resultado = armarEmbudo({
             cuentas: usuarios.docs.map((u) => {
@@ -165,17 +245,11 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
                     excluida: d.role === 'super_admin',
                 };
             }),
-            eventos: [...eventos.docs, ...pagos.docs].map((e) => ({
-                nombre: String(e.get('eventName') ?? ''),
-                fecha: fecha(e.get('serverTimestamp')),
-                userId: (e.get('userId') as string | null) ?? null,
-                sessionId: (e.get('sessionId') as string | null) ?? null,
-                delServidor: e.get('origen') === 'servidor',
-            })),
+            eventos: losEventos,
             activaciones: { sermon: ids(sermones, 'userId'), estudio: ids(trabajos, 'ownerId'), consulta: ids(consultas, 'userId') },
             ahora,
             semanas,
         });
-        return { ...resultado, generado: ahora.toISOString() };
+        return { ...resultado, regalo, generado: ahora.toISOString() };
     },
 );

@@ -209,4 +209,12 @@ describe('users — correos (fase 3 del relanzamiento)', () => {
         await assertFails(setDoc(doc(env.authenticatedContext(ADMIN).firestore(), 'preferenciasDeCorreo', 'abc'), { novedades: false }));
         await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'preferenciasDeCorreo', 'abc')));
     });
+
+    it('los reclamos del regalo del relanzamiento no los toca ningún cliente, ni el super admin', async () => {
+        await sembrar();
+        await assertFails(getDoc(doc(sesion(PASTOR), 'regalosDelRelanzamiento', 'u1')));
+        await assertFails(setDoc(doc(sesion(PASTOR), 'regalosDelRelanzamiento', 'u1'), { estado: 'regalado' }));
+        await assertFails(setDoc(doc(env.authenticatedContext(ADMIN).firestore(), 'regalosDelRelanzamiento', 'u1'), { estado: 'regalado' }));
+        await assertFails(getDoc(doc(env.authenticatedContext(ADMIN).firestore(), 'regalosDelRelanzamiento', 'u1')));
+    });
 });
