@@ -7,6 +7,7 @@ export * from './firebase/FirebaseSeriesRepository';
 export * from './firebase/FirebaseLibraryRepository';
 export * from './firebase/FirebaseLibraryCategoryRepository';
 export * from './firebase/FirebaseEstudioTipoUsageRepository';
+export * from './firebase/FirebaseAvisosDeCuentaRepository';
 export * from './firebase/FirebaseChunkRepository';
 export * from './firebase/FirestoreVectorRepository';
 export * from './firebase/FirebaseUserProfileRepository';
@@ -37,6 +38,7 @@ export * from './sermon-repurposer/GeminiSermonRepurposer';
 export * from './gemini/GeminiPlanGenerator';
 export * from './gemini/GeminiEmbeddingService';
 export * from './llm/proxyLlmClient'; // 🌱 Puerto ILlmClient sobre el proxy del servidor
+export * from './llm/avisoDePausa'; // pausas del acceso esencial (fase 2)
 export { llamarConReintentoDeSesion } from './llm/callableLlm';
 // Tope de caracteres del prompt. Lo consume también la interfaz, para que el
 // medidor de presupuesto del corpus mida contra el número real y no una copia.

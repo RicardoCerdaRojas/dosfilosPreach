@@ -92,7 +92,7 @@ export const consultarBiblioteca = onCall(
         }
 
         const sinCuota = await revisarCuota(userId);
-        if (sinCuota) throw new HttpsError('resource-exhausted', sinCuota);
+        if (sinCuota) throw new HttpsError('resource-exhausted', sinCuota, { code: 'cuota-agotada', feature: 'consultar' });
         const permitido = await consumeRateLimitToken(db, { bucket: 'library_consult', key: userId, windowMs: 60 * 60 * 1000, max: POR_HORA });
         if (!permitido) throw new HttpsError('resource-exhausted', 'Demasiadas preguntas seguidas. Espera unos minutos.');
         const inicio = Date.now();

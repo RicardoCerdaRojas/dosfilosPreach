@@ -453,6 +453,10 @@ export interface User {
      * escribe el servidor. `derechoEfectivo` la lee.
      */
     trial?: { fin: Date; nivel?: string; origen?: string };
+    /** Se registró y aún no verificó el correo: la prueba empieza al verificar (fase 1). */
+    pruebaPendiente?: boolean;
+    /** El plan que eligió al registrarse (`/register?plan=pro`): Suscripción lo sugiere primero. */
+    planSugerido?: string;
 
     // Processing balance (credit-pack model)
     processingBalance?: ProcessingBalance;

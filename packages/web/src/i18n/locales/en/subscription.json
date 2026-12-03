@@ -18,10 +18,6 @@
         "cancelled": "Cancelled",
         "expired": "Expired"
     },
-    "freePlan": {
-        "upgradeTitle": "🎁 You're using the Free Plan",
-        "upgradeMessage": "Unlock the full potential of DosFilos.Preach with unlimited Greek/Hebrew tutors, semantic search across your personal library, and much more."
-    },
     "trialExtension": {
         "title": "Wait! We're giving you 7 more days",
         "subtitle": "We know you sometimes need more time to discover the full potential of DosFilos.Preach",
@@ -69,5 +65,31 @@
     "errors": {
         "checkoutError": "We couldn't open the checkout. Please try again in a moment.",
         "alreadySubscribed": "You already have an active subscription. Change your plan or update your card instead of subscribing again."
+    },
+    "cuenta": {
+        "prueba": {
+            "titulo_one": "Full trial · {{count}} day left",
+            "titulo_other": "Full trial · {{count}} days left",
+            "texto": "You have full Pro until {{fecha}}, no card needed. If you choose a plan today you keep those days: the first charge comes when the trial ends."
+        },
+        "pendiente": {
+            "titulo": "Verify your email to start your trial",
+            "texto": "Your full trial month starts when you confirm your email. Check your inbox."
+        },
+        "pagoEnPrueba": {
+            "titulo": "You chose {{plan}}",
+            "texto": "You're still in your trial month. The first charge will be on {{fecha}}."
+        },
+        "gracia": {
+            "titulo": "We couldn't charge your plan",
+            "texto_one": "You keep your plan {{count}} more day. Update your card to avoid moving to essential access.",
+            "texto_other": "You keep your plan {{count}} more days. Update your card to avoid moving to essential access."
+        },
+        "esencial": {
+            "titulo": "Essential access",
+            "texto": "Your sermons, papers and books are still here: you can read, edit, print and preach them. Choose a plan to study with the assistant again."
+        },
+        "cobroTrasLaPrueba": "No charge until {{fecha}}, when your trial ends",
+        "sugerido": "Suggested for you"
     }
 }

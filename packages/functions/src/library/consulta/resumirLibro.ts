@@ -288,7 +288,7 @@ export const resumirEnBiblioteca = onCall(
 
         // 2) Cuota y tope por hora, también ANTES de la lectura grande.
         const sinCuota = await revisarCuota(userId);
-        if (sinCuota) throw new HttpsError('resource-exhausted', sinCuota);
+        if (sinCuota) throw new HttpsError('resource-exhausted', sinCuota, { code: 'cuota-agotada', feature: 'consultar' });
         const permitido = await consumeRateLimitToken(db, { bucket: 'library_summaries', key: userId, windowMs: 60 * 60 * 1000, max: POR_HORA });
         if (!permitido) throw new HttpsError('resource-exhausted', 'Demasiados resúmenes seguidos. Espera unos minutos.');
 

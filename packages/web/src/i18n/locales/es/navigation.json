@@ -42,10 +42,69 @@
         "notifications": "Notificaciones",
         "logout": "Cerrar Sesión",
         "sessionClosed": "Sesión cerrada",
-        "upgrade": "Mejorar",
+        "upgrade": "Elegir plan",
         "manage": "Gestionar"
     },
     "errors": {
         "logoutError": "Error al cerrar sesión"
+    },
+    "cuenta": {
+        "cortoPrueba": "Prueba",
+        "cortoEsencial": "Esencial",
+        "prueba_one": "Prueba completa · queda {{count}} día",
+        "prueba_other": "Prueba completa · quedan {{count}} días",
+        "pruebaPendiente": "Verifica tu correo para empezar tu prueba",
+        "primerCobro": "{{plan}} · primer cobro el {{fecha}}",
+        "revisaTuPago": "No pudimos cobrar tu plan · revisa tu tarjeta",
+        "hasta": "{{plan}} hasta el {{fecha}}",
+        "esencial": "Acceso esencial · elige un plan"
+    },
+    "franjaEsencial": {
+        "etiqueta": "Aviso de la cuenta",
+        "titulo": "Acceso esencial",
+        "texto": "Tus sermones siguen aquí. Elige un plan para volver a estudiar con el asistente.",
+        "elegirPlan": "Elegir plan",
+        "cerrar": "Cerrar aviso por esta sesión"
+    },
+    "bienvenidaEsencial": {
+        "tituloPrueba": "Terminó tu mes de prueba",
+        "titulo": "Tu cuenta pasó a acceso esencial",
+        "intro": "Todo lo que hiciste sigue en tu cuenta. Lo que se pausa es el trabajo nuevo con el asistente.",
+        "sigueTitulo": "Sigue intacto",
+        "sigue": {
+            "sermones": "Tus sermones y trabajos: leer, editar, imprimir, exportar y predicar",
+            "biblia": "La Biblia y tus marcas",
+            "biblioteca": "Tus libros: visor, búsqueda y «Citar»",
+            "analizador": "El Analizador con su morfología y estructura"
+        },
+        "pausaTitulo": "Se pausa",
+        "pausa": {
+            "estudios": "Estudios guiados y trabajos exegéticos nuevos",
+            "libros": "Subir y leer libros nuevos",
+            "proyectos": "Proyectos y series nuevas con estudio",
+            "consultas": "El asistente, más allá de 20 consultas al mes"
+        },
+        "alMes": "al mes",
+        "seguir": "Seguir con acceso esencial",
+        "elegirPlan": "Elegir plan"
+    },
+    "funcionPausada": {
+        "titulo": "Esta función está en pausa",
+        "tituloCuota": "Usaste tus consultas de este mes",
+        "queHaria": {
+            "estudio": "El asistente te acompañaría a estudiar el pasaje y armar el sermón paso a paso, con tus fuentes.",
+            "exegesis": "El asistente trabajaría contigo el análisis del texto, versículo por versículo, con las citas de tus libros.",
+            "biblioteca": "Preach leería tu libro página por página para que puedas buscarlo y citarlo con su página impresa.",
+            "proyectos": "Un proyecto reúne tu curso o tu serie con sus trabajos, fuentes y fechas en un solo lugar.",
+            "series": "El asistente te ayudaría a planificar la serie: el objetivo, las perícopas y su estudio.",
+            "analizador": "El asistente leería el versículo contigo: rango de sentido, sintaxis y traducciones.",
+            "tutores": "Los tutores seguirían respondiendo tus preguntas sobre el texto y tus fuentes.",
+            "consultar": "Preach buscaría la respuesta en tus libros y te la mostraría con sus páginas.",
+            "asistente": "El asistente seguiría trabajando contigo en esto."
+        },
+        "intacto": "Todo tu trabajo sigue intacto: puedes leerlo, editarlo, imprimirlo y predicarlo.",
+        "ahoraNo": "Ahora no",
+        "elegirPlan": "Elegir plan",
+        "seRenueva": "Tus consultas se renuevan el día 1 del próximo mes. Si necesitas más, puedes cambiar de plan."
     }
 }

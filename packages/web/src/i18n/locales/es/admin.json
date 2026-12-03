@@ -556,6 +556,18 @@
       "mrr": "MRR estimado",
       "conversion": "Conversión",
       "conversionHint": "{{paying}} de {{total}} pagando"
+    },
+    "situacion": {
+      "admin": "Admin",
+      "prueba-pendiente": "Sin verificar",
+      "prueba_one": "Prueba · {{count}} día",
+      "prueba_other": "Prueba · {{count}} días",
+      "pago-en-prueba": "{{plan}} · en prueba",
+      "pago": "{{plan}}",
+      "pago-en-gracia": "{{plan}} · en mora",
+      "cancela-al-fin": "{{plan}} · cancela",
+      "cortesia": "{{plan}} · cortesía",
+      "esencial": "Esencial"
     }
   },
   "audit": {

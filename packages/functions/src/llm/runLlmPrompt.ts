@@ -1,3 +1,4 @@
+import { revisarPausaDelEsencial } from './pausaDelEsencial';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
@@ -277,6 +278,11 @@ export const runLlmPrompt = onCall(
         if (!(model in LLM_PRICING)) {
             throw new HttpsError('invalid-argument', `Modelo no autorizado: ${model}`);
         }
+
+        // Acceso esencial (fase 2): el trabajo nuevo con el asistente se pausa y
+        // la lectura reserva una de las consultas del mes. Va antes del cobro y
+        // del límite por hora: una llamada pausada no gasta nada.
+        await revisarPausaDelEsencial(uid, feature);
 
         const cfg = await readBudgetConfig();
         const maxPerHour = Number.isFinite(cfg.proxyMaxCallsPerHourPerUser)

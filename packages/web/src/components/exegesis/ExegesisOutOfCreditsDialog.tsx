@@ -12,6 +12,8 @@ import { useExegesisQuota } from '@/hooks/exegesis/useExegesisQuota';
 import { STUDY_UNIT_USD } from '@dosfilos/domain';
 import { fireExegesisPricingEvent } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
+import { useSubscription } from '@/hooks/useSubscription';
+import { DialogoDeFuncionPausada } from '@/components/cuenta/FuncionPausada';
 
 interface ExegesisOutOfCreditsDialogProps {
     open: boolean;
@@ -57,6 +59,7 @@ export function ExegesisOutOfCreditsDialog({
     const { t } = useTranslation('exegesis');
     const quota = useExegesisQuota();
     const { user } = useFirebase();
+    const { vista } = useSubscription();
 
     const noAccess = quota?.noAccess === true;
     const hasPack = (quota?.packBalanceUsd ?? 0) > 0;
@@ -69,6 +72,12 @@ export function ExegesisOutOfCreditsDialog({
     };
 
     const neededStudies = neededUsd != null ? Math.max(0.1, neededUsd / STUDY_UNIT_USD) : null;
+
+    // Acceso esencial sin paquete (fase 2): no es saldo agotado, es una función
+    // en pausa. Con paquete comprado aparte se ofrece lo de siempre.
+    if (vista?.estado === 'esencial' && !hasPack) {
+        return <DialogoDeFuncionPausada open={open} onOpenChange={onOpenChange} funcion="exegesis" />;
+    }
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>

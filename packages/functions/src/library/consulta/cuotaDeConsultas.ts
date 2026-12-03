@@ -53,3 +53,29 @@ export async function sumarConsulta(userId: string): Promise<void> {
         lastEventAt: ahora,
     }, { merge: true });
 }
+
+/**
+ * Revisa y suma UNA consulta en la misma transacción (fase 2 del
+ * relanzamiento, la lectura del asistente en el acceso esencial). Revisar y
+ * después sumar dejaba pasar N llamadas en paralelo con la última consulta
+ * disponible. Devuelve el motivo si no quedan; si quedan, ya la contó.
+ */
+export async function reservarConsulta(userId: string): Promise<string | null> {
+    const db = getFirestore();
+    const usuario = (await db.collection('users').doc(userId).get()).data();
+    const planId = derechoEfectivo(usuario ?? null, new Date()).planId;
+    let plan = await db.collection('plans').doc(planId).get();
+    const respaldo = PLAN_DE_RESPALDO[planId];
+    if (!plan.exists && respaldo) plan = await db.collection('plans').doc(respaldo).get();
+    if (!plan.exists) return 'No encontramos tu plan. Escríbenos si el problema sigue.';
+    const limite = plan.data()?.limits?.queriesPerMonth as number | undefined;
+    const periodKey = periodoActual();
+    const ref = db.doc(`users/${userId}/usage_counters/${periodKey}`);
+    return db.runTransaction(async (tx) => {
+        const usadas = Number((await tx.get(ref)).data()?.queriesUsed ?? 0);
+        const motivo = motivoSinCuota(limite, usadas);
+        if (motivo) return motivo;
+        tx.set(ref, { userId, periodKey, queriesUsed: FieldValue.increment(1), lastEventAt: new Date() }, { merge: true });
+        return null;
+    });
+}

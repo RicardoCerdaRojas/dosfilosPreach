@@ -35,7 +35,7 @@ import { useTranslation } from '@/i18n';
 import { doc, getDoc } from 'firebase/firestore';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Badge } from '@/components/ui/badge';
-import { getPlanLabel } from '@/utils/planLabels';
+import { IndicadorDeCuenta, useEtiquetaDeCuenta } from '@/components/cuenta/IndicadorDeCuenta';
 import packageJson from '../../../package.json';
 import { clearAllSermonDrafts } from '@/lib/sermonDraftStore';
 
@@ -44,7 +44,8 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const { user } = useFirebase();
   const { t } = useTranslation('navigation');
-  const { subscription } = useSubscription();
+  const { vista } = useSubscription();
+  const etiqueta = useEtiquetaDeCuenta(vista);
   const [newLeadsCount, setNewLeadsCount] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
   // Admin section starts collapsed by default — it's the lowest-frequency
@@ -60,24 +61,19 @@ export function AppSidebar() {
     window.localStorage.setItem('sidebar.adminOpen', adminOpen ? '1' : '0');
   }, [adminOpen]);
 
-  // Plan info for the footer row. Free shows a muted chip with an Upgrade CTA;
-  // paid tiers show a colored chip without CTA (status, not pitch).
-  const planInfo = (() => {
-    const planId = subscription?.planId || 'free';
-    const planClasses: Record<string, string> = {
-      free: 'bg-muted text-muted-foreground border-border',
-      basic: 'bg-info-subtle text-info-subtle-foreground border-info/30',
-      pro: 'bg-primary/10 text-primary border-primary/30',
-      team: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
-      enterprise: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
-    };
-    return {
-      id: planId,
-      name: getPlanLabel(planId),
-      className: planClasses[planId] ?? planClasses.free,
-      isFree: planId === 'free',
-    };
-  })();
+  // El chip del pie: la situación de la cuenta, no el `planId` suelto (fase 2).
+  const chipClasses: Record<string, string> = {
+    basic: 'bg-info-subtle text-info-subtle-foreground border-info/30',
+    pro: 'bg-primary/10 text-primary-text border-primary/30',
+    team: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
+    enterprise: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
+  };
+  const enEsencial = vista?.estado === 'esencial';
+  const planInfo = {
+    name: etiqueta?.corto ?? '',
+    className: (vista && chipClasses[vista.planId]) ?? 'bg-muted text-muted-foreground border-border',
+    invitar: enEsencial,
+  };
 
   // Check if user is super admin
   useEffect(() => {
@@ -386,6 +382,7 @@ export function AppSidebar() {
 
       {/* Footer with User Menu */}
       <SidebarFooter className="border-t">
+        <IndicadorDeCuenta vista={vista} etiqueta={etiqueta} />
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -401,11 +398,13 @@ export function AppSidebar() {
                       {user?.displayName || t('user.defaultName')}
                     </span>
                     <span className="flex items-center justify-start gap-2 text-xs leading-tight mt-1.5">
-                      <span className={`inline-flex items-center px-1.5 py-0 rounded-sm font-medium ${planInfo.className} border`}>
-                        {planInfo.name}
-                      </span>
-                      {planInfo.isFree && (
-                        <span className="text-primary font-medium">
+                      {planInfo.name && (
+                        <span className={`inline-flex items-center px-1.5 py-0 rounded-sm font-medium ${planInfo.className} border`}>
+                          {planInfo.name}
+                        </span>
+                      )}
+                      {planInfo.invitar && (
+                        <span className="text-primary-text font-medium">
                           {t('user.upgrade')} →
                         </span>
                       )}
@@ -438,7 +437,7 @@ export function AppSidebar() {
                       </span>
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {planInfo.isFree ? t('user.upgrade') : t('user.manage')} →
+                      {planInfo.invitar ? t('user.upgrade') : t('user.manage')} →
                     </span>
                   </Link>
                 </DropdownMenuItem>

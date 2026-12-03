@@ -490,8 +490,6 @@
     },
     "freeStarter": {
         "eyebrow": "Start here",
-        "quotaCount": "50",
-        "quotaUnit": "queries / month",
         "intro": "Tap any prompt to get started.",
         "prompts": {
             "expository": {

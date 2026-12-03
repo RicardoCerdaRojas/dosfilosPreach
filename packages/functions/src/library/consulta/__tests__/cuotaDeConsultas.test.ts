@@ -15,12 +15,20 @@ vi.mock('firebase-admin/firestore', () => {
     };
     const db = {
         collection: (c: string) => ({ doc: (id: string) => ({ get: async () => snap(`${c}/${id}`) }) }),
-        doc: (ruta: string) => ({ get: async () => snap(ruta) }),
+        doc: (ruta: string) => ({ ruta, get: async () => snap(ruta) }),
+        // Transacción en serie: cada llamada lee y escribe sin intercalarse.
+        runTransaction: async (fn: (tx: unknown) => unknown) => fn({
+            get: async (r: { ruta: string }) => snap(r.ruta),
+            set: (r: { ruta: string }, d: Record<string, unknown>) => {
+                const previo = Number(docs[r.ruta]?.queriesUsed ?? 0);
+                docs[r.ruta] = { ...(docs[r.ruta] ?? {}), ...d, queriesUsed: previo + Number(d.queriesUsed) };
+            },
+        }),
     };
     return { getFirestore: () => db, FieldValue: { increment: (n: number) => n } };
 });
 
-const { revisarCuota } = await import('../cuotaDeConsultas');
+const { revisarCuota, reservarConsulta, periodoActual } = await import('../cuotaDeConsultas');
 
 const PLANES = { 'plans/esencial': { limits: { queriesPerMonth: 20 } }, 'plans/basic': { limits: { queriesPerMonth: 500 } }, 'plans/pro': { limits: { queriesPerMonth: 2000 } } };
 
@@ -66,5 +74,17 @@ describe('revisarCuota según el derecho efectivo', () => {
         docs['users/u5'] = {};
         expect(await revisarCuota('u5')).toBeNull();
         expect(leidos.filter((r) => r.startsWith('plans/'))).toEqual(['plans/esencial', 'plans/free']);
+    });
+});
+
+describe('reservarConsulta (fase 2): revisa y suma en la misma transacción', () => {
+    it('esencial: 20 reservas pasan, la 21 se corta y no suma', async () => {
+        docs['users/u1'] = { trial: { fin: new Date(Date.now() - 864e5) } };
+        const ruta = `users/u1/usage_counters/${periodoActual()}`;
+        docs[ruta] = { queriesUsed: 18 };
+        expect(await reservarConsulta('u1')).toBeNull();
+        expect(await reservarConsulta('u1')).toBeNull();
+        expect(await reservarConsulta('u1')).toMatch(/20 consultas/);
+        expect(docs[ruta]!.queriesUsed).toBe(20);
     });
 });

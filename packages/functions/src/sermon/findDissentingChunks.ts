@@ -1,3 +1,4 @@
+import { revisarPausaDelEsencial } from '../llm/pausaDelEsencial';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
@@ -107,6 +108,8 @@ export const findDissentingChunks = onCall<FindDissentingRequest>(
         if (!request.auth) {
             throw new HttpsError('unauthenticated', 'Sign-in required');
         }
+        // Acceso esencial (relanzamiento, fase 2): trabajo nuevo con el asistente, en pausa.
+        await revisarPausaDelEsencial(request.auth.uid, 'sermon.findDissenting');
         const apiKey = process.env.GEMINI_API_KEY;
         if (!apiKey) throw new HttpsError('failed-precondition', 'GEMINI_API_KEY not configured');
 

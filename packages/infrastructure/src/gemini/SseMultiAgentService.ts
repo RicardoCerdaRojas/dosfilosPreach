@@ -1,3 +1,4 @@
+import { avisarSiEsPausa } from '../llm/avisoDePausa';
 import { getAuth } from 'firebase/auth';
 import { getToken } from 'firebase/app-check';
 import type {
@@ -82,10 +83,12 @@ export class SseMultiAgentService implements IAIGeneratorService {
             // El servidor corta por cuota (fase 1): error con nombre propio y
             // el motivo para el pastor, como el aviso del navegador.
             if (res.status === 403) {
-                const cuerpo = (() => { try { return JSON.parse(texto) as { code?: string; error?: string }; } catch { return null; } })();
-                if (cuerpo?.code === 'cuota-agotada') {
+                const cuerpo = (() => { try { return JSON.parse(texto) as { code?: string; error?: string; feature?: string }; } catch { return null; } })();
+                if (cuerpo?.code === 'cuota-agotada' || cuerpo?.code === 'funcion-pausada') {
                     const error = new Error(cuerpo.error ?? texto);
-                    error.name = 'CuotaAgotada';
+                    error.name = cuerpo.code === 'cuota-agotada' ? 'CuotaAgotada' : 'FuncionPausada';
+                    Object.assign(error, { details: { code: cuerpo.code, feature: cuerpo.feature ?? 'facultyChat' } });
+                    avisarSiEsPausa(error); // acceso esencial: diálogo de función pausada (fase 2)
                     throw error;
                 }
             }

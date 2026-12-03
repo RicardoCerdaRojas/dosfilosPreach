@@ -41,7 +41,7 @@ describe('facultyChatStream — cuota en el servidor', () => {
         motivo = 'Alcanzaste tu límite de 20 consultas este mes.';
         const res = await llamar({ message: 'hola', feature: 'facultyChat' });
         expect(res.estado).toBe(403);
-        expect(res.cuerpo).toEqual({ error: motivo, code: 'cuota-agotada' });
+        expect(res.cuerpo).toEqual({ error: motivo, code: 'cuota-agotada', feature: 'facultyChat' });
         expect(genai).not.toHaveBeenCalled();
     });
 

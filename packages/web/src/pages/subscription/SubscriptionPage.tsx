@@ -18,6 +18,9 @@ import { ProcessingQuotaUsageCard } from '@/components/usage/ProcessingQuotaUsag
 import { CortesiaPaymentCard } from '@/components/subscription/CortesiaPaymentCard';
 import { estadoDeSuscripcionEnPagina } from './estadoDeSuscripcion';
 import { abrirCheckout, useEventoDePagoCompletado } from './hooks/useEventoDePagoCompletado'; // pago → embudo (fase 4)
+import { useSubscription } from '@/hooks/useSubscription';
+import { EstadoDeLaCuenta, useAvisoDeCobro } from '@/components/cuenta/EstadoDeLaCuenta';
+import { ordenarPlanes, situacionDePago } from './planesDeLaPagina';
 
 const userProfileRepository = new FirebaseUserProfileRepository();
 
@@ -26,6 +29,9 @@ export default function SubscriptionPage() {
   const { t } = useTranslation('subscription');
   const { plans, loading: plansLoading } = usePlans();
   useEventoDePagoCompletado();
+  // La situación de la cuenta (fase 2): de `derechoEfectivo`, no del `planId` suelto.
+  const { vista, perfil } = useSubscription();
+  const avisoDeCobro = useAvisoDeCobro(vista);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   // Dialog states
@@ -78,14 +84,14 @@ export default function SubscriptionPage() {
     if (profile) setUserProfile(profile);
   };
 
-  const currentPlanId = userProfile?.subscription?.planId || 'free';
+  const currentPlanId = userProfile?.subscription?.planId || 'esencial';
+  const { stripeVivo, planVigente } = situacionDePago(vista);
   const {
     activa: isSubscriptionActive,
     cancelaAlFinDelPeriodo,
     cancelada: isSubscriptionCancelled,
   } = estadoDeSuscripcionEnPagina(userProfile?.subscription);
   const currentPlan = plans.find(p => p.id === currentPlanId);
-  const isFreeUser = currentPlanId === 'free';
   // Plan asignado desde el panel, sin Stripe: se paga por el checkout, no se cancela ni se cambia por Stripe.
   const esCortesia = esSuscripcionDeCortesia(userProfile?.subscription);
 
@@ -129,7 +135,7 @@ export default function SubscriptionPage() {
       {/* Usage this month — personal library quotas */}
       <div className="mb-8 space-y-6">
         <UsageDashboard />
-        <ProcessingQuotaUsageCard planId={currentPlanId} />
+        <ProcessingQuotaUsageCard planId={vista?.planId ?? currentPlanId} />
       </div>
 
       {/* Current Plan Badge */}
@@ -169,7 +175,7 @@ export default function SubscriptionPage() {
                   )}
                 </CardDescription>
               </div>
-              {isSubscriptionActive && !cancelaAlFinDelPeriodo && !esCortesia && !isFreeUser && (
+              {isSubscriptionActive && !cancelaAlFinDelPeriodo && !esCortesia && stripeVivo && (
                 <Button 
                   variant="outline" 
                   size="sm"
@@ -196,27 +202,14 @@ export default function SubscriptionPage() {
         <CortesiaPaymentCard planName={currentPlan.localizedName} loading={loading} onActivatePayment={() => handleSubscribe(currentPlan.stripePriceIds!.monthly!)} />
       )}
 
-      {/* Free Plan Upgrade Message */}
-      {isFreeUser && !isSubscriptionActive && (
-        <Card className="mb-8 border-primary/50 bg-primary/5">
-          <CardHeader>
-            <CardTitle className="text-lg">
-              {t('freePlan.upgradeTitle')}
-            </CardTitle>
-            <CardDescription className="mt-2">
-              {t('freePlan.upgradeMessage')}
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      )}
+      <EstadoDeLaCuenta vista={vista} />
 
       {/* Paid plans grid — Free is promoted to a standalone CTA below for
           consistency with the public /pricing surface. */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {plans
-          .filter((plan) => plan.id !== 'free')
-          .map((plan) => {
-            const isCurrent = plan.id === currentPlanId;
+        {ordenarPlanes(plans, perfil?.planSugerido)
+          .map((plan, i) => {
+            const isCurrent = plan.id === planVigente;
 
             return (
               <PlanCard
@@ -228,8 +221,8 @@ export default function SubscriptionPage() {
                   if (!selectedPlanData || isCurrent) return;
 
                   // If user doesn't have a subscription, create checkout
-                  // Gratis también va al checkout: el perfil gratuito nace con status 'active'.
-                  if (!userProfile?.subscription || !isSubscriptionActive || esCortesia || isFreeUser) {
+                  // Sin Stripe vivo (prueba, esencial, cortesía) se abre el checkout.
+                  if (!userProfile?.subscription || !isSubscriptionActive || esCortesia || !stripeVivo) {
                     // Default to monthly billing for now. Swap to a billing-cycle
                     // toggle here when the UI for yearly checkout lands.
                     const priceId = selectedPlanData.stripePriceIds?.monthly;
@@ -243,6 +236,9 @@ export default function SubscriptionPage() {
                 }}
                 loading={loading}
                 className=""
+                avisoDeCobro={avisoDeCobro}
+                sugerido={i === 0 && !planVigente}
+                textoSugerido={t('cuenta.sugerido')}
               />
             );
           })}

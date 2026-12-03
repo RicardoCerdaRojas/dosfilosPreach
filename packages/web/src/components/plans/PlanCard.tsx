@@ -20,6 +20,12 @@ interface PlanCardProps {
   onSelect: (planId: string) => void;
   loading?: boolean;
   className?: string;
+  /** Lo que se cobra y cuándo, según la situación de la cuenta (fase 2). Sin
+   *  esto no se promete nada: la prueba es de la cuenta, no del plan. */
+  avisoDeCobro?: string | null;
+  /** El plan que eligió al registrarse (o Pro): va primero y se marca. */
+  sugerido?: boolean;
+  textoSugerido?: string;
 }
 
 export function PlanCard({ 
@@ -27,14 +33,17 @@ export function PlanCard({
   isCurrentPlan = false,
   onSelect,
   loading = false,
-  className = ''
+  className = '',
+  avisoDeCobro = null,
+  sugerido = false,
+  textoSugerido,
 }: PlanCardProps) {
   const hasHighlight = !!plan.highlightText;
   const { t } = useTranslation('common');
   
   return (
     <Card 
-      className={`relative ${hasHighlight ? 'border-primary shadow-lg' : ''} ${className}`}
+      className={`relative ${hasHighlight || sugerido ? 'border-primary shadow-lg' : ''} ${className}`}
     >
       {/* Highlight Badge (e.g., "Más Popular") */}
       {hasHighlight && (
@@ -56,11 +65,14 @@ export function PlanCard({
       )}
       
       <CardHeader>
-        {/* 30-Day Trial Badge */}
-        {plan.pricing.monthly > 0 && (
-          <Badge variant="secondary" className="mb-3 w-fit bg-primary/10 text-primary hover:bg-primary/20">
-            🎁 30 días gratis, luego ${plan.pricing.monthly}/mes
+        {/* Cuándo se cobra (fase 2): la prueba es de la cuenta, no del plan. */}
+        {sugerido && textoSugerido && (
+          <Badge variant="secondary" className="mb-2 w-fit bg-primary/10 text-primary hover:bg-primary/20">
+            {textoSugerido}
           </Badge>
+        )}
+        {avisoDeCobro && plan.pricing.monthly > 0 && (
+          <p className="mb-2 text-xs text-muted-foreground">{avisoDeCobro}</p>
         )}
         
         <CardTitle>{plan.localizedName}</CardTitle>

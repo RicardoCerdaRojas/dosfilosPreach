@@ -1,3 +1,4 @@
+import { avisarSiEsPausa } from './avisoDePausa';
 import { getAuth } from 'firebase/auth';
 import { getToken } from 'firebase/app-check';
 import { appCheck } from '../config/firebase';
@@ -56,7 +57,9 @@ export async function streamChat(
         body: JSON.stringify(body),
     });
     if (!res.ok || !res.body) {
-        throw new Error(`sseChat: ${res.status} ${await res.text().catch(() => '')}`);
+        const error = new Error(`sseChat: ${res.status} ${await res.text().catch(() => '')}`);
+        avisarSiEsPausa(error); // 403 del esencial: la web abre el diálogo de función pausada
+        throw error;
     }
 
     const reader = res.body.getReader();

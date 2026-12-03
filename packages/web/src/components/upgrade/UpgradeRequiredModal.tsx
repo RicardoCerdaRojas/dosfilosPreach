@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePlans, getPlanPriceId } from '@/hooks/usePlans';
 import { PlanCard } from '@/components/subscription/PlanCard';
+import { DialogoDeFuncionPausada, type FuncionPausable } from '@/components/cuenta/FuncionPausada';
 
 interface UpgradeRequiredModalProps {
     open: boolean;
@@ -13,6 +14,16 @@ interface UpgradeRequiredModalProps {
     module?: string;
     limitType?: 'sermons' | 'plans' | 'greek_sessions';
     currentLimit?: number;
+}
+
+/** Qué función pausa el acceso esencial en cada llamada de este modal (fase 2). */
+function funcionDelModal(module: string | undefined, limitType: UpgradeRequiredModalProps['limitType']): FuncionPausable {
+    if (limitType === 'plans') return 'series';
+    if (limitType === 'greek_sessions') return 'analizador';
+    if (limitType === 'sermons') return 'estudio';
+    if (module === 'Proyectos') return 'proyectos';
+    if (module === 'Biblioteca personal') return 'biblioteca';
+    return 'asistente';
 }
 
 /**
@@ -32,8 +43,14 @@ export function UpgradeRequiredModal({
     currentLimit,
 }: UpgradeRequiredModalProps) {
     const navigate = useNavigate();
-    const { subscription } = useSubscription();
+    const { vista } = useSubscription();
     const { plans, isLoading } = usePlans();
+
+    // Acceso esencial: no es un límite que se agotó, es una función en pausa.
+    // Se dice qué haría y se ofrece elegir plan (nada de «plan Free»).
+    if (vista?.estado === 'esencial') {
+        return <DialogoDeFuncionPausada open={open} onOpenChange={onOpenChange} funcion={funcionDelModal(module, limitType)} />;
+    }
 
     const paidPlans = (plans ?? [])
         .filter((p) => p.isPublic && (p.pricing?.monthly ?? 0) > 0)
@@ -60,9 +77,7 @@ export function UpgradeRequiredModal({
             const limits = {
                 sermons: `Llevas ${currentLimit} ${currentLimit === 1 ? 'sermón' : 'sermones'} este mes.`,
                 plans:
-                    subscription?.planId === 'free'
-                        ? `Ya tienes ${currentLimit} plan de predicación (límite total del plan Free).`
-                        : `Llevas ${currentLimit} ${currentLimit === 1 ? 'plan' : 'planes'} este mes.`,
+                    `Llevas ${currentLimit} ${currentLimit === 1 ? 'plan' : 'planes'} este mes.`,
                 greek_sessions: `Llevas ${currentLimit} ${currentLimit === 1 ? 'sesión' : 'sesiones'} de estudio este mes.`,
             };
             return `${limits[limitType ?? 'sermons']} Elige el plan que se ajusta a tu trabajo.`;
@@ -74,8 +89,6 @@ export function UpgradeRequiredModal({
         onOpenChange(false);
         navigate('/dashboard/subscription', { state: { suggestedPlan: planId } });
     };
-
-    const isFreeUser = subscription?.planId === 'free' || !subscription?.planId;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -138,7 +151,7 @@ export function UpgradeRequiredModal({
                         onClick={() => onOpenChange(false)}
                         className="text-sm text-muted-foreground"
                     >
-                        {isFreeUser ? 'Continuar con plan Free' : 'Cerrar'}
+                        Cerrar
                     </Button>
                 </div>
             </DialogContent>

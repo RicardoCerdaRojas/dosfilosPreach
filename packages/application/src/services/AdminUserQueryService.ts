@@ -189,8 +189,13 @@ export class AdminUserQueryService {
             status: data.status || 'active',
             stripeCustomerId: data.stripeCustomerId,
             preferredLanguage: data.preferredLanguage,
+            // La situación de la cuenta (fase 2) se calcula con `vistaDeCuenta`,
+            // que necesita la prueba, si falta verificar y la mora.
+            trial: data.trial?.fin?.toDate ? { ...data.trial, fin: data.trial.fin.toDate() } : undefined,
+            pruebaPendiente: data.pruebaPendiente === true ? true : undefined,
             subscription: data.subscription ? {
-                id: data.subscription.id || '',
+                id: data.subscription.id || data.subscription.stripeSubscriptionId || '',
+                pastDueSince: data.subscription.pastDueSince?.toDate?.(),
                 planId: data.subscription.planId || 'free',
                 status: data.subscription.status || 'active',
                 stripePriceId: data.subscription.stripePriceId || '',

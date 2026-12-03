@@ -490,8 +490,6 @@
     },
     "freeStarter": {
         "eyebrow": "Empieza por aquí",
-        "quotaCount": "50",
-        "quotaUnit": "consultas / mes",
         "intro": "Toca cualquiera para arrancar.",
         "prompts": {
             "expository": {

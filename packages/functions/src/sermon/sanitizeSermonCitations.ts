@@ -1,3 +1,4 @@
+import { revisarPausaDelEsencial } from '../llm/pausaDelEsencial';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { clientePorRuta } from '../llm/clientePorRuta';
@@ -61,6 +62,8 @@ export const sanitizeSermonCitations = onCall(
     { ...appCheckCallableOptions(), secrets: ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY'], timeoutSeconds: 120 },
     async (request) => {
         if (!request.auth) throw new HttpsError('unauthenticated', 'User must be authenticated');
+        // Acceso esencial (relanzamiento, fase 2): trabajo nuevo con el asistente, en pausa.
+        await revisarPausaDelEsencial(request.auth.uid, 'sermon.sanitizeCitations');
 
         const rawItems = Array.isArray(request.data?.items) ? request.data.items : [];
         const items: SanitizeItem[] = rawItems.slice(0, 30).map((it: Record<string, unknown>) => ({

@@ -1,3 +1,4 @@
+import { avisarSiEsPausa } from '../llm/avisoDePausa';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, where, type Timestamp } from 'firebase/firestore';
 import { db } from '../config/firebase';
@@ -62,6 +63,9 @@ export async function consultarBiblioteca(entrada: {
     const res = await callable({
         pregunta: entrada.pregunta,
         ...(entrada.consultaId ? { consultaId: entrada.consultaId } : { alcance: entrada.alcance }),
+    }).catch((err: unknown) => {
+        avisarSiEsPausa(err); // sin consultas del mes: diálogo de función pausada (fase 2)
+        throw err;
     });
     return { consultaId: res.data.consultaId, turno: { ...res.data.turno, creado: new Date(res.data.turno.creado) } };
 }

@@ -1,3 +1,4 @@
+import { revisarPausaDelEsencial } from '../llm/pausaDelEsencial';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
 import { readFileSync } from 'fs';
@@ -65,6 +66,8 @@ export const proponerOutlineCurso = onCall(
   { ...appCheckCallableOptions(), secrets: ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY'], timeoutSeconds: 120 },
   async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
+    // Acceso esencial (relanzamiento, fase 2): trabajo nuevo con el asistente, en pausa.
+    await revisarPausaDelEsencial(request.auth.uid, 'teaching.outlineCurso');
     const ownerId = request.auth.uid;
     const input = (request.data ?? {}) as ProponerOutlineInput;
 
