@@ -22,4 +22,18 @@ export class FirebaseAvisosDeCuentaRepository {
     async marcarBienvenidaEsencial(userId: string, clave: string): Promise<void> {
         await setDoc(this.getRef(userId), { bienvenidaEsencial: clave, updatedAt: serverTimestamp() }, { merge: true });
     }
+
+    /**
+     * La zona horaria del navegador (fase 3): el ciclo de correos de la prueba
+     * sale a las 9:00 en la hora del pastor. La lee `sendNurtureEmails`.
+     */
+    async zonaHoraria(userId: string): Promise<string | null> {
+        const snap = await getDoc(this.getRef(userId));
+        const v = snap.exists() ? snap.data().zonaHoraria : null;
+        return typeof v === 'string' ? v : null;
+    }
+
+    async guardarZonaHoraria(userId: string, zona: string): Promise<void> {
+        await setDoc(this.getRef(userId), { zonaHoraria: zona, updatedAt: serverTimestamp() }, { merge: true });
+    }
 }

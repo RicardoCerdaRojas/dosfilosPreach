@@ -113,7 +113,13 @@ export const extendUserTrialAdmin = onCall<ExtendUserTrialAdminRequest>(
             await userRef.update({
                 'trial.fin': Timestamp.fromDate(newTrialEnd),
                 'trial.nivel': 'pro',
-                'trial.origen': 'panel',
+                // Abrir o reabrir es una prueba NUEVA: su inicio y su origen
+                // (el ciclo de correos de la fase 3 cuenta desde aquí y vuelve a
+                // mandar sus avisos del fin). Alargar una vigente no los toca:
+                // una prueba de registro sigue recibiendo su serie de bienvenida.
+                ...(reabre
+                    ? { 'trial.inicio': Timestamp.fromDate(new Date()), 'trial.origen': 'panel' }
+                    : {}),
                 updatedAt: FieldValue.serverTimestamp(),
             });
             // Una prueba que se abre o reabre (el regalo del relanzamiento, D5)
