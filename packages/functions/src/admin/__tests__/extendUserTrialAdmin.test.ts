@@ -75,11 +75,23 @@ describe('extendUserTrialAdmin', () => {
         expect(baldes).toEqual([['standard', 1000], ['premium', 100], ['exegesis', 6]]);
     });
 
-    it('alargar una prueba vigente no recarga los baldes', async () => {
+    it('alargar una prueba vigente no recarga los baldes ni le cambia inicio ni origen (sigue su serie de bienvenida)', async () => {
         const fin = new Date(Date.now() + 5 * 864e5);
-        docs.set('users/u1', { trial: { fin: { toDate: () => fin } } });
+        docs.set('users/u1', { trial: { fin: { toDate: () => fin }, origen: 'alta' } });
         await extender('u1', 10);
         expect(baldes).toHaveLength(0);
+        expect(updates[0]).not.toHaveProperty('trial.inicio');
+        expect(updates[0]).not.toHaveProperty('trial.origen');
+    });
+
+    it('fase 3: abrir o reabrir es una prueba nueva: inicio de hoy (el ciclo de correos vuelve a avisar el fin)', async () => {
+        const vencida = new Date(Date.now() - 3 * 864e5);
+        docs.set('users/u1', { trial: { inicio: { toDate: () => new Date(0) }, fin: { toDate: () => vencida }, origen: 'alta' } });
+        const antes = Date.now();
+        await extender('u1', 30);
+        const inicio = (updates[0]!['trial.inicio'] as { toDate(): Date }).toDate().getTime();
+        expect(inicio).toBeGreaterThanOrEqual(antes - 1000);
+        expect(updates[0]).toMatchObject({ 'trial.origen': 'panel' });
     });
 
     it('cortesía: se rechaza y no se escribe nada', async () => {

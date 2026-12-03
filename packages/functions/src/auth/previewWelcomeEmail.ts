@@ -4,7 +4,7 @@ import { WelcomeEmail, getWelcomeEmailSubject } from '../emails/templates/Welcom
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { APP_URL } from '../config/urls';
 
-type Flow = 'free' | 'paid';
+type Flow = 'free' | 'paid' | 'google';
 type Locale = 'es' | 'en';
 
 interface PreviewRequest {
@@ -40,7 +40,7 @@ export const previewWelcomeEmail = onCall<PreviewRequest>(
         }
 
         const { flow, locale, name } = request.data ?? {};
-        const resolvedFlow: Flow = flow === 'paid' ? 'paid' : 'free';
+        const resolvedFlow: Flow = flow === 'paid' ? 'paid' : flow === 'google' ? 'google' : 'free';
         const resolvedLocale: Locale = locale === 'en' ? 'en' : 'es';
         const resolvedName =
             (typeof name === 'string' && name.trim()) ||

@@ -1,3 +1,4 @@
+import { ENLACE_DE_PREFERENCIAS } from '../firmaDeCorreo';
 type Locale = 'es' | 'en';
 
 interface Copy {
@@ -28,7 +29,7 @@ const COPY: Record<Locale, Copy> = {
         fallbackHint: 'Si el botón no funciona, copia este enlace en tu navegador:',
         signature: 'El equipo de DosFilos.Preach',
         footerNote: 'Estudio profundo. Exposición fiel. Aplicación clara.',
-        unsubscribe: 'Darse de baja',
+        unsubscribe: 'Preferencias de correo',
     },
     en: {
         title: 'Confirm your email',
@@ -42,7 +43,7 @@ const COPY: Record<Locale, Copy> = {
         fallbackHint: 'If the button doesn\'t work, copy this link into your browser:',
         signature: 'The DosFilos.Preach team',
         footerNote: 'Deep study. Faithful exposition. Clear application.',
-        unsubscribe: 'Unsubscribe',
+        unsubscribe: 'Email preferences',
     },
 };
 
@@ -51,7 +52,8 @@ export const getEmailVerificationSubject = (locale: Locale = 'es'): string => CO
 export const getEmailVerificationTemplate = (
     name: string,
     verificationLink: string,
-    dashboardUrl: string,
+    /** Ya no se usa (el pie lleva a Preferencias de correo); se conserva la firma. */
+    _dashboardUrl: string,
     locale: Locale = 'es',
 ) => {
     const c = COPY[locale];
@@ -113,7 +115,7 @@ export const getEmailVerificationTemplate = (
             <div class="footer">
                 <div class="footer-tagline">${c.footerNote}</div>
                 <div>© ${new Date().getFullYear()} DosFilos.Preach</div>
-                <div style="margin-top: 8px;"><a href="${dashboardUrl}/settings">${c.unsubscribe}</a></div>
+                <div style="margin-top: 8px;"><a href="${ENLACE_DE_PREFERENCIAS}">${c.unsubscribe}</a></div>
             </div>
         </div>
     </div>

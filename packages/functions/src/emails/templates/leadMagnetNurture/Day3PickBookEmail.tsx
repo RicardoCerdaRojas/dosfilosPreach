@@ -49,7 +49,7 @@ const COPY = {
 export function Day3PickBookEmail({ name, locale }: Day3PickBookEmailProps) {
     const c = COPY[locale];
     return (
-        <EmailLayout title={c.subject} preview={c.preview}>
+        <EmailLayout title={c.subject} preview={c.preview} locale={locale}>
             <P>{c.greeting(name)}</P>
             <P>{c.intro}</P>
             <P>{c.trap}</P>

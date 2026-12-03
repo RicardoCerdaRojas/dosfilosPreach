@@ -182,3 +182,31 @@ describe('users — cobro de exégesis en el servidor', () => {
         await assertSucceeds(getDoc(doc(env.authenticatedContext(ADMIN).firestore(), 'metricas_cobro_exegesis', '2026-10-17')));
     });
 });
+
+describe('users — correos (fase 3 del relanzamiento)', () => {
+    it('los reclamos del ciclo los escribe solo el servidor; el pastor no los lee ni los borra', async () => {
+        await sembrar();
+        await env.withSecurityRulesDisabled(async (ctx) => {
+            await setDoc(doc(ctx.firestore(), 'users', PASTOR, 'correosDelCiclo', 'faltan7_2026-12-01'), { estado: 'enviado' });
+        });
+        const db = sesion(PASTOR);
+        await assertFails(getDoc(doc(db, 'users', PASTOR, 'correosDelCiclo', 'faltan7_2026-12-01')));
+        await assertFails(deleteDoc(doc(db, 'users', PASTOR, 'correosDelCiclo', 'faltan7_2026-12-01')));
+        await assertFails(setDoc(doc(db, 'users', PASTOR, 'correosDelCiclo', 'manana_2026-12-01'), { estado: 'enviado' }));
+        await assertSucceeds(getDoc(doc(env.authenticatedContext(ADMIN).firestore(), 'users', PASTOR, 'correosDelCiclo', 'faltan7_2026-12-01')));
+    });
+
+    it('la zona horaria se guarda en los avisos de la cuenta, del propio pastor', async () => {
+        await sembrar();
+        await assertSucceeds(setDoc(doc(sesion(PASTOR), 'users', PASTOR, 'settings', 'avisosDeCuenta'), { zonaHoraria: 'America/Santiago' }, { merge: true }));
+        await assertFails(setDoc(doc(sesion(OTRO), 'users', PASTOR, 'settings', 'avisosDeCuenta'), { zonaHoraria: 'UTC' }, { merge: true }));
+    });
+
+    it('las preferencias de correo no las toca ningún cliente, ni el super admin', async () => {
+        await sembrar();
+        await assertFails(getDoc(doc(sesion(PASTOR), 'preferenciasDeCorreo', 'abc')));
+        await assertFails(setDoc(doc(sesion(PASTOR), 'preferenciasDeCorreo', 'abc'), { novedades: true }));
+        await assertFails(setDoc(doc(env.authenticatedContext(ADMIN).firestore(), 'preferenciasDeCorreo', 'abc'), { novedades: false }));
+        await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'preferenciasDeCorreo', 'abc')));
+    });
+});

@@ -1,7 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { render } from '@react-email/render';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { WelcomeEmail, getWelcomeEmailSubject } from '../emails/templates/WelcomeEmail';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { APP_URL } from '../config/urls';
@@ -9,7 +9,7 @@ import { APP_URL } from '../config/urls';
 const SENDER_EMAIL = 'DosFilos <onboarding@dosfilos.com>';
 const DASHBOARD_URL = `${APP_URL}/dashboard`;
 
-export const resendWelcomeEmail = onCall({ ...appCheckCallableOptions(), secrets: ['RESEND_API_KEY'] }, async (request) => {
+export const resendWelcomeEmail = onCall({ ...appCheckCallableOptions(), secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'] }, async (request) => {
     // 1. Verify Authentication
     if (!request.auth) {
         throw new HttpsError('unauthenticated', 'User must be authenticated');
@@ -56,20 +56,17 @@ export const resendWelcomeEmail = onCall({ ...appCheckCallableOptions(), secrets
             WelcomeEmail({ name, locale, dashboardUrl: DASHBOARD_URL }),
         );
 
-        const { data, error } = await resend.emails.send({
-            from: SENDER_EMAIL,
-            to: email,
-            subject: getWelcomeEmailSubject(locale),
-            html: htmlContent,
-        });
-
-        if (error) {
+        let id: string | null = null;
+        try {
+            const r = await enviarCorreo({ de: SENDER_EMAIL, para: email, asunto: getWelcomeEmailSubject(locale), html: htmlContent, tipo: 'aviso' });
+            id = r.enviado ? r.id : null;
+        } catch (error) {
             console.error('Error sending welcome email via Resend:', error);
             throw new HttpsError('internal', 'Failed to send email via provider');
         }
 
-        console.log(`Welcome email resent to ${email}. ID: ${data?.id}`);
-        return { success: true, message: `Email resent to ${email}`, id: data?.id };
+        console.log(`Welcome email resent to ${email}. ID: ${id}`);
+        return { success: true, message: `Email resent to ${email}`, id };
 
     } catch (error: any) {
         console.error('Error resending welcome email:', error);

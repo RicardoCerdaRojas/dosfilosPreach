@@ -101,6 +101,7 @@ export { previewLeadMagnetNurture } from './leads/previewLeadMagnetNurture';
 export { previewExtractionShareEmail } from './leads/previewExtractionShareEmail';
 // Super-admin callable to render the welcome email (free + paid flows).
 export { previewWelcomeEmail } from './auth/previewWelcomeEmail';
+export { previewCorreoDelCiclo } from './emails/previewCorreoDelCiclo';
 // Pastor-initiated email send for any persisted extraction (Fase 3.3).
 export { sendExtractionByEmail } from './leads/sendExtractionByEmail';
 // WordPress draft publish for any persisted extraction (Fase 3.3.b).
@@ -135,6 +136,7 @@ export {
 // Export Email functions
 export { sendWelcomeEmail } from './emails/sendWelcomeEmail';
 export { sendNurtureEmails } from './emails/sendNurtureEmails';
+export { preferenciasDeCorreo } from './emails/atenderPreferencias';
 
 // Export Geographic Analytics functions
 export { trackUserRegistration, trackUserLogin, trackLandingVisit } from './analytics/geoCallableFunctions';

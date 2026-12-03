@@ -1,6 +1,6 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { APP_URL } from '../config/urls';
 
 const ADMIN_EMAIL = 'rdocerda@gmail.com';
@@ -20,7 +20,7 @@ const ALERT_THRESHOLD = 0.9;
 export const alertLlamaParseUsage = onSchedule(
     {
         schedule: 'every day 06:30',
-        secrets: ['RESEND_API_KEY'],
+        secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'],
         timeZone: 'UTC',
         region: 'us-central1',
         memory: '256MiB',
@@ -57,17 +57,14 @@ export const alertLlamaParseUsage = onSchedule(
 
         try {
             const html = renderAlertEmail(triggered);
-            const { data, error } = await resend.emails.send({
-                from: SENDER_EMAIL,
-                to: ADMIN_EMAIL,
-                subject: `[DosFilos] LlamaParse: ${triggered.length} cuenta(s) ≥90% de uso`,
+            const r = await enviarCorreo({
+                de: SENDER_EMAIL,
+                para: ADMIN_EMAIL,
+                asunto: `[DosFilos] LlamaParse: ${triggered.length} cuenta(s) ≥90% de uso`,
                 html,
+                tipo: 'aviso',
             });
-            if (error) {
-                console.error('[AlertLlamaParse] Resend error', error);
-                return;
-            }
-            console.log(`[AlertLlamaParse] Sent. id=${data?.id} accounts=${triggered.length}`);
+            console.log(`[AlertLlamaParse] Sent. id=${r.enviado ? r.id : '-'} accounts=${triggered.length}`);
         } catch (err) {
             console.error('[AlertLlamaParse] Send failed', err);
             return;

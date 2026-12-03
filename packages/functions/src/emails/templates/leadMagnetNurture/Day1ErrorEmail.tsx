@@ -51,7 +51,7 @@ const COPY: Record<Locale, {
 export function Day1ErrorEmail({ name, locale }: Day1ErrorEmailProps) {
     const c = COPY[locale];
     return (
-        <EmailLayout title={c.subject} preview={c.preview}>
+        <EmailLayout title={c.subject} preview={c.preview} locale={locale}>
             <P>{c.greeting(name)}</P>
             <P>{c.leadHtml}</P>
             <P>{c.bodyHtml}</P>

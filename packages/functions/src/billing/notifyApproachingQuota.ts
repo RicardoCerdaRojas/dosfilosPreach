@@ -1,6 +1,6 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import * as admin from 'firebase-admin';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import {
     getQuotaWarningTemplate,
     getQuotaWarningSubject,
@@ -62,7 +62,7 @@ type Mode = 'standard' | 'premium';
 export const notifyApproachingQuota = onSchedule(
     {
         schedule: 'every day 09:00',
-        secrets: ['RESEND_API_KEY'],
+        secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'],
         timeZone: 'America/Argentina/Buenos_Aires',
         // RESEND_API_KEY is loaded via packages/functions/.env at deploy
         // time (same pattern as sendNurtureEmails). Don't declare it as
@@ -162,11 +162,12 @@ export const notifyApproachingQuota = onSchedule(
                     || (locale === 'en' ? 'Preacher' : 'Predicador');
 
                 try {
-                    await resend.emails.send({
-                        from: SENDER_EMAIL,
-                        to: email,
-                        subject: getQuotaWarningSubject(mode, locale),
+                    await enviarCorreo({
+                        de: SENDER_EMAIL,
+                        para: email,
+                        asunto: getQuotaWarningSubject(mode, locale),
                         html: getQuotaWarningTemplate(name, mode, used, quota, DASHBOARD_URL, locale),
+                        tipo: 'aviso',
                     });
                     await markerRef.set({
                         periodKey,

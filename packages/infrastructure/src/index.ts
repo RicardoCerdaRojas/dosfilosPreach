@@ -73,6 +73,7 @@ export * from './gemini/SseMultiAgentService';
 // infraestructura para que la capa web no importe Firebase directamente.
 export * from './library/callableLibrary';
 export * from './library/consultaBiblioteca';
+export * from './correo/preferenciasDeCorreo'; // preferencias y baja sin sesión (fase 3)
 export * from './mcp/conexionesClaude';
 export { FirestoreWorkProfileRepository } from './firebase/FirestoreWorkProfileRepository';
 export { FirestoreTermGlossaryRepository } from './firebase/FirestoreTermGlossaryRepository';

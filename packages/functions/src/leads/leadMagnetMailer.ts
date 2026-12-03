@@ -1,5 +1,5 @@
 import { getStorage } from 'firebase-admin/storage';
-import { Resend } from 'resend';
+import { enviarCorreo, ENLACE_DE_PREFERENCIAS } from '../emails/enviarCorreo';
 import { APP_URL, MARKETING_URL } from '../config/urls';
 
 /**
@@ -46,28 +46,14 @@ export async function sendDeliveryEmail({
     to: string;
     name: string;
 }): Promise<void> {
-    const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) {
-        throw new Error('RESEND_API_KEY environment variable is required');
-    }
-
     const downloadUrl = await generateSignedDownloadUrl();
-    const resend = new Resend(apiKey);
 
     const greeting = name ? `Hola ${name},` : 'Hola,';
     const subject = 'Tu manual de predicación expositiva';
     const html = renderEmailHtml({ greeting, downloadUrl });
 
-    const result = await resend.emails.send({
-        from: FROM_ADDRESS,
-        to,
-        subject,
-        html,
-    });
-
-    if (result.error) {
-        throw new Error(`Resend error: ${result.error.message}`);
-    }
+    // Lo pidió: es un envío pedido, no una novedad (sale aunque se haya dado de baja).
+    await enviarCorreo({ de: FROM_ADDRESS, para: to, asunto: subject, html, tipo: 'aviso' });
 }
 
 /**
@@ -125,9 +111,9 @@ function renderEmailHtml({ greeting, downloadUrl }: { greeting: string; download
                 entorno con citas trazables.
               </p>
               <p style="margin:20px 0 0 0;">
-                <a href="${SITE_URL}/register?plan=free&utm_source=lead_magnet&utm_medium=email&utm_campaign=manual_predicacion"
+                <a href="${SITE_URL}/register?utm_source=lead_magnet&utm_medium=email&utm_campaign=manual_predicacion"
                    style="display:inline-block;background:transparent;color:#4338ca;border:1px solid #c7d2fe;text-decoration:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:500;">
-                  Empezar gratis sin tarjeta
+                  Probar un mes completo, sin tarjeta
                 </a>
               </p>
             </td>
@@ -137,6 +123,7 @@ function renderEmailHtml({ greeting, downloadUrl }: { greeting: string; download
               <p style="font-size:12px;color:#94a3b8;line-height:1.6;margin:0;">
                 Te enviamos este correo porque solicitaste el manual desde ${MARKETING_HOST}.
                 Si no fuiste tú, puedes ignorar este mensaje.
+                <a href="${ENLACE_DE_PREFERENCIAS}" style="color:#64748b;">Preferencias de correo</a>
               </p>
             </td>
           </tr>

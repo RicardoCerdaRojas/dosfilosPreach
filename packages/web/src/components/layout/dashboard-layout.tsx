@@ -15,6 +15,7 @@ import { ImpersonationBanner } from '@/components/admin/ImpersonationBanner';
 import { FranjaDelEsencial } from '@/components/cuenta/FranjaDelEsencial';
 import { BienvenidaAlEsencial } from '@/components/cuenta/BienvenidaAlEsencial';
 import { ProveedorDePausa } from '@/components/cuenta/FuncionPausada';
+import { SincronizarZonaHoraria } from '@/components/cuenta/ZonaHoraria';
 
 export function DashboardLayout() {
   const location = useLocation();
@@ -92,6 +93,7 @@ export function DashboardLayout() {
       </SidebarInset>
       <FloatingHelpButton />
       <BienvenidaAlEsencial />
+      <SincronizarZonaHoraria />
       <DashboardTour run={tour.run} onComplete={tour.markComplete} />
       </ProveedorDePausa>
     </SidebarProvider>

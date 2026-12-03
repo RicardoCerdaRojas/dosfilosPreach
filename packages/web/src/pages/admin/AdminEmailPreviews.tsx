@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFirebase } from '@/context/firebase-context';
-import { leadMagnetSubmissionsService, extractionShareService, welcomeEmailService } from '@dosfilos/application';
+import { leadMagnetSubmissionsService, extractionShareService, welcomeEmailService, type ClaveDelCicloDePrueba } from '@dosfilos/application';
 import { ArrowLeft, Mail, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -15,12 +15,24 @@ const ADMIN_EMAIL = 'rdocerda@gmail.com';
 
 type NurtureStage = 'day1' | 'day3' | 'day5' | 'day7';
 type Locale = 'es' | 'en';
-type WelcomeFlow = 'free' | 'paid';
+type WelcomeFlow = 'free' | 'paid' | 'google';
 /** Discriminated key for the active template card. */
 type ActiveTemplate =
     | { kind: 'nurture'; stage: NurtureStage }
     | { kind: 'welcome'; flow: WelcomeFlow }
+    | { kind: 'ciclo'; clave: ClaveDelCicloDePrueba }
     | { kind: 'share' };
+
+/** El ciclo de la prueba (fase 3 del relanzamiento, §6). */
+const CICLO: ReadonlyArray<{ clave: ClaveDelCicloDePrueba; label: string; description: string }> = [
+    { clave: 'dia2', label: 'Día 2 — Tu biblioteca responde', description: 'Novedad. Consultar y citas con su página.' },
+    { clave: 'dia5', label: 'Día 5 — Estudios, series y sermones', description: 'Novedad. Todo guardado y conectado.' },
+    { clave: 'dia7', label: 'Día 7 — Griego y hebreo, con método', description: 'Novedad. Analizador y tutores.' },
+    { clave: 'dia10', label: 'Día 10 — ¿Te ayudo a empezar?', description: 'Novedad, firma el fundador. Solo si no hizo un estudio.' },
+    { clave: 'faltan7', label: 'Día 23 — Te quedan 7 días', description: 'Aviso. Qué pasa al vencer; sin cobro.' },
+    { clave: 'manana', label: 'Día 29 — Mañana termina', description: 'Aviso. Elegir plan.' },
+    { clave: 'esencial', label: 'Día 30 — Acceso esencial', description: 'Aviso. Qué sigue, qué se pausa, cómo volver.' },
+];
 
 const NURTURE_STAGES: ReadonlyArray<{
     id: NurtureStage;
@@ -110,6 +122,14 @@ export function AdminEmailPreviews() {
                             name: name.trim() || (locale === 'en' ? 'Preacher' : 'Predicador'),
                         })
                         .then((r) => ({ subject: r.subject, html: r.html }))
+                  : active.kind === 'ciclo'
+                    ? welcomeEmailService
+                          .previewCorreoDelCiclo({
+                              clave: active.clave,
+                              locale,
+                              name: name.trim() || (locale === 'en' ? 'Preacher' : 'Predicador'),
+                          })
+                          .then((r) => ({ subject: `${r.subject}  ·  de: ${r.from}`, html: r.html }))
                   : extractionShareService.previewShareEmail({
                         title: shareTitle.trim() || undefined,
                         senderName: shareSenderName.trim() || undefined,
@@ -147,6 +167,7 @@ export function AdminEmailPreviews() {
     const isNurtureActive = active.kind === 'nurture';
     const isWelcomeActive = active.kind === 'welcome';
     const isShareActive = active.kind === 'share';
+    const isCicloActive = active.kind === 'ciclo';
 
     return (
         <div className="min-h-svh bg-muted/30">
@@ -206,18 +227,23 @@ export function AdminEmailPreviews() {
                             Onboarding
                         </div>
                         <div className="space-y-2">
-                            {(['free', 'paid'] as const).map((flow) => {
+                            {(['free', 'google', 'paid'] as const).map((flow) => {
                                 const isActive = isWelcomeActive && active.flow === flow;
                                 const meta =
                                     flow === 'free'
                                         ? {
-                                              label: 'Welcome — Free flow',
-                                              description: 'Email post-signup gratuito. Incluye gate de verificación.',
+                                              label: 'Día 0 — Bienvenida (correo y contraseña)',
+                                              description: 'Pide confirmar el correo: con eso empieza la prueba.',
                                           }
-                                        : {
-                                              label: 'Welcome — Paid flow',
-                                              description: 'Email post-checkout Stripe. Incluye link para crear contraseña.',
-                                          };
+                                        : flow === 'google'
+                                          ? {
+                                                label: 'Día 0 — Bienvenida (Google)',
+                                                description: 'La prueba ya corre: va directo al primer estudio.',
+                                            }
+                                          : {
+                                                label: 'Welcome — Paid flow (retirado, D7)',
+                                                description: 'Email post-checkout Stripe. Incluye link para crear contraseña.',
+                                            };
                                 return (
                                     <Card
                                         key={flow}
@@ -231,6 +257,33 @@ export function AdminEmailPreviews() {
                                     >
                                         <div className="font-semibold text-sm">{meta.label}</div>
                                         <p className="text-xs text-muted-foreground mt-1">{meta.description}</p>
+                                    </Card>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Ciclo de la prueba (fase 3) */}
+                    <div>
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-2 px-1">
+                            Ciclo de la prueba
+                        </div>
+                        <div className="space-y-2">
+                            {CICLO.map((c) => {
+                                const isActive = isCicloActive && active.clave === c.clave;
+                                return (
+                                    <Card
+                                        key={c.clave}
+                                        onClick={() => setActive({ kind: 'ciclo', clave: c.clave })}
+                                        className={cn(
+                                            'p-3 cursor-pointer transition-colors',
+                                            isActive
+                                                ? 'border-amber-500 bg-amber-50/60 dark:bg-amber-950/30'
+                                                : 'hover:bg-accent/40',
+                                        )}
+                                    >
+                                        <div className="font-semibold text-sm">{c.label}</div>
+                                        <p className="text-xs text-muted-foreground mt-1">{c.description}</p>
                                     </Card>
                                 );
                             })}
@@ -259,7 +312,7 @@ export function AdminEmailPreviews() {
                     </div>
 
                     {/* Inputs vary per template family */}
-                    {isNurtureActive || isWelcomeActive ? (
+                    {isNurtureActive || isWelcomeActive || isCicloActive ? (
                         <Card className="p-4 space-y-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs">Idioma</Label>

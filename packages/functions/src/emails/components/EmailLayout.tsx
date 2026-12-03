@@ -12,6 +12,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 import { emailTheme as t } from './theme';
+import { ENLACE_DE_PREFERENCIAS } from '../firmaDeCorreo';
 
 interface EmailLayoutProps {
     /** Browser tab title + plain-text fallback shown by some clients. */
@@ -20,10 +21,12 @@ interface EmailLayoutProps {
     preview?: string;
     children: React.ReactNode;
     /**
-     * Footer note shown below the standard "Compartido vía Preach"
+     * Footer note shown below the standard "Preach · DosFilos"
      * line. Use for unsubscribe, audience-specific disclaimers, etc.
      */
     footerExtra?: React.ReactNode;
+    /** Idioma del pie y del documento. */
+    locale?: 'es' | 'en';
 }
 
 /**
@@ -39,9 +42,9 @@ interface EmailLayoutProps {
  * the chrome stays consistent across surfaces (lead magnet,
  * extraction share, transactional, etc.).
  */
-export function EmailLayout({ title, preview, children, footerExtra }: EmailLayoutProps) {
+export function EmailLayout({ title, preview, children, footerExtra, locale = 'es' }: EmailLayoutProps) {
     return (
-        <Html lang="es">
+        <Html lang={locale}>
             <Head>
                 <title>{title}</title>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -99,12 +102,22 @@ export function EmailLayout({ title, preview, children, footerExtra }: EmailLayo
                     <Section style={{ paddingTop: t.spacing.md }}>
                         <Text style={footerTextStyle}>
                             <Link href={t.assets.homeUrl} style={footerLinkStyle}>
-                                Compartido vía Preach · DosFilos
+                                {/* Antes decía «Compartido vía Preach»: venía del correo
+                                    de un recurso compartido y salía también en los
+                                    avisos de la cuenta y en la serie de la prueba. */}
+                                Preach · DosFilos
                             </Link>
                         </Text>
                         {footerExtra && (
                             <Text style={footerTextStyle}>{footerExtra}</Text>
                         )}
+                        {/* `enviarCorreo` cambia el marcador por el enlace firmado
+                            de cada destinatario (fase 3: baja real). */}
+                        <Text style={footerTextStyle}>
+                            <Link href={ENLACE_DE_PREFERENCIAS} style={footerLinkStyle}>
+                                {locale === 'en' ? 'Email preferences' : 'Preferencias de correo'}
+                            </Link>
+                        </Text>
                     </Section>
                 </Container>
             </Body>

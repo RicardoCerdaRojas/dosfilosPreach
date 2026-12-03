@@ -6,7 +6,7 @@ import * as functions from 'firebase-functions/v1';
 import { getAuth, UserRecord } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { render } from '@react-email/render';
-import { resend } from './resendClient';
+import { enviarCorreo } from './enviarCorreo';
 import { WelcomeEmail, getWelcomeEmailSubject } from './templates/WelcomeEmail';
 import { APP_URL } from '../config/urls';
 
@@ -121,24 +121,20 @@ export async function sendOnboardingEmail(user: UserRecord): Promise<void> {
         }),
     );
 
-    const { data, error } = await resend.emails.send({
-        from: SENDER_EMAIL,
-        to: email,
-        subject: getWelcomeEmailSubject(locale),
+    const r = await enviarCorreo({
+        de: SENDER_EMAIL,
+        para: email,
+        asunto: getWelcomeEmailSubject(locale),
         html: htmlContent,
+        tipo: 'aviso',
     });
 
-    if (error) {
-        console.error('[sendOnboardingEmail] Resend error:', error);
-        throw new Error(`Resend failed: ${error.message ?? 'unknown'}`);
-    }
-
-    console.log(`[sendOnboardingEmail] Sent to ${email} (${locale}). ID: ${data?.id}`);
+    console.log(`[sendOnboardingEmail] Sent to ${email} (${locale}). ID: ${r.enviado ? r.id : '-'}`);
 }
 
 // v1 declara secretos con `runWith`, no con un objeto de opciones como v2.
 export const sendWelcomeEmail = functions
-    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .runWith({ secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'] })
     .auth.user()
     .onCreate(async (user) => {
         try {

@@ -75,6 +75,7 @@ const SubscriptionPage = lazy(() => import('@/pages/subscription/SubscriptionPag
 // Admin
 const AdminLeads = lazy(() => import('@/pages/admin/AdminLeads').then(m => ({ default: m.AdminLeads })));
 const AdminLeadMagnets = lazy(() => import('@/pages/admin/AdminLeadMagnets').then(m => ({ default: m.AdminLeadMagnets })));
+const PreferenciasDeCorreoPage = lazy(() => import('@/pages/correo/PreferenciasDeCorreo').then(m => ({ default: m.PreferenciasDeCorreoPage })));
 const AdminEmailPreviews = lazy(() => import('@/pages/admin/AdminEmailPreviews').then(m => ({ default: m.AdminEmailPreviews })));
 const CoreLibraryAdmin = lazy(() => import('@/pages/admin/CoreLibraryAdmin'));
 const ConfessionsAdmin = lazy(() => import('@/pages/admin/ConfessionsAdmin').then(m => ({ default: m.ConfessionsAdmin })));
@@ -210,6 +211,8 @@ function App() {
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           {/* Borrar la cuenta: URL pública que pide Google Play (B2). */}
           <Route path="/delete-account" element={<DeleteAccountPage />} />
+          {/* Preferencias de correo sin sesión (fase 3 del relanzamiento): el pie de cada correo. */}
+          <Route path="/preferencias-de-correo" element={<PreferenciasDeCorreoPage />} />
           <Route path="/dmca" element={<DMCAPolicyPage />} />
           <Route path="/credits" element={<CreditsPage />} />
 

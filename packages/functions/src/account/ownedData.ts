@@ -98,6 +98,10 @@ export const SUBCOLLECTIONS_OF_USERS: readonly string[] = [
     'wp_publishes_hourly',
     // Reservas del cobro de exégesis en el servidor (2026-10-17).
     'exegesis_reservas',
+    // Avisos de la cuenta y zona horaria (fase 2/3 del relanzamiento) y
+    // reclamos del ciclo de correos de la prueba (fase 3).
+    'settings',
+    'correosDelCiclo',
 ];
 
 /** Colecciones donde el id del documento ES el uid (con sus subcolecciones). */
@@ -145,6 +149,7 @@ export const NOT_PERSONAL: Readonly<Record<string, string>> = {
     metricas_cobro_exegesis: 'conteo diario de llamadas por etiqueta, sin usuario',
     renovaciones_cortesia: 'resumen mensual de la renovación de cuentas de cortesía: sólo conteos por plan, sin usuario',
     cierres_de_cuota: 'resumen diario del cierre de cuotas sin derecho: sólo conteos, sin usuario',
+    preferenciasDeCorreo: 'la baja de novedades de una dirección: el id es un HMAC del correo (no se puede revertir ni cruzar) y no guarda el uid; se conserva para que una dirección que pidió no recibir novedades no las vuelva a recibir',
     pruebas_usadas: 'una prueba por correo: el id es el sha256 del correo y no guarda el uid; se conserva para que borrar la cuenta y volver no dé otra prueba',
     global_metrics: 'métricas agregadas, sin datos personales',
     global_metrics_daily: 'métricas agregadas, sin datos personales',

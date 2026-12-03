@@ -21,7 +21,11 @@ initI18n();
 // loads GA4 + Microsoft Clarity (+ Meta Pixel when the ID is
 // filled in). Skipped in dev unless VITE_ANALYTICS_FORCE_ON=1.
 import { initAnalytics } from '@/lib/analytics'
-initAnalytics();
+// Preferencias de correo (fase 3): el token sale de la URL antes que nada, y
+// esa página no carga analítica (Meta, Google, Clarity verían el enlace).
+import { capturarTokenDePreferencias, esRutaDePreferencias } from '@/lib/tokenDePreferencias'
+capturarTokenDePreferencias();
+if (!esRutaDePreferencias()) initAnalytics();
 
 // Wire exégesis pricing telemetry into the existing trackUserActivity
 // callable so the 6 events (reserve_attempted/_succeeded/exceeded/

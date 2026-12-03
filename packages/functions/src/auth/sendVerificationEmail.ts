@@ -1,6 +1,6 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getAuth } from 'firebase-admin/auth';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import {
     getEmailVerificationTemplate,
     getEmailVerificationSubject,
@@ -39,7 +39,7 @@ const CONTINUE_URL = `${APP_URL}/auth/verify-email`;
  * the email stack to Secret Manager, add `{ secrets: ['RESEND_API_KEY'] }`
  * here and to the other senders.
  */
-export const sendVerificationEmail = onCall({ ...appCheckCallableOptions(), secrets: ['RESEND_API_KEY'] }, async (request) => {
+export const sendVerificationEmail = onCall({ ...appCheckCallableOptions(), secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'] }, async (request) => {
         if (!request.auth) {
             throw new HttpsError('unauthenticated', 'Must be signed in to request verification.');
         }
@@ -69,11 +69,12 @@ export const sendVerificationEmail = onCall({ ...appCheckCallableOptions(), secr
             (locale === 'en' ? 'Preacher' : 'Predicador');
 
         try {
-            await resend.emails.send({
-                from: SENDER_EMAIL,
-                to: userRecord.email,
-                subject: getEmailVerificationSubject(locale),
+            await enviarCorreo({
+                de: SENDER_EMAIL,
+                para: userRecord.email,
+                asunto: getEmailVerificationSubject(locale),
                 html: getEmailVerificationTemplate(name, link, DASHBOARD_URL, locale),
+                tipo: 'aviso',
             });
             console.log(`[verifyEmail] sent to ${userRecord.email} (${locale})`);
             return { sent: true };

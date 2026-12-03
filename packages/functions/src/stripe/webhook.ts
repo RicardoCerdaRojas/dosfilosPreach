@@ -10,7 +10,7 @@ import {
     type ProcessingMode,
 } from '../library/processingBalance';
 import { getPackById } from './creditPackCatalog';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { getPaymentFailedTemplate, getPaymentFailedSubject } from '../emails/templates/paymentFailed';
 import { APP_URL } from '../config/urls';
 import { idDeSuscripcionDeStripe, normalizarEstadoStripe } from '../billing/derechoEfectivo';
@@ -41,7 +41,7 @@ async function findPlanIdByPriceId(db: Firestore, priceId: string): Promise<stri
 
 export const stripeWebhook = onRequest(
     {
-        secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY', 'META_CAPI_ACCESS_TOKEN'],
+        secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY', 'META_CAPI_ACCESS_TOKEN', 'CORREO_FIRMA'],
     },
     async (request, response) => {
     const sig = request.headers['stripe-signature'];
@@ -528,11 +528,11 @@ async function handlePaymentFailed(
         const dashboardUrl = `${APP_URL}/dashboard`;
 
         try {
-            await resend.emails.send({
-                from: 'DosFilos <onboarding@dosfilos.com>',
-                to: userData.email,
-                subject: getPaymentFailedSubject(locale),
+            await enviarCorreo({
+                para: userData.email,
+                asunto: getPaymentFailedSubject(locale),
                 html: getPaymentFailedTemplate(name, dashboardUrl, locale),
+                tipo: 'aviso',
             });
             console.log(`Payment-failed recovery email sent to ${userData.email} (${locale})`);
         } catch (e) {

@@ -2,7 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { render } from '@react-email/render';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { ShareEmail } from '../emails/templates/extractionShare/ShareEmail';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 
@@ -37,7 +37,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * can show "Enviado a 12 personas hace 2 horas" without re-querying.
  */
 export const sendExtractionByEmail = onCall<SendExtractionByEmailRequest>(
-    { ...appCheckCallableOptions(), region: 'us-central1', secrets: ['RESEND_API_KEY'] },
+    { ...appCheckCallableOptions(), region: 'us-central1', secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'] },
     async (request) => {
         if (!request.auth) {
             throw new HttpsError('unauthenticated', 'Sign-in required');
@@ -111,13 +111,20 @@ export const sendExtractionByEmail = onCall<SendExtractionByEmailRequest>(
         const failures: Array<{ to: string; error: string }> = [];
         for (const to of cleanRecipients) {
             try {
-                await resend.emails.send({
-                    from: fromAddress,
-                    replyTo: userEmail ?? undefined,
-                    to,
-                    subject: finalSubject,
+                // Lo recibe alguien que quizás no tiene cuenta: si pidió no recibir
+                // correos de Preach (pie o Gmail), se respeta. No es un aviso de SU cuenta.
+                const r = await enviarCorreo({
+                    de: fromAddress,
+                    responderA: userEmail ?? undefined,
+                    para: to,
+                    asunto: finalSubject,
                     html,
+                    tipo: 'novedades',
                 });
+                if (!r.enviado) {
+                    failures.push({ to, error: 'se-dio-de-baja' });
+                    continue;
+                }
                 sent++;
             } catch (err) {
                 failures.push({ to, error: err instanceof Error ? err.message : String(err) });
