@@ -18,7 +18,6 @@ const TUTOR_META = [
     { name: 'Dr. Alétheia', active: true },
     { name: 'Dr. Berith', active: false },
     { name: 'Dr. Crisóstomo', active: false },
-    { name: 'Pastor Noutético', active: false },
     { name: 'Dr. Calvino', active: false },
 ];
 

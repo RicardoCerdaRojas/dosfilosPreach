@@ -1,13 +1,13 @@
 ---
 import { createT, type Lang } from '@/lib/i18n';
 import Reveal from '@/components/Reveal.astro';
-import { GraduationCap, HeartHandshake, LibraryBig, Mic2 } from 'lucide-react';
+import { CalendarRange, GraduationCap, LibraryBig, Mic2 } from 'lucide-react';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = createT(lang);
 
-const USE_CASE_ICONS = [Mic2, GraduationCap, LibraryBig, HeartHandshake];
+const USE_CASE_ICONS = [Mic2, GraduationCap, LibraryBig, CalendarRange];
 const personas = t<Array<{ persona: string; headline: string; steps: string[]; outcome: string }>>('useCases.personas');
 const useCases = personas.map((persona, idx) => ({ icon: USE_CASE_ICONS[idx], ...persona }));
 ---
