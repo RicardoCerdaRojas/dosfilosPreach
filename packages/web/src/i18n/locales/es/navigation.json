@@ -42,10 +42,50 @@
         "notifications": "Notificaciones",
         "logout": "Cerrar Sesión",
         "sessionClosed": "Sesión cerrada",
-        "upgrade": "Mejorar",
+        "upgrade": "Elegir plan",
         "manage": "Gestionar"
     },
     "errors": {
         "logoutError": "Error al cerrar sesión"
+    },
+    "cuenta": {
+        "cortoPrueba": "Prueba",
+        "cortoEsencial": "Esencial",
+        "prueba_one": "Prueba completa · queda {{count}} día",
+        "prueba_other": "Prueba completa · quedan {{count}} días",
+        "pruebaPendiente": "Verifica tu correo para empezar tu prueba",
+        "primerCobro": "{{plan}} · primer cobro el {{fecha}}",
+        "revisaTuPago": "No pudimos cobrar tu plan · revisa tu tarjeta",
+        "hasta": "{{plan}} hasta el {{fecha}}",
+        "esencial": "Acceso esencial · elige un plan"
+    },
+    "franjaEsencial": {
+        "etiqueta": "Aviso de la cuenta",
+        "titulo": "Acceso esencial",
+        "texto": "Tus sermones siguen aquí. Elige un plan para volver a estudiar con el asistente.",
+        "elegirPlan": "Elegir plan",
+        "cerrar": "Cerrar aviso por esta sesión"
+    },
+    "bienvenidaEsencial": {
+        "tituloPrueba": "Terminó tu mes de prueba",
+        "titulo": "Tu cuenta pasó a acceso esencial",
+        "intro": "Todo lo que hiciste sigue en tu cuenta. Lo que se pausa es el trabajo nuevo con el asistente.",
+        "sigueTitulo": "Sigue intacto",
+        "sigue": {
+            "sermones": "Tus sermones y trabajos: leer, editar, imprimir, exportar y predicar",
+            "biblia": "La Biblia y tus marcas",
+            "biblioteca": "Tus libros: visor, búsqueda y «Citar»",
+            "analizador": "El Analizador con su morfología y estructura"
+        },
+        "pausaTitulo": "Se pausa",
+        "pausa": {
+            "estudios": "Estudios guiados y trabajos exegéticos nuevos",
+            "libros": "Subir y leer libros nuevos",
+            "proyectos": "Proyectos y series nuevas con estudio",
+            "consultas": "El asistente, más allá de 20 consultas al mes"
+        },
+        "alMes": "al mes",
+        "seguir": "Seguir con acceso esencial",
+        "elegirPlan": "Elegir plan"
     }
 }

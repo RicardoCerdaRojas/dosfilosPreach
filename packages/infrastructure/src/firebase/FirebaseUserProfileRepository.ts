@@ -55,6 +55,8 @@ export class FirebaseUserProfileRepository implements IUserProfileRepository {
             // `derechoEfectivo` lo necesita: el super admin no cae al esencial.
             role: data.role,
             trial: data.trial?.fin?.toDate ? { ...data.trial, fin: data.trial.fin.toDate() } : undefined,
+            pruebaPendiente: data.pruebaPendiente === true ? true : undefined,
+            planSugerido: typeof data.planSugerido === 'string' ? data.planSugerido : undefined,
             subscription: data.subscription ? this.mapSubscription(data.subscription) : undefined,
             preferredLanguage: data.preferredLanguage,
             featureFlags: data.featureFlags ?? undefined,

@@ -42,10 +42,50 @@
         "notifications": "Notifications",
         "logout": "Log Out",
         "sessionClosed": "Session closed",
-        "upgrade": "Upgrade",
+        "upgrade": "Choose a plan",
         "manage": "Manage"
     },
     "errors": {
         "logoutError": "Error logging out"
+    },
+    "cuenta": {
+        "cortoPrueba": "Trial",
+        "cortoEsencial": "Essential",
+        "prueba_one": "Full trial · {{count}} day left",
+        "prueba_other": "Full trial · {{count}} days left",
+        "pruebaPendiente": "Verify your email to start your trial",
+        "primerCobro": "{{plan}} · first charge on {{fecha}}",
+        "revisaTuPago": "We couldn't charge your plan · check your card",
+        "hasta": "{{plan}} until {{fecha}}",
+        "esencial": "Essential access · choose a plan"
+    },
+    "franjaEsencial": {
+        "etiqueta": "Account notice",
+        "titulo": "Essential access",
+        "texto": "Your sermons are still here. Choose a plan to study with the assistant again.",
+        "elegirPlan": "Choose a plan",
+        "cerrar": "Close notice for this session"
+    },
+    "bienvenidaEsencial": {
+        "tituloPrueba": "Your trial month has ended",
+        "titulo": "Your account moved to essential access",
+        "intro": "Everything you made stays in your account. What pauses is new work with the assistant.",
+        "sigueTitulo": "Still yours",
+        "sigue": {
+            "sermones": "Your sermons and papers: read, edit, print, export and preach",
+            "biblia": "The Bible and your marks",
+            "biblioteca": "Your books: viewer, search and «Cite»",
+            "analizador": "The Analyzer with its morphology and structure"
+        },
+        "pausaTitulo": "Paused",
+        "pausa": {
+            "estudios": "New guided studies and exegetical papers",
+            "libros": "Uploading and reading new books",
+            "proyectos": "New projects and series with study",
+            "consultas": "The assistant, beyond 20 queries a month"
+        },
+        "alMes": "per month",
+        "seguir": "Continue with essential access",
+        "elegirPlan": "Choose a plan"
     }
 }

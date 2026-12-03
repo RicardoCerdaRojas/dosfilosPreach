@@ -1,5 +1,5 @@
 import { useFirebase } from '@/context/firebase-context';
-import { Subscription } from '@dosfilos/domain';
+import { Subscription, User, vistaDeCuenta, type VistaDeCuenta } from '@dosfilos/domain';
 import { SubscriptionService } from '@dosfilos/application';
 import {
     FirebaseUserProfileRepository,
@@ -23,17 +23,26 @@ const subscriptionService = new SubscriptionService(userProfileRepository, planR
 export function useSubscription() {
     const { user } = useFirebase();
     const [subscription, setSubscription] = useState<Subscription | null>(null);
+    const [perfil, setPerfil] = useState<User | null>(null);
+    // La prueba vence por fecha: la vista se recalcula aunque el perfil no cambie.
+    const [ahora, setAhora] = useState(() => new Date());
+    useEffect(() => {
+        const id = window.setInterval(() => setAhora(new Date()), 5 * 60 * 1000);
+        return () => window.clearInterval(id);
+    }, []);
     const [availablePlans, setAvailablePlans] = useState<any[]>([]);
 
     useEffect(() => {
         if (!user?.uid) {
             setSubscription(null);
+            setPerfil(null);
             return;
         }
         const unsubscribe = userProfileRepository.subscribeProfile(
             user.uid,
             (profile) => {
                 setSubscription(profile?.subscription ?? null);
+                setPerfil(profile ?? null);
             },
             (err) => {
                 console.error('[useSubscription] profile subscribe error:', err);
@@ -67,8 +76,17 @@ export function useSubscription() {
         };
     }, [user]);
 
+    // Lo que el pastor ve de su cuenta (fase 2): sale de `derechoEfectivo`,
+    // nunca del `planId` suelto. null mientras el perfil no llegó.
+    const vista: VistaDeCuenta | null = useMemo(
+        () => (perfil ? vistaDeCuenta(perfil, ahora) : null),
+        [perfil, ahora],
+    );
+
     return {
         subscription,
+        perfil,
+        vista,
         availablePlans,
         canUpgradeTo,
     };
