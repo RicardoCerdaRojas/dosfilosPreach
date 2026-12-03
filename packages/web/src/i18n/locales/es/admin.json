@@ -1,994 +1,1006 @@
 {
-  "common": {
-    "accessDenied": {
-      "title": "Acceso Denegado",
-      "description": "No tienes permisos para ver esta página.",
-      "homeButton": "Volver al inicio"
+    "common": {
+        "accessDenied": {
+            "title": "Acceso Denegado",
+            "description": "No tienes permisos para ver esta página.",
+            "homeButton": "Volver al inicio"
+        },
+        "noPermission": "No tienes permisos para acceder a esta página",
+        "back": "Volver",
+        "refresh": "Actualizar"
     },
-    "noPermission": "No tienes permisos para acceder a esta página",
-    "back": "Volver",
-    "refresh": "Actualizar"
-  },
-  "crossRefs": {
-    "title": "Cross-references (TSK)",
-    "ingestTitle": "Ingest del dataset",
-    "ingestDescription": "Carga el seed bundled (~12 versos ancla) al colección Firestore. El dataset TSK completo (~340k links) llega en PR follow-up.",
-    "ingestSample": "Ingest sample",
-    "lookupTitle": "Lookup interactivo",
-    "lookupDescription": "Resuelve paralelos por verso exacto o por pericope (rango startVerse..endVerse).",
-    "book": "Libro",
-    "chapter": "Capítulo",
-    "verse": "Verso",
-    "verseEnd": "Verso final",
-    "verseEndPlaceholder": "(opcional, para pericope)",
-    "lookup": "Buscar",
-    "resultsTitle": "Resultados",
-    "noResults": "Sin paralelos para esa referencia.",
-    "parallels": "paralelos",
-    "toasts": {
-      "ingestSuccess": "Cross-references ingestadas: {{written}} versos desde {{source}}",
-      "ingestError": "Error al hacer ingest del dataset"
-    }
-  },
-  "confessions": {
-    "title": "Catálogo CORE — Confesiones",
-    "description": "Catálogo de fuentes confesionales del proyecto Pastoral Fidelity (ADR-006). Ingest desde JSON canónico + parsers per source-type.",
-    "totalCount": "{{count}} fuentes en el catálogo",
-    "ingestAll": "Ingest CORE v1",
-    "empty": "Catálogo vacío",
-    "emptyHint": "Click \"Ingest CORE v1\" para poblar el catálogo desde el JSON canónico.",
-    "notFound": "Confesión no encontrada",
-    "viewSections": "Ver secciones",
-    "reingest": "Re-ingest",
-    "tradition": "Tradición",
-    "year": "Año",
-    "license": "Licencia",
-    "sectionCount": "Secciones",
-    "noSections": "Sin secciones persistidas",
-    "pendingHint": "Ingest de contenido aún no completado para esta fuente. Programado para PR follow-up.",
-    "filter": {
-      "all": "Todas",
-      "sectioned": "Con secciones",
-      "reference": "Referencia"
+    "crossRefs": {
+        "title": "Cross-references (TSK)",
+        "ingestTitle": "Ingest del dataset",
+        "ingestDescription": "Carga el seed bundled (~12 versos ancla) al colección Firestore. El dataset TSK completo (~340k links) llega en PR follow-up.",
+        "ingestSample": "Ingest sample",
+        "lookupTitle": "Lookup interactivo",
+        "lookupDescription": "Resuelve paralelos por verso exacto o por pericope (rango startVerse..endVerse).",
+        "book": "Libro",
+        "chapter": "Capítulo",
+        "verse": "Verso",
+        "verseEnd": "Verso final",
+        "verseEndPlaceholder": "(opcional, para pericope)",
+        "lookup": "Buscar",
+        "resultsTitle": "Resultados",
+        "noResults": "Sin paralelos para esa referencia.",
+        "parallels": "paralelos",
+        "toasts": {
+            "ingestSuccess": "Cross-references ingestadas: {{written}} versos desde {{source}}",
+            "ingestError": "Error al hacer ingest del dataset"
+        }
     },
-    "status": {
-      "complete": "Completo",
-      "partial": "Parcial",
-      "pending": "Pendiente contenido",
-      "not-applicable": "Solo metadata"
-    },
-    "tagLlm": "Tag con LLM",
-    "tagLlmForce": "Re-taggear todo (force)",
-    "tagForceConfirm": "¿Re-taggear todas las secciones desde cero? Esto sobreescribe niveles ya asignados y resetea reviewStatus.",
-    "taggingSummary": "{{total}} secciones · {{untagged}} sin taggear · {{pendingReview}} pendientes de review",
-    "reviewPending": "Pendiente review",
-    "reviewed": "Revisado",
-    "rationale": "Justificación",
-    "levelLabel": "Nivel doctrinal",
-    "levelPlaceholder": "Sin nivel",
-    "markReviewed": "Marcar revisado",
-    "toasts": {
-      "ingestSuccess": "Ingest completado: {{ingested}} con contenido, {{pending}} pendientes, {{reference}} solo metadata",
-      "ingestError": "Error al hacer ingest del catálogo CORE",
-      "tagSuccess": "Tagging completado: {{tagged}} taggeadas, {{skipped}} omitidas, {{failed}} fallidas",
-      "tagError": "Error al taggear niveles doctrinales",
-      "reviewSuccess": "Nivel actualizado",
-      "reviewError": "Error al actualizar nivel"
-    }
-  },
-  "users": {
-    "title": "Gestión de Usuarios",
-    "subtitle_one": "1 usuario en total",
-    "subtitle_other": "{{total}} usuarios en total",
-    "subtitleVisible_one": "Mostrando 1 de {{total}}",
-    "subtitleVisible_other": "Mostrando {{visible}} de {{total}}",
-    "backToAnalytics": "Analytics",
-    "exportCsv": "Exportar CSV",
-    "exportCsvFiltered": "Exportar CSV ({{count}} filtrados)",
-    "exportCsvAll": "Exportar CSV (todos)",
-    "csvHeaders": {
-      "email": "Email",
-      "name": "Nombre",
-      "plan": "Plan",
-      "status": "Estado",
-      "engagement": "Engagement",
-      "lastLogin": "Último Login",
-      "registeredAt": "Fecha Registro"
-    },
-    "filters": {
-      "search": "Buscar por nombre o email...",
-      "plan": "Plan",
-      "status": "Estado",
-      "allPlans": "Todos los planes",
-      "allStatuses": "Todos los estados",
-      "active": "Activos",
-      "trialing": "En prueba",
-      "cancelled": "Cancelados",
-      "pastDue": "Pago pendiente",
-      "disabled": "Deshabilitados"
-    },
-    "loading": "Cargando usuarios...",
-    "loadingMore": "Cargando más...",
-    "loadMore": "Cargar más",
-    "endOfList": "No hay más usuarios para mostrar",
-    "empty": {
-      "title": "No se encontraron usuarios",
-      "noResults": "Intenta ajustar los filtros",
-      "noUsers": "Aún no hay usuarios registrados"
-    },
-    "table": {
-      "user": "Usuario",
-      "plan": "Plan",
-      "status": {
-        "active": "Activo",
-        "trialing": "Trial",
-        "cancelled": "Cancelado",
-        "past_due": "Pago vencido",
-        "incomplete": "Incompleto",
-        "incomplete_expired": "Expirado",
-        "unpaid": "Sin pago",
-        "paused": "Pausado",
-        "disabled": "Deshabilitado"
-      },
-      "activity": "Actividad",
-      "engagement": "Engagement",
-      "lastLogin": "Último Login",
-      "registered": "Registrado",
-      "actions": "Acciones",
-      "noName": "Sin nombre",
-      "sermonsCount_one": "1 sermón",
-      "sermonsCount_other": "{{count}} sermones",
-      "tutorAndDrafts": "{{greek}} Greek · {{drafts}} borradores",
-      "neverLogged": "Nunca",
-      "defaultStatus": "Activo",
-      "selectAria": "Seleccionar usuario {{email}}",
-      "selectAllAria": "Seleccionar todos los usuarios visibles",
-      "trialEndsIn": "Trial termina {{when}}",
-      "trialEnded": "Trial expirado",
-      "disabledBadge": "Deshabilitado"
-    },
-    "planLabels": {
-      "free": "Free",
-      "basic": "Personal",
-      "pro": "Pro",
-      "team": "Equipo",
-      "enterprise": "Enterprise"
-    },
-    "engagement": {
-      "low": "Bajo",
-      "medium": "Medio",
-      "high": "Alto",
-      "tooltip": "Engagement score: combina logins, actividad reciente y uso de features. 0-32 Bajo, 33-65 Medio, 66-100 Alto."
-    },
-    "resetQuotaDialog": {
-      "title": "Resetear cuotas mensuales de {{name}}",
-      "description": "Restablece las cuotas de plan al estándar del plan actual del usuario. Los packs prepagados no se tocan.",
-      "currentPlan": "Plan actual",
-      "willApply": "Se aplicarán estos valores",
-      "standardPages": "Estándar",
-      "premiumPages": "Premium",
-      "exegesisUsd": "Exégesis",
-      "pagesUnit": "páginas/mes",
-      "packNote": "Los packs prepagados se conservan intactos. Solo se restablece el bucket del plan mensual.",
-      "freePlanWarning": "Este usuario está en plan Free, cuyas cuotas son 0. El reset se ejecutará pero no añade saldo. Si necesitas darle créditos manualmente, usa la acción Acreditar créditos.",
-      "reasonLabel": "Motivo",
-      "reasonPlaceholder": "Ej. Webhook Stripe falló el 16/05, renovación manual · Comp account post-upgrade · Bug ticket #523",
-      "reasonHint": "Queda en el audit log junto al actorUid + fecha.",
-      "cancel": "Cancelar",
-      "confirm": "Resetear cuotas",
-      "loading": "Reseteando..."
-    },
-    "sort": {
-      "name": "Nombre",
-      "registered": "Registro",
-      "lastLogin": "Último login",
-      "engagement": "Engagement",
-      "ascending": "ascendente",
-      "descending": "descendente",
-      "clickToSort": "Click para ordenar"
-    },
-    "rowActions": {
-      "activity": "Ver actividad",
-      "view": "Ver",
-      "impersonate": "Entrar como usuario",
-      "openDetail": "Detalle completo",
-      "viewActivity": "Ver actividad detallada",
-      "changePlan": "Cambiar plan",
-      "resetQuota": "Resetear cuotas mensuales",
-      "resendEmail": "Reenviar bienvenida",
-      "enable": "Habilitar",
-      "disable": "Deshabilitar",
-      "delete": "Eliminar",
-      "more": "Más acciones"
-    },
-    "bulkActions": {
-      "selectedCount_one": "1 seleccionado",
-      "selectedCount_other": "{{count}} seleccionados",
-      "clearSelection": "Limpiar selección",
-      "disable": "Deshabilitar seleccionados",
-      "enable": "Habilitar seleccionados",
-      "confirmDisableTitle": "Deshabilitar {{count}} usuario(s)",
-      "confirmDisableDescription": "Estos usuarios no podrán iniciar sesión, pero sus datos se preservan. Puedes habilitarlos de nuevo en cualquier momento.",
-      "confirmEnableTitle": "Habilitar {{count}} usuario(s)",
-      "confirmEnableDescription": "Estos usuarios recuperarán acceso completo a la plataforma.",
-      "running": "Procesando {{done}} de {{total}}...",
-      "successAll": "{{count}} usuario(s) procesado(s) correctamente",
-      "successPartial": "{{ok}} ok · {{failed}} fallaron",
-      "errorAll": "No se pudo procesar ningún usuario"
-    },
-    "disableDialog": {
-      "title": "¿Deshabilitar este usuario?",
-      "description": "La cuenta de <strong>{{email}}</strong> quedará bloqueada. El usuario no podrá iniciar sesión, pero todos sus datos (sermones, notas, sesiones) se conservarán intactos. Puedes reactivar la cuenta en cualquier momento.",
-      "cancel": "Cancelar",
-      "confirm": "Deshabilitar Usuario",
-      "loading": "Deshabilitando..."
-    },
-    "deleteDialog": {
-      "title": "⚠️ Eliminar permanentemente",
-      "warning": "Esta acción <strong>no se puede deshacer</strong>. Se borrarán de forma permanente:",
-      "items": {
-        "auth": "La cuenta de Firebase Auth",
-        "content": "Todos los sermones, series y borradores",
-        "history": "El historial de sesiones y analytics",
-        "subscription": "La suscripción en Stripe"
-      },
-      "confirmPrompt": "Para confirmar, escribe el email del usuario:",
-      "placeholder": "Escribe el email para confirmar...",
-      "cancel": "Cancelar",
-      "confirm": "Eliminar Permanentemente",
-      "loading": "Eliminando..."
-    },
-    "changePlanDialog": {
-      "title": "Cambiar plan de {{name}}",
-      "description": "Selecciona el nuevo plan. El cambio se aplicará inmediatamente y Stripe prorrateará la diferencia automáticamente.",
-      "currentPlan": "Plan actual",
-      "newPlan": "Nuevo plan",
-      "billingCycle": "Ciclo de facturación",
-      "monthly": "Mensual",
-      "yearly": "Anual",
-      "proration": "Stripe ajustará el cobro proporcionalmente al tiempo restante del periodo actual.",
-      "noChange": "Selecciona un plan distinto al actual.",
-      "cancel": "Cancelar",
-      "confirm": "Aplicar cambio",
-      "loading": "Aplicando...",
-      "compAccountTitle": "Cuenta cortesía — Stripe no facturará",
-      "compAccountBody": "Este usuario nunca completó checkout (no tiene método de pago en Stripe). El cambio se aplica sólo en nuestra plataforma: tendrá las features del plan pero no habrá cobro mensual. Para activar billing real, el usuario debe pasar checkout con tarjeta."
-    },
-    "details": {
-      "title": "Detalles del usuario",
-      "description": "Información completa de {{name}}",
-      "sections": {
-        "basic": "Información básica",
-        "subscription": "Suscripción",
-        "activity": "Actividad y engagement",
-        "revenue": "Ingresos",
-        "sensitive": "Identificadores internos"
-      },
-      "fields": {
-        "name": "Nombre",
-        "email": "Email",
-        "userId": "User ID",
-        "stripeCustomerId": "Stripe Customer ID",
-        "created": "Creado",
-        "plan": "Plan",
-        "status": "Estado",
-        "startDate": "Inicio",
-        "nextBilling": "Próximo cobro",
-        "trialEnd": "Fin del trial",
-        "engagementScore": "Score de engagement",
-        "totalLogins": "Logins totales",
-        "sermonsCreated": "Sermones creados",
-        "lastLogin": "Último login",
-        "lastActivity": "Última actividad",
-        "totalRevenue": "Ingresos totales"
-      },
-      "trialActive": "Trial activo · termina {{when}}",
-      "trialExpired": "Trial expirado · {{when}}",
-      "showSensitive": "Mostrar identificadores internos",
-      "hideSensitive": "Ocultar identificadores internos",
-      "changePlanButton": "Cambiar plan",
-      "close": "Cerrar"
-    },
-    "detail": {
-      "backToList": "Usuarios",
-      "noName": "Sin nombre",
-      "notFound": "Usuario no encontrado",
-      "disabled": "Deshabilitado",
-      "tabs": {
-        "overview": "Resumen",
-        "timeline": "Timeline",
-        "usage": "Uso & cuotas",
-        "subscription": "Suscripción",
-        "audit": "Audit log",
-        "flags": "Flags"
-      }
-    },
-    "timeline": {
-      "title": "Últimos {{days}} días",
-      "range": "{{days}} días",
-      "allTypes": "Todos los tipos",
-      "itemCount_one": "1 evento",
-      "itemCount_other": "{{count}} eventos",
-      "empty": "Sin actividad en este rango"
-    },
-    "usage": {
-      "period": "Periodo actual",
-      "planLabel": "Plan: {{plan}}",
-      "loadError": "No se pudo cargar el uso",
-      "pagesProcessed": "Páginas procesadas",
-      "pagesHint": "Páginas extraídas vía LlamaParse este mes",
-      "queriesUsed": "Consultas usadas",
-      "queriesHint": "Mensajes a tutores enviados este mes",
-      "docsUploaded": "Documentos subidos",
-      "docsHint": "Documentos en biblioteca personal",
-      "unlimited": "ilimitado",
-      "noQuota": "sin cuota",
-      "remaining_one": "1 restante",
-      "remaining_other": "{{count}} restantes",
-      "balance": {
-        "title": "Balance de procesamiento",
-        "standardAvailable": "Std disponibles",
-        "premiumAvailable": "Premium disponibles",
-        "standardSpent": "Std gastadas",
-        "premiumSpent": "Premium gastadas"
-      }
-    },
-    "subscription": {
-      "none": "Este usuario no tiene suscripción activa",
-      "openStripe": "Abrir en Stripe",
-      "cancelAtPeriodEnd": "Se cancela al fin del periodo",
-      "startDate": "Inicio",
-      "currentPeriod": "Periodo actual",
-      "trialEnd": "Fin del trial",
-      "cancelledAt": "Cancelada",
-      "gracePeriodEnd": "Fin gracia",
-      "paymentIssues": "Problemas de pago",
-      "failedAttempts_one": "1 intento de pago fallido",
-      "failedAttempts_other": "{{count}} intentos de pago fallidos",
-      "status": {
-        "active": "Activa",
-        "trialing": "En trial",
-        "past_due": "Pago vencido",
-        "cancelled": "Cancelada",
-        "incomplete": "Incompleta"
-      }
-    },
-    "audit": {
-      "scopedHint": "Acciones admin sobre este usuario",
-      "openFull": "Ver audit log completo",
-      "empty": "Sin acciones registradas para este usuario"
-    },
-    "activity": {
-      "title": "Actividad del usuario",
-      "loading": "Cargando actividad...",
-      "errorPrefix": "Error",
-      "notFound": "No se encontró información del usuario",
-      "noName": "Sin nombre",
-      "lastLoginRelative": "Último login: {{when}}",
-      "totalLogins_one": "1 login total",
-      "totalLogins_other": "{{count}} logins totales",
-      "createdToday_one": "Creado hoy (1)",
-      "createdToday_other": "Creado hoy ({{count}})",
-      "createdThisWeek_one": "Esta semana (1)",
-      "createdThisWeek_other": "Esta semana ({{count}})",
-      "summary": {
-        "title": "Resumen de actividad",
-        "sermons": "Sermones",
-        "published": "Publicados",
-        "series": "Series",
-        "plans": "Planes",
-        "greekTutor": "Greek Tutor",
-        "hebrewTutor": "Hebrew Tutor",
-        "faculty": "Faculty",
-        "projects": "Proyectos",
-        "library": "Biblioteca"
-      },
-      "recent": {
-        "defaultTitle": "Contenido reciente",
-        "empty": "No hay contenido reciente",
-        "itemCount_one": "1 item",
-        "itemCount_other": "{{count}} items",
-        "showMore": "Ver {{count}} más...",
-        "showLess": "Ver menos",
-        "types": {
-          "sermon": "Sermón",
-          "greek_session": "Greek Tutor",
-          "hebrew_session": "Hebrew Tutor",
-          "faculty_session": "Faculty",
-          "project": "Proyecto",
-          "series": "Serie",
-          "library_upload": "Biblioteca",
-          "preaching_plan": "Plan"
+    "confessions": {
+        "title": "Catálogo CORE — Confesiones",
+        "description": "Catálogo de fuentes confesionales del proyecto Pastoral Fidelity (ADR-006). Ingest desde JSON canónico + parsers per source-type.",
+        "totalCount": "{{count}} fuentes en el catálogo",
+        "ingestAll": "Ingest CORE v1",
+        "empty": "Catálogo vacío",
+        "emptyHint": "Click \"Ingest CORE v1\" para poblar el catálogo desde el JSON canónico.",
+        "notFound": "Confesión no encontrada",
+        "viewSections": "Ver secciones",
+        "reingest": "Re-ingest",
+        "tradition": "Tradición",
+        "year": "Año",
+        "license": "Licencia",
+        "sectionCount": "Secciones",
+        "noSections": "Sin secciones persistidas",
+        "pendingHint": "Ingest de contenido aún no completado para esta fuente. Programado para PR follow-up.",
+        "filter": {
+            "all": "Todas",
+            "sectioned": "Con secciones",
+            "reference": "Referencia"
         },
         "status": {
-          "published": "Publicado",
-          "draft": "Borrador",
-          "completed": "Completado",
-          "in_progress": "En progreso",
-          "active": "Activo"
+            "complete": "Completo",
+            "partial": "Parcial",
+            "pending": "Pendiente contenido",
+            "not-applicable": "Solo metadata"
+        },
+        "tagLlm": "Tag con LLM",
+        "tagLlmForce": "Re-taggear todo (force)",
+        "tagForceConfirm": "¿Re-taggear todas las secciones desde cero? Esto sobreescribe niveles ya asignados y resetea reviewStatus.",
+        "taggingSummary": "{{total}} secciones · {{untagged}} sin taggear · {{pendingReview}} pendientes de review",
+        "reviewPending": "Pendiente review",
+        "reviewed": "Revisado",
+        "rationale": "Justificación",
+        "levelLabel": "Nivel doctrinal",
+        "levelPlaceholder": "Sin nivel",
+        "markReviewed": "Marcar revisado",
+        "toasts": {
+            "ingestSuccess": "Ingest completado: {{ingested}} con contenido, {{pending}} pendientes, {{reference}} solo metadata",
+            "ingestError": "Error al hacer ingest del catálogo CORE",
+            "tagSuccess": "Tagging completado: {{tagged}} taggeadas, {{skipped}} omitidas, {{failed}} fallidas",
+            "tagError": "Error al taggear niveles doctrinales",
+            "reviewSuccess": "Nivel actualizado",
+            "reviewError": "Error al actualizar nivel"
         }
-      }
     },
-    "toasts": {
-      "deleteSuccess": "Usuario eliminado permanentemente",
-      "deleteError": "Error al eliminar usuario",
-      "disableSuccess": "Usuario {{email}} deshabilitado correctamente",
-      "disableError": "Error al deshabilitar usuario",
-      "enableSuccess": "Usuario {{email}} habilitado correctamente",
-      "enableError": "Error al habilitar usuario",
-      "resendSuccess": "Email de bienvenida enviado a {{email}}",
-      "resendError": "Error al reenviar el correo",
-      "changePlanSuccess": "Plan actualizado correctamente",
-      "changePlanError": "Error al cambiar el plan",
-      "grantSuccess": "Créditos acreditados correctamente",
-      "grantError": "Error al acreditar páginas",
-      "extendTrialSuccess": "Trial extendido correctamente",
-      "extendTrialError": "Error al extender el trial",
-      "resetQuotaSuccess": "Cuotas reseteadas: {{standard}} estándar · {{premium}} premium",
-      "resetQuotaError": "Error al resetear cuotas",
-      "featureFlagsSuccess": "Flags actualizadas",
-      "featureFlagsError": "Error al actualizar flags",
-      "impersonateSuccess": "Ahora estás viendo la cuenta de {{name}}",
-      "impersonateError": "No se pudo iniciar la sesión como este usuario",
-      "stopImpersonateSuccess": "Volviste a tu cuenta de administrador",
-      "stopImpersonateError": "No se pudo volver a tu cuenta de administrador"
-    },
-    "impersonation": {
-      "banner": "Estás viendo la plataforma como {{user}}",
-      "exit": "Salir"
-    },
-    "impersonateDialog": {
-      "title": "Entrar como usuario",
-      "intro": "Vas a iniciar sesión como {{name}} para ver la plataforma tal como la ve este usuario.",
-      "point1": "Tu sesión cambiará a la de este usuario.",
-      "point2": "Verás su biblioteca, sermones y contenido — no el panel de administración.",
-      "point3": "Puedes volver a tu cuenta en cualquier momento con el botón \"Salir\" del banner superior.",
-      "cancel": "Cancelar",
-      "confirm": "Entrar como usuario",
-      "loading": "Cambiando sesión..."
-    },
-    "featureFlags": {
-      "title": "Feature flags",
-      "description": "Habilita o deshabilita features experimentales para este usuario. Cada cambio queda registrado en el audit log. Encender un flag enciende también sus prerequisitos.",
-      "dormantBadge": "Dormante",
-      "dormantNote": "No activable — se reubica al paper en Fase 7 (ADR-032).",
-      "disableTitle": "¿Apagar {{flag}}?",
-      "disableDescription": "{{flag}} tiene {{count}} sub-flag(s) activos que dependen de él: {{dependents}}. Apagarlo los apaga también. ¿Apagar todos o cancelar?",
-      "disableConfirm": "Apagar todos",
-      "cancel": "Cancelar",
-      "flags": {
-        "pastoral_fidelity_flow": {
-          "description": "Activa el flujo reformado de fidelidad pastoral (six-step spine, tres testigos). Requiere que el usuario haya declarado confesión."
+    "users": {
+        "title": "Gestión de Usuarios",
+        "subtitle_one": "1 usuario en total",
+        "subtitle_other": "{{total}} usuarios en total",
+        "subtitleVisible_one": "Mostrando 1 de {{total}}",
+        "subtitleVisible_other": "Mostrando {{visible}} de {{total}}",
+        "backToAnalytics": "Analytics",
+        "exportCsv": "Exportar CSV",
+        "exportCsvFiltered": "Exportar CSV ({{count}} filtrados)",
+        "exportCsvAll": "Exportar CSV (todos)",
+        "csvHeaders": {
+            "email": "Email",
+            "name": "Nombre",
+            "plan": "Plan",
+            "status": "Estado",
+            "engagement": "Engagement",
+            "lastLogin": "Último Login",
+            "registeredAt": "Fecha Registro"
         },
-        "pastoral_word_study": {
-          "description": "Reemplaza el tutor de griego embebido en Morfología por el Análisis Pastoral del Texto (Fase 1.5). Requiere que pastoral_fidelity_flow también esté activo."
+        "filters": {
+            "search": "Buscar por nombre o email...",
+            "plan": "Plan",
+            "status": "Estado",
+            "allPlans": "Todos los planes",
+            "allStatuses": "Todos los estados",
+            "active": "Activos",
+            "trialing": "En prueba",
+            "cancelled": "Cancelados",
+            "pastDue": "Pago pendiente",
+            "disabled": "Deshabilitados"
         },
-        "study_depth": {
-          "label": "Acompañante de estudio",
-          "description": "Insignia de profundidad de estudio + orientación por paso en el wizard (Fase 2.5). Requiere flujo de fidelidad pastoral."
+        "loading": "Cargando usuarios...",
+        "loadingMore": "Cargando más...",
+        "loadMore": "Cargar más",
+        "endOfList": "No hay más usuarios para mostrar",
+        "empty": {
+            "title": "No se encontraron usuarios",
+            "noResults": "Intenta ajustar los filtros",
+            "noUsers": "Aún no hay usuarios registrados"
         },
-        "fidelity_pass": {
-          "label": "Pase de fidelidad",
-          "description": "Pase de fidelidad claim/fuente — segundo-pass LLM que evalúa cada marcador `[N]` del sermón generado y surface un panel de revisión en el editor (Fase 3, ADR-029). Requiere pastoral_fidelity_flow."
+        "table": {
+            "user": "Usuario",
+            "plan": "Plan",
+            "status": {
+                "active": "Activo",
+                "trialing": "Trial",
+                "cancelled": "Cancelado",
+                "past_due": "Pago vencido",
+                "incomplete": "Incompleto",
+                "incomplete_expired": "Expirado",
+                "unpaid": "Sin pago",
+                "paused": "Pausado",
+                "disabled": "Deshabilitado"
+            },
+            "activity": "Actividad",
+            "engagement": "Engagement",
+            "lastLogin": "Último Login",
+            "registered": "Registrado",
+            "actions": "Acciones",
+            "noName": "Sin nombre",
+            "sermonsCount_one": "1 sermón",
+            "sermonsCount_other": "{{count}} sermones",
+            "tutorAndDrafts": "{{greek}} Greek · {{drafts}} borradores",
+            "neverLogged": "Nunca",
+            "defaultStatus": "Activo",
+            "selectAria": "Seleccionar usuario {{email}}",
+            "selectAllAria": "Seleccionar todos los usuarios visibles",
+            "trialEndsIn": "Trial termina {{when}}",
+            "trialEnded": "Trial expirado",
+            "disabledBadge": "Deshabilitado"
         },
-        "contra_scan": {
-          "label": "Contra-scan",
-          "description": "Confrontación pre-publicación: surface fragmentos de la biblioteca que disienten de la idea central del sermón y exige al pastor considerar al menos uno antes de publicar (Fase 4, ADR-033, Hechos 20:27). Requiere pastoral_fidelity_flow."
+        "planLabels": {
+            "free": "Free",
+            "basic": "Personal",
+            "pro": "Pro",
+            "team": "Equipo",
+            "enterprise": "Enterprise"
         },
-        "conduccion_corazon": {
-          "label": "Conducción del corazón",
-          "description": "Botón \"Conducir el corazón\" en el Estudio Madre: conducción guiada C1–C5 que elicita la aplicación afectiva anclada al texto (manifiesto de conducción formativa). Validado en prod — el examen del corazón ya está desplegado."
+        "engagement": {
+            "low": "Bajo",
+            "medium": "Medio",
+            "high": "Alto",
+            "tooltip": "Engagement score: combina logins, actividad reciente y uso de features. 0-32 Bajo, 33-65 Medio, 66-100 Alto."
         },
-        "three_witnesses": {
-          "label": "Tres testigos",
-          "description": "Gate de tres testigos tras completar la semilla pastoral: contexto inmediato, paralelos canónicos y la confesión declarada por el propio pastor validan la idea central antes del borrador (Fase 2, ADR-011)."
+        "resetQuotaDialog": {
+            "title": "Resetear cuotas mensuales de {{name}}",
+            "description": "Restablece las cuotas de plan al estándar del plan actual del usuario. Los packs prepagados no se tocan.",
+            "currentPlan": "Plan actual",
+            "willApply": "Se aplicarán estos valores",
+            "standardPages": "Estándar",
+            "premiumPages": "Premium",
+            "exegesisUsd": "Exégesis",
+            "pagesUnit": "páginas/mes",
+            "packNote": "Los packs prepagados se conservan intactos. Solo se restablece el bucket del plan mensual.",
+            "freePlanWarning": "Este usuario está en plan Free, cuyas cuotas son 0. El reset se ejecutará pero no añade saldo. Si necesitas darle créditos manualmente, usa la acción Acreditar créditos.",
+            "reasonLabel": "Motivo",
+            "reasonPlaceholder": "Ej. Webhook Stripe falló el 16/05, renovación manual · Comp account post-upgrade · Bug ticket #523",
+            "reasonHint": "Queda en el audit log junto al actorUid + fecha.",
+            "cancel": "Cancelar",
+            "confirm": "Resetear cuotas",
+            "loading": "Reseteando..."
         },
-        "passage_profile": {
-          "label": "Perfil del pasaje (sombra)",
-          "description": "Perfil del pasaje en SOMBRA: el detector corre al activar el estudio y registra lo que habría dicho, sin confrontar ni nudgear. Es el flag de MEDICIÓN — enciéndelo antes que cualquiera de sus enforce (ADR-035)."
+        "sort": {
+            "name": "Nombre",
+            "registered": "Registro",
+            "lastLogin": "Último login",
+            "engagement": "Engagement",
+            "ascending": "ascendente",
+            "descending": "descendente",
+            "clickToSort": "Click para ordenar"
         },
-        "passage_profile_enforce": {
-          "label": "Perfil del pasaje (enforce)",
-          "description": "Aplica el perfil en vivo: nudges por paso, confront de lectura errónea y colector de cobertura al cierre. Solo después de adjudicar la precisión del detector en sombra (ADR-035)."
+        "rowActions": {
+            "activity": "Ver actividad",
+            "view": "Ver",
+            "impersonate": "Entrar como usuario",
+            "openDetail": "Detalle completo",
+            "viewActivity": "Ver actividad detallada",
+            "changePlan": "Cambiar plan",
+            "resetQuota": "Resetear cuotas mensuales",
+            "resendEmail": "Reenviar bienvenida",
+            "enable": "Habilitar",
+            "disable": "Deshabilitar",
+            "delete": "Eliminar",
+            "more": "Más acciones"
         },
-        "anchor_fidelity_enforce": {
-          "label": "Fidelidad del ancla (enforce)",
-          "description": "Descarta las lecturas erróneas que el detector propone sin ancla verificable (el verso citado no existe). El piso curado de lecturas revisadas NO depende de este flag: siempre va verificado (ADR-036)."
+        "bulkActions": {
+            "selectedCount_one": "1 seleccionado",
+            "selectedCount_other": "{{count}} seleccionados",
+            "clearSelection": "Limpiar selección",
+            "disable": "Deshabilitar seleccionados",
+            "enable": "Habilitar seleccionados",
+            "confirmDisableTitle": "Deshabilitar {{count}} usuario(s)",
+            "confirmDisableDescription": "Estos usuarios no podrán iniciar sesión, pero sus datos se preservan. Puedes habilitarlos de nuevo en cualquier momento.",
+            "confirmEnableTitle": "Habilitar {{count}} usuario(s)",
+            "confirmEnableDescription": "Estos usuarios recuperarán acceso completo a la plataforma.",
+            "running": "Procesando {{done}} de {{total}}...",
+            "successAll": "{{count}} usuario(s) procesado(s) correctamente",
+            "successPartial": "{{ok}} ok · {{failed}} fallaron",
+            "errorAll": "No se pudo procesar ningún usuario"
         },
-        "sermon_draft_shadow": {
-          "label": "Sombra del borrador",
-          "description": "Sombra del borrador: mide citas de autoridad fabricadas, versos equivocados y cumplimiento del enfoque homilético. No bloquea nada — es la instrumentación previa a cualquier validador (Redacción v2)."
+        "disableDialog": {
+            "title": "¿Deshabilitar este usuario?",
+            "description": "La cuenta de <strong>{{email}}</strong> quedará bloqueada. El usuario no podrá iniciar sesión, pero todos sus datos (sermones, notas, sesiones) se conservarán intactos. Puedes reactivar la cuenta en cualquier momento.",
+            "cancel": "Cancelar",
+            "confirm": "Deshabilitar Usuario",
+            "loading": "Deshabilitando..."
         },
-        "genre_override_enforce": {
-          "label": "Override de género (enforce)",
-          "description": "El sistema confronta al pastor sobre el género de su perícopa en el paso 2 en vez de solo medirlo en sombra. La medición corre bajo el perfil del pasaje; esto enciende la confrontación (Redacción v2 §4.4)."
+        "deleteDialog": {
+            "title": "⚠️ Eliminar permanentemente",
+            "warning": "Esta acción <strong>no se puede deshacer</strong>. Se borrarán de forma permanente:",
+            "items": {
+                "auth": "La cuenta de Firebase Auth",
+                "content": "Todos los sermones, series y borradores",
+                "history": "El historial de sesiones y analytics",
+                "subscription": "La suscripción en Stripe"
+            },
+            "confirmPrompt": "Para confirmar, escribe el email del usuario:",
+            "placeholder": "Escribe el email para confirmar...",
+            "cancel": "Cancelar",
+            "confirm": "Eliminar Permanentemente",
+            "loading": "Eliminando..."
         },
-        "step3_genre_help": {
-          "label": "Ayuda de género en el paso 3",
-          "description": "Ayuda estructural sensible al género confirmado en el paso 3: guía y ejemplos por género en vez del prompt genérico. Andamiaje formativo, no juicio (Redacción v2 §4.5)."
+        "changePlanDialog": {
+            "title": "Cambiar plan de {{name}}",
+            "description": "Selecciona el nuevo plan. El cambio se aplicará inmediatamente y Stripe prorrateará la diferencia automáticamente.",
+            "currentPlan": "Plan actual",
+            "newPlan": "Nuevo plan",
+            "billingCycle": "Ciclo de facturación",
+            "monthly": "Mensual",
+            "yearly": "Anual",
+            "proration": "Stripe ajustará el cobro proporcionalmente al tiempo restante del periodo actual.",
+            "noChange": "Selecciona un plan distinto al actual.",
+            "cancel": "Cancelar",
+            "confirm": "Aplicar cambio",
+            "loading": "Aplicando...",
+            "compAccountTitle": "Cuenta cortesía — Stripe no facturará",
+            "compAccountBody": "Este usuario nunca completó checkout (no tiene método de pago en Stripe). El cambio se aplica sólo en nuestra plataforma: tendrá las features del plan pero no habrá cobro mensual. Para activar billing real, el usuario debe pasar checkout con tarjeta."
         },
-        "socratic_drafting": {
-          "description": "ADR-037 — redacción socrática por elementos. El pastor decide qué idea va en cada sección (la aporta él, o elige/edita una propuesta) y la prosa se escribe después. SPIKE: por ahora sólo la sección de contexto histórico, en el paso de Redacción."
+        "details": {
+            "title": "Detalles del usuario",
+            "description": "Información completa de {{name}}",
+            "sections": {
+                "basic": "Información básica",
+                "subscription": "Suscripción",
+                "activity": "Actividad y engagement",
+                "revenue": "Ingresos",
+                "sensitive": "Identificadores internos"
+            },
+            "fields": {
+                "name": "Nombre",
+                "email": "Email",
+                "userId": "User ID",
+                "stripeCustomerId": "Stripe Customer ID",
+                "created": "Creado",
+                "plan": "Plan",
+                "status": "Estado",
+                "startDate": "Inicio",
+                "nextBilling": "Próximo cobro",
+                "trialEnd": "Fin del trial",
+                "engagementScore": "Score de engagement",
+                "totalLogins": "Logins totales",
+                "sermonsCreated": "Sermones creados",
+                "lastLogin": "Último login",
+                "lastActivity": "Última actividad",
+                "totalRevenue": "Ingresos totales"
+            },
+            "trialActive": "Trial activo · termina {{when}}",
+            "trialExpired": "Trial expirado · {{when}}",
+            "showSensitive": "Mostrar identificadores internos",
+            "hideSensitive": "Ocultar identificadores internos",
+            "changePlanButton": "Cambiar plan",
+            "close": "Cerrar"
         },
-        "voice_fingerprint": {
-          "label": "Voz del predicador",
-          "description": "El borrador generado imita CÓMO escribe el pastor, usando fragmentos de sermones que él mismo armó en el taller. Nunca copia su contenido, sólo su forma. Sin sermones suyos no hace nada ni avisa de la carencia."
+        "detail": {
+            "backToList": "Usuarios",
+            "noName": "Sin nombre",
+            "notFound": "Usuario no encontrado",
+            "disabled": "Deshabilitado",
+            "tabs": {
+                "overview": "Resumen",
+                "timeline": "Timeline",
+                "usage": "Uso & cuotas",
+                "subscription": "Suscripción",
+                "audit": "Audit log",
+                "flags": "Flags"
+            }
+        },
+        "timeline": {
+            "title": "Últimos {{days}} días",
+            "range": "{{days}} días",
+            "allTypes": "Todos los tipos",
+            "itemCount_one": "1 evento",
+            "itemCount_other": "{{count}} eventos",
+            "empty": "Sin actividad en este rango"
+        },
+        "usage": {
+            "period": "Periodo actual",
+            "planLabel": "Plan: {{plan}}",
+            "loadError": "No se pudo cargar el uso",
+            "pagesProcessed": "Páginas procesadas",
+            "pagesHint": "Páginas extraídas vía LlamaParse este mes",
+            "queriesUsed": "Consultas usadas",
+            "queriesHint": "Mensajes a tutores enviados este mes",
+            "docsUploaded": "Documentos subidos",
+            "docsHint": "Documentos en biblioteca personal",
+            "unlimited": "ilimitado",
+            "noQuota": "sin cuota",
+            "remaining_one": "1 restante",
+            "remaining_other": "{{count}} restantes",
+            "balance": {
+                "title": "Balance de procesamiento",
+                "standardAvailable": "Std disponibles",
+                "premiumAvailable": "Premium disponibles",
+                "standardSpent": "Std gastadas",
+                "premiumSpent": "Premium gastadas"
+            }
+        },
+        "subscription": {
+            "none": "Este usuario no tiene suscripción activa",
+            "openStripe": "Abrir en Stripe",
+            "cancelAtPeriodEnd": "Se cancela al fin del periodo",
+            "startDate": "Inicio",
+            "currentPeriod": "Periodo actual",
+            "trialEnd": "Fin del trial",
+            "cancelledAt": "Cancelada",
+            "gracePeriodEnd": "Fin gracia",
+            "paymentIssues": "Problemas de pago",
+            "failedAttempts_one": "1 intento de pago fallido",
+            "failedAttempts_other": "{{count}} intentos de pago fallidos",
+            "status": {
+                "active": "Activa",
+                "trialing": "En trial",
+                "past_due": "Pago vencido",
+                "cancelled": "Cancelada",
+                "incomplete": "Incompleta"
+            }
+        },
+        "audit": {
+            "scopedHint": "Acciones admin sobre este usuario",
+            "openFull": "Ver audit log completo",
+            "empty": "Sin acciones registradas para este usuario"
+        },
+        "activity": {
+            "title": "Actividad del usuario",
+            "loading": "Cargando actividad...",
+            "errorPrefix": "Error",
+            "notFound": "No se encontró información del usuario",
+            "noName": "Sin nombre",
+            "lastLoginRelative": "Último login: {{when}}",
+            "totalLogins_one": "1 login total",
+            "totalLogins_other": "{{count}} logins totales",
+            "createdToday_one": "Creado hoy (1)",
+            "createdToday_other": "Creado hoy ({{count}})",
+            "createdThisWeek_one": "Esta semana (1)",
+            "createdThisWeek_other": "Esta semana ({{count}})",
+            "summary": {
+                "title": "Resumen de actividad",
+                "sermons": "Sermones",
+                "published": "Publicados",
+                "series": "Series",
+                "plans": "Planes",
+                "greekTutor": "Greek Tutor",
+                "hebrewTutor": "Hebrew Tutor",
+                "faculty": "Faculty",
+                "projects": "Proyectos",
+                "library": "Biblioteca"
+            },
+            "recent": {
+                "defaultTitle": "Contenido reciente",
+                "empty": "No hay contenido reciente",
+                "itemCount_one": "1 item",
+                "itemCount_other": "{{count}} items",
+                "showMore": "Ver {{count}} más...",
+                "showLess": "Ver menos",
+                "types": {
+                    "sermon": "Sermón",
+                    "greek_session": "Greek Tutor",
+                    "hebrew_session": "Hebrew Tutor",
+                    "faculty_session": "Faculty",
+                    "project": "Proyecto",
+                    "series": "Serie",
+                    "library_upload": "Biblioteca",
+                    "preaching_plan": "Plan"
+                },
+                "status": {
+                    "published": "Publicado",
+                    "draft": "Borrador",
+                    "completed": "Completado",
+                    "in_progress": "En progreso",
+                    "active": "Activo"
+                }
+            }
+        },
+        "toasts": {
+            "deleteSuccess": "Usuario eliminado permanentemente",
+            "deleteError": "Error al eliminar usuario",
+            "disableSuccess": "Usuario {{email}} deshabilitado correctamente",
+            "disableError": "Error al deshabilitar usuario",
+            "enableSuccess": "Usuario {{email}} habilitado correctamente",
+            "enableError": "Error al habilitar usuario",
+            "resendSuccess": "Email de bienvenida enviado a {{email}}",
+            "resendError": "Error al reenviar el correo",
+            "changePlanSuccess": "Plan actualizado correctamente",
+            "changePlanError": "Error al cambiar el plan",
+            "grantSuccess": "Créditos acreditados correctamente",
+            "grantError": "Error al acreditar páginas",
+            "extendTrialSuccess": "Trial extendido correctamente",
+            "extendTrialError": "Error al extender el trial",
+            "resetQuotaSuccess": "Cuotas reseteadas: {{standard}} estándar · {{premium}} premium",
+            "resetQuotaError": "Error al resetear cuotas",
+            "featureFlagsSuccess": "Flags actualizadas",
+            "featureFlagsError": "Error al actualizar flags",
+            "impersonateSuccess": "Ahora estás viendo la cuenta de {{name}}",
+            "impersonateError": "No se pudo iniciar la sesión como este usuario",
+            "stopImpersonateSuccess": "Volviste a tu cuenta de administrador",
+            "stopImpersonateError": "No se pudo volver a tu cuenta de administrador"
+        },
+        "impersonation": {
+            "banner": "Estás viendo la plataforma como {{user}}",
+            "exit": "Salir"
+        },
+        "impersonateDialog": {
+            "title": "Entrar como usuario",
+            "intro": "Vas a iniciar sesión como {{name}} para ver la plataforma tal como la ve este usuario.",
+            "point1": "Tu sesión cambiará a la de este usuario.",
+            "point2": "Verás su biblioteca, sermones y contenido — no el panel de administración.",
+            "point3": "Puedes volver a tu cuenta en cualquier momento con el botón \"Salir\" del banner superior.",
+            "cancel": "Cancelar",
+            "confirm": "Entrar como usuario",
+            "loading": "Cambiando sesión..."
+        },
+        "featureFlags": {
+            "title": "Feature flags",
+            "description": "Habilita o deshabilita features experimentales para este usuario. Cada cambio queda registrado en el audit log. Encender un flag enciende también sus prerequisitos.",
+            "dormantBadge": "Dormante",
+            "dormantNote": "No activable — se reubica al paper en Fase 7 (ADR-032).",
+            "disableTitle": "¿Apagar {{flag}}?",
+            "disableDescription": "{{flag}} tiene {{count}} sub-flag(s) activos que dependen de él: {{dependents}}. Apagarlo los apaga también. ¿Apagar todos o cancelar?",
+            "disableConfirm": "Apagar todos",
+            "cancel": "Cancelar",
+            "flags": {
+                "pastoral_fidelity_flow": {
+                    "description": "Activa el flujo reformado de fidelidad pastoral (six-step spine, tres testigos). Requiere que el usuario haya declarado confesión."
+                },
+                "pastoral_word_study": {
+                    "description": "Reemplaza el tutor de griego embebido en Morfología por el Análisis Pastoral del Texto (Fase 1.5). Requiere que pastoral_fidelity_flow también esté activo."
+                },
+                "study_depth": {
+                    "label": "Acompañante de estudio",
+                    "description": "Insignia de profundidad de estudio + orientación por paso en el wizard (Fase 2.5). Requiere flujo de fidelidad pastoral."
+                },
+                "fidelity_pass": {
+                    "label": "Pase de fidelidad",
+                    "description": "Pase de fidelidad claim/fuente — segundo-pass LLM que evalúa cada marcador `[N]` del sermón generado y surface un panel de revisión en el editor (Fase 3, ADR-029). Requiere pastoral_fidelity_flow."
+                },
+                "contra_scan": {
+                    "label": "Contra-scan",
+                    "description": "Confrontación pre-publicación: surface fragmentos de la biblioteca que disienten de la idea central del sermón y exige al pastor considerar al menos uno antes de publicar (Fase 4, ADR-033, Hechos 20:27). Requiere pastoral_fidelity_flow."
+                },
+                "conduccion_corazon": {
+                    "label": "Conducción del corazón",
+                    "description": "Botón \"Conducir el corazón\" en el Estudio Madre: conducción guiada C1–C5 que elicita la aplicación afectiva anclada al texto (manifiesto de conducción formativa). Validado en prod — el examen del corazón ya está desplegado."
+                },
+                "three_witnesses": {
+                    "label": "Tres testigos",
+                    "description": "Gate de tres testigos tras completar la semilla pastoral: contexto inmediato, paralelos canónicos y la confesión declarada por el propio pastor validan la idea central antes del borrador (Fase 2, ADR-011)."
+                },
+                "passage_profile": {
+                    "label": "Perfil del pasaje (sombra)",
+                    "description": "Perfil del pasaje en SOMBRA: el detector corre al activar el estudio y registra lo que habría dicho, sin confrontar ni nudgear. Es el flag de MEDICIÓN — enciéndelo antes que cualquiera de sus enforce (ADR-035)."
+                },
+                "passage_profile_enforce": {
+                    "label": "Perfil del pasaje (enforce)",
+                    "description": "Aplica el perfil en vivo: nudges por paso, confront de lectura errónea y colector de cobertura al cierre. Solo después de adjudicar la precisión del detector en sombra (ADR-035)."
+                },
+                "anchor_fidelity_enforce": {
+                    "label": "Fidelidad del ancla (enforce)",
+                    "description": "Descarta las lecturas erróneas que el detector propone sin ancla verificable (el verso citado no existe). El piso curado de lecturas revisadas NO depende de este flag: siempre va verificado (ADR-036)."
+                },
+                "sermon_draft_shadow": {
+                    "label": "Sombra del borrador",
+                    "description": "Sombra del borrador: mide citas de autoridad fabricadas, versos equivocados y cumplimiento del enfoque homilético. No bloquea nada — es la instrumentación previa a cualquier validador (Redacción v2)."
+                },
+                "genre_override_enforce": {
+                    "label": "Override de género (enforce)",
+                    "description": "El sistema confronta al pastor sobre el género de su perícopa en el paso 2 en vez de solo medirlo en sombra. La medición corre bajo el perfil del pasaje; esto enciende la confrontación (Redacción v2 §4.4)."
+                },
+                "step3_genre_help": {
+                    "label": "Ayuda de género en el paso 3",
+                    "description": "Ayuda estructural sensible al género confirmado en el paso 3: guía y ejemplos por género en vez del prompt genérico. Andamiaje formativo, no juicio (Redacción v2 §4.5)."
+                },
+                "socratic_drafting": {
+                    "description": "ADR-037 — redacción socrática por elementos. El pastor decide qué idea va en cada sección (la aporta él, o elige/edita una propuesta) y la prosa se escribe después. SPIKE: por ahora sólo la sección de contexto histórico, en el paso de Redacción."
+                },
+                "voice_fingerprint": {
+                    "label": "Voz del predicador",
+                    "description": "El borrador generado imita CÓMO escribe el pastor, usando fragmentos de sermones que él mismo armó en el taller. Nunca copia su contenido, sólo su forma. Sin sermones suyos no hace nada ni avisa de la carencia."
+                }
+            }
+        },
+        "grantCreditsDialog": {
+            "title": "Acreditar créditos a {{name}}",
+            "description": "Suma páginas o US$ de exégesis al saldo del usuario. La acción queda registrada en el audit log con el motivo que indiques.",
+            "standardPages": "Páginas Estándar (Gemini)",
+            "premiumPages": "Páginas Premium (LlamaParse)",
+            "exegesisUsd": "US$ de exégesis",
+            "exegesisHint": "Hasta US$ {{max}} por vez. Va al saldo de packs: no se pierde al renovar el plan.",
+            "overMax": "Supera el tope de US$ {{max}} por otorgamiento. Si de verdad hace falta más, hazlo en dos veces.",
+            "reason": "Motivo (queda en el audit log)",
+            "reasonPlaceholder": "Ej. Compensación por bug en extracción del 27/04, ticket #423",
+            "currentBalance": "Balance actual",
+            "afterGrant": "Después del grant",
+            "missingValues": "Indica al menos un monto y un motivo.",
+            "cancel": "Cancelar",
+            "confirm": "Acreditar",
+            "loading": "Acreditando..."
+        },
+        "extendTrialDialog": {
+            "title": "Extender trial de {{name}}",
+            "description": "Suma días al periodo de prueba. Si el trial ya expiró, se reabre desde hoy + N días. Stripe se sincroniza automáticamente.",
+            "days": "Días a agregar",
+            "currentTrialEnd": "Trial termina actualmente",
+            "newTrialEnd": "Nuevo fin de trial",
+            "noTrial": "Sin trial activo (se creará uno desde hoy)",
+            "reason": "Motivo (queda en el audit log)",
+            "reasonPlaceholder": "Ej. Solicitud de ventas, cliente potencial Equipo",
+            "daysOutOfRange": "Días debe estar entre 1 y 90.",
+            "cancel": "Cancelar",
+            "confirm": "Extender",
+            "loading": "Extendiendo..."
+        },
+        "stats": {
+            "total": "Total",
+            "subscribers": "Suscriptores",
+            "subscribersHint": "Pagando ahora",
+            "trialing": "En trial",
+            "newThisMonth": "Nuevos este mes",
+            "mrr": "MRR estimado",
+            "conversion": "Conversión",
+            "conversionHint": "{{paying}} de {{total}} pagando"
+        },
+        "situacion": {
+            "admin": "Admin",
+            "prueba-pendiente": "Sin verificar",
+            "prueba_one": "Prueba · {{count}} día",
+            "prueba_other": "Prueba · {{count}} días",
+            "pago-en-prueba": "{{plan}} · en prueba",
+            "pago": "{{plan}}",
+            "pago-en-gracia": "{{plan}} · en mora",
+            "cancela-al-fin": "{{plan}} · cancela",
+            "cortesia": "{{plan}} · cortesía",
+            "esencial": "Esencial"
         }
-      }
     },
-    "grantCreditsDialog": {
-      "title": "Acreditar créditos a {{name}}",
-      "description": "Suma páginas o US$ de exégesis al saldo del usuario. La acción queda registrada en el audit log con el motivo que indiques.",
-      "standardPages": "Páginas Estándar (Gemini)",
-      "premiumPages": "Páginas Premium (LlamaParse)",
-      "exegesisUsd": "US$ de exégesis",
-      "exegesisHint": "Hasta US$ {{max}} por vez. Va al saldo de packs: no se pierde al renovar el plan.",
-      "overMax": "Supera el tope de US$ {{max}} por otorgamiento. Si de verdad hace falta más, hazlo en dos veces.",
-      "reason": "Motivo (queda en el audit log)",
-      "reasonPlaceholder": "Ej. Compensación por bug en extracción del 27/04, ticket #423",
-      "currentBalance": "Balance actual",
-      "afterGrant": "Después del grant",
-      "missingValues": "Indica al menos un monto y un motivo.",
-      "cancel": "Cancelar",
-      "confirm": "Acreditar",
-      "loading": "Acreditando..."
+    "audit": {
+        "title": "Audit Log",
+        "subtitle": "Registro inmutable de toda acción admin sobre cuentas de usuario.",
+        "backToUsers": "Usuarios",
+        "loading": "Cargando registro...",
+        "loadError": "No se pudo cargar el audit log",
+        "empty": {
+            "title": "Sin entradas",
+            "description": "Todavía no hay acciones registradas — o tus filtros son demasiado restrictivos."
+        },
+        "filters": {
+            "search": "Buscar por email o uid...",
+            "action": "Acción",
+            "allActions": "Todas las acciones",
+            "actor": "Actor",
+            "allActors": "Todos los actores",
+            "dateFrom": "Desde",
+            "dateTo": "Hasta",
+            "clear": "Limpiar filtros"
+        },
+        "table": {
+            "when": "Cuándo",
+            "actor": "Admin",
+            "action": "Acción",
+            "target": "Usuario afectado",
+            "details": "Detalles"
+        },
+        "actions": {
+            "user.delete": "Eliminó usuario",
+            "user.disable": "Deshabilitó",
+            "user.enable": "Habilitó",
+            "user.resend_welcome_email": "Reenvió bienvenida",
+            "user.change_plan": "Cambió plan",
+            "user.bulk_disable": "Bulk: deshabilitó",
+            "user.bulk_enable": "Bulk: habilitó",
+            "user.grant_credits": "Acreditó páginas",
+            "user.extend_trial": "Extendió trial"
+        },
+        "viewForUser": "Ver historial completo",
+        "showingCount_one": "1 entrada",
+        "showingCount_other": "{{count}} entradas"
     },
-    "extendTrialDialog": {
-      "title": "Extender trial de {{name}}",
-      "description": "Suma días al periodo de prueba. Si el trial ya expiró, se reabre desde hoy + N días. Stripe se sincroniza automáticamente.",
-      "days": "Días a agregar",
-      "currentTrialEnd": "Trial termina actualmente",
-      "newTrialEnd": "Nuevo fin de trial",
-      "noTrial": "Sin trial activo (se creará uno desde hoy)",
-      "reason": "Motivo (queda en el audit log)",
-      "reasonPlaceholder": "Ej. Solicitud de ventas, cliente potencial Equipo",
-      "daysOutOfRange": "Días debe estar entre 1 y 90.",
-      "cancel": "Cancelar",
-      "confirm": "Extender",
-      "loading": "Extendiendo..."
+    "llamaParse": {
+        "title": "LlamaParse — Monitoreo de cuentas",
+        "subtitle": "Rotación de API keys y consumo de créditos por cuenta.",
+        "refresh": "Actualizar",
+        "loadError": "Error al cargar las cuentas",
+        "toggleError": "Error al alternar el estado",
+        "activated": "Cuenta activada",
+        "deactivated": "Cuenta desactivada",
+        "empty": "No hay cuentas configuradas. Crea documentos en `llamaparseAccounts` para empezar la rotación.",
+        "summary": {
+            "accounts": "Cuentas",
+            "totalRemaining": "Créditos disponibles (total)",
+            "totalUsed": "Consumo del periodo"
+        },
+        "table": {
+            "name": "Nombre",
+            "priority": "Prioridad",
+            "usage": "Uso",
+            "resetDate": "Próximo reset",
+            "status": "Estado",
+            "actions": "Acciones"
+        },
+        "status": {
+            "healthy": "Saludable",
+            "warning": "Advertencia",
+            "critical": "Crítica",
+            "inactive": "Inactiva"
+        },
+        "actions": {
+            "activate": "Activar",
+            "deactivate": "Desactivar"
+        }
     },
-    "stats": {
-      "total": "Total",
-      "subscribers": "Suscriptores",
-      "subscribersHint": "Pagando ahora",
-      "trialing": "En trial",
-      "newThisMonth": "Nuevos este mes",
-      "mrr": "MRR estimado",
-      "conversion": "Conversión",
-      "conversionHint": "{{paying}} de {{total}} pagando"
+    "leads": {
+        "title": "Leads de Contacto",
+        "subtitle": "{{total}} leads totales · {{newCount}} nuevos",
+        "backToDashboard": "Dashboard",
+        "loading": "Cargando leads...",
+        "loadError": "Error al cargar los leads",
+        "filters": {
+            "search": "Buscar por nombre, email o iglesia...",
+            "type": "Tipo",
+            "status": "Estado",
+            "allTypes": "Todos los tipos",
+            "allStatuses": "Todos los estados"
+        },
+        "types": {
+            "sales": "Ventas",
+            "scholarship": "Beca",
+            "demo": "Demo",
+            "support": "Soporte"
+        },
+        "statuses": {
+            "new": "Nuevo",
+            "contacted": "Contactado",
+            "converted": "Convertido",
+            "closed": "Cerrado"
+        },
+        "statusOptions": {
+            "new": "Nuevos",
+            "contacted": "Contactados",
+            "converted": "Convertidos",
+            "closed": "Cerrados"
+        },
+        "empty": {
+            "title": "No hay leads",
+            "noResults": "No se encontraron leads con esos filtros",
+            "noLeads": "Aún no tienes leads de contacto"
+        },
+        "actions": {
+            "delete": "Eliminar",
+            "deleteConfirm": "¿Estás seguro de eliminar este lead?",
+            "updateSuccess": "Estado actualizado",
+            "updateError": "Error al actualizar",
+            "deleteSuccess": "Lead eliminado",
+            "deleteError": "Error al eliminar"
+        },
+        "card": {
+            "unknownDate": "Fecha desconocida"
+        }
+    },
+    "ragAudit": {
+        "sanitization": {
+            "column": "Saneo",
+            "missing": "sin dato",
+            "missingHint": "Indexado antes del saneo: su índice puede tener invisibles y sus embeddings se calcularon sobre el texto sucio. Reindexar para limpiarlo.",
+            "clean": "limpio",
+            "cleanHint": "Se revisó al indexar y no había nada que remover.",
+            "breathings": "{{count}} espíritus ✎",
+            "breathingsHint": "Espíritus griegos que el OCR había dejado sueltos delante de la vocal y se volvieron a componer, para que la palabra sea buscable."
+        }
+    },
+    "extractionRuns": {
+        "title": "Extracción de libros",
+        "subtitle": "Una ficha por corrida: motor, costo, duración y fidelidad de escritura. Sólo números: la ficha nunca guarda texto del libro.",
+        "loadError": "No pudimos cargar las fichas.",
+        "empty": "Todavía no hay fichas. Se escriben desde la próxima extracción.",
+        "summary": {
+            "runs": "Corridas",
+            "ready": "Listas",
+            "failed": "Fallidas",
+            "running": "En curso",
+            "alerts": "Listas con alertas",
+            "usd": "Costo del modelo"
+        },
+        "engines": {
+            "title": "Por motor",
+            "hint": "El motor es el que produjo el texto, o el último que se probó si la corrida falló. La tasa de fallo cuenta sólo corridas terminadas. El costo es el de la corrida entera, incluidos los motores que fallaron antes del que terminó.",
+            "engine": "Motor",
+            "runs": "Corridas",
+            "ready": "Listas",
+            "failRate": "Fallo",
+            "degraded": "Degradadas",
+            "alerts": "Alertas",
+            "usdPerPage": "USD/página",
+            "credits": "Créditos LlamaParse",
+            "median": "Duración mediana"
+        },
+        "engine": {
+            "llamaparse": "LlamaParse",
+            "gemini": "Visión (una invocación)",
+            "gemini-queue": "Visión (en cola)",
+            "pdfjs": "Capa de texto",
+            "unknown": "Sin motor",
+            "batch": "Reproceso en lote (aplicado)"
+        },
+        "preflight": {
+            "title": "¿El informe previo predijo el resultado?",
+            "hint": "Veredicto que vio el navegador al subir, contra cómo terminó la corrida.",
+            "verdict": "Veredicto al subir",
+            "runs": "Terminadas",
+            "ready": "Listas",
+            "alerts": "Listas con alertas",
+            "verdicts": {
+                "apto": "Apto",
+                "sin-capa-de-texto": "Sin capa de texto",
+                "escritura-ausente": "Escritura ausente",
+                "escritura-sin-diacriticos": "Escritura sin diacríticos",
+                "sin-escritura-original": "Sin escritura original",
+                "none": "Sin informe"
+            }
+        },
+        "runs": {
+            "title": "Corridas recientes",
+            "filterLabel": "Mostrar",
+            "filter": {
+                "all": "Todas",
+                "failed": "Fallidas",
+                "alerts": "Con alertas"
+            },
+            "date": "Inicio",
+            "book": "Libro",
+            "engine": "Motor",
+            "outcome": "Estado",
+            "pages": "Páginas",
+            "duration": "Duración",
+            "cost": "Costo",
+            "alerts": "Alertas",
+            "deletedResource": "(recurso borrado)",
+            "none": "Nada que mostrar con este filtro."
+        },
+        "outcome": {
+            "running": "En curso",
+            "ready": "Lista",
+            "failed": "Fallida",
+            "stalled": "Interrumpida",
+            "cancelled": "Cancelada",
+            "superseded": "Reemplazada"
+        },
+        "path": {
+            "upload": "Subida",
+            "reprocess-premium": "Reproceso premium",
+            "reprocess-vision": "Reproceso por imágenes",
+            "batch-reprocess": "Reproceso en lote"
+        },
+        "alert": {
+            "reversed-hebrew": "Hebreo invertido",
+            "greek-without-marks": "Griego sin marcas",
+            "replacement-chars": "Caracteres ilegibles",
+            "orphan-marks": "Marcas huérfanas",
+            "mixed-scripts": "Escrituras mezcladas",
+            "missing-pages": "Faltan páginas"
+        }
+    },
+    "batch": {
+        "title": "Reproceso en lote",
+        "subtitle": "Qué libros conviene volver a leer, cuánto costaría, y los lotes lanzados: seguirlos, compararlos y aplicarlos. «Preparar lote» y «Reintentar» gastan, y piden confirmación.",
+        "owner": "Biblioteca de",
+        "loadError": "No se pudieron cargar los libros.",
+        "empty": "Esta biblioteca no tiene libros.",
+        "tabs": {
+            "candidates": "Candidatos",
+            "past_one": "Lotes aplicados ({{count}})",
+            "past_other": "Lotes aplicados ({{count}})",
+            "running_one": "Lotes del panel ({{count}} en marcha)",
+            "running_other": "Lotes del panel ({{count}} en marcha)"
+        },
+        "candidates": {
+            "title": "Libros",
+            "subtitle_one": "Conviene reprocesar {{count}}.",
+            "subtitle_other": "Conviene reprocesar {{count}}.",
+            "pickRecommended": "Elegir los recomendados",
+            "select": "Elegir",
+            "selectBook": "Elegir «{{titulo}}»",
+            "book": "Libro",
+            "reasons": "Por qué",
+            "pages": "Páginas",
+            "size": "Tamaño",
+            "reader": "Leído con",
+            "excluded": "No entra en un lote"
+        },
+        "reason": {
+            "none": "Bien leído",
+            "faltan": "Faltan {{faltan}} de {{de}} páginas",
+            "vacio": "Texto vacío",
+            "sinVision": "Leído sin visión",
+            "modeloViejo": "Modelo anterior",
+            "yaReprocesado": "Ya reprocesado ({{lote}})",
+            "grande": "Más de 60 MB: si está cifrado, sólo se descifra en la terminal",
+            "enProceso": "Se está extrayendo",
+            "fallido": "La extracción falló",
+            "sinExtraer": "Sin extraer",
+            "sinMedir": "Sin medir",
+            "sinPdf": "Ficha del catálogo, sin PDF"
+        },
+        "estimate": {
+            "selection_one": "{{count}} libro",
+            "selection_other": "{{count}} libros",
+            "pages_one": "{{count}} página",
+            "pages_other": "{{count}} páginas",
+            "batch": "En lote:",
+            "withRetries": "con reintentos, {{usd}}",
+            "online": "En línea costaría {{usd}}",
+            "noPages_one": "{{count}} libro sin número de páginas no entra en la cuenta.",
+            "noPages_other": "{{count}} libros sin número de páginas no entran en la cuenta.",
+            "large_one": "{{count}} libro pesa más de 60 MB: si está cifrado, sólo la terminal lo descifra (el panel no podrá).",
+            "large_other": "{{count}} libros pesan más de 60 MB: si están cifrados, sólo la terminal los descifra (el panel no podrá).",
+            "doubled": "Desde 2027 el precio del modelo es el doble: la cuenta ya lo incluye.",
+            "name": "Nombre del lote",
+            "copy": "Copiar comando",
+            "copied": "Copiado",
+            "approxPages_one": "{{count}} libro cuenta las páginas extraídas, no las del PDF: el costo puede quedar corto.",
+            "approxPages_other": "{{count}} libros cuentan las páginas extraídas, no las del PDF: el costo puede quedar corto.",
+            "nearRise": "Faltan menos de dos días para que el precio se duplique: un lote tarda hasta 24 h y podría cobrarse al precio nuevo."
+        },
+        "past": {
+            "empty": "Todavía no se aplicó ningún lote a esta biblioteca.",
+            "meta_one": "{{count}} libro reemplazado · {{fecha}}",
+            "meta_other": "{{count}} libros reemplazados · {{fecha}}"
+        },
+        "launch": {
+            "button": "Preparar lote",
+            "orTerminal": "O en la terminal:",
+            "confirmTitle": "¿Preparar el lote «{{nombre}}»?",
+            "confirmBody_one": "Se corta y se envía {{count}} libro ({{paginas}} páginas). Costo estimado: unos {{usd}}; con reintentos, unos {{conReintentos}}. El resultado tarda hasta 24 horas y ningún libro cambia hasta que se aplique.",
+            "confirmBody_other": "Se cortan y se envían {{count}} libros ({{paginas}} páginas). Costo estimado: unos {{usd}}; con reintentos, unos {{conReintentos}}. El resultado tarda hasta 24 horas y ningún libro cambia hasta que se aplique.",
+            "confirm": "Preparar (unos {{usd}})",
+            "cancel": "Volver",
+            "done_one": "Lote «{{nombre}}» lanzado con {{count}} libro.",
+            "done_other": "Lote «{{nombre}}» lanzado con {{count}} libros."
+        },
+        "jobs": {
+            "hint": "El servidor revisa los lotes cada 10 minutos; un lote tarda hasta 24 horas.",
+            "empty": "Todavía no se lanzó ningún lote desde el panel.",
+            "loadError": "No se pudieron cargar los lotes.",
+            "state": {
+                "preparando": "Preparando",
+                "en-curso": "En curso",
+                "listo": "Listo",
+                "cancelado": "Cancelado",
+                "fallido": "Falló"
+            },
+            "meta_one": "{{fecha}} · {{count}} libro · {{paginas}} páginas · {{por}}",
+            "meta_other": "{{fecha}} · {{count}} libros · {{paginas}} páginas · {{por}}",
+            "retry_one": "Reintentar lo que falló ({{count}})",
+            "retry_other": "Reintentar lo que falló ({{count}})",
+            "cancel": "Cancelar",
+            "progress": "{{ok}} de {{total}} tramos leídos",
+            "progressLabel": "Avance: {{pct}} %",
+            "cost": "Costo real {{usd}} · estimado {{estimado}}",
+            "counts": {
+                "pendiente_one": "{{count}} pendiente",
+                "pendiente_other": "{{count}} pendientes",
+                "incompleto_one": "{{count}} incompleto",
+                "incompleto_other": "{{count}} incompletos",
+                "fallo_one": "{{count}} con falla",
+                "fallo_other": "{{count}} con falla",
+                "abandonado_one": "{{count}} página abandonada",
+                "abandonado_other": "{{count}} páginas abandonadas"
+            },
+            "round_one": "Ronda {{numero}}: {{count}} tramo, {{estado}}",
+            "round_other": "Ronda {{numero}}: {{count}} tramos, {{estado}}",
+            "roundRead": "leída",
+            "roundRunning": "en curso",
+            "books_one": "Ver {{count}} libro",
+            "books_other": "Ver {{count}} libros",
+            "sections": "Tramos",
+            "book": {
+                "por-preparar": "Preparando",
+                "saltado": "Saltado"
+            },
+            "bookSections": "{{ok}} leídos · {{pendiente}} pendientes · {{fallas}} con fallas",
+            "cancelTitle": "¿Cancelar el lote «{{nombre}}»?",
+            "cancelBody": "Se cancela lo que esté en curso y se borran los recortes subidos. Lo ya leído se conserva. Lo que el servicio ya haya procesado puede cobrarse igual.",
+            "cancelConfirm": "Cancelar el lote",
+            "cancelDone": "Lote cancelado.",
+            "retryNothing_one": "No hay nada que reintentar ({{count}} página abandonada).",
+            "retryNothing_other": "No hay nada que reintentar ({{count}} páginas abandonadas).",
+            "retryDone_one": "Ronda {{ronda}} lanzada con {{count}} libro.",
+            "retryDone_other": "Ronda {{ronda}} lanzada con {{count}} libros.",
+            "retryTitle": "¿Reintentar lo que falló en «{{nombre}}»?",
+            "retryBody_one": "Se pide de nuevo, como mucho, {{count}} página (unos {{usd}}). Las páginas en blanco también en el PDF, o que ya fallaron solas, se abandonan sin pedirlas. Cada reintento es una ronda nueva que se cobra aparte.",
+            "retryBody_other": "Se piden de nuevo, como mucho, {{count}} páginas (unos {{usd}}). Las páginas en blanco también en el PDF, o que ya fallaron solas, se abandonan sin pedirlas. Cada reintento es una ronda nueva que se cobra aparte.",
+            "retryConfirm": "Reintentar (unos {{usd}})"
+        },
+        "apply": {
+            "compare": "Comparar",
+            "apply": "Aplicar",
+            "actions": "Acciones",
+            "comparison": "Comparación",
+            "compareAll_one": "Comparar {{count}} libro",
+            "compareAll_other": "Comparar {{count}} libros",
+            "applyAll_one": "Aplicar {{count}} que mejora",
+            "applyAll_other": "Aplicar los {{count}} que mejoran",
+            "hint": "Comparar no toca el libro. Aplicar guarda un respaldo y sólo reemplaza si mejora sin perder nada.",
+            "improves": "Mejora: se reemplaza",
+            "keeps": "Se queda como está",
+            "numbers": "Faltan {{faltan}} · hebreo {{hebreo}} · griego {{griego}}",
+            "filled_one": "{{count}} página con el texto del PDF (el lote no la leyó)",
+            "filled_other": "{{count}} páginas con el texto del PDF (el lote no las leyó)",
+            "stale": "Hay una ronda nueva: vuelve a comparar.",
+            "applied": "Aplicado",
+            "unchanged": "Sin cambios",
+            "done": "«{{titulo}}» reemplazado; el índice se rehace solo.",
+            "kept": "«{{titulo}}» se queda como está: {{motivo}}",
+            "incompleteTitle": "¿Aplicar «{{titulo}}» con tramos que fallaron?",
+            "incompleteBody_one": "{{count}} tramo no se leyó entero. Sus páginas quedan con el texto del PDF, o vacías si el PDF no lo trae (un escaneo). Si después reintentas, se puede volver a aplicar sólo si esta vez no se reemplaza.",
+            "incompleteBody_other": "{{count}} tramos no se leyeron enteros. Sus páginas quedan con el texto del PDF, o vacías si el PDF no lo trae (un escaneo). Si después reintentas, se puede volver a aplicar sólo si esta vez no se reemplaza.",
+            "incompleteConfirm": "Aplicar igual",
+            "applyAllTitle_one": "¿Aplicar {{count}} libro?",
+            "applyAllTitle_other": "¿Aplicar {{count}} libros?",
+            "applyAllBody": "Se aplican de a uno los libros cuya comparación está al día, mejora y no tiene tramos con fallas. Cada uno guarda un respaldo del texto actual y se vuelve a indexar.",
+            "moreSections_one": "y {{count}} tramo más",
+            "moreSections_other": "y {{count}} tramos más",
+            "keptPages_one": "{{count}} página conserva el texto anterior (el nuevo perdía griego o hebreo): {{paginas}}",
+            "keptPages_other": "{{count}} páginas conservan el texto anterior (el nuevo perdía griego o hebreo): {{paginas}}"
+        },
+        "restore": {
+            "check": "Revisar griego y hebreo",
+            "none": "Sin pérdidas de griego ni hebreo.",
+            "wholeBookNone": "Sin pérdidas de griego ni hebreo (se comparó el libro entero: el respaldo no tenía páginas).",
+            "wholeBookLost": "Perdió escritura en el libro entero (griego {{griegoAntes}} → {{griegoDespues}} palabras; hebreo {{hebreoAntes}} → {{hebreoDespues}}). El respaldo no tiene páginas: no se puede reponer por página.",
+            "wholeBookTruncated": "El respaldo estaba recortado: la cuenta de antes se queda corta.",
+            "misaligned": "El respaldo no se corresponde página a página: no se repone nada.",
+            "found_one": "{{count}} página perdió griego o hebreo: {{paginas}}",
+            "found_other": "{{count}} páginas perdieron griego o hebreo: {{paginas}}",
+            "restore_one": "Reponer {{count}} página",
+            "restore_other": "Reponer {{count}} páginas",
+            "restored_one": "Repuesta {{count}} página: {{paginas}}",
+            "restored_other": "Repuestas {{count}} páginas: {{paginas}}",
+            "done_one": "«{{titulo}}»: repuesta {{count}} página; el índice se rehace solo.",
+            "done_other": "«{{titulo}}»: repuestas {{count}} páginas; el índice se rehace solo.",
+            "confirmTitle": "¿Reponer páginas de «{{titulo}}»?",
+            "confirmBody_one": "Se devuelve {{count}} página desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual.",
+            "confirmBody_other": "Se devuelven {{count}} páginas desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual."
+        }
+    },
+    "embudo": {
+        "titulo": "Embudo del relanzamiento",
+        "subtitulo": "Cohortes por semana de alta: visita, registro, prueba completa, activación y pago. Se calcula desde los datos de la app.",
+        "semanas": "Semanas",
+        "actualizar": "Actualizar",
+        "cargando": "Cargando el embudo",
+        "error": "No pudimos calcular el embudo. Intenta de nuevo.",
+        "col": {
+            "semana": "Semana",
+            "visitas": "Visitas",
+            "registro": "Registro iniciado",
+            "altas": "Altas",
+            "prueba": "Con prueba",
+            "activadas": "Activadas",
+            "pagaron": "Pagaron"
+        },
+        "desglose": "sermón {{sermon}} · estudio {{estudio}} · consulta {{consulta}}",
+        "total": "Total",
+        "notaActivacion": "Activada: publicó un sermón, creó un trabajo exegético o le preguntó a su biblioteca (también «Buscar temas»), en cualquier momento: las cohortes viejas tuvieron más tiempo. Visitas y registros iniciados van por la semana del evento; lo demás, por la semana de alta.",
+        "notaPago": "Pagaron: un cobro real (factura de más de US$0) o una suscripción activa ya cobrada. Elegir plan durante la prueba todavía no es pagar. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
+        "sinFecha_one": "{{count}} cuenta antigua sin fecha de alta no entra en las cohortes.",
+        "sinFecha_other": "{{count}} cuentas antiguas sin fecha de alta no entran en las cohortes.",
+        "generado": "Calculado: {{fecha}}"
     }
-  },
-  "audit": {
-    "title": "Audit Log",
-    "subtitle": "Registro inmutable de toda acción admin sobre cuentas de usuario.",
-    "backToUsers": "Usuarios",
-    "loading": "Cargando registro...",
-    "loadError": "No se pudo cargar el audit log",
-    "empty": {
-      "title": "Sin entradas",
-      "description": "Todavía no hay acciones registradas — o tus filtros son demasiado restrictivos."
-    },
-    "filters": {
-      "search": "Buscar por email o uid...",
-      "action": "Acción",
-      "allActions": "Todas las acciones",
-      "actor": "Actor",
-      "allActors": "Todos los actores",
-      "dateFrom": "Desde",
-      "dateTo": "Hasta",
-      "clear": "Limpiar filtros"
-    },
-    "table": {
-      "when": "Cuándo",
-      "actor": "Admin",
-      "action": "Acción",
-      "target": "Usuario afectado",
-      "details": "Detalles"
-    },
-    "actions": {
-      "user.delete": "Eliminó usuario",
-      "user.disable": "Deshabilitó",
-      "user.enable": "Habilitó",
-      "user.resend_welcome_email": "Reenvió bienvenida",
-      "user.change_plan": "Cambió plan",
-      "user.bulk_disable": "Bulk: deshabilitó",
-      "user.bulk_enable": "Bulk: habilitó",
-      "user.grant_credits": "Acreditó páginas",
-      "user.extend_trial": "Extendió trial"
-    },
-    "viewForUser": "Ver historial completo",
-    "showingCount_one": "1 entrada",
-    "showingCount_other": "{{count}} entradas"
-  },
-  "llamaParse": {
-    "title": "LlamaParse — Monitoreo de cuentas",
-    "subtitle": "Rotación de API keys y consumo de créditos por cuenta.",
-    "refresh": "Actualizar",
-    "loadError": "Error al cargar las cuentas",
-    "toggleError": "Error al alternar el estado",
-    "activated": "Cuenta activada",
-    "deactivated": "Cuenta desactivada",
-    "empty": "No hay cuentas configuradas. Crea documentos en `llamaparseAccounts` para empezar la rotación.",
-    "summary": {
-      "accounts": "Cuentas",
-      "totalRemaining": "Créditos disponibles (total)",
-      "totalUsed": "Consumo del periodo"
-    },
-    "table": {
-      "name": "Nombre",
-      "priority": "Prioridad",
-      "usage": "Uso",
-      "resetDate": "Próximo reset",
-      "status": "Estado",
-      "actions": "Acciones"
-    },
-    "status": {
-      "healthy": "Saludable",
-      "warning": "Advertencia",
-      "critical": "Crítica",
-      "inactive": "Inactiva"
-    },
-    "actions": {
-      "activate": "Activar",
-      "deactivate": "Desactivar"
-    }
-  },
-  "leads": {
-    "title": "Leads de Contacto",
-    "subtitle": "{{total}} leads totales · {{newCount}} nuevos",
-    "backToDashboard": "Dashboard",
-    "loading": "Cargando leads...",
-    "loadError": "Error al cargar los leads",
-    "filters": {
-      "search": "Buscar por nombre, email o iglesia...",
-      "type": "Tipo",
-      "status": "Estado",
-      "allTypes": "Todos los tipos",
-      "allStatuses": "Todos los estados"
-    },
-    "types": {
-      "sales": "Ventas",
-      "scholarship": "Beca",
-      "demo": "Demo",
-      "support": "Soporte"
-    },
-    "statuses": {
-      "new": "Nuevo",
-      "contacted": "Contactado",
-      "converted": "Convertido",
-      "closed": "Cerrado"
-    },
-    "statusOptions": {
-      "new": "Nuevos",
-      "contacted": "Contactados",
-      "converted": "Convertidos",
-      "closed": "Cerrados"
-    },
-    "empty": {
-      "title": "No hay leads",
-      "noResults": "No se encontraron leads con esos filtros",
-      "noLeads": "Aún no tienes leads de contacto"
-    },
-    "actions": {
-      "delete": "Eliminar",
-      "deleteConfirm": "¿Estás seguro de eliminar este lead?",
-      "updateSuccess": "Estado actualizado",
-      "updateError": "Error al actualizar",
-      "deleteSuccess": "Lead eliminado",
-      "deleteError": "Error al eliminar"
-    },
-    "card": {
-      "unknownDate": "Fecha desconocida"
-    }
-  },
-  "ragAudit": {
-    "sanitization": {
-      "column": "Saneo",
-      "missing": "sin dato",
-      "missingHint": "Indexado antes del saneo: su índice puede tener invisibles y sus embeddings se calcularon sobre el texto sucio. Reindexar para limpiarlo.",
-      "clean": "limpio",
-      "cleanHint": "Se revisó al indexar y no había nada que remover.",
-      "breathings": "{{count}} espíritus ✎",
-      "breathingsHint": "Espíritus griegos que el OCR había dejado sueltos delante de la vocal y se volvieron a componer, para que la palabra sea buscable."
-    }
-  },
-  "extractionRuns": {
-    "title": "Extracción de libros",
-    "subtitle": "Una ficha por corrida: motor, costo, duración y fidelidad de escritura. Sólo números: la ficha nunca guarda texto del libro.",
-    "loadError": "No pudimos cargar las fichas.",
-    "empty": "Todavía no hay fichas. Se escriben desde la próxima extracción.",
-    "summary": {
-      "runs": "Corridas",
-      "ready": "Listas",
-      "failed": "Fallidas",
-      "running": "En curso",
-      "alerts": "Listas con alertas",
-      "usd": "Costo del modelo"
-    },
-    "engines": {
-      "title": "Por motor",
-      "hint": "El motor es el que produjo el texto, o el último que se probó si la corrida falló. La tasa de fallo cuenta sólo corridas terminadas. El costo es el de la corrida entera, incluidos los motores que fallaron antes del que terminó.",
-      "engine": "Motor",
-      "runs": "Corridas",
-      "ready": "Listas",
-      "failRate": "Fallo",
-      "degraded": "Degradadas",
-      "alerts": "Alertas",
-      "usdPerPage": "USD/página",
-      "credits": "Créditos LlamaParse",
-      "median": "Duración mediana"
-    },
-    "engine": {
-      "llamaparse": "LlamaParse",
-      "gemini": "Visión (una invocación)",
-      "gemini-queue": "Visión (en cola)",
-      "pdfjs": "Capa de texto",
-      "unknown": "Sin motor",
-      "batch": "Reproceso en lote (aplicado)"
-    },
-    "preflight": {
-      "title": "¿El informe previo predijo el resultado?",
-      "hint": "Veredicto que vio el navegador al subir, contra cómo terminó la corrida.",
-      "verdict": "Veredicto al subir",
-      "runs": "Terminadas",
-      "ready": "Listas",
-      "alerts": "Listas con alertas",
-      "verdicts": {
-        "apto": "Apto",
-        "sin-capa-de-texto": "Sin capa de texto",
-        "escritura-ausente": "Escritura ausente",
-        "escritura-sin-diacriticos": "Escritura sin diacríticos",
-        "sin-escritura-original": "Sin escritura original",
-        "none": "Sin informe"
-      }
-    },
-    "runs": {
-      "title": "Corridas recientes",
-      "filterLabel": "Mostrar",
-      "filter": {
-        "all": "Todas",
-        "failed": "Fallidas",
-        "alerts": "Con alertas"
-      },
-      "date": "Inicio",
-      "book": "Libro",
-      "engine": "Motor",
-      "outcome": "Estado",
-      "pages": "Páginas",
-      "duration": "Duración",
-      "cost": "Costo",
-      "alerts": "Alertas",
-      "deletedResource": "(recurso borrado)",
-      "none": "Nada que mostrar con este filtro."
-    },
-    "outcome": {
-      "running": "En curso",
-      "ready": "Lista",
-      "failed": "Fallida",
-      "stalled": "Interrumpida",
-      "cancelled": "Cancelada",
-      "superseded": "Reemplazada"
-    },
-    "path": {
-      "upload": "Subida",
-      "reprocess-premium": "Reproceso premium",
-      "reprocess-vision": "Reproceso por imágenes",
-      "batch-reprocess": "Reproceso en lote"
-    },
-    "alert": {
-      "reversed-hebrew": "Hebreo invertido",
-      "greek-without-marks": "Griego sin marcas",
-      "replacement-chars": "Caracteres ilegibles",
-      "orphan-marks": "Marcas huérfanas",
-      "mixed-scripts": "Escrituras mezcladas",
-      "missing-pages": "Faltan páginas"
-    }
-  },
-  "batch": {
-    "title": "Reproceso en lote",
-    "subtitle": "Qué libros conviene volver a leer, cuánto costaría, y los lotes lanzados: seguirlos, compararlos y aplicarlos. «Preparar lote» y «Reintentar» gastan, y piden confirmación.",
-    "owner": "Biblioteca de",
-    "loadError": "No se pudieron cargar los libros.",
-    "empty": "Esta biblioteca no tiene libros.",
-    "tabs": {
-      "candidates": "Candidatos",
-      "past_one": "Lotes aplicados ({{count}})",
-      "past_other": "Lotes aplicados ({{count}})",
-      "running_one": "Lotes del panel ({{count}} en marcha)",
-      "running_other": "Lotes del panel ({{count}} en marcha)"
-    },
-    "candidates": {
-      "title": "Libros",
-      "subtitle_one": "Conviene reprocesar {{count}}.",
-      "subtitle_other": "Conviene reprocesar {{count}}.",
-      "pickRecommended": "Elegir los recomendados",
-      "select": "Elegir",
-      "selectBook": "Elegir «{{titulo}}»",
-      "book": "Libro",
-      "reasons": "Por qué",
-      "pages": "Páginas",
-      "size": "Tamaño",
-      "reader": "Leído con",
-      "excluded": "No entra en un lote"
-    },
-    "reason": {
-      "none": "Bien leído",
-      "faltan": "Faltan {{faltan}} de {{de}} páginas",
-      "vacio": "Texto vacío",
-      "sinVision": "Leído sin visión",
-      "modeloViejo": "Modelo anterior",
-      "yaReprocesado": "Ya reprocesado ({{lote}})",
-      "grande": "Más de 60 MB: si está cifrado, sólo se descifra en la terminal",
-      "enProceso": "Se está extrayendo",
-      "fallido": "La extracción falló",
-      "sinExtraer": "Sin extraer",
-      "sinMedir": "Sin medir",
-      "sinPdf": "Ficha del catálogo, sin PDF"
-    },
-    "estimate": {
-      "selection_one": "{{count}} libro",
-      "selection_other": "{{count}} libros",
-      "pages_one": "{{count}} página",
-      "pages_other": "{{count}} páginas",
-      "batch": "En lote:",
-      "withRetries": "con reintentos, {{usd}}",
-      "online": "En línea costaría {{usd}}",
-      "noPages_one": "{{count}} libro sin número de páginas no entra en la cuenta.",
-      "noPages_other": "{{count}} libros sin número de páginas no entran en la cuenta.",
-      "large_one": "{{count}} libro pesa más de 60 MB: si está cifrado, sólo la terminal lo descifra (el panel no podrá).",
-      "large_other": "{{count}} libros pesan más de 60 MB: si están cifrados, sólo la terminal los descifra (el panel no podrá).",
-      "doubled": "Desde 2027 el precio del modelo es el doble: la cuenta ya lo incluye.",
-      "name": "Nombre del lote",
-      "copy": "Copiar comando",
-      "copied": "Copiado",
-      "approxPages_one": "{{count}} libro cuenta las páginas extraídas, no las del PDF: el costo puede quedar corto.",
-      "approxPages_other": "{{count}} libros cuentan las páginas extraídas, no las del PDF: el costo puede quedar corto.",
-      "nearRise": "Faltan menos de dos días para que el precio se duplique: un lote tarda hasta 24 h y podría cobrarse al precio nuevo."
-    },
-    "past": {
-      "empty": "Todavía no se aplicó ningún lote a esta biblioteca.",
-      "meta_one": "{{count}} libro reemplazado · {{fecha}}",
-      "meta_other": "{{count}} libros reemplazados · {{fecha}}"
-    },
-    "launch": {
-      "button": "Preparar lote",
-      "orTerminal": "O en la terminal:",
-      "confirmTitle": "¿Preparar el lote «{{nombre}}»?",
-      "confirmBody_one": "Se corta y se envía {{count}} libro ({{paginas}} páginas). Costo estimado: unos {{usd}}; con reintentos, unos {{conReintentos}}. El resultado tarda hasta 24 horas y ningún libro cambia hasta que se aplique.",
-      "confirmBody_other": "Se cortan y se envían {{count}} libros ({{paginas}} páginas). Costo estimado: unos {{usd}}; con reintentos, unos {{conReintentos}}. El resultado tarda hasta 24 horas y ningún libro cambia hasta que se aplique.",
-      "confirm": "Preparar (unos {{usd}})",
-      "cancel": "Volver",
-      "done_one": "Lote «{{nombre}}» lanzado con {{count}} libro.",
-      "done_other": "Lote «{{nombre}}» lanzado con {{count}} libros."
-    },
-    "jobs": {
-      "hint": "El servidor revisa los lotes cada 10 minutos; un lote tarda hasta 24 horas.",
-      "empty": "Todavía no se lanzó ningún lote desde el panel.",
-      "loadError": "No se pudieron cargar los lotes.",
-      "state": {
-        "preparando": "Preparando",
-        "en-curso": "En curso",
-        "listo": "Listo",
-        "cancelado": "Cancelado",
-        "fallido": "Falló"
-      },
-      "meta_one": "{{fecha}} · {{count}} libro · {{paginas}} páginas · {{por}}",
-      "meta_other": "{{fecha}} · {{count}} libros · {{paginas}} páginas · {{por}}",
-      "retry_one": "Reintentar lo que falló ({{count}})",
-      "retry_other": "Reintentar lo que falló ({{count}})",
-      "cancel": "Cancelar",
-      "progress": "{{ok}} de {{total}} tramos leídos",
-      "progressLabel": "Avance: {{pct}} %",
-      "cost": "Costo real {{usd}} · estimado {{estimado}}",
-      "counts": {
-        "pendiente_one": "{{count}} pendiente",
-        "pendiente_other": "{{count}} pendientes",
-        "incompleto_one": "{{count}} incompleto",
-        "incompleto_other": "{{count}} incompletos",
-        "fallo_one": "{{count}} con falla",
-        "fallo_other": "{{count}} con falla",
-        "abandonado_one": "{{count}} página abandonada",
-        "abandonado_other": "{{count}} páginas abandonadas"
-      },
-      "round_one": "Ronda {{numero}}: {{count}} tramo, {{estado}}",
-      "round_other": "Ronda {{numero}}: {{count}} tramos, {{estado}}",
-      "roundRead": "leída",
-      "roundRunning": "en curso",
-      "books_one": "Ver {{count}} libro",
-      "books_other": "Ver {{count}} libros",
-      "sections": "Tramos",
-      "book": {
-        "por-preparar": "Preparando",
-        "saltado": "Saltado"
-      },
-      "bookSections": "{{ok}} leídos · {{pendiente}} pendientes · {{fallas}} con fallas",
-      "cancelTitle": "¿Cancelar el lote «{{nombre}}»?",
-      "cancelBody": "Se cancela lo que esté en curso y se borran los recortes subidos. Lo ya leído se conserva. Lo que el servicio ya haya procesado puede cobrarse igual.",
-      "cancelConfirm": "Cancelar el lote",
-      "cancelDone": "Lote cancelado.",
-      "retryNothing_one": "No hay nada que reintentar ({{count}} página abandonada).",
-      "retryNothing_other": "No hay nada que reintentar ({{count}} páginas abandonadas).",
-      "retryDone_one": "Ronda {{ronda}} lanzada con {{count}} libro.",
-      "retryDone_other": "Ronda {{ronda}} lanzada con {{count}} libros.",
-      "retryTitle": "¿Reintentar lo que falló en «{{nombre}}»?",
-      "retryBody_one": "Se pide de nuevo, como mucho, {{count}} página (unos {{usd}}). Las páginas en blanco también en el PDF, o que ya fallaron solas, se abandonan sin pedirlas. Cada reintento es una ronda nueva que se cobra aparte.",
-      "retryBody_other": "Se piden de nuevo, como mucho, {{count}} páginas (unos {{usd}}). Las páginas en blanco también en el PDF, o que ya fallaron solas, se abandonan sin pedirlas. Cada reintento es una ronda nueva que se cobra aparte.",
-      "retryConfirm": "Reintentar (unos {{usd}})"
-    },
-    "apply": {
-      "compare": "Comparar",
-      "apply": "Aplicar",
-      "actions": "Acciones",
-      "comparison": "Comparación",
-      "compareAll_one": "Comparar {{count}} libro",
-      "compareAll_other": "Comparar {{count}} libros",
-      "applyAll_one": "Aplicar {{count}} que mejora",
-      "applyAll_other": "Aplicar los {{count}} que mejoran",
-      "hint": "Comparar no toca el libro. Aplicar guarda un respaldo y sólo reemplaza si mejora sin perder nada.",
-      "improves": "Mejora: se reemplaza",
-      "keeps": "Se queda como está",
-      "numbers": "Faltan {{faltan}} · hebreo {{hebreo}} · griego {{griego}}",
-      "filled_one": "{{count}} página con el texto del PDF (el lote no la leyó)",
-      "filled_other": "{{count}} páginas con el texto del PDF (el lote no las leyó)",
-      "stale": "Hay una ronda nueva: vuelve a comparar.",
-      "applied": "Aplicado",
-      "unchanged": "Sin cambios",
-      "done": "«{{titulo}}» reemplazado; el índice se rehace solo.",
-      "kept": "«{{titulo}}» se queda como está: {{motivo}}",
-      "incompleteTitle": "¿Aplicar «{{titulo}}» con tramos que fallaron?",
-      "incompleteBody_one": "{{count}} tramo no se leyó entero. Sus páginas quedan con el texto del PDF, o vacías si el PDF no lo trae (un escaneo). Si después reintentas, se puede volver a aplicar sólo si esta vez no se reemplaza.",
-      "incompleteBody_other": "{{count}} tramos no se leyeron enteros. Sus páginas quedan con el texto del PDF, o vacías si el PDF no lo trae (un escaneo). Si después reintentas, se puede volver a aplicar sólo si esta vez no se reemplaza.",
-      "incompleteConfirm": "Aplicar igual",
-      "applyAllTitle_one": "¿Aplicar {{count}} libro?",
-      "applyAllTitle_other": "¿Aplicar {{count}} libros?",
-      "applyAllBody": "Se aplican de a uno los libros cuya comparación está al día, mejora y no tiene tramos con fallas. Cada uno guarda un respaldo del texto actual y se vuelve a indexar.",
-      "moreSections_one": "y {{count}} tramo más",
-      "moreSections_other": "y {{count}} tramos más",
-      "keptPages_one": "{{count}} página conserva el texto anterior (el nuevo perdía griego o hebreo): {{paginas}}",
-      "keptPages_other": "{{count}} páginas conservan el texto anterior (el nuevo perdía griego o hebreo): {{paginas}}"
-    },
-    "restore": {
-      "check": "Revisar griego y hebreo",
-      "none": "Sin pérdidas de griego ni hebreo.",
-      "wholeBookNone": "Sin pérdidas de griego ni hebreo (se comparó el libro entero: el respaldo no tenía páginas).",
-      "wholeBookLost": "Perdió escritura en el libro entero (griego {{griegoAntes}} → {{griegoDespues}} palabras; hebreo {{hebreoAntes}} → {{hebreoDespues}}). El respaldo no tiene páginas: no se puede reponer por página.",
-      "wholeBookTruncated": "El respaldo estaba recortado: la cuenta de antes se queda corta.",
-      "misaligned": "El respaldo no se corresponde página a página: no se repone nada.",
-      "found_one": "{{count}} página perdió griego o hebreo: {{paginas}}",
-      "found_other": "{{count}} páginas perdieron griego o hebreo: {{paginas}}",
-      "restore_one": "Reponer {{count}} página",
-      "restore_other": "Reponer {{count}} páginas",
-      "restored_one": "Repuesta {{count}} página: {{paginas}}",
-      "restored_other": "Repuestas {{count}} páginas: {{paginas}}",
-      "done_one": "«{{titulo}}»: repuesta {{count}} página; el índice se rehace solo.",
-      "done_other": "«{{titulo}}»: repuestas {{count}} páginas; el índice se rehace solo.",
-      "confirmTitle": "¿Reponer páginas de «{{titulo}}»?",
-      "confirmBody_one": "Se devuelve {{count}} página desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual.",
-      "confirmBody_other": "Se devuelven {{count}} páginas desde el respaldo de antes del lote «{{lote}}». El resto del libro queda como está. Antes se guarda un respaldo del texto actual."
-    }
-  },
-  "embudo": {
-    "titulo": "Embudo del relanzamiento",
-    "subtitulo": "Cohortes por semana de alta: visita, registro, prueba completa, activación y pago. Se calcula desde los datos de la app.",
-    "semanas": "Semanas",
-    "actualizar": "Actualizar",
-    "cargando": "Cargando el embudo",
-    "error": "No pudimos calcular el embudo. Intenta de nuevo.",
-    "col": {
-      "semana": "Semana",
-      "visitas": "Visitas",
-      "registro": "Registro iniciado",
-      "altas": "Altas",
-      "prueba": "Con prueba",
-      "activadas": "Activadas",
-      "pagaron": "Pagaron"
-    },
-    "desglose": "sermón {{sermon}} · estudio {{estudio}} · consulta {{consulta}}",
-    "total": "Total",
-    "notaActivacion": "Activada: publicó un sermón, creó un trabajo exegético o le preguntó a su biblioteca (también «Buscar temas»), en cualquier momento: las cohortes viejas tuvieron más tiempo. Visitas y registros iniciados van por la semana del evento; lo demás, por la semana de alta.",
-    "notaPago": "Pagaron: un cobro real (factura de más de US$0) o una suscripción activa ya cobrada. Elegir plan durante la prueba todavía no es pagar. No cuentan las cortesías ni el super admin. Visitas y registros: sesiones distintas.",
-    "sinFecha_one": "{{count}} cuenta antigua sin fecha de alta no entra en las cohortes.",
-    "sinFecha_other": "{{count}} cuentas antiguas sin fecha de alta no entran en las cohortes.",
-    "generado": "Calculado: {{fecha}}"
-  }
 }

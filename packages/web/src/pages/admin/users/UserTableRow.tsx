@@ -19,7 +19,7 @@ import { useTranslation } from '@/i18n';
 import { formatDistanceToNow } from 'date-fns';
 import { es as esLocale, enUS as enLocale } from 'date-fns/locale';
 import { calculateEngagementScore } from '@/utils/engagementScore';
-import { PlanBadge } from '@/components/admin/PlanBadge';
+import { SituacionBadge } from '@/components/admin/SituacionBadge';
 import { EngagementBadge } from '@/components/admin/EngagementBadge';
 import type { User } from '@dosfilos/domain';
 
@@ -117,7 +117,7 @@ export const UserTableRow: React.FC<UserTableRowProps> = ({
                             <p className="font-medium text-foreground truncate">
                                 {user.displayName || t('users.table.noName')}
                             </p>
-                            <PlanBadge planId={user.subscription?.planId || 'free'} />
+                            <SituacionBadge cuenta={user} />
                             <span className={`text-[10px] uppercase tracking-wide font-semibold rounded-sm px-1.5 py-0.5 border ${statusTone}`}>
                                 {status}
                             </span>

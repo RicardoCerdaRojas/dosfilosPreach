@@ -80,7 +80,7 @@ export function FacultyDirectoryPage() {
 
     const { data: agents = [], isLoading: isLoadingAgents } = useFacultyAgents();
     const { user } = useFirebase();
-    const { subscription } = useSubscription();
+    const { vista } = useSubscription();
     const { sessions, isLoading: isLoadingSessions, createSession } = useFacultySessions();
     const { t, i18n } = useTranslation('faculty');
     const activeLanguage: SupportedLanguage = i18n.language?.split('-')[0] === 'en' ? 'en' : 'es';
@@ -163,9 +163,10 @@ export function FacultyDirectoryPage() {
     // chips weren't moving the needle on.
     // El plan vive en el perfil (Firestore), no en el usuario de Auth: leerlo
     // de Auth daba siempre «sin plan» y la tarjeta salía a todos.
-    const planId = subscription?.planId;
-    const isFreeTier = !planId || planId === 'free';
-    const showFreeStarter = isFreeTier && !isLoadingSessions && sessions.length === 0;
+    // Cuentas que empiezan (prueba, por verificar) o en el acceso esencial, por la
+    // situación de la cuenta y no por el `planId` suelto (fase 2 del relanzamiento).
+    const esCuentaQueEmpieza = !!vista && ['prueba', 'prueba-pendiente', 'esencial'].includes(vista.estado);
+    const showFreeStarter = esCuentaQueEmpieza && !isLoadingSessions && sessions.length === 0;
 
     // When this directory is opened from a project workspace
     // (`/dashboard/faculty?projectId=...`), every link to `/faculty/new` MUST

@@ -1,3 +1,5 @@
+import { useEtiquetaDeCuenta } from '@/components/cuenta/IndicadorDeCuenta';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -25,7 +27,6 @@ import { useFacultyProjects } from '@/hooks/faculty/useFacultyProjects';
 import { useGreekSessions } from '@/hooks/useGreekSessions';
 import { useHebrewSessions } from '@/hooks/useHebrewSessions';
 import { useExegesisPapers } from '@/hooks/exegesis/useExegesisPapers';
-import { useUserProfile } from '@/hooks/useUserProfile';
 import { usePageBalance } from '@/hooks/usePageBalance';
 import { useLibrary } from '@/hooks/library';
 import {
@@ -38,7 +39,6 @@ import {
 import { OnboardingWizard, ActivationBanner, CelebrationModal } from '@/components/onboarding';
 import { ProjectEditDialog } from '@/pages/faculty/ProjectEditDialog';
 import { cn } from '@/lib/utils';
-import { getPlanLabel } from '@/utils/planLabels';
 import { NextStepHint } from '@/components/dashboard/NextStepHint';
 import { useNextStepHint } from '@/hooks/dashboard/useNextStepHint';
 
@@ -358,12 +358,13 @@ function DashboardHero({
  */
 function PlanBalanceChip() {
     const { t } = useTranslation('dashboard');
-    const { profile } = useUserProfile();
+    const { vista } = useSubscription();
+    const etiqueta = useEtiquetaDeCuenta(vista);
     const { data: balance } = usePageBalance();
 
-    if (!profile?.subscription) return null;
-    const planId = profile.subscription.planId;
-    if (planId === 'free') return null;
+    // Sin cuota que mostrar en el acceso esencial: rige la situación de la cuenta,
+    // no el `planId` suelto (fase 2 del relanzamiento).
+    if (!vista || vista.estado === 'esencial' || vista.estado === 'prueba-pendiente') return null;
     if (!balance) return null;
 
     const std = balance.standardPagesAvailable;
@@ -384,7 +385,7 @@ function PlanBalanceChip() {
             title={t('hero.planChipTooltip')}
         >
             <Crown className="h-3 w-3" />
-            <span>{getPlanLabel(planId)}</span>
+            <span>{etiqueta?.corto}</span>
             <span className="text-border">·</span>
             <Wand2 className="h-3 w-3" />
             <span className="tabular-nums">{std.toLocaleString()}</span>

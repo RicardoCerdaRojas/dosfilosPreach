@@ -1,7 +1,7 @@
 import { Users, UserCheck, Clock, TrendingUp, DollarSign, Target } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import { useMemo } from 'react';
-import type { User } from '@dosfilos/domain';
+import { vistaDeCuenta, type User } from '@dosfilos/domain';
 
 interface Props {
     users: User[];
@@ -40,18 +40,24 @@ export function UserStatsHeader({ users }: Props) {
         let newLastMonth = 0;
         let mrr = 0;
 
+        const ahora = new Date();
         for (const u of users) {
-            const status = u.subscription?.status;
+            // Por la situación de la cuenta (fase 2), no por `status` suelto: una
+            // cortesía `active` no es un suscriptor que paga, y una prueba nueva
+            // no tiene `subscription`.
+            const estado = vistaDeCuenta(u, ahora).estado;
+            const pagando = estado === 'pago' || estado === 'pago-en-gracia' || estado === 'cancela-al-fin';
+            const enPrueba = estado === 'prueba' || estado === 'pago-en-prueba';
             const isDisabled = u.status === 'disabled';
 
             if (isDisabled) disabled++;
-            else if (status === 'trialing') trialing++;
-            else if (status === 'active') subscribers++;
+            else if (enPrueba) trialing++;
+            else if (pagando) subscribers++;
 
             if (u.createdAt >= monthStart) newThisMonth++;
             else if (u.createdAt >= lastMonthStart) newLastMonth++;
 
-            if (!isDisabled && status === 'active') {
+            if (!isDisabled && pagando) {
                 const planId = u.subscription?.planId ?? 'free';
                 const fallback = FALLBACK_PRICING[planId];
                 if (fallback) mrr += fallback.monthly;

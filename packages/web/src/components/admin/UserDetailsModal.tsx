@@ -1,3 +1,4 @@
+import { SituacionBadge } from '@/components/admin/SituacionBadge';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -118,12 +119,9 @@ export function UserDetailsModal({
                                 <p className="text-sm text-slate-600 dark:text-slate-400">
                                     {t('users.details.fields.plan')}
                                 </p>
-                                <Badge
-                                    className="mt-1"
-                                    variant={user.subscription?.planId === 'free' ? 'secondary' : 'default'}
-                                >
-                                    {user.subscription?.planId || 'free'}
-                                </Badge>
+                                <div className="mt-1">
+                                    <SituacionBadge cuenta={user} />
+                                </div>
                             </div>
                             <div>
                                 <p className="text-sm text-slate-600 dark:text-slate-400">

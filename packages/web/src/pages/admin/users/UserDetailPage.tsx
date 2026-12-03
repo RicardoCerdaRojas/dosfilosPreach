@@ -5,7 +5,7 @@ import { useAdminAuth } from '@/hooks/admin/useAdminAuth';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { PlanBadge } from '@/components/admin/PlanBadge';
+import { SituacionBadge } from '@/components/admin/SituacionBadge';
 import { EngagementBadge } from '@/components/admin/EngagementBadge';
 import {
     ArrowLeft, Loader2, User as UserIcon, Mail, Calendar,
@@ -108,7 +108,7 @@ export function UserDetailPage() {
                             <span className="truncate">{user.email}</span>
                         </div>
                         <div className="flex items-center gap-2 mt-3 flex-wrap">
-                            <PlanBadge planId={user.subscription?.planId ?? 'free'} />
+                            <SituacionBadge cuenta={user} />
                             {activity && <EngagementBadge score={activity.engagementScore} showScore />}
                             {user.status === 'disabled' && (
                                 <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/15 text-destructive border border-destructive/30">
