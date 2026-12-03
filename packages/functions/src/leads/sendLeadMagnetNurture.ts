@@ -2,7 +2,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import * as admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { render } from '@react-email/render';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { Day1ErrorEmail, getDay1ErrorSubject } from '../emails/templates/leadMagnetNurture/Day1ErrorEmail';
 import { Day3PickBookEmail, getDay3PickBookSubject } from '../emails/templates/leadMagnetNurture/Day3PickBookEmail';
 import { Day5WorkflowEmail, getDay5WorkflowSubject } from '../emails/templates/leadMagnetNurture/Day5WorkflowEmail';
@@ -61,7 +61,7 @@ function inferLocale(utm: any): Locale {
 export const sendLeadMagnetNurture = onSchedule(
     {
         schedule: 'every day 11:00',
-        secrets: ['RESEND_API_KEY'],
+        secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'],
         timeZone: 'America/Santiago',
         region: 'us-central1',
     },
@@ -115,12 +115,13 @@ export const sendLeadMagnetNurture = onSchedule(
             const html = await nextStage.render(name, locale);
 
             try {
-                await resend.emails.send({
-                    from: SENDER,
-                    to: lead.email,
-                    subject,
-                    html,
-                });
+                const r = await enviarCorreo({ de: SENDER, para: lead.email, asunto: subject, html, tipo: 'novedades' });
+                if (!r.enviado) { // motivo 'baja': el único por el que no se envía sin lanzar
+                    // Se dio de baja con el enlace del pie o desde Gmail: la serie termina.
+                    await docSnap.ref.update({ unsubscribed: true });
+                    skipped++;
+                    continue;
+                }
 
                 await docSnap.ref.update({
                     nurtureStage: nextStage.stage,

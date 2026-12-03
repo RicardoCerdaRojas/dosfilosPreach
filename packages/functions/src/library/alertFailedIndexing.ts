@@ -1,6 +1,6 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { APP_URL } from '../config/urls';
 
 const ADMIN_EMAIL = 'rdocerda@gmail.com';
@@ -37,7 +37,7 @@ interface FailedResource {
 export const alertFailedIndexing = onSchedule(
     {
         schedule: 'every day 07:00',
-        secrets: ['RESEND_API_KEY'],
+        secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'],
         timeZone: 'UTC',
         region: 'us-central1',
         memory: '256MiB',
@@ -70,17 +70,14 @@ export const alertFailedIndexing = onSchedule(
         }
 
         try {
-            const { data, error } = await resend.emails.send({
-                from: SENDER_EMAIL,
-                to: ADMIN_EMAIL,
-                subject: `[DosFilos] Indexación fallida: ${unalerted.length} recurso(s) fuera del RAG`,
+            const r = await enviarCorreo({
+                de: SENDER_EMAIL,
+                para: ADMIN_EMAIL,
+                asunto: `[DosFilos] Indexación fallida: ${unalerted.length} recurso(s) fuera del RAG`,
                 html: renderAlertEmail(unalerted),
+                tipo: 'aviso',
             });
-            if (error) {
-                console.error('[AlertFailedIndexing] Resend error', error);
-                return;
-            }
-            console.log(`[AlertFailedIndexing] Sent. id=${data?.id} resources=${unalerted.length}`);
+            console.log(`[AlertFailedIndexing] Sent. id=${r.enviado ? r.id : '-'} resources=${unalerted.length}`);
         } catch (err) {
             console.error('[AlertFailedIndexing] Send failed', err);
             return;

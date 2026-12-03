@@ -205,6 +205,13 @@ service cloud.firestore {
       allow read, write: if isAuthenticated() && request.auth.uid == userId;
     }
 
+    // Reclamos del ciclo de correos de la prueba (fase 3): solo el servidor.
+    // El pastor no los lee ni los borra (borrarlos le repetiría un correo).
+    match /users/{userId}/correosDelCiclo/{clave} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
     match /users/{userId}/greekFindings/{findingId} {
       allow read, create: if isAuthenticated() && request.auth.uid == userId;
       allow update, delete: if false;
@@ -639,6 +646,13 @@ service cloud.firestore {
     // `update` is allowed for the admin to bump nurtureStage; the
     // resendLeadMagnet callable also runs server-side and bypasses
     // these rules.
+    // Preferencias de correo por dirección (fase 3 del relanzamiento). Solo
+    // la función `preferenciasDeCorreo` y los envíos las leen y escriben, con
+    // el SDK de admin; el cliente nunca, ni el super admin.
+    match /preferenciasDeCorreo/{id} {
+      allow read, write: if false;
+    }
+
     match /lead_magnet_submissions/{submissionId} {
       allow read, update, delete: if isSuperAdmin();
       // No client-side create — the captureLead callable is the only

@@ -256,7 +256,7 @@ async function markRegistrationCompleted(sessionId: string): Promise<void> {
 
 
 export const completeRegistration = onCall<CompleteRegistrationRequest>(
-    { ...appCheckCallableOptions(), secrets: ['RESEND_API_KEY'] },
+    { ...appCheckCallableOptions(), secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'] },
     async (request): Promise<CompleteRegistrationResponse> => {
         const { sessionId, locale = 'es' } = request.data;
 

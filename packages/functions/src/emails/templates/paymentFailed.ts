@@ -1,3 +1,4 @@
+import { ENLACE_DE_PREFERENCIAS } from '../firmaDeCorreo';
 type Locale = 'es' | 'en';
 
 interface Copy {
@@ -26,7 +27,7 @@ const COPY: Record<Locale, Copy> = {
         cta: 'Actualizar método de pago',
         closing: 'Si crees que esto es un error o necesitas ayuda, responde este correo.',
         helpHint: 'Toma menos de 30 segundos.',
-        unsubscribe: 'Darse de baja',
+        unsubscribe: 'Preferencias de correo',
     },
     en: {
         title: 'We couldn\'t process your payment',
@@ -39,7 +40,7 @@ const COPY: Record<Locale, Copy> = {
         cta: 'Update payment method',
         closing: 'If you think this is a mistake or need help, reply to this email.',
         helpHint: 'Takes less than 30 seconds.',
-        unsubscribe: 'Unsubscribe',
+        unsubscribe: 'Email preferences',
     },
 };
 
@@ -89,7 +90,7 @@ export const getPaymentFailedTemplate = (name: string, dashboardUrl: string, loc
 
         <div class="footer">
             <p>© ${new Date().getFullYear()} DosFilos.Preach</p>
-            <p><a href="${dashboardUrl}/settings">${c.unsubscribe}</a></p>
+            <p><a href="${ENLACE_DE_PREFERENCIAS}">${c.unsubscribe}</a></p>
         </div>
     </div>
 </body>

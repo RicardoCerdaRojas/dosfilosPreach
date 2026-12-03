@@ -12,7 +12,7 @@
  * - Dependency Inversion: Depends on EmailProvider interface
  */
 
-import { Resend } from 'resend';
+import { enviarCorreo } from '../emails/enviarCorreo';
 
 // ============================================================================
 // Domain Models (Types)
@@ -49,11 +49,8 @@ export interface IEmailProvider {
 // ============================================================================
 
 export class ResendProvider implements IEmailProvider {
-  private resend: Resend;
-
-  constructor(apiKey: string) {
-    this.resend = new Resend(apiKey);
-  }
+  // La clave la lee `resendClient`; se conserva el parámetro para no cambiar la fábrica.
+  constructor(_apiKey: string) {}
 
   async send(params: {
     to: string;
@@ -61,14 +58,14 @@ export class ResendProvider implements IEmailProvider {
     html: string;
     from?: string;
   }): Promise<{ id: string }> {
-    const result = await this.resend.emails.send({
-      from: params.from || 'DosFilos.Preach <noreply@dosfilos.com>',
-      to: params.to,
-      subject: params.subject,
+    const r = await enviarCorreo({
+      de: params.from || 'DosFilos.Preach <noreply@dosfilos.com>',
+      para: params.to,
+      asunto: params.subject,
       html: params.html,
+      tipo: 'aviso',
     });
-
-    return { id: result.data?.id || '' };
+    return { id: r.enviado ? r.id ?? '' : '' };
   }
 }
 

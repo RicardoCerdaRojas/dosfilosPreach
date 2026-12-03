@@ -79,5 +79,22 @@
             "revokeFailed": "It could not be disconnected.",
             "loadFailed": "The connections could not be loaded."
         }
+    },
+    "preferenciasDeCorreo": {
+        "titulo": "Email preferences",
+        "para": "For the address that received the email.",
+        "cargando": "Loading your preferences…",
+        "novedadesTitulo": "News and tips",
+        "novedadesTexto": "Ideas for studying and preaching with Preach, and resources someone shares with you by email.",
+        "avisosTitulo": "Account notices",
+        "avisosTexto": "If you have a Preach account: your email confirmation, the end of your trial and payments. These always arrive, because they're about your account.",
+        "guardar": "Save",
+        "guardando": "Saving…",
+        "guardado": "Done, your preferences are saved.",
+        "error": "We couldn't save. Please try again in a moment.",
+        "errorAlLeer": "We couldn't load your preferences. Please try again in a moment.",
+        "invalidoTitulo": "This link isn't valid",
+        "invalidoTexto": "Open the «Email preferences» link at the bottom of any of our emails.",
+        "irAPreach": "Go to Preach"
     }
 }

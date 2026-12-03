@@ -1,6 +1,6 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import * as admin from 'firebase-admin';
-import { resend } from '../emails/resendClient';
+import { enviarCorreo } from '../emails/enviarCorreo';
 import { readBudgetConfig, readMonthUsd } from './llmBudget';
 import { usageMonthKey } from './llmUsageRecorder';
 
@@ -33,7 +33,7 @@ export const checkLlmBudget = onSchedule(
     // ese archivo, porque está en `.gitignore`. Producción llevaba tiempo sin
     // clave: los logs mostraban "RESEND_API_KEY is not set" en función tras
     // función, y `leadMagnetMailer` lanza excepción cuando falta.
-    { schedule: 'every 60 minutes', secrets: ['RESEND_API_KEY'] },
+    { schedule: 'every 60 minutes', secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'] },
     async () => {
         const db = admin.firestore();
         const now = new Date();
@@ -66,17 +66,21 @@ export const checkLlmBudget = onSchedule(
             : `Consumo de modelos al ${Math.round(pct)}%: $${monthUsd.toFixed(2)} de $${cfg.monthlyUsd}`;
 
         try {
-            await resend.emails.send({
-                from: SENDER,
-                to: destinatarios,
-                subject: asunto,
-                html: buildHtml({ monthKey, monthUsd, budget: cfg.monthlyUsd, pct, cap: cfg.shadowDailyUsdCap }),
+            const html = buildHtml({ monthKey, monthUsd, budget: cfg.monthlyUsd, pct, cap: cfg.shadowDailyUsdCap });
+            const envios = await Promise.allSettled(
+                destinatarios.map((para) => enviarCorreo({ de: SENDER, para, asunto, html, tipo: 'aviso' })),
+            );
+            envios.forEach((e, i) => {
+                if (e.status === 'rejected') console.error(`[checkLlmBudget] no le llegó a ${destinatarios[i]}`, e.reason);
             });
+            const llegaron = envios.filter((e) => e.status === 'fulfilled').length;
+            // Basta que un admin lo reciba para no repetir el aviso cada hora.
+            if (llegaron === 0) throw new Error('ningún admin recibió el aviso');
             await monthRef.set(
                 { alertsSent: { ...sent, [String(pendiente)]: true }, month: monthKey },
                 { merge: true },
             );
-            console.log(`[checkLlmBudget] aviso ${pendiente}% enviado a ${destinatarios.length} admin(s)`);
+            console.log(`[checkLlmBudget] aviso ${pendiente}% enviado a ${llegaron} de ${destinatarios.length} admin(s)`);
         } catch (err) {
             // No se marca como enviado: la próxima corrida reintenta.
             console.error('[checkLlmBudget] no se pudo enviar el aviso', err);

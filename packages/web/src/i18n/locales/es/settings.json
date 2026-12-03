@@ -79,5 +79,22 @@
             "revokeFailed": "No se pudo desconectar.",
             "loadFailed": "No se pudieron cargar las conexiones."
         }
+    },
+    "preferenciasDeCorreo": {
+        "titulo": "Preferencias de correo",
+        "para": "Para la dirección donde recibiste el correo.",
+        "cargando": "Cargando tus preferencias…",
+        "novedadesTitulo": "Novedades y consejos",
+        "novedadesTexto": "Ideas para estudiar y predicar con Preach, y los recursos que alguien te comparta por correo.",
+        "avisosTitulo": "Avisos de tu cuenta",
+        "avisosTexto": "Si tienes cuenta en Preach: la confirmación de tu correo, el fin de tu prueba y los pagos. Estos siempre llegan, porque tratan de tu cuenta.",
+        "guardar": "Guardar",
+        "guardando": "Guardando…",
+        "guardado": "Listo, guardamos tus preferencias.",
+        "error": "No pudimos guardar. Intenta de nuevo en un momento.",
+        "errorAlLeer": "No pudimos cargar tus preferencias. Intenta de nuevo en un momento.",
+        "invalidoTitulo": "Este enlace no es válido",
+        "invalidoTexto": "Abre el enlace «Preferencias de correo» que viene al pie de cualquiera de nuestros correos.",
+        "irAPreach": "Ir a Preach"
     }
 }

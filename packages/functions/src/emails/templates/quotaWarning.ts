@@ -1,3 +1,4 @@
+import { ENLACE_DE_PREFERENCIAS } from '../firmaDeCorreo';
 type Locale = 'es' | 'en';
 type Mode = 'standard' | 'premium';
 
@@ -37,7 +38,7 @@ const COPY: Record<Locale, Copy> = {
         packCta: 'Comprar pack desde $3',
         closing: 'Si tienes preguntas sobre tu uso, puedes ver el detalle en tu suscripción.',
         helpHint: 'No te enviaremos otro aviso hasta el próximo ciclo.',
-        unsubscribe: 'Darse de baja',
+        unsubscribe: 'Preferencias de correo',
     },
     en: {
         titleStandard: 'Your standard pages are running low',
@@ -56,7 +57,7 @@ const COPY: Record<Locale, Copy> = {
         packCta: 'Buy pack from $3',
         closing: 'For details on your usage, check your subscription page.',
         helpHint: 'We won\'t send another warning until the next cycle.',
-        unsubscribe: 'Unsubscribe',
+        unsubscribe: 'Email preferences',
     },
 };
 
@@ -121,7 +122,7 @@ export const getQuotaWarningTemplate = (
 
         <div class="footer">
             <p>© ${new Date().getFullYear()} DosFilos.Preach</p>
-            <p><a href="${dashboardUrl}/settings">${c.unsubscribe}</a></p>
+            <p><a href="${ENLACE_DE_PREFERENCIAS}">${c.unsubscribe}</a></p>
         </div>
     </div>
 </body>

@@ -12,6 +12,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 import { emailTheme as t } from './theme';
+import { ENLACE_DE_PREFERENCIAS } from '../firmaDeCorreo';
 
 interface EmailLayoutProps {
     /** Browser tab title + plain-text fallback shown by some clients. */
@@ -24,6 +25,8 @@ interface EmailLayoutProps {
      * line. Use for unsubscribe, audience-specific disclaimers, etc.
      */
     footerExtra?: React.ReactNode;
+    /** Idioma del pie y del documento. */
+    locale?: 'es' | 'en';
 }
 
 /**
@@ -39,9 +42,9 @@ interface EmailLayoutProps {
  * the chrome stays consistent across surfaces (lead magnet,
  * extraction share, transactional, etc.).
  */
-export function EmailLayout({ title, preview, children, footerExtra }: EmailLayoutProps) {
+export function EmailLayout({ title, preview, children, footerExtra, locale = 'es' }: EmailLayoutProps) {
     return (
-        <Html lang="es">
+        <Html lang={locale}>
             <Head>
                 <title>{title}</title>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -105,6 +108,13 @@ export function EmailLayout({ title, preview, children, footerExtra }: EmailLayo
                         {footerExtra && (
                             <Text style={footerTextStyle}>{footerExtra}</Text>
                         )}
+                        {/* `enviarCorreo` cambia el marcador por el enlace firmado
+                            de cada destinatario (fase 3: baja real). */}
+                        <Text style={footerTextStyle}>
+                            <Link href={ENLACE_DE_PREFERENCIAS} style={footerLinkStyle}>
+                                {locale === 'en' ? 'Email preferences' : 'Preferencias de correo'}
+                            </Link>
+                        </Text>
                     </Section>
                 </Container>
             </Body>

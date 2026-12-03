@@ -135,6 +135,7 @@ export {
 // Export Email functions
 export { sendWelcomeEmail } from './emails/sendWelcomeEmail';
 export { sendNurtureEmails } from './emails/sendNurtureEmails';
+export { preferenciasDeCorreo } from './emails/atenderPreferencias';
 
 // Export Geographic Analytics functions
 export { trackUserRegistration, trackUserLogin, trackLandingVisit } from './analytics/geoCallableFunctions';
