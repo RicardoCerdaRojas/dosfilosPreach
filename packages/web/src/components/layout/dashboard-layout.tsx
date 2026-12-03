@@ -12,6 +12,8 @@ import { useLibrarySync } from '@/hooks/library';
 import { FloatingHelpButton } from '@/components/onboarding';
 import { DashboardTour, useDashboardTourTrigger } from '@/components/onboarding/DashboardTour';
 import { ImpersonationBanner } from '@/components/admin/ImpersonationBanner';
+import { FranjaDelEsencial } from '@/components/cuenta/FranjaDelEsencial';
+import { BienvenidaAlEsencial } from '@/components/cuenta/BienvenidaAlEsencial';
 
 export function DashboardLayout() {
   const location = useLocation();
@@ -58,6 +60,7 @@ export function DashboardLayout() {
       )}>
         {/* Impersonation banner — only renders while a super admin views as another user */}
         <ImpersonationBanner />
+        <FranjaDelEsencial />
 
         {/* La barra única de la app (fase «barra única», 2026-10-17): el menú,
             el espacio donde cada página pone su título, pestañas y botones
@@ -86,6 +89,7 @@ export function DashboardLayout() {
         </div>
       </SidebarInset>
       <FloatingHelpButton />
+      <BienvenidaAlEsencial />
       <DashboardTour run={tour.run} onComplete={tour.markComplete} />
     </SidebarProvider>
     </BarraDePaginaContexto.Provider>
