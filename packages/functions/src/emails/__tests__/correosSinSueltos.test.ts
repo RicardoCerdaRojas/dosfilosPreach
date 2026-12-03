@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const render = async (el: ReactElement) => renderToStaticMarkup(el);
 import { ENLACE_DE_PREFERENCIAS } from '../firmaDeCorreo';
 import { CLAVES_DEL_CICLO } from '../ciclo/calendario';
-import { CorreoDelCiclo } from '../templates/ciclo/CorreoDelCiclo';
+import { CorreoDelCiclo, IMAGENES_PUBLICADAS } from '../templates/ciclo/CorreoDelCiclo';
 import { WelcomeEmail } from '../templates/WelcomeEmail';
 import { Day1ErrorEmail } from '../templates/leadMagnetNurture/Day1ErrorEmail';
 import { Day3PickBookEmail } from '../templates/leadMagnetNurture/Day3PickBookEmail';
@@ -76,9 +76,20 @@ describe('lo que lee el pastor (D8 y baja real)', () => {
         expect(texto(html)).not.toMatch(NOMBRA_LA_IA);
     });
 
-    it('una captura que todavía no se publicó no aparece (nunca una imagen rota)', async () => {
-        const html = await render(CorreoDelCiclo({ clave: 'dia2', datos: { nombre: 'Juan', locale: 'es', fechaFin: 'x', precios: [] } }));
-        expect(html).not.toContain('/correo/biblioteca.png');
+    it('cada captura que el correo enlaza existe en la app (nunca una imagen rota)', async () => {
+        const publicas = join(SRC, '../../web/public/correo');
+        expect(IMAGENES_PUBLICADAS.size).toBeGreaterThan(0);
+        for (const archivo of IMAGENES_PUBLICADAS) {
+            expect(existsSync(join(publicas, `${archivo}.png`)), archivo).toBe(true);
+        }
+        for (const clave of ['dia2', 'dia5', 'dia7', 'dia10', 'faltan7', 'manana', 'esencial'] as const) {
+            const html = await render(CorreoDelCiclo({ clave, datos: { nombre: 'Juan', locale: 'es', fechaFin: 'x', precios: [] } }));
+            for (const [, archivo] of html.matchAll(/\/correo\/([\w-]+)\.png/g)) {
+                expect(existsSync(join(publicas, `${archivo}.png`)), `${clave}: ${archivo}`).toBe(true);
+            }
+        }
+        const dia2 = await render(CorreoDelCiclo({ clave: 'dia2', datos: { nombre: 'Juan', locale: 'es', fechaFin: 'x', precios: [] } }));
+        expect(dia2).toContain('/correo/biblioteca.png');
     });
 
     it('los avisos del fin de la prueba no prometen un cobro automático', async () => {

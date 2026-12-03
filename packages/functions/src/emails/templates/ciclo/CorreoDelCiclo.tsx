@@ -50,7 +50,7 @@ interface Texto {
  * Capturas ya subidas a `packages/web/public/correo/` (se publican con la app).
  * Al agregar una, se agrega su nombre aquí.
  */
-export const IMAGENES_PUBLICADAS: ReadonlySet<string> = new Set<string>([]);
+export const IMAGENES_PUBLICADAS: ReadonlySet<string> = new Set<string>(['biblioteca', 'organizacion', 'idiomas']);
 
 const LISTAS: Record<Locale, { sigueTitulo: string; sigue: string[]; pausaTitulo: string; pausa: string[] }> = {
     es: {
@@ -97,7 +97,7 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
                 'La respuesta sale de tus libros, y cada cita lleva la página impresa. Un clic abre el visor en esa página y lees el párrafo completo, tal como está en el papel. Una cita que no se puede comprobar no sirve en el púlpito.',
                 'Para probarlo, sube en PDF un comentario que uses y hazle una pregunta sobre un pasaje que comente.',
             ],
-            imagen: { archivo: 'biblioteca', alt: 'Una respuesta de «Consultar» con sus citas y la página del libro abierta en el visor' },
+            imagen: { archivo: 'biblioteca', alt: 'Una respuesta de «Consultar» sobre la oración por los enfermos, con cinco comentarios citados y la página de cada cita' },
             cta: { texto: 'Subir un libro', ruta: '/dashboard/library' },
         },
         en: {
@@ -108,7 +108,7 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
                 'The answer comes from your books, and every quote carries the printed page. One click opens the viewer on that page, and you read the whole paragraph as it stands on paper. A quote you can’t check is no use in the pulpit.',
                 'To try it, upload a commentary you use as a PDF and ask it about a passage it covers.',
             ],
-            imagen: { archivo: 'biblioteca', alt: 'A «Consult» answer with its quotes and the book page open in the viewer' },
+            imagen: { archivo: 'biblioteca', alt: 'A «Consult» answer about prayer for the sick, quoting five commentaries with the page of each quote' },
             cta: { texto: 'Upload a book', ruta: '/dashboard/library' },
         },
     },
@@ -121,7 +121,7 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
                 'Cada estudio guarda su pasaje, sus pasos y sus fuentes. Una serie ordena un libro entero en pasajes para varios domingos, y cada sermón nace del estudio de su pasaje.',
                 'Cuando vuelvas a predicar ese texto, tu estudio sigue ahí.',
             ],
-            imagen: { archivo: 'organizacion', alt: 'Una serie de sermones con sus pasajes y el estado de cada estudio' },
+            imagen: { archivo: 'organizacion', alt: 'La serie de Jonás: seis pasajes, cada uno con su estudio, su borrador y su sermón' },
             cta: { texto: 'Planificar una serie', ruta: '/dashboard/plans' },
         },
         en: {
@@ -132,7 +132,7 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
                 'Each study keeps its passage, its steps and its sources. A series lays out a whole book in passages for several Sundays, and each sermon grows out of the study of its passage.',
                 'When you preach that text again, your study is still there.',
             ],
-            imagen: { archivo: 'organizacion', alt: 'A sermon series with its passages and the status of each study' },
+            imagen: { archivo: 'organizacion', alt: 'The Jonah series: six passages, each with its study, its draft and its sermon' },
             cta: { texto: 'Plan a series', ruta: '/dashboard/plans' },
         },
     },
@@ -145,7 +145,7 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
                 'Los tutores de griego y de hebreo te acompañan con el método exegético: qué forma tiene cada palabra, cómo se relaciona con las demás y qué cambia en el sentido. Así tu sermón dice lo que dice el texto.',
                 'No necesitas dominar los idiomas para empezar: el estudio va a tu ritmo.',
             ],
-            imagen: { archivo: 'idiomas', alt: 'El Analizador con un versículo en griego, su morfología y su estructura' },
+            imagen: { archivo: 'idiomas', alt: 'Santiago 3:17 en griego, cada palabra coloreada por su categoría, con transliteración, traducción literal y fluida' },
             cta: { texto: 'Abrir el Analizador', ruta: '/dashboard/greek-tutor' },
         },
         en: {
@@ -156,7 +156,7 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
                 'The Greek and Hebrew tutors walk you through the exegetical method: what form each word has, how it relates to the others and what it changes in the meaning. That way your sermon says what the text says.',
                 'You don’t need to master the languages to start: the study goes at your pace.',
             ],
-            imagen: { archivo: 'idiomas', alt: 'The Analyzer with a Greek verse, its morphology and its structure' },
+            imagen: { archivo: 'idiomas', alt: 'James 3:17 in Greek, each word colored by its part of speech, with transliteration, literal and natural translation' },
             cta: { texto: 'Open the Analyzer', ruta: '/dashboard/greek-tutor' },
         },
     },

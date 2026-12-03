@@ -21,7 +21,7 @@ interface EmailLayoutProps {
     preview?: string;
     children: React.ReactNode;
     /**
-     * Footer note shown below the standard "Compartido vía Preach"
+     * Footer note shown below the standard "Preach · DosFilos"
      * line. Use for unsubscribe, audience-specific disclaimers, etc.
      */
     footerExtra?: React.ReactNode;
@@ -102,7 +102,10 @@ export function EmailLayout({ title, preview, children, footerExtra, locale = 'e
                     <Section style={{ paddingTop: t.spacing.md }}>
                         <Text style={footerTextStyle}>
                             <Link href={t.assets.homeUrl} style={footerLinkStyle}>
-                                Compartido vía Preach · DosFilos
+                                {/* Antes decía «Compartido vía Preach»: venía del correo
+                                    de un recurso compartido y salía también en los
+                                    avisos de la cuenta y en la serie de la prueba. */}
+                                Preach · DosFilos
                             </Link>
                         </Text>
                         {footerExtra && (
