@@ -1,3 +1,4 @@
+import { derechoEfectivo } from '../billing/derechoEfectivo';
 import { onObjectFinalized } from 'firebase-functions/v2/storage';
 import { getStorage } from 'firebase-admin/storage';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
@@ -330,6 +331,7 @@ export const extractPdfWithGemini = onObjectFinalized(
                 return;
             }
 
+
             await abrirFicha(db, {
                 runId,
                 resourceId,
@@ -340,6 +342,22 @@ export const extractPdfWithGemini = onObjectFinalized(
                 preflight: preflightDe(resourceDoc.data()?.preflight),
             });
             fichaAbierta = true;
+
+            // Acceso esencial (relanzamiento, fase 2): subir y leer libros nuevos
+            // se pausa. El navegador ya lo frena; esto cubre una subida directa.
+            const cuenta = (await db.collection('users').doc(userId).get()).data();
+            if (derechoEfectivo(cuenta ?? null, new Date()).situacion === 'esencial') {
+                console.log(`⏸️ [Extract] ${resourceId}: cuenta en acceso esencial; no se extrae`);
+                await resourceRef.update({
+                    textExtractionStatus: 'failed',
+                    extractionError: 'Elige un plan para volver a leer libros nuevos.',
+                    extractionFailureReason: 'funcion-pausada',
+                    extractionAttemptedAt: new Date(),
+                    updatedAt: new Date(),
+                });
+                await cerrarFicha(db, runId, { outcome: 'failed', reason: 'funcion-pausada', engines: motores });
+                return;
+            }
 
             // Update status to processing.
             // `processingStartedAt` is the wall-clock anchor the UI uses
