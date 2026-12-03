@@ -18,6 +18,8 @@ vi.mock('@/hooks/useSubscription', () => ({
 vi.mock('@/hooks/usePlans', () => ({
     usePlans: () => ({ plans: [{ id: 'pro', localizedName: 'Pro', pricing: { monthly: 14.99 } }, { id: 'basic', localizedName: 'Personal', pricing: { monthly: 9 } }, { id: 'free', localizedName: 'Free', pricing: { monthly: 0 } }] }),
 }));
+let suplantando = false;
+vi.mock('@/hooks/useImpersonation', () => ({ useImpersonation: () => ({ isImpersonating: suplantando }) }));
 const vistas = new Map<string, string>();
 const marcar = vi.fn(async (uid: string, clave: string) => { vistas.set(uid, clave); });
 vi.mock('@dosfilos/application', () => ({
@@ -35,7 +37,7 @@ function Barra() {
 }
 const conRouter = (n: JSX.Element) => render(<MemoryRouter>{n}</MemoryRouter>);
 
-beforeEach(() => { vistas.clear(); marcar.mockClear(); window.sessionStorage.clear(); });
+beforeEach(() => { vistas.clear(); marcar.mockClear(); window.sessionStorage.clear(); suplantando = false; });
 
 describe('barra lateral', () => {
     it('prueba: «quedan N días», abre Suscripción; tono de aviso en los últimos 7', () => {
@@ -109,5 +111,14 @@ describe('bienvenida al acceso esencial', () => {
         conRouter(<BienvenidaAlEsencial />);
         await new Promise((ok) => setTimeout(ok, 20));
         expect(screen.queryByTestId('bienvenida-esencial')).toBeNull();
+    });
+
+    it('entrando como el pastor (suplantación), no se abre ni se marca', async () => {
+        suplantando = true;
+        cuenta = { id: 'u1', trial: { fin: new Date('2026-11-01T03:00:00Z') } };
+        conRouter(<BienvenidaAlEsencial />);
+        await new Promise((ok) => setTimeout(ok, 20));
+        expect(screen.queryByTestId('bienvenida-esencial')).toBeNull();
+        expect(marcar).not.toHaveBeenCalled();
     });
 });

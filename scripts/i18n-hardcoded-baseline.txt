@@ -38,7 +38,6 @@
 1 packages/web/src/components/subscription/dialogs/CancelSubscriptionDialog.tsx
 4 packages/web/src/components/subscription/dialogs/ReactivateSubscriptionDialog.tsx
 1 packages/web/src/components/theme-toggle-buttons.tsx
-2 packages/web/src/components/upgrade/UpgradeRequiredPage.tsx
 3 packages/web/src/components/usage/ProcessingQuotaUsageCard.tsx
 11 packages/web/src/components/usage/UsageDashboard.tsx
 3 packages/web/src/features/teaching-suite/curso/CursoConfig.tsx

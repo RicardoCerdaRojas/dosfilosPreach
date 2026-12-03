@@ -1,3 +1,4 @@
+import { revisarPausaDelEsencial } from '../llm/pausaDelEsencial';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { createHash } from 'crypto';
@@ -179,6 +180,8 @@ export const validateSeedWitnesses = onCall(
         if (!request.auth) {
             throw new HttpsError('unauthenticated', 'User must be authenticated');
         }
+        // Acceso esencial (relanzamiento, fase 2): trabajo nuevo con el asistente, en pausa.
+        await revisarPausaDelEsencial(request.auth.uid, 'sermon.validateSeedWitnesses');
         const apiKey = process.env.GEMINI_API_KEY;
         if (!apiKey) {
             throw new HttpsError('failed-precondition', 'GEMINI_API_KEY secret not configured');

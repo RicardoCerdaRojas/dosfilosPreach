@@ -105,13 +105,13 @@ export const facultyChatStream = onRequest(
         if (feature === 'facultyChat') {
             const sinCuota = await revisarCuota(uid);
             if (sinCuota) {
-                res.status(403).json({ error: sinCuota, code: 'cuota-agotada' });
+                res.status(403).json({ error: sinCuota, code: 'cuota-agotada', feature });
                 return;
             }
         } else {
             const cuenta = (await admin.firestore().collection('users').doc(uid).get()).data();
             if (derechoEfectivo(cuenta ?? null, new Date()).situacion === 'esencial') {
-                res.status(403).json({ error: 'Elige un plan para volver a trabajar con el asistente.', code: 'funcion-pausada' });
+                res.status(403).json({ error: 'Elige un plan para volver a trabajar con el asistente.', code: 'funcion-pausada', feature });
                 return;
             }
         }

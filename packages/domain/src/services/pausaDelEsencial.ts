@@ -25,7 +25,8 @@ export function leerPausa(err: unknown): PausaDelEsencial | null {
     if (typeof e.name === 'string' && POR_NOMBRE[e.name]) return { motivo: POR_NOMBRE[e.name]!, feature };
     if (typeof e.message === 'string') {
         const m = /"code"\s*:\s*"(funcion-pausada|cuota-agotada)"/.exec(e.message);
-        if (m) return { motivo: POR_CODIGO[m[1]!]!, feature };
+        const f = /"feature"\s*:\s*"([^"]+)"/.exec(e.message);
+        if (m) return { motivo: POR_CODIGO[m[1]!]!, feature: feature ?? f?.[1] ?? null };
     }
     return null;
 }

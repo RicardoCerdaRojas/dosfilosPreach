@@ -5,7 +5,7 @@ import { getPlanLabel } from '@/utils/planLabels';
 
 const TONO_DEL_PLAN: Record<string, string> = {
     basic: 'bg-info-subtle text-info-subtle-foreground border-info/30',
-    pro: 'bg-primary/10 text-primary border-primary/30',
+    pro: 'bg-primary/10 text-primary-text border-primary/30',
     team: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
     enterprise: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
 };

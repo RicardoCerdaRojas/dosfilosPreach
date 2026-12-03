@@ -64,7 +64,7 @@ export function AppSidebar() {
   // El chip del pie: la situación de la cuenta, no el `planId` suelto (fase 2).
   const chipClasses: Record<string, string> = {
     basic: 'bg-info-subtle text-info-subtle-foreground border-info/30',
-    pro: 'bg-primary/10 text-primary border-primary/30',
+    pro: 'bg-primary/10 text-primary-text border-primary/30',
     team: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
     enterprise: 'bg-warning-subtle text-warning-subtle-foreground border-warning/30',
   };
@@ -404,7 +404,7 @@ export function AppSidebar() {
                         </span>
                       )}
                       {planInfo.invitar && (
-                        <span className="text-primary font-medium">
+                        <span className="text-primary-text font-medium">
                           {t('user.upgrade')} →
                         </span>
                       )}

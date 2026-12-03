@@ -15,12 +15,10 @@ vi.mock('../../shared/rateLimit', () => ({ consumeRateLimitToken: async () => tr
 vi.mock('../llmBudget', () => ({ readBudgetConfig: async () => ({ proxyMaxCallsPerHourPerUser: 120, cobroExegesis: 'obligatorio' }) }));
 vi.mock('../ruteoDeModelos', () => ({ rutaPara: async () => null, rutaCompatible: () => true }));
 vi.mock('../GeminiLlmClient', () => ({ GeminiLlmClient: class { generate = modelo; } }));
-let pausa: { contarConsulta: boolean } | Error = { contarConsulta: false };
-const consultasSumadas: string[] = [];
+let pausa: Error | null = null;
 vi.mock('../pausaDelEsencial', () => ({
-    revisarPausaDelEsencial: async () => { if (pausa instanceof Error) throw pausa; return pausa; },
+    revisarPausaDelEsencial: async () => { if (pausa) throw pausa; },
 }));
-vi.mock('../../library/consulta/cuotaDeConsultas', () => ({ sumarConsulta: async (uid: string) => { consultasSumadas.push(uid); } }));
 vi.mock('../../exegesis/cobroDeExegesis', () => ({
     cobrarLlamadaDeExegesis: async (uid: string, feature: string, modo: string) => {
         cobros.push([uid, feature, modo]);
@@ -35,7 +33,7 @@ const llamar = (feature: string) => (runLlmPrompt as unknown as (r: unknown) => 
     data: { feature, prompt: 'hola' },
 });
 
-beforeEach(() => { cobros.length = 0; consultasSumadas.length = 0; pausa = { contarConsulta: false }; modelo.mockReset(); modelo.mockResolvedValue('respuesta'); });
+beforeEach(() => { cobros.length = 0; pausa = null; modelo.mockReset(); modelo.mockResolvedValue('respuesta'); });
 
 describe('runLlmPrompt — cobro de exégesis', () => {
     it('una llamada que cobra sin reserva se corta ANTES del modelo', async () => {
@@ -62,14 +60,5 @@ describe('runLlmPrompt — cobro de exégesis', () => {
         await expect(llamar('sermon.generateDraft')).rejects.toMatchObject({ details: { code: 'funcion-pausada' } });
         expect(cobros).toEqual([]);
         expect(modelo).not.toHaveBeenCalled();
-    });
-
-    it('FASE 2: la lectura del esencial suma una consulta; fuera del esencial, no', async () => {
-        pausa = { contarConsulta: true };
-        await llamar('greekTutor.analyzeVerse');
-        expect(consultasSumadas).toEqual(['pastor']);
-        pausa = { contarConsulta: false };
-        await llamar('greekTutor.analyzeVerse');
-        expect(consultasSumadas).toEqual(['pastor']);
     });
 });

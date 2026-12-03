@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n';
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePlans } from '@/hooks/usePlans';
+import { useImpersonation } from '@/hooks/useImpersonation';
 
 const SIGUE = ['sermones', 'biblia', 'biblioteca', 'analizador'] as const;
 const PAUSA = ['estudios', 'libros', 'proyectos', 'consultas'] as const;
@@ -23,9 +24,12 @@ export function BienvenidaAlEsencial() {
     const navigate = useNavigate();
     const { perfil, vista } = useSubscription();
     const { plans } = usePlans();
+    const { isImpersonating } = useImpersonation();
     const [abierta, setAbierta] = useState(false);
 
-    const clave = perfil && vista?.estado === 'esencial' ? claveDeLlegadaAlEsencial(perfil, new Date()) : null;
+    // Un super admin que entra como el pastor no ve ni marca su bienvenida:
+    // marcarla le quitaría al pastor su pantalla del día que vence.
+    const clave = perfil && vista?.estado === 'esencial' && !isImpersonating ? claveDeLlegadaAlEsencial(perfil, new Date()) : null;
     const porPrueba = clave?.startsWith('prueba:') ?? false;
 
     useEffect(() => {

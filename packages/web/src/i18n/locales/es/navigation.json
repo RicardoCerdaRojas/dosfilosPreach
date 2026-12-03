@@ -104,6 +104,7 @@
         },
         "intacto": "Todo tu trabajo sigue intacto: puedes leerlo, editarlo, imprimirlo y predicarlo.",
         "ahoraNo": "Ahora no",
-        "elegirPlan": "Elegir plan"
+        "elegirPlan": "Elegir plan",
+        "seRenueva": "Tus consultas se renuevan el día 1 del próximo mes. Si necesitas más, puedes cambiar de plan."
     }
 }

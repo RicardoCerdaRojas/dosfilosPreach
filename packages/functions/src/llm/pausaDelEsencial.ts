@@ -16,7 +16,8 @@
 import * as admin from 'firebase-admin';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { derechoEfectivo } from '../billing/derechoEfectivo';
-import { revisarCuota } from '../library/consulta/cuotaDeConsultas';
+import { reservarConsulta } from '../library/consulta/cuotaDeConsultas';
+import { ETIQUETAS_QUE_COBRAN } from '../exegesis/catalogoDeCobro';
 
 export type UsoDelAsistente = 'trabajo-nuevo' | 'lectura';
 
@@ -39,16 +40,18 @@ export const MENSAJE_PAUSADA = 'Elige un plan para volver a trabajar con el asis
 
 /**
  * Lanza si la cuenta está en el esencial y la función está pausada o sin
- * consultas. Devuelve si la llamada cuenta como consulta del mes.
+ * consultas. La lectura RESERVA su consulta aquí, en una transacción: la
+ * consulta se cuenta aunque el modelo falle después (una consulta perdida es
+ * mejor que dejar pasar llamadas en paralelo sin tope).
  */
-export async function revisarPausaDelEsencial(uid: string, feature: string): Promise<{ contarConsulta: boolean }> {
+export async function revisarPausaDelEsencial(uid: string, feature: string): Promise<void> {
     const cuenta = (await admin.firestore().collection('users').doc(uid).get()).data();
-    if (derechoEfectivo(cuenta ?? null, new Date()).situacion !== 'esencial') return { contarConsulta: false };
-    if (feature.startsWith('exegesis.') && saldoDePaquete(cuenta, 'exegesis') > 0) return { contarConsulta: false };
+    if (derechoEfectivo(cuenta ?? null, new Date()).situacion !== 'esencial') return;
+    // El paquete paga solo lo que cobra: las etiquetas que no cobran siguen pausadas.
+    if (ETIQUETAS_QUE_COBRAN.has(feature) && saldoDePaquete(cuenta, 'exegesis') > 0) return;
     if (usoDe(feature) === 'trabajo-nuevo') {
         throw new HttpsError('failed-precondition', MENSAJE_PAUSADA, { code: 'funcion-pausada', feature });
     }
-    const sinCuota = await revisarCuota(uid);
+    const sinCuota = await reservarConsulta(uid);
     if (sinCuota) throw new HttpsError('resource-exhausted', sinCuota, { code: 'cuota-agotada', feature });
-    return { contarConsulta: true };
 }

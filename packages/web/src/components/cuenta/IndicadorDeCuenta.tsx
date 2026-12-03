@@ -50,7 +50,7 @@ const ICONO = { 'prueba': Clock, 'prueba-pendiente': MailCheck, 'esencial': Spar
 const CLASES: Record<EtiquetaDeCuenta['tono'], string> = {
     neutro: 'text-muted-foreground hover:bg-sidebar-accent',
     aviso: 'bg-warning-subtle text-warning-subtle-foreground hover:opacity-90',
-    invitacion: 'bg-primary/10 text-primary hover:bg-primary/15',
+    invitacion: 'bg-primary/10 text-primary-text hover:bg-primary/15',
 };
 
 /**

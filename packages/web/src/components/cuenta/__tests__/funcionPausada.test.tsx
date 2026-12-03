@@ -40,4 +40,14 @@ describe('función pausada (fase 2)', () => {
         expect(screen.getByText('funcionPausada.queHaria.biblioteca')).toBeTruthy();
         expect(screen.queryByText(/Free/)).toBeNull();
     });
+
+    it('el tope de consultas de un plan pagado no dice «tu trabajo sigue intacto»: dice cuándo se renueva', () => {
+        cuenta = { subscription: { planId: 'pro', status: 'active', id: 'sub_1', currentPeriodEnd: new Date(Date.now() + 9 * 864e5) } };
+        render(<MemoryRouter><ProveedorDePausa><span>app</span></ProveedorDePausa></MemoryRouter>);
+        act(() => { avisarSiEsPausa({ details: { code: 'cuota-agotada', feature: 'facultyChat' } }); });
+        expect(screen.getByText('funcionPausada.seRenueva')).toBeTruthy();
+        expect(screen.getByText('funcionPausada.queHaria.tutores')).toBeTruthy();
+        expect(screen.queryByText('funcionPausada.intacto')).toBeNull();
+        cuenta = { trial: { fin: new Date(Date.now() - 864e5) } };
+    });
 });

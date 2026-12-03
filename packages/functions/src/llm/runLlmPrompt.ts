@@ -1,5 +1,4 @@
 import { revisarPausaDelEsencial } from './pausaDelEsencial';
-import { sumarConsulta } from '../library/consulta/cuotaDeConsultas';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
@@ -281,9 +280,9 @@ export const runLlmPrompt = onCall(
         }
 
         // Acceso esencial (fase 2): el trabajo nuevo con el asistente se pausa y
-        // la lectura cuenta contra las consultas del mes. Va antes del cobro y
+        // la lectura reserva una de las consultas del mes. Va antes del cobro y
         // del límite por hora: una llamada pausada no gasta nada.
-        const { contarConsulta } = await revisarPausaDelEsencial(uid, feature);
+        await revisarPausaDelEsencial(uid, feature);
 
         const cfg = await readBudgetConfig();
         const maxPerHour = Number.isFinite(cfg.proxyMaxCallsPerHourPerUser)
@@ -320,10 +319,6 @@ export const runLlmPrompt = onCall(
         // se contactó. En sombra sólo se mide; en obligatorio, sin reserva no
         // hay llamada.
         await cobrarLlamadaDeExegesis(uid, feature, cfg.cobroExegesis);
-
-        // La consulta se cuenta al pasar todas las revisiones, antes del modelo:
-        // el gateway tiene muchas salidas y contar después dejaría huecos.
-        if (contarConsulta) await sumarConsulta(uid);
 
         // Camino con TOOLS (fileSearch del tutor de griego): el port es
         // texto→texto y no las cubre, así que acá se usa el SDK directo y se

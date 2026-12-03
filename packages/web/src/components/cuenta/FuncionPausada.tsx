@@ -6,6 +6,7 @@ import { escucharPausas } from '@dosfilos/infrastructure';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n';
+import { useSubscription } from '@/hooks/useSubscription';
 
 /**
  * Las funciones que el acceso esencial pausa (fase 2, §4.2). Cada una dice
@@ -17,7 +18,7 @@ export type FuncionPausable =
 /** De la etiqueta del servidor a la función que ve el pastor. */
 export function funcionDeLaEtiqueta(feature: string | null): FuncionPausable {
     if (!feature) return 'asistente';
-    if (feature.startsWith('sermon')) return 'estudio';
+    if (feature.startsWith('sermon')) return 'estudio'; // también sermonWizard.*
     if (feature.startsWith('exegesis')) return 'exegesis';
     if (feature.startsWith('series')) return 'series';
     if (feature.startsWith('greekTutor') || feature.startsWith('hebrewTutor')) return 'analizador';
@@ -34,6 +35,10 @@ export function DialogoDeFuncionPausada({ open, onOpenChange, funcion, motivo = 
 }) {
     const { t } = useTranslation('navigation');
     const navigate = useNavigate();
+    // El tope de consultas lo alcanza cualquier plan: «tu trabajo sigue intacto»
+    // es del acceso esencial; a un plan pagado se le dice cuándo se renueva.
+    const { vista } = useSubscription();
+    const nota = motivo === 'cuota' && vista?.estado !== 'esencial' ? 'funcionPausada.seRenueva' : 'funcionPausada.intacto';
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-md" data-testid="funcion-pausada">
@@ -44,7 +49,7 @@ export function DialogoDeFuncionPausada({ open, onOpenChange, funcion, motivo = 
                     <DialogTitle>{t(motivo === 'cuota' ? 'funcionPausada.tituloCuota' : 'funcionPausada.titulo')}</DialogTitle>
                     <DialogDescription>{t(`funcionPausada.queHaria.${funcion}`)}</DialogDescription>
                 </DialogHeader>
-                <p className="text-sm text-muted-foreground">{t('funcionPausada.intacto')}</p>
+                <p className="text-sm text-muted-foreground">{t(nota)}</p>
                 <DialogFooter className="gap-2 sm:gap-2">
                     <Button variant="outline" onClick={() => onOpenChange(false)}>{t('funcionPausada.ahoraNo')}</Button>
                     <Button onClick={() => { onOpenChange(false); navigate('/dashboard/subscription'); }}>
