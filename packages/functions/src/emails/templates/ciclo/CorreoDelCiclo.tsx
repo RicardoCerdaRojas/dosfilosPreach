@@ -50,7 +50,8 @@ interface Texto {
  * Capturas ya subidas a `packages/web/public/correo/` (se publican con la app).
  * Al agregar una, se agrega su nombre aquí.
  */
-export const IMAGENES_PUBLICADAS: ReadonlySet<string> = new Set<string>(['biblioteca', 'organizacion', 'idiomas']);
+// `idiomas` sigue publicada aunque ya no se use: los correos enviados la enlazan.
+export const IMAGENES_PUBLICADAS: ReadonlySet<string> = new Set<string>(['biblioteca', 'organizacion', 'idiomas', 'analisis']);
 
 const LISTAS: Record<Locale, { sigueTitulo: string; sigue: string[]; pausaTitulo: string; pausa: string[] }> = {
     es: {
@@ -141,22 +142,22 @@ const TEXTOS: Record<ClaveDelCiclo, Record<Locale, Texto>> = {
             asunto: 'Griego y hebreo, con método',
             preview: 'Mira qué dice el texto original antes de predicarlo.',
             parrafos: () => [
-                'Muchos errores de un sermón empiezan en una palabra mal entendida. El Analizador te muestra el texto en griego o en hebreo palabra por palabra, con su morfología y la estructura del pasaje.',
-                'Los tutores de griego y de hebreo te acompañan con el método exegético: qué forma tiene cada palabra, cómo se relaciona con las demás y qué cambia en el sentido. Así tu sermón dice lo que dice el texto.',
-                'No necesitas dominar los idiomas para empezar: el estudio va a tu ritmo.',
+                'Muchos errores de un sermón empiezan en una palabra mal entendida. El Analizador te muestra el texto en griego o en hebreo palabra por palabra, y no se queda en la morfología: cada forma viene con la regla para reconocerla, cada cláusula va en su línea bajo la cláusula de la que depende, y cada palabra muestra su función en el argumento.',
+                'Lo que dice el texto y lo que propone el asistente van siempre separados: la lectura del asistente va marcada, y lo discutible te lo deja a ti. Está desarrollado con metodología exegética de nivel seminario.',
+                'Los tutores de griego y de hebreo te acompañan con ese mismo método. No necesitas dominar los idiomas para empezar: el estudio va a tu ritmo.',
             ],
-            imagen: { archivo: 'idiomas', alt: 'Santiago 3:17 en griego, cada palabra coloreada por su categoría, con transliteración, traducción literal y fluida' },
+            imagen: { archivo: 'analisis', alt: 'La ficha de וַיֵּלֶךְ en Rut 1:1: Qal wayyiqtol, verbo débil, verificado con OSHB, y la regla para reconocer la forma' },
             cta: { texto: 'Abrir el Analizador', ruta: '/dashboard/greek-tutor' },
         },
         en: {
             asunto: 'Greek and Hebrew, with method',
             preview: 'See what the original text says before you preach it.',
             parrafos: () => [
-                'Many sermon mistakes start with a misunderstood word. The Analyzer shows you the text in Greek or Hebrew word by word, with its morphology and the structure of the passage.',
-                'The Greek and Hebrew tutors walk you through the exegetical method: what form each word has, how it relates to the others and what it changes in the meaning. That way your sermon says what the text says.',
-                'You don’t need to master the languages to start: the study goes at your pace.',
+                'Many sermon mistakes start with a misunderstood word. The Analyzer shows you the text in Greek or Hebrew word by word, and it goes beyond morphology: each form comes with the rule to recognize it, each clause sits on its own line under the clause it depends on, and each word shows its role in the argument.',
+                'What the text says and what the assistant suggests are always kept apart: the assistant’s reading is labeled, and what is debatable is left to you. It is built on seminary-level exegetical method.',
+                'The Greek and Hebrew tutors walk you through that same method. You don’t need to master the languages to start: the study goes at your pace.',
             ],
-            imagen: { archivo: 'idiomas', alt: 'James 3:17 in Greek, each word colored by its part of speech, with transliteration, literal and natural translation' },
+            imagen: { archivo: 'analisis', alt: 'The card for וַיֵּלֶךְ in Ruth 1:1: Qal wayyiqtol, weak verb, verified against OSHB, and the rule to recognize the form' },
             cta: { texto: 'Open the Analyzer', ruta: '/dashboard/greek-tutor' },
         },
     },
