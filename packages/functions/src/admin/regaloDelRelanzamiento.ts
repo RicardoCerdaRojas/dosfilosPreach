@@ -173,7 +173,17 @@ async function regalarA(uid: string, quien: FirebaseFirestore.DocumentSnapshot, 
     return { uid, resultado: 'regalado', fin: fin.toISOString(), correo };
 }
 
-export const regaloDelRelanzamiento = onCall<{ confirmar?: boolean; uids?: unknown }>(
+/**
+ * Con nombre, no en línea: `scripts/check-functions-secrets.sh` toma como
+ * opciones el primer `{...}` tras el nombre de la función, y un tipo en línea
+ * le ocultaba `secrets`.
+ */
+interface PedidoDelRegalo {
+    confirmar?: boolean;
+    uids?: unknown;
+}
+
+export const regaloDelRelanzamiento = onCall<PedidoDelRegalo>(
     { ...appCheckCallableOptions(), secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY', 'CORREO_FIRMA'], timeoutSeconds: 300 },
     async (request) => {
         const quien = await exigirSuperAdmin(request.auth?.uid);
