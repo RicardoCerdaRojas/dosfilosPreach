@@ -3,7 +3,7 @@ import { FileText } from 'lucide-react';
 import { useEffect, useRef, useState, type UIEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { seriesService } from '@dosfilos/application';
-import { sermonPrintAuthor, storedDay, type SermonPrintOptions, type SermonSeriesEntity } from '@dosfilos/domain';
+import { etiquetasVisibles, sermonPrintAuthor, storedDay, type SermonPrintOptions, type SermonSeriesEntity } from '@dosfilos/domain';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
@@ -197,7 +197,7 @@ function SermonDetail({ id }: { id: string }) {
         eyebrow={series?.title ? (/^serie\b/i.test(series.title.trim()) ? series.title : t('manuscript.seriesEyebrow', { title: series.title })) : null}
         dateLabel={fechaCabecera}
         bibleReferences={sermon.bibleReferences}
-        tags={sermon.tags}
+        tags={etiquetasVisibles(sermon.tags)}
         category={sermon.category}
         // Con las notas, 18: la tinta se guarda en coordenadas fijas y se dibujó a ese tamaño.
         fontSize={showAnnotations ? 18 : font.size}

@@ -90,3 +90,11 @@ describe('D3: categoría → etiqueta', () => {
         expect(legacyCategoryTag('Semana Santa')).toBe('Semana Santa');
     });
 });
+
+describe('etiquetasVisibles (fase 5, D8)', () => {
+    it('no muestra la etiqueta vieja «AI Generated» del generador retirado', async () => {
+        const { etiquetasVisibles } = await import('../sermonPassage');
+        expect(etiquetasVisibles(['Esperanza', 'AI Generated', ' ai-generated ', 'IA', 'Consuelo', '  '])).toEqual(['Esperanza', 'Consuelo']);
+        expect(etiquetasVisibles(undefined)).toEqual([]);
+    });
+});
