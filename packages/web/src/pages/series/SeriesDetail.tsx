@@ -66,6 +66,7 @@ import {
     type SyntacticUnit,
 } from '@dosfilos/domain';
 import { cn } from '@/lib/utils';
+import { mesDeInicio } from './utils/mesDeInicio';
 
 export function SeriesDetail() {
     const { id } = useParams<{ id: string }>();
@@ -169,9 +170,7 @@ export function SeriesDetail() {
         .filter((s) => s.scheduledDate && s.status !== 'complete')
         .sort((a, b) => (a.scheduledDate!.getTime() - b.scheduledDate!.getTime()))[0];
 
-    const startLabel = series.startDate
-        ? new Date(series.startDate).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
-        : (t('detail.header.noStart') as string);
+    const startLabel = mesDeInicio(series.startDate, locale, 'long') ?? (t('detail.header.noStart') as string);
 
     /**
      * Lleva al estudio pastoral el paper de una perícopa. Se usa cuando

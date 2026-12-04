@@ -26,11 +26,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useTranslation } from '@/i18n';
+import { mesDeInicio } from './utils/mesDeInicio';
 
 export function SeriesList() {
   const navigate = useNavigate();
   const { user } = useFirebase();
-  const { t } = useTranslation('series');
+  const { t, i18n } = useTranslation('series');
   const [series, setSeries] = useState<SermonSeriesEntity[]>([]);
   const [loading, setLoading] = useState(true);
   const [seriesToDelete, setSeriesToDelete] = useState<string | null>(null);
@@ -131,10 +132,7 @@ export function SeriesList() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase tracking-wider font-medium">
                   <Calendar className="h-3.5 w-3.5" />
-                  {new Date(item.startDate).toLocaleDateString('es-ES', {
-                    month: 'short',
-                    year: 'numeric'
-                  })}
+                  {mesDeInicio(item.startDate, i18n.language || 'es') ?? t('detail.header.noStart')}
                 </div>
                 <Badge variant="secondary">
                   {/* Count only plannedSermons as source of truth for the plan */}
