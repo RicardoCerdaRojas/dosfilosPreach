@@ -5,7 +5,7 @@ import { render } from '@react-email/render';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { derechoEfectivo } from '../billing/derechoEfectivo';
 import { abrirOAlargarPrueba } from './abrirPrueba';
-import { writeAuditLog } from './auditLog';
+import { writeAuditLogAndWait } from './auditLog';
 import { enviarCorreo } from '../emails/enviarCorreo';
 import { AnuncioDelRelanzamiento, asuntoDelAnuncio } from '../emails/templates/relanzamiento/AnuncioDelRelanzamiento';
 import { REMITENTE_DEL_FUNDADOR, fechaLarga, primerNombre } from '../emails/ciclo/datosDelCiclo';
@@ -41,11 +41,27 @@ export type ResultadoDelRegalo =
     | { uid: string; resultado: 'regalado'; fin: string; correo: 'enviado' | 'fallo' }
     | { uid: string; resultado: 'ya-recibio' | 'no-corresponde' | 'error'; detalle?: string };
 
-/** ¿Le toca el regalo hoy? Solo quien está en acceso esencial (nunca el admin) y tiene correo. */
+/** ¿Le toca el regalo hoy? Solo quien está en acceso esencial (nunca el admin, ni una cuenta deshabilitada) y tiene correo. */
 export function corresponde(datos: FirebaseFirestore.DocumentData | undefined, ahora: Date): boolean {
-    if (!datos || datos.role === 'super_admin') return false;
+    if (!datos || datos.role === 'super_admin' || datos.status === 'disabled') return false;
     if (typeof datos.email !== 'string' || !datos.email.includes('@')) return false;
     return derechoEfectivo(datos as never, ahora).situacion === 'esencial';
+}
+
+/** Un pedido de borrado que sigue en pie (la purga lo cierra con 'done'; el pastor puede cancelarlo). */
+const BORRADO_SIN_EFECTO = new Set(['cancelled', 'invalid']);
+function pidioBorrarse(pedido: FirebaseFirestore.DocumentSnapshot): boolean {
+    return pedido.exists && !BORRADO_SIN_EFECTO.has(String(pedido.get('status')));
+}
+
+/** Uids con el acceso deshabilitado en Auth (el pedido de borrado y «Deshabilitar» lo hacen). */
+async function deshabilitadosEnAuth(uids: string[]): Promise<Set<string>> {
+    const fuera = new Set<string>();
+    for (let i = 0; i < uids.length; i += 100) {
+        const { users } = await admin.auth().getUsers(uids.slice(i, i + 100).map((uid) => ({ uid })));
+        for (const u of users) if (u.disabled) fuera.add(u.uid);
+    }
+    return fuera;
 }
 
 function aIso(v: unknown): string | null {
@@ -62,13 +78,18 @@ async function exigirSuperAdmin(uid: string | undefined) {
 
 async function listar(ahora: Date): Promise<{ candidatas: Candidata[]; yaRecibieron: number }> {
     const db = admin.firestore();
-    const [usuarios, regalos] = await Promise.all([
-        db.collection('users').select('email', 'displayName', 'role', 'subscription', 'trial', 'createdAt').get(),
+    const [usuarios, regalos, borrados] = await Promise.all([
+        db.collection('users').select('email', 'displayName', 'role', 'status', 'subscription', 'trial', 'createdAt').get(),
         db.collection(COLECCION_DE_REGALOS).select().get(),
+        db.collection('account_deletions').select('status').get(),
     ]);
     const recibieron = new Set(regalos.docs.map((d) => d.id));
-    const candidatas = usuarios.docs
-        .filter((u) => !recibieron.has(u.id) && corresponde(u.data(), ahora))
+    // Quien pidió borrar su cuenta no recibe un correo de regalo.
+    const seBorran = new Set(borrados.docs.filter(pidioBorrarse).map((d) => d.id));
+    const posibles = usuarios.docs.filter((u) => !recibieron.has(u.id) && !seBorran.has(u.id) && corresponde(u.data(), ahora));
+    const fuera = await deshabilitadosEnAuth(posibles.map((u) => u.id));
+    const candidatas = posibles
+        .filter((u) => !fuera.has(u.id))
         .map((u) => ({
             uid: u.id,
             nombre: typeof u.get('displayName') === 'string' ? u.get('displayName') : '',
@@ -83,8 +104,9 @@ async function regalarA(uid: string, quien: FirebaseFirestore.DocumentSnapshot, 
     const porUid = quien.id;
     const db = admin.firestore();
     const userRef = db.collection('users').doc(uid);
-    const user = await userRef.get();
-    if (!corresponde(user.data(), ahora)) return { uid, resultado: 'no-corresponde' };
+    const [user, pedido] = await Promise.all([userRef.get(), db.collection('account_deletions').doc(uid).get()]);
+    if (!corresponde(user.data(), ahora) || pidioBorrarse(pedido)) return { uid, resultado: 'no-corresponde' };
+    if ((await deshabilitadosEnAuth([uid])).has(uid)) return { uid, resultado: 'no-corresponde' };
 
     const reclamo = db.collection(COLECCION_DE_REGALOS).doc(uid);
     try {
@@ -97,9 +119,11 @@ async function regalarA(uid: string, quien: FirebaseFirestore.DocumentSnapshot, 
     let fin: Date;
     let anterior: Date | null;
     try {
-        ({ nuevoFin: fin, anterior } = await abrirOAlargarPrueba(userRef, datos, DIAS_DEL_REGALO, 'regalo', ahora));
+        ({ nuevoFin: fin, anterior } = await abrirOAlargarPrueba(userRef, datos, DIAS_DEL_REGALO, 'regalo', ahora, { soloSinStripe: true }));
     } catch (e) {
-        // Sin prueba abierta no hay regalo: se suelta el reclamo para poder reintentar.
+        // Sin prueba abierta no hay regalo: se suelta el reclamo para poder
+        // reintentar. `abrirOAlargarPrueba` escribe la prueba al final, así que
+        // un error no deja una prueba abierta sin baldes ni correo.
         await reclamo.delete().catch(() => undefined);
         return { uid, resultado: 'error', detalle: e instanceof Error ? e.message : String(e) };
     }
@@ -131,7 +155,8 @@ async function regalarA(uid: string, quien: FirebaseFirestore.DocumentSnapshot, 
     }
     await reclamo.set({ estado: 'regalado', correo, fin: fin.toISOString(), en: FieldValue.serverTimestamp() }, { merge: true });
     // Una entrada por cuenta, como «Extender prueba»: se ve en su auditoría.
-    writeAuditLog({
+    // Se espera: la función termina al volver del bucle y cortaría la última.
+    await writeAuditLogAndWait({
         actorUid: porUid,
         actorEmail: quien.get('email'),
         action: 'user.extend_trial',

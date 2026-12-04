@@ -134,7 +134,9 @@ export class AdminUserService {
 
     /** Abre 30 días y manda el anuncio a cada cuenta elegida (una vez por cuenta). */
     async darRegaloDelRelanzamiento(uids: string[]): Promise<ResultadoDelRegalo[]> {
-        const fn = httpsCallable<{ confirmar: true; uids: string[] }, { resultados: ResultadoDelRegalo[] }>(getFunctions(), 'regaloDelRelanzamiento');
+        // La función tiene 300 s (de a una cuenta: Stripe, baldes y correo); el
+        // cliente espera lo mismo, no los 70 s de siempre.
+        const fn = httpsCallable<{ confirmar: true; uids: string[] }, { resultados: ResultadoDelRegalo[] }>(getFunctions(), 'regaloDelRelanzamiento', { timeout: 300_000 });
         return (await fn({ confirmar: true, uids })).data.resultados;
     }
 

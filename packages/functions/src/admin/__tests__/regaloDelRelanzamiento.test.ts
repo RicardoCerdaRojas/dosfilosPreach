@@ -13,7 +13,9 @@ const FUTURO = { toDate: () => new Date('2026-12-20T00:00:00Z') };
 
 const usuarios = new Map<string, Record<string, unknown>>();
 const reclamos = new Map<string, Record<string, unknown>>();
-const aperturas: Array<{ uid: string; dias: number; origen: string }> = [];
+const borrados = new Map<string, Record<string, unknown>>();
+const deshabilitados = new Set<string>();
+const aperturas: Array<{ uid: string; dias: number; origen: string; opciones: unknown }> = [];
 const correos: Array<Record<string, unknown>> = [];
 const auditoria: Array<Record<string, unknown>> = [];
 let abrirFalla = false;
@@ -21,7 +23,7 @@ let correoFalla = false;
 
 vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>()), onCall: (_o: unknown, h: unknown) => h }));
 vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
-vi.mock('../auditLog', () => ({ writeAuditLog: (e: Record<string, unknown>) => { auditoria.push(e); } }));
+vi.mock('../auditLog', () => ({ writeAuditLogAndWait: async (e: Record<string, unknown>) => { auditoria.push(e); } }));
 vi.mock('@react-email/render', () => ({ render: async (el: React.ReactElement) => renderToStaticMarkup(el) }));
 vi.mock('../../emails/enviarCorreo', () => ({
     enviarCorreo: async (c: Record<string, unknown>) => {
@@ -31,9 +33,9 @@ vi.mock('../../emails/enviarCorreo', () => ({
     },
 }));
 vi.mock('../abrirPrueba', () => ({
-    abrirOAlargarPrueba: async (ref: { id: string }, _d: unknown, dias: number, origen: string, ahora: Date) => {
-        if (abrirFalla) throw new Error('La suscripción de Stripe está en «past_due»');
-        aperturas.push({ uid: ref.id, dias, origen });
+    abrirOAlargarPrueba: async (ref: { id: string }, _d: unknown, dias: number, origen: string, ahora: Date, opciones: unknown) => {
+        if (abrirFalla) throw new Error('Tiene una suscripción de Stripe en «past_due». Ciérrala en Stripe y vuelve a intentar.');
+        aperturas.push({ uid: ref.id, dias, origen, opciones });
         return { anterior: null, nuevoFin: new Date(ahora.getTime() + dias * 86_400_000), reabrio: true };
     },
 }));
@@ -42,19 +44,19 @@ vi.mock('firebase-admin/firestore', () => ({ FieldValue: { serverTimestamp: () =
 function snap(id: string, data: Record<string, unknown> | undefined) {
     return { id, exists: !!data, data: () => data, get: (k: string) => data?.[k] };
 }
+const coleccion = (c: string) => (c === 'users' ? usuarios : c === 'account_deletions' ? borrados : reclamos);
 vi.mock('firebase-admin', () => ({
+    auth: () => ({
+        getUsers: async (ids: Array<{ uid: string }>) => ({ users: ids.map(({ uid }) => ({ uid, disabled: deshabilitados.has(uid) })) }),
+    }),
     firestore: () => ({
         collection: (c: string) => ({
             select: () => ({
-                get: async () => ({
-                    docs: c === 'users'
-                        ? [...usuarios].map(([id, d]) => snap(id, d))
-                        : [...reclamos.keys()].map((id) => snap(id, {})),
-                }),
+                get: async () => ({ docs: [...coleccion(c)].map(([id, d]) => snap(id, d)) }),
             }),
             doc: (id: string) => ({
                 id,
-                get: async () => snap(id, c === 'users' ? usuarios.get(id) : reclamos.get(id)),
+                get: async () => snap(id, coleccion(c).get(id)),
                 collection: () => ({ doc: () => ({ get: async () => snap('avisosDeCuenta', { zonaHoraria: 'America/Santiago' }) }) }),
                 create: async (d: Record<string, unknown>) => {
                     if (reclamos.has(id)) throw new Error('ALREADY_EXISTS');
@@ -76,6 +78,8 @@ const llamar = (data: Record<string, unknown>, uid = 'admin') =>
 beforeEach(() => {
     usuarios.clear();
     reclamos.clear();
+    borrados.clear();
+    deshabilitados.clear();
     aperturas.length = 0;
     correos.length = 0;
     auditoria.length = 0;
@@ -97,6 +101,7 @@ describe('a quién le corresponde', () => {
         expect(corresponde(usuarios.get('cortesia'), AHORA)).toBe(false);
         expect(corresponde(usuarios.get('admin'), AHORA)).toBe(false);
         expect(corresponde(usuarios.get('sinCorreo'), AHORA)).toBe(false);
+        expect(corresponde({ ...usuarios.get('esencial'), status: 'disabled' }, AHORA)).toBe(false);
     });
 });
 
@@ -113,7 +118,8 @@ describe('regaloDelRelanzamiento', () => {
     it('al confirmar abre 30 días como «regalo» y manda el anuncio del fundador como aviso', async () => {
         const r = await llamar({ confirmar: true, uids: ['esencial'] }) as { resultados: Array<Record<string, unknown>> };
         expect(r.resultados).toEqual([{ uid: 'esencial', resultado: 'regalado', fin: '2027-01-03T15:00:00.000Z', correo: 'enviado' }]);
-        expect(aperturas).toEqual([{ uid: 'esencial', dias: 30, origen: 'regalo' }]);
+        // Solo sin Stripe vivo: el anuncio promete que al terminar no se cobra nada.
+        expect(aperturas).toEqual([{ uid: 'esencial', dias: 30, origen: 'regalo', opciones: { soloSinStripe: true } }]);
         expect(correos).toHaveLength(1);
         const c = correos[0]!;
         expect(c).toMatchObject({ para: 'pastor@x.com', tipo: 'aviso', responderA: 'ricardo@dosfilos.com', idempotencia: 'regalo_esencial' });
@@ -143,6 +149,22 @@ describe('regaloDelRelanzamiento', () => {
         expect(r.resultados.map((x) => x.resultado)).toEqual(['no-corresponde', 'no-corresponde', 'no-corresponde', 'no-corresponde']);
         expect(reclamos.size).toBe(0);
         expect(aperturas).toEqual([]);
+    });
+
+    it('nunca a quien pidió borrar su cuenta ni a quien tiene el acceso deshabilitado', async () => {
+        borrados.set('esencial', { status: 'pending' });
+        deshabilitados.add('sinPrueba');
+        const lista = await llamar({}) as { candidatas: Array<{ uid: string }> };
+        expect(lista.candidatas).toEqual([]);
+        const r = await llamar({ confirmar: true, uids: ['esencial', 'sinPrueba'] }) as { resultados: Array<{ resultado: string }> };
+        expect(r.resultados.map((x) => x.resultado)).toEqual(['no-corresponde', 'no-corresponde']);
+        expect(aperturas).toEqual([]);
+        expect(correos).toEqual([]);
+        // Un pedido cancelado ya no cuenta.
+        borrados.set('esencial', { status: 'cancelled' });
+        deshabilitados.clear();
+        const otra = await llamar({}) as { candidatas: Array<{ uid: string }> };
+        expect(otra.candidatas.map((c) => c.uid).sort()).toEqual(['esencial', 'sinPrueba']);
     });
 
     it('si la prueba no se pudo abrir, suelta el reclamo y no manda el anuncio', async () => {

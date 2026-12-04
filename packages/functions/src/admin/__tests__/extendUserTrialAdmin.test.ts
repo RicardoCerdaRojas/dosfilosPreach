@@ -11,13 +11,17 @@ const stripeUpdates: Array<{ id: string; data: Record<string, unknown> }> = [];
 const docs = new Map<string, Record<string, unknown>>();
 let enStripe: Record<string, unknown> = {};
 let stripeFalla = false;
+let baldesFallan = false;
 
 vi.mock('firebase-functions/v2/https', async (orig) => ({ ...(await orig<object>()), onCall: (_o: unknown, h: unknown) => h }));
 vi.mock('../../config/appCheckOptions', () => ({ appCheckCallableOptions: () => ({}) }));
 vi.mock('../auditLog', () => ({ writeAuditLog: () => {} }));
 const baldes: Array<[string, number]> = [];
 vi.mock('../../library/processingBalance', () => ({
-    setPlanQuotaAdmin: async (_u: string, modo: string, n: number) => { baldes.push([modo, n]); },
+    setPlanQuotaAdmin: async (_u: string, modo: string, n: number) => {
+        if (baldesFallan) throw new Error('Firestore no responde');
+        baldes.push([modo, n]);
+    },
     setExegesisPlanQuotaAdmin: async (_u: string, usd: number) => { baldes.push(['exegesis', usd]); },
 }));
 vi.mock('../../config/stripe', () => ({
@@ -48,6 +52,7 @@ vi.mock('firebase-admin', () => ({
 }));
 
 const { extendUserTrialAdmin, sumarDias } = await import('../extendUserTrialAdmin');
+const { abrirOAlargarPrueba } = await import('../abrirPrueba');
 const extender = (userId = 'u1', days = 30) =>
     (extendUserTrialAdmin as unknown as (r: unknown) => Promise<{ newTrialEnd: string }>)(
         { auth: { uid: 'admin' }, data: { userId, days, reason: 'regalo del relanzamiento' } });
@@ -57,6 +62,7 @@ beforeEach(() => {
     updates.length = 0;
     stripeUpdates.length = 0;
     stripeFalla = false;
+    baldesFallan = false;
     baldes.length = 0;
     docs.set('users/admin', { role: 'super_admin' });
 });
@@ -133,6 +139,34 @@ describe('extendUserTrialAdmin', () => {
         await extender('u1', 10);
         expect(stripeUpdates[0]!.id).toBe('sub_9');
         expect(updates[0]).toMatchObject({ 'subscription.status': 'trialing' });
+    });
+});
+
+describe('abrirOAlargarPrueba (revisión adversarial de la fase 5)', () => {
+    const ref = { id: 'u1', update: async (d: Record<string, unknown>) => { updates.push(d); } } as never;
+
+    it('si los baldes fallan, la prueba no queda abierta (se escriben antes)', async () => {
+        baldesFallan = true;
+        await expect(abrirOAlargarPrueba(ref, {}, 30, 'regalo')).rejects.toThrow(/Firestore/);
+        expect(updates).toHaveLength(0);
+    });
+
+    it('el regalo (soloSinStripe) no toca una suscripción viva ni una morosa', async () => {
+        for (const status of ['trialing', 'active', 'past_due', 'unpaid', 'paused']) {
+            enStripe = { status, trial_end: null };
+            await expect(abrirOAlargarPrueba(ref, { subscription: { id: 'sub_1', planId: 'pro', status: 'canceled' } }, 30, 'regalo', new Date(), { soloSinStripe: true }))
+                .rejects.toThrow(new RegExp(`«${status}».*Ciérrala en Stripe`));
+        }
+        expect(updates).toHaveLength(0);
+        expect(stripeUpdates).toHaveLength(0);
+        expect(baldes).toHaveLength(0);
+    });
+
+    it('el regalo sí se abre cuando Stripe ya la terminó (se archiva)', async () => {
+        enStripe = { status: 'canceled', trial_end: null };
+        const r = await abrirOAlargarPrueba(ref, { subscription: { id: 'sub_1', planId: 'pro', status: 'past_due' } }, 30, 'regalo', new Date(), { soloSinStripe: true });
+        expect(r.reabrio).toBe(true);
+        expect(updates[1]).toMatchObject({ 'trial.origen': 'regalo' });
     });
 });
 

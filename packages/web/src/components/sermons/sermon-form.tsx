@@ -5,7 +5,7 @@ import { SermonPreview } from './SermonPreview';
 import { SermonSettingsSheet } from './SermonSettingsSheet';
 import { RichSermonEditor } from '@/components/ui/RichSermonEditor';
 import { Save, Eye, PenLine, User, ArrowLeft, BookOpen } from 'lucide-react';
-import { suggestSermonPassage } from '@dosfilos/domain';
+import { suggestSermonPassage, etiquetasVisibles } from '@dosfilos/domain';
 import { SermonPassagesField } from './SermonPassagesField';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -365,7 +365,7 @@ export function SermonForm({
                   authorName={authorName}
                   date={new Date()}
                   bibleReferences={bibleReferences}
-                  tags={tags}
+                  tags={etiquetasVisibles(tags)}
                   category={category}
                   status={status}
                 />

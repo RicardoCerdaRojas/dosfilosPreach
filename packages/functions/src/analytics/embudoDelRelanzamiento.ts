@@ -126,6 +126,7 @@ export function armarEmbudo(entrada: {
 }
 
 const fecha = (v: unknown): Date | null => (v instanceof Timestamp ? v.toDate() : aFecha(v as never));
+const masReciente = (a: Date | null, b: Date | null): Date | null => (!a ? b : !b ? a : a > b ? a : b);
 
 /** Una cuenta que recibió el regalo del relanzamiento (fase 5, `trial.origen = 'regalo'`). */
 export interface CuentaRegalada {
@@ -184,11 +185,12 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
         const desde = Timestamp.fromDate(new Date(ahora.getTime() - semanas * SEMANA_MS));
 
         const [usuarios, eventos, sermones, trabajos, consultas] = await Promise.all([
-            db.collection('users').select('createdAt', 'trial', 'role', 'subscription', 'analytics.lastLoginAt').get(),
+            db.collection('users').select('createdAt', 'trial', 'role', 'subscription', 'analytics.lastLoginAt', 'analytics.lastActivityAt').get(),
             db.collection('funnel_events').where('serverTimestamp', '>=', desde).select('eventName', 'serverTimestamp', 'userId', 'sessionId').get(),
             db.collection('sermons').where('status', '==', 'published').select('userId', 'publishedAt').get(),
             db.collection('exegeticalPapers').select('ownerId', 'createdAt').get(),
-            db.collection('library_consultations').select('userId', 'createdAt').get(),
+            // `creada` y `actualizada`: una pregunta nueva en una consulta vieja también es actividad.
+            db.collection('library_consultations').select('userId', 'creada', 'actualizada').get(),
         ]);
         // Cobros de cualquier fecha: un pago viejo también es pago.
         const pagos = await db.collection('funnel_events').where('eventName', '==', 'payment_succeeded').select('eventName', 'userId', 'origen', 'serverTimestamp').get();
@@ -216,7 +218,8 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
         };
         anotar(sermones, 'userId', 'publishedAt');
         anotar(trabajos, 'ownerId', 'createdAt');
-        anotar(consultas, 'userId', 'createdAt');
+        anotar(consultas, 'userId', 'creada');
+        anotar(consultas, 'userId', 'actualizada');
         const regalo = armarRegalo({
             cuentas: usuarios.docs.flatMap((u) => {
                 const d = u.data();
@@ -225,7 +228,9 @@ export const embudoDelRelanzamiento = onCall<{ semanas?: number }>(
                 return [{
                     id: u.id,
                     inicio,
-                    ultimoIngreso: fecha(d.analytics?.lastLoginAt),
+                    // El inicio de sesión solo se anota desde el formulario; con
+                    // la sesión guardada, cuenta la última página que vio.
+                    ultimoIngreso: masReciente(fecha(d.analytics?.lastLoginAt), fecha(d.analytics?.lastActivityAt)),
                     pagando: derechoEfectivo(d, ahora).situacion === 'pago' && d.subscription?.status === 'active',
                 }];
             }),

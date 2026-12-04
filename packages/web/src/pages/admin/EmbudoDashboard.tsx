@@ -132,6 +132,7 @@ export function EmbudoDashboard() {
                     <Card className="p-4 space-y-1 text-xs text-muted-foreground">
                         <p>{t('embudo.notaActivacion')}</p>
                         <p>{t('embudo.notaPago')}</p>
+                        <p>{t('embudo.notaVisitas')}</p>
                         {data.sinFecha > 0 && <p>{t('embudo.sinFecha', { count: data.sinFecha })}</p>}
                         <p>{t('embudo.generado', { fecha: new Date(data.generado).toLocaleString(i18n.language) })}</p>
                     </Card>

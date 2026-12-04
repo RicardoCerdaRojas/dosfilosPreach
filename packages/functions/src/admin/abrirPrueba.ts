@@ -41,6 +41,12 @@ export async function abrirOAlargarPrueba(
     dias: number,
     origen: OrigenDeLaPrueba,
     ahora: Date = new Date(),
+    /**
+     * El regalo promete «sin tarjeta, al terminar no se cobra nada»: con una
+     * suscripción de Stripe que no está terminada (viva, morosa o pausada) no
+     * se toca nada y se explica por qué.
+     */
+    opciones: { soloSinStripe?: boolean } = {},
 ): Promise<PruebaAbierta> {
     const userData = { ...datos };
     let stripeSubId = idDeSuscripcionDeStripe(userData.subscription);
@@ -54,6 +60,9 @@ export async function abrirOAlargarPrueba(
     }
     const derecho = derechoEfectivo(userData as never, ahora);
 
+    if (stripeSubId && enStripe && opciones.soloSinStripe) {
+        throw new HttpsError('failed-precondition', `Tiene una suscripción de Stripe en «${enStripe.status}». Ciérrala en Stripe y vuelve a intentar.`);
+    }
     if (stripeSubId && enStripe) {
         if (enStripe.status !== 'trialing' && enStripe.status !== 'active') {
             throw new HttpsError('failed-precondition', `La suscripción de Stripe está en «${enStripe.status}»; no se puede extender su prueba.`);
@@ -79,6 +88,13 @@ export async function abrirOAlargarPrueba(
     const anterior = (userData.trial?.fin?.toDate?.() as Date | undefined) ?? null;
     const reabrio = !anterior || anterior <= ahora;
     const nuevoFin = sumarDias(anterior, dias, ahora);
+    // Los baldes ANTES que la prueba: si algo falla a mitad, la cuenta no
+    // queda en prueba sin baldes (y quien llama puede reintentar).
+    if (reabrio) {
+        await setPlanQuotaAdmin(userRef.id, 'standard', LIMITES_DE_PRUEBA.standardPagesPerMonth);
+        await setPlanQuotaAdmin(userRef.id, 'premium', LIMITES_DE_PRUEBA.premiumPagesPerMonth);
+        await setExegesisPlanQuotaAdmin(userRef.id, LIMITES_DE_PRUEBA.exegesisUsdPerMonth);
+    }
     await userRef.update({
         'trial.fin': Timestamp.fromDate(nuevoFin),
         'trial.nivel': 'pro',
@@ -88,10 +104,5 @@ export async function abrirOAlargarPrueba(
         ...(reabrio ? { 'trial.inicio': Timestamp.fromDate(ahora), 'trial.origen': origen } : {}),
         updatedAt: FieldValue.serverTimestamp(),
     });
-    if (reabrio) {
-        await setPlanQuotaAdmin(userRef.id, 'standard', LIMITES_DE_PRUEBA.standardPagesPerMonth);
-        await setPlanQuotaAdmin(userRef.id, 'premium', LIMITES_DE_PRUEBA.premiumPagesPerMonth);
-        await setExegesisPlanQuotaAdmin(userRef.id, LIMITES_DE_PRUEBA.exegesisUsdPerMonth);
-    }
     return { anterior, nuevoFin, reabrio };
 }
