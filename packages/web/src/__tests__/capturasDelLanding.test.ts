@@ -55,6 +55,33 @@ describe('capturas del landing', () => {
     });
 });
 
+describe('pestañas del hero (fundador, 2026-12-04)', () => {
+    const hero = readFileSync(join(LANDING, 'src/components/HeroCapturas.astro'), 'utf8');
+
+    it('tres pestañas, una por promesa del subtítulo, y abre en «Biblioteca»', () => {
+        expect(readFileSync(join(LANDING, 'src/components/Hero.astro'), 'utf8')).toMatch(/<HeroCapturas lang=\{lang\} \/>/);
+        expect(hero).toMatch(/role="tablist"/);
+        expect([...hero.matchAll(/clave: '(\w+)'/g)].map((m) => m[1])).toEqual(['biblioteca', 'idiomas', 'sermones']);
+        // La primera elegida y con prioridad de carga; las otras dos, fuera del foco.
+        expect(hero).toMatch(/aria-selected=\{i === 0 \? 'true' : 'false'\}/);
+        expect(hero.match(/role="tabpanel"/g)).toHaveLength(3);
+        expect(hero.match(/\binert\b\n/g)).toHaveLength(2);
+        expect(hero.match(/\bprioridad\b/g)).toHaveLength(1);
+    });
+
+    it('nunca cambian solas: no es un carrusel', () => {
+        expect(hero).not.toMatch(/setInterval|setTimeout|autoplay/i);
+    });
+
+    it('los nombres de las pestañas existen en los dos idiomas, sin «IA»', () => {
+        for (const lang of ['es', 'en']) {
+            const p = JSON.parse(readFileSync(join(WEB, `src/i18n/locales/${lang}/landing.json`), 'utf8')).hero.pestanas;
+            for (const k of ['label', 'biblioteca', 'idiomas', 'sermones']) expect(p?.[k], `${lang}.${k}`).toBeTruthy();
+            expect(JSON.stringify(p)).not.toMatch(/\bIA\b|\bAI\b/);
+        }
+    });
+});
+
 describe('imagen al compartir el enlace', () => {
     it('es la misma en el landing y en la app, de 1200×630', () => {
         const landing = join(LANDING, 'public/og-preview.png');

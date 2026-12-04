@@ -27,7 +27,13 @@
         "leadMagnetPrefix": "¿No estás listo?",
         "leadMagnetText": "Descarga el manual de predicación gratis",
         "footerLead": "Una herramienta seria para quienes trabajan con la Palabra.",
-        "footerBody": "Tu biblioteca, los idiomas bíblicos, tus estudios y tus sermones en un solo lugar —para la predicación expositiva, los trabajos académicos y la preparación de clases."
+        "footerBody": "Tu biblioteca, los idiomas bíblicos, tus estudios y tus sermones en un solo lugar —para la predicación expositiva, los trabajos académicos y la preparación de clases.",
+        "pestanas": {
+            "label": "Lo que puedes hacer en Preach",
+            "biblioteca": "Biblioteca",
+            "idiomas": "Griego y hebreo",
+            "sermones": "Sermones"
+        }
     },
     "capturas": {
         "hero": {

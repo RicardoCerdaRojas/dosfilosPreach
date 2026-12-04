@@ -1,0 +1,150 @@
+---
+import { createT, type Lang } from '@/lib/i18n';
+import Captura from '@/components/Captura.astro';
+
+/**
+ * Las capturas del hero, una por promesa del subtítulo: biblioteca con citas,
+ * griego y hebreo, y sermones en orden (fundador, 2026-12-04).
+ *
+ * Pestañas que elige el visitante, NO un carrusel: nunca cambian solas (quien
+ * lee el título no pierde el control y el lector de pantalla no se
+ * interrumpe). Abre en «Biblioteca», lo que más distingue a Preach.
+ *
+ * Las tres capturas ocupan la MISMA celda de la grilla: el alto es el de la
+ * más alta y no salta al cambiar. Sin JavaScript se ve la primera.
+ */
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = createT(lang);
+
+const PESTANAS = [
+    { clave: 'biblioteca', etiqueta: t('hero.pestanas.biblioteca') },
+    { clave: 'idiomas', etiqueta: t('hero.pestanas.idiomas') },
+    { clave: 'sermones', etiqueta: t('hero.pestanas.sermones') },
+] as const;
+---
+<div data-hero-capturas class="max-w-[560px] mx-auto lg:ml-auto lg:mr-0">
+    <div
+        role="tablist"
+        aria-label={t('hero.pestanas.label')}
+        class="flex w-full sm:inline-flex sm:w-auto gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1 mb-4"
+    >
+        {PESTANAS.map((p, i) => (
+            <button
+                type="button"
+                role="tab"
+                id={`hero-tab-${p.clave}`}
+                aria-controls={`hero-panel-${p.clave}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-track="hero_tab_click"
+                data-track-dest={p.clave}
+                class="flex-1 sm:flex-none h-11 px-3 sm:px-4 rounded-md text-[13px] sm:text-[13.5px] font-medium leading-tight whitespace-nowrap transition-colors text-slate-400 hover:text-white aria-selected:bg-white aria-selected:text-slate-900 aria-selected:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            >
+                {p.etiqueta}
+            </button>
+        ))}
+    </div>
+
+    <div class="grid">
+        <div
+            role="tabpanel"
+            id="hero-panel-biblioteca"
+            aria-labelledby="hero-tab-biblioteca"
+            tabindex="0"
+            data-panel
+            class="hero-panel [grid-area:1/1] self-start"
+        >
+            <Captura
+                src="/capturas/biblioteca.png"
+                alt={t('capturas.biblioteca.alt')}
+                leyenda={t('capturas.biblioteca.leyenda')}
+                ancho={912}
+                alto={660}
+                prioridad
+                oscuro
+            />
+        </div>
+        <div
+            role="tabpanel"
+            id="hero-panel-idiomas"
+            aria-labelledby="hero-tab-idiomas"
+            tabindex="0"
+            data-panel
+            data-inactivo
+            inert
+            class="hero-panel [grid-area:1/1] self-start"
+        >
+            <Captura
+                src="/capturas/idiomas.png"
+                alt={t('capturas.idiomas.alt')}
+                leyenda={t('capturas.idiomas.leyenda')}
+                ancho={828}
+                alto={806}
+                oscuro
+            />
+        </div>
+        <div
+            role="tabpanel"
+            id="hero-panel-sermones"
+            aria-labelledby="hero-tab-sermones"
+            tabindex="0"
+            data-panel
+            data-inactivo
+            inert
+            class="hero-panel [grid-area:1/1] self-start"
+        >
+            <Captura
+                src="/capturas/organizacion.png"
+                alt={t('capturas.hero.alt')}
+                leyenda={t('capturas.hero.leyenda')}
+                ancho={828}
+                alto={966}
+                oscuro
+            />
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-panel { transition: opacity 200ms ease; }
+    .hero-panel[data-inactivo] { opacity: 0; visibility: hidden; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) {
+        .hero-panel { transition: none; }
+    }
+</style>
+
+<script>
+    // Patrón de pestañas de WAI-ARIA: clic o flechas (Inicio/Fin) eligen;
+    // solo la pestaña elegida entra en el orden de tabulación. Nada cambia solo.
+    for (const raiz of document.querySelectorAll<HTMLElement>('[data-hero-capturas]')) {
+        const pestanas = [...raiz.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const elegir = (i: number, enfocar: boolean) => {
+            pestanas.forEach((p, j) => {
+                const activa = j === i;
+                p.setAttribute('aria-selected', String(activa));
+                p.tabIndex = activa ? 0 : -1;
+                const panel = document.getElementById(p.getAttribute('aria-controls') ?? '');
+                if (!panel) return;
+                panel.toggleAttribute('data-inactivo', !activa);
+                panel.toggleAttribute('inert', !activa);
+            });
+            if (enfocar) pestanas[i]?.focus();
+        };
+        pestanas.forEach((p, i) => {
+            p.addEventListener('click', () => elegir(i, false));
+            p.addEventListener('keydown', (e) => {
+                const n = pestanas.length;
+                const destino =
+                    e.key === 'ArrowRight' ? (i + 1) % n
+                    : e.key === 'ArrowLeft' ? (i - 1 + n) % n
+                    : e.key === 'Home' ? 0
+                    : e.key === 'End' ? n - 1
+                    : -1;
+                if (destino < 0) return;
+                e.preventDefault();
+                elegir(destino, true);
+            });
+        });
+    }
+</script>

@@ -1,7 +1,7 @@
 ---
 import { createT, type Lang } from '@/lib/i18n';
 import { ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
-import Captura from '@/components/Captura.astro';
+import HeroCapturas from '@/components/HeroCapturas.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -102,16 +102,7 @@ const leadMagnetHref = `${APP}/recursos/manual-para-predicadores?utm_source=land
                 class="lg:col-span-6 animate-fade-up"
                 style="animation-delay: 500ms"
             >
-                <Captura
-                    src="/capturas/organizacion.png"
-                    alt={t('capturas.hero.alt')}
-                    leyenda={t('capturas.hero.leyenda')}
-                    ancho={828}
-                    alto={966}
-                    prioridad
-                    oscuro
-                    class="max-w-[560px] mx-auto lg:ml-auto"
-                />
+                <HeroCapturas lang={lang} />
             </div>
         </div>
 
