@@ -1,5 +1,5 @@
 ---
-import { Check, Wand2, Sparkles, BookOpen } from 'lucide-react';
+import { Check, Library, MessageSquareText, FileText, BookOpen } from 'lucide-react';
 import { STUDY_UNIT_USD, type MarketingPlan } from '@/config/plans';
 import type { Lang } from '@/lib/i18n';
 
@@ -21,7 +21,10 @@ const priceDec = priceDecRaw > 0 ? priceDecRaw.toFixed(0).padStart(2, '0') : nul
 const standard = plan.standardPagesPerMonth;
 const premium = plan.premiumPagesPerMonth;
 const studies = plan.exegesisUsdPerMonth > 0 ? Math.round(plan.exegesisUsdPerMonth / STUDY_UNIT_USD) : 0;
-const showQuota = standard > 0 || premium > 0 || studies > 0;
+const libros = plan.libraryDocsLimit;
+const consultas = plan.queriesPerMonth;
+const es = lang === 'es';
+const num = (n: number) => n.toLocaleString(es ? 'es' : 'en');
 
 // "primary" in the app theme maps to the landing's indigo accent.
 ---
@@ -39,7 +42,7 @@ const showQuota = standard > 0 || premium > 0 || studies > 0;
             </div>
             {isPopular && (
                 <span class="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 text-indigo-600 border border-indigo-600/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]">
-                    {lang === 'es' ? 'Más popular' : 'Most popular'}
+                    {es ? 'Recomendado' : 'Recommended'}
                 </span>
             )}
         </div>
@@ -58,48 +61,47 @@ const showQuota = standard > 0 || premium > 0 || studies > 0;
                     .{priceDec}
                 </span>
             )}
-            <span class="text-[12px] text-slate-500 ml-1.5 self-end mb-0.5">{lang === 'es' ? '/ mes' : '/ mo'}</span>
+            <span class="text-[12px] text-slate-600 ml-1.5 self-end mb-0.5">{es ? '/ mes' : '/ mo'}</span>
         </div>
     </div>
 
     <div class="flex-1 flex flex-col px-5 pt-1">
-        {showQuota && (
-            <div class="mb-4">
-                <div class="rounded-lg border border-indigo-600/20 bg-indigo-600/5 p-3">
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600/80 mb-2">
-                        {lang === 'es' ? 'Incluye cada mes' : 'Included each month'}
-                    </p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="flex items-baseline gap-1.5">
-                            <Wand2 className="h-3 w-3 text-indigo-600 self-center shrink-0" />
-                            <span class="text-base font-bold tabular-nums text-slate-900">{standard.toLocaleString()}</span>
-                            <span class="text-[11px] text-slate-500">{lang === 'es' ? 'págs. estándar' : 'std pages'}</span>
-                        </div>
-                        <div class="flex items-baseline gap-1.5">
-                            <Sparkles className="h-3 w-3 text-indigo-600 self-center shrink-0" />
-                            <span class="text-base font-bold tabular-nums text-slate-900">{premium.toLocaleString()}</span>
-                            <span class="text-[11px] text-slate-500">{lang === 'es' ? 'págs. premium' : 'premium pages'}</span>
-                        </div>
-                        {studies > 0 && (
-                            <div class="flex items-baseline gap-1.5 col-span-2">
-                                <BookOpen className="h-3 w-3 text-indigo-600 self-center shrink-0" />
-                                <span class="text-base font-bold tabular-nums text-slate-900">{studies.toLocaleString()}</span>
-                                <span class="text-[11px] text-slate-500">
-                                    {lang === 'es'
-                                        ? (studies === 1 ? 'estudio' : 'estudios')
-                                        : (studies === 1 ? 'study' : 'studies')}
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                    <p class="text-[10.5px] text-slate-500 mt-2 leading-snug">
-                        {lang === 'es'
-                            ? '¿Necesitas más? Compra packs prepago desde $3.'
-                            : 'Need more? Buy prepaid packs from $3.'}
-                    </p>
-                </div>
+        <div class="mb-4">
+            <div class="rounded-lg border border-indigo-600/20 bg-indigo-600/5 p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 mb-2">
+                    {es ? 'Incluye cada mes' : 'Included each month'}
+                </p>
+                <ul class="space-y-1.5">
+                    <li class="flex items-baseline gap-1.5">
+                        <Library className="h-3 w-3 text-indigo-600 self-center shrink-0" />
+                        <span class="text-[14px] font-bold tabular-nums text-slate-900">{num(libros)}</span>
+                        <span class="text-[12px] text-slate-600">{es ? 'libros en tu biblioteca' : 'books in your library'}</span>
+                    </li>
+                    <li class="flex items-baseline gap-1.5">
+                        <MessageSquareText className="h-3 w-3 text-indigo-600 self-center shrink-0" />
+                        <span class="text-[14px] font-bold tabular-nums text-slate-900">{consultas < 0 ? (es ? 'Sin límite' : 'Unlimited') : num(consultas)}</span>
+                        <span class="text-[12px] text-slate-600">{es ? 'consultas (biblioteca y tutores)' : 'queries (library and tutors)'}</span>
+                    </li>
+                    <li class="flex items-baseline gap-1.5">
+                        <FileText className="h-3 w-3 text-indigo-600 self-center shrink-0" />
+                        <span class="text-[14px] font-bold tabular-nums text-slate-900">{num(standard)}</span>
+                        <span class="text-[12px] text-slate-600">
+                            {es ? `págs. de libros procesadas (${num(premium)} escaneadas)` : `book pages processed (${num(premium)} scanned)`}
+                        </span>
+                    </li>
+                    {studies > 0 && (
+                        <li class="flex items-baseline gap-1.5">
+                            <BookOpen className="h-3 w-3 text-indigo-600 self-center shrink-0" />
+                            <span class="text-[14px] font-bold tabular-nums text-slate-900">{num(studies)}</span>
+                            <span class="text-[12px] text-slate-600">{es ? 'estudios exegéticos' : 'exegetical studies'}</span>
+                        </li>
+                    )}
+                </ul>
+                <p class="text-[11px] text-slate-600 mt-2 leading-snug">
+                    {es ? '¿Necesitas más? Compra packs prepago desde $3.' : 'Need more? Buy prepaid packs from $3.'}
+                </p>
             </div>
-        )}
+        </div>
 
         <ul class="space-y-2 flex-1 mb-4">
             {plan.features.map((feature) => (

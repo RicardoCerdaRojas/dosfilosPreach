@@ -2,12 +2,8 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onRequest, onCall } from 'firebase-functions/v2/https';
 import { getFirestore } from 'firebase-admin/firestore';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { precioMensual } from '../billing/preciosDeLosPlanes';
 
-const PLAN_PRICES: Record<string, number> = {
-    pro: 9.99,
-    team: 24.99,
-    basic: 4.99,
-};
 
 const PLAN_NORMALIZED: Record<string, 'free' | 'pro' | 'team'> = {
     free: 'free',
@@ -68,7 +64,7 @@ async function runRecalculation(): Promise<void> {
 
         const status = user.subscription?.status;
         if (rawPlanId !== 'free' && (status === 'active' || status === 'trialing')) {
-            mrr += PLAN_PRICES[rawPlanId] ?? 0;
+            mrr += precioMensual(rawPlanId);
             paidUsers++;
         }
     });

@@ -1,13 +1,11 @@
 ---
 import { createT, type Lang } from '@/lib/i18n';
-import { buildMockProps } from '@/lib/mockProps';
 import PillarSection from '@/components/PillarSection.astro';
-import { SermonMock } from '@/components/mocks/SermonMock';
+import Captura from '@/components/Captura.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = createT(lang);
-const mocks = buildMockProps(lang);
 ---
 <PillarSection
     id="pilar-4"
@@ -19,5 +17,11 @@ const mocks = buildMockProps(lang);
     reversed
     dark
 >
-    <SermonMock slot="mockup" {...mocks.sermon} />
+    <div slot="mockup" class="space-y-5">
+        <Captura src="/capturas/sermones.png" alt={t('capturas.sermones.alt')} leyenda={t('capturas.sermones.leyenda')} ancho={1056} alto={900} oscuro />
+        <div class="grid sm:grid-cols-2 gap-5">
+            <Captura src="/capturas/impreso.png" alt={t('capturas.impreso.alt')} leyenda={t('capturas.impreso.leyenda')} ancho={936} alto={610} oscuro />
+            <Captura src="/capturas/predicar.png" alt={t('capturas.predicar.alt')} leyenda={t('capturas.predicar.leyenda')} ancho={1280} alto={640} oscuro />
+        </div>
+    </div>
 </PillarSection>

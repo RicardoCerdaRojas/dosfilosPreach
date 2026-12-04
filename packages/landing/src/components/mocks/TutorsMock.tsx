@@ -1,6 +1,7 @@
 /**
- * Decorative tutor-routing mockup. See `LibraryMock` for notes on the landing
- * page colour palette as documented exception. Strings come in as props.
+ * Maqueta decorativa del enrutamiento de tutores: la única que queda (fase 5;
+ * las demás pasaron a capturas reales). La paleta literal es la excepción
+ * documentada del landing. Los textos llegan como props.
  */
 interface TutorsMockProps {
     title: string;
@@ -18,7 +19,6 @@ const TUTOR_META = [
     { name: 'Dr. Alétheia', active: true },
     { name: 'Dr. Berith', active: false },
     { name: 'Dr. Crisóstomo', active: false },
-    { name: 'Pastor Noutético', active: false },
     { name: 'Dr. Calvino', active: false },
 ];
 

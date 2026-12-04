@@ -2,47 +2,63 @@
     "nav": {
         "links": ["Problem", "Pillars", "How it works", "Principles", "Use cases", "Pricing", "FAQ"],
         "signIn": "Sign in",
-        "startFree": "Start free",
+        "startFree": "Try 30 days",
         "menu": "Menu"
     },
     "trustStrip": {
-        "heading": "A specialized library — public-domain and licensed sources"
+        "heading": "The base texts of the study"
     },
     "statsBand": {
         "stats": [
-            { "value": "Unlimited", "label": "Tutor consultations", "sub": "on the Team plan" },
-            { "value": "5", "label": "Trained specialists", "sub": "one for every area of ministry" },
-            { "value": "0", "label": "Training on your content", "sub": "privacy guaranteed" },
-            { "value": "Page-level", "label": "Citation precision", "sub": "author, title, exact page" }
+            { "value": "Page", "label": "Printed, in every citation", "sub": "not the PDF sheet" },
+            { "value": "1 click", "label": "To check a citation", "sub": "the book opens on that page" },
+            { "value": "30 days", "label": "Full trial", "sub": "no card" },
+            { "value": "0", "label": "Uses of your library for training", "sub": "your material is yours" }
         ]
     },
     "hero": {
         "eyebrow": "Bible study and sermon preparation",
         "title": "Study with rigor. Preach with faithfulness.",
-        "subtitle": "Your library, the biblical languages, and specialized tutors — together in one place.",
-        "disclaimer": "Preach won't preach for you or write your thesis. It helps you study deeper — so you can preach, teach, and counsel with faithfulness.",
-        "ctaPrimary": "Start free",
+        "subtitle": "Your library with citations you can check, Greek and Hebrew with method, and your sermons in order.",
+        "disclaimer": "Preach doesn't write for you or do your thesis. It helps you stay faithful to the text: order, structure, precision and faithfulness.",
+        "ctaPrimary": "Try 30 days",
         "ctaSecondary": "See how it works",
-        "noCommitment": "No card · No commitment.",
+        "noCommitment": "Full trial, no card. Nothing is charged when it ends.",
         "leadMagnetPrefix": "Not ready yet?",
         "leadMagnetText": "Download the free preaching manual",
         "footerLead": "A serious tool for those who handle the Word.",
-        "footerBody": "Personal library, specialized tutors, biblical languages, and ministry production in one place — for expository preaching, academic study, lesson prep, and biblical counseling."
+        "footerBody": "Your library, the biblical languages, your studies and your sermons in one place —for expository preaching, academic work and class preparation."
     },
-    "heroCarousel": {
-        "panelAriaLabel": "Panel {{number}}",
-        "panels": [
-            { "label": "01 · Biblical Hebrew", "sub": "Trainer with morphological analysis" },
-            { "label": "02 · Koine Greek", "sub": "Tutor with NT morphology" },
-            { "label": "03 · Cited answers", "sub": "Expert tutors by field" },
-            { "label": "04 · Your library", "sub": "Personal and specialized corpus" },
-            { "label": "05 · Ministry production", "sub": "Sermons with exegetical backing" }
-        ]
+    "capturas": {
+        "hero": {
+            "alt": "The Jonah expository series in Preach: six passages, each with its study, its draft and its published sermon",
+            "leyenda": "An expository series: each passage with its study, its draft and its sermon."
+        },
+        "biblioteca": {
+            "alt": "A “Consult” answer about prayer for the sick, citing five commentaries with the page of each citation",
+            "leyenda": "Consult: the answer cites your books, and every citation carries its page."
+        },
+        "idiomas": {
+            "alt": "James 3:17 in Greek, each word colored by category, with transliteration, literal and fluent translation, and word order",
+            "leyenda": "James 3:17: every word with its category, and the literal translation next to the fluent one."
+        },
+        "sermones": {
+            "alt": "The sermon archive ordered by book of the Bible, with the status of each",
+            "leyenda": "Your sermons, ordered by book, by date or by what’s coming up."
+        },
+        "impreso": {
+            "alt": "A printed sermon: the cover with title, passage and author, and an inside page",
+            "leyenda": "The printed sermon, in book style."
+        },
+        "predicar": {
+            "alt": "Preaching mode: large type, a timer and the phrases the pastor highlighted",
+            "leyenda": "Preaching mode: large type, a timer and your highlights."
+        }
     },
     "problem": {
         "eyebrow": "The problem",
         "heading": "Studying the Word well takes more than opening a commentary.",
-        "intro": "Pastors preaching every week. Seminary students turning in exegesis every month. Professors preparing classes with rigor. Counselors applying theology to real cases. They all face the same underlying challenge: pulling together scattered sources, the original languages, their own library, and ministry output — without losing faithfulness to the text.",
+        "intro": "Pastors who preach every week, seminarians who hand in exegesis every month, professors who prepare classes with rigor —all face the same underlying challenge: bringing together scattered sources, original languages, their own library and preparation without losing faithfulness to the text.",
         "painPoints": [
             {
                 "title": "Scattered sources",
@@ -62,7 +78,7 @@
             },
             {
                 "title": "Delivering with clarity and backing",
-                "text": "Sermons, essays, lessons, and counsel that stay faithful to the text, clear in exposition, and traceable to their sources. The standard demands it; the clock doesn't always allow it."
+                "text": "Sermons, essays and classes that are faithful to the text, clear in exposition and traceable in their sources. The standard demands it; time doesn’t always allow it."
             },
             {
                 "title": "Tools that replace instead of equip",
@@ -88,8 +104,8 @@
             },
             {
                 "n": "03",
-                "title": "Shape and export",
-                "text": "Organize your findings into sermons, notes, and ministry material, with structure and traceable sources. You write; Preach orders and backs you up. Export in the formats you use."
+                "title": "Shape and share",
+                "text": "Organize your findings into sermons and series, with structure and traceable sources. You write; Preach organizes and backs it up. Print the sermon in book style, share it with a link or take your work to Word."
             }
         ]
     },
@@ -110,74 +126,73 @@
                 "text": "Build classes, notes, guides, and teaching material with structure and depth."
             },
             {
-                "title": "Biblical counselors",
-                "text": "Work through cases from Scripture, practical theology, and responsible pastoral application."
+                "title": "Bible teachers",
+                "text": "To prepare studies and classes with the original text in view and your books at hand."
             }
         ]
     },
     "pillars": {
         "biblioteca": {
             "eyebrow": "Pillar 01 · Library",
-            "title": "Your theological corpus — organized and searchable.",
-            "description": "Upload your books, commentaries, lexicons, and articles. Preach processes them with real pages intact and indexes them for semantic search. Every query comes back with citations: author, title, exact page.",
+            "title": "Your library answers, and every citation can be checked.",
+            "description": "Upload your books, commentaries and articles as PDFs. Preach keeps each book’s printed page: when you ask, it answers with author, title and page, and one click opens the book on that page with the sentence highlighted.",
             "bullets": [
-                "Structured PDF extraction with real page numbers",
-                "RAG-style semantic search with an automatic bibliography",
-                "A specialized public-domain library, plus your own private material",
-                "Your content never trains AI models"
+                "The citation gives the book’s printed page, not the PDF sheet; if it can’t be measured, it says so",
+                "Check every citation in one click: the book opens on that page",
+                "Verify citations: the cited page against the page found",
+                "The bibliography is read from your own copy, never invented"
             ]
         },
         "lenguas": {
             "eyebrow": "Pillar 02 · Original languages",
             "title": "Biblical Hebrew and Koine Greek for real exegetical work.",
-            "description": "Work through the biblical text with morphological, syntactic, and lexical support. Preach helps you see the text more clearly — without replacing your study or turning the languages into push-button conclusions.",
+            "description": "Study the text with morphology, syntax and lexicon. Preach separates the data of the text from the assistant’s reading: when it proposes a structure, such as a chiasm, it tells you “judge it yourself.”",
             "bullets": [
-                "Hebrew tutor with BHS + morphological analysis",
-                "Greek tutor with NA28 + syntactic analysis",
-                "Interactive inline Bible references",
+                "Hebrew on the Leningrad Codex (WLC), with OSHB morphology",
+                "Greek on the SBLGNT, with its morphology",
+                "Every word with its category, transliteration and literal and fluent translation",
                 "Academic typography: Ezra SIL, SBL Hebrew, SBL Greek"
             ]
         },
         "tutores": {
             "eyebrow": "Pillar 03 · Tutors",
             "title": "The right specialist for every question.",
-            "description": "Preach reads the kind of question you're asking and routes it to the best-suited tutor. Get answers in academic, pastoral, concise, or plain-language mode.",
+            "description": "When you ask, Preach picks the right tutor and tells you who is answering. You can ask for the answer in academic, pastoral, concise or lay-friendly mode.",
             "bullets": [
                 "Exegesis Tutor · Historical-grammatical interpretation",
                 "Biblical Hebrew Tutor · Morphological and syntactic analysis of the OT",
                 "NT Greek Tutor · Koine, with syntactic and lexical analysis",
-                "Systematic Theology Tutor · Doctrine with biblical backing",
-                "Biblical Counseling Tutor · Pastoral cases grounded in Scripture"
+                "Systematic Theology Tutor · Doctrine with biblical backing"
             ]
         },
         "produccion": {
-            "eyebrow": "Pillar 04 · Ministry production",
-            "title": "From the study to the pulpit — with exegetical backing.",
-            "description": "Turn your findings into outlines, propositions, study notes, preaching series, and exportable material. Every piece keeps its references to the sources you consulted, so traceability reaches the final document.",
+            "eyebrow": "Pillar 04 · Sermons",
+            "title": "Your studies, series and sermons, in one place.",
+            "description": "From exegetical study to sermon, with the sources in view. Your sermons stay organized by year, with every time you preached them.",
             "bullets": [
-                "Assistant for structuring expository sermons",
-                "Planner for expository series across whole books",
-                "Research projects on books, passages, and topics",
-                "Export to Markdown, PDF, and plain text"
+                "Sermon archive by year, with a record of every time you preached",
+                "Preaching mode for the pulpit",
+                "Book-style printed sermon and a link to share",
+                "Expository series through whole books, passage by passage"
             ]
         }
     },
     "philosophy": {
         "eyebrow": "Principles",
         "heading": "Built on the principles serious Bible study demands.",
-        "intro": "Preach isn't a general-purpose AI dressed up for Christianity. It was built from the ground up to support biblical, theological, and pastoral work to verifiable standards.",
+        "intro": "Preach is not a generic tool adapted to Christianity. It is designed from the ground up to support biblical, theological and pastoral work with verifiable standards.",
         "principles": [
             {
                 "title": "Historical-grammatical method",
-                "text": "Answers, tutors, and prompts are aligned with serious exegesis: historical context, the grammar of the original text, authorial intent, and responsible application. No hermeneutical relativism."
+                "text": "Answers and tutors follow serious exegesis: historical context, grammar of the original text, authorial intent and responsible application. No hermeneutical relativism."
             },
             {
                 "title": "Traceable citations, by default",
-                "text": "Every answer drawn from your library or the specialized corpus comes with author, title, and exact page. It never claims a source stands behind a statement without letting you check it."
+                "text": "Every answer drawn from your library returns author, title and page. It never claims a source backs something without letting you verify it."
             },
             {
-                "title": "Honest about the use of AI",
-                "text": "When a tutor answers from the model rather than from a document, it tells you. We don't dress up generated opinions as academic citations. The difference matters."
+                "title": "The data of the text, separate from the reading",
+                "text": "Preach distinguishes what the text says (morphology, syntax) from what the assistant proposes, and when an answer doesn’t come from a document, it says so. Before you publish, it shows you opposing views taken from your library, never invented."
             },
             {
                 "title": "Pastoral responsibility stays with you",
@@ -190,7 +205,7 @@
     "useCases": {
         "eyebrow": "Use cases",
         "title": "How a serious minister actually works inside Preach.",
-        "intro": "Four real workflows — one for each audience Preach serves. These aren't testimonials. They're the concrete ways people use the tool once they sit down to work.",
+        "intro": "Four concrete workflows inside the tool. They are not testimonials: they are the steps someone walks through when they sit down to work.",
         "footnote": "Real usage patterns. As the first full testimonials come in, they'll take their place here.",
         "personas": [
             {
@@ -200,7 +215,7 @@
                     "Upload this week's commentaries on the passage.",
                     "Consult the Exegesis Tutor to understand the Greek of the key verse.",
                     "Cross-reference your sources and build your outline with traceable citations.",
-                    "Export to Markdown or PDF to take into the pulpit."
+                    "Print the sermon in book style or open it in preaching mode."
                 ],
                 "outcome": "Walks into Sunday with exegetical backing and a clear plan — not a blank document and a ticking clock."
             },
@@ -209,48 +224,47 @@
                 "headline": "Papers with sound method, validated against your rubric.",
                 "steps": [
                     "Set the passage and your professor's brief.",
-                    "Cross-reference your uploaded material with the specialized library.",
+                    "Search your library: every citation comes with its page.",
                     "Consult the Hebrew Tutor to clear up your doubts about a tricky morphological construction.",
-                    "Structure your paper with author, title, and page for every citation."
+                    "Structure your work with author, title and page for each citation, and take it to Word."
                 ],
                 "outcome": "Turns in serious work backed by verifiable sources — not a patchwork any professor spots in seconds."
             },
             {
                 "persona": "Theology professor",
-                "headline": "Plan, prepare, and author your own teaching material.",
+                "headline": "Prepare classes with your own books.",
                 "steps": [
-                    "Index notes from past courses into your personal library.",
-                    "Consult the Systematic Theology Tutor to understand the positions and interpretations of Berkhof, Bavinck, and Grudem.",
-                    "Build study guides with discussion questions and assigned readings.",
-                    "Export material that's ready for the seminary LMS."
+                    "Upload the course books and notes to your library.",
+                    "Ask your books about a doctrine and compare the positions, each with its page.",
+                    "Gather each class’s material in a project.",
+                    "Return to each class’s sources when you teach it again."
                 ],
                 "outcome": "Pulls decades of scattered notes into one searchable corpus — instead of a pile of unopened PDFs."
             },
             {
-                "persona": "Biblical counselor",
-                "headline": "Resources and biblical method to prepare your sessions.",
+                "persona": "Pastor with a series",
+                "headline": "A whole book, passage by passage.",
                 "steps": [
-                    "Upload your biblical-counseling material (Adams, Tripp, Welch).",
-                    "Consult the Biblical Counseling Tutor to learn the model and process of biblical counseling.",
-                    "Cross-reference the relevant passages with the sources you consulted.",
-                    "Build your counseling plan with traceable biblical grounding."
+                    "Choose the book and divide it into passages.",
+                    "Each passage with its study, its draft and its sermon.",
+                    "See the series’ progress at a glance.",
+                    "Preach and record every time you did."
                 ],
-                "outcome": "Comes alongside real cases with serious backing — not lines improvised on the spot."
+                "outcome": "The whole series in view, not twenty loose files."
             }
         ]
     },
     "pricing": {
         "eyebrow": "Pricing",
-        "heading": "Choose how you want to start.",
-        "subtitle": "Try Preach free, no card required — or start a 30-day free trial on any paid plan. Cancel anytime.",
+        "heading": "A full month to try it. Then you decide.",
+        "subtitle": "Every new account starts with 30 days of full Preach, no card. Nothing is charged when it ends: you stay on essential access with all your work and choose a plan whenever you want.",
         "loading": "Loading plans...",
-        "ctaLabel": "Start 30-day free trial",
-        "honestMicrocopy": "Paid plans require a card to start the 30-day free trial. You won't be charged today — cancel before day 30 and you pay nothing.",
+        "ctaLabel": "Try 30 days",
+        "honestMicrocopy": "If you choose a plan during the trial, you keep the days you have left: the first charge comes when it ends. Cancel anytime.",
         "fullDetailsLink": "See full plan details",
-        "freeTier": {
-            "prompt": "Just want to try it out?",
-            "label": "Start free · no card",
-            "hint": "50 queries/month"
+        "esencial": {
+            "title": "And if you don't choose a plan: essential access",
+            "body": "Your account stays open. Your sermons, series and studies stay with you, and you can keep writing and printing your sermons, with 20 queries a month. To study with the assistant again, choose a plan."
         }
     },
     "leadMagnet": {
@@ -284,31 +298,31 @@
             },
             {
                 "q": "Can I trust the answers?",
-                "a": "Preach cuts through the opacity common to AI tools: whenever it draws on your library or available resources, it answers with traceable references — author, title, page. Even so, you should review every answer, especially on doctrinal, exegetical, or pastorally sensitive matters."
+                "a": "Preach answers with traceable references whenever it draws on your library: author, title and page, and one click opens the book on that page. Even so, every answer should be reviewed by the user, especially on doctrinal, exegetical or pastorally sensitive matters."
             },
             {
                 "q": "What do \"academic-standard citations\" mean?",
-                "a": "Every tutor answer cites its sources with author, title, and exact page, traceable back to the original document you uploaded or to the specialized library. The full bibliography appears at the bottom of each query."
+                "a": "Every answer drawn from your library cites author, title and the book’s printed page. The reference leads to the document you uploaded, opened on that page. The bibliography appears at the end of each query."
             },
             {
-                "q": "Will you use my content to train AI models?",
-                "a": "No. Your personal library is private, isolated per user, and never used for training. The model only reads your content in the moment it answers your question; nothing is kept outside your account."
+                "q": "Is my content used to train any system?",
+                "a": "No. Your library is private, isolated per user, and is not used to train any system. Preach consults it only at the moment of answering your question; it does not keep that information outside your account."
             },
             {
                 "q": "What can I upload to my personal library?",
                 "a": "Anything you hold the legal rights to: books you've bought (digital editions included), public-domain works, or licensed text that allows personal use. By uploading, you confirm you have the right to use it for your own study."
             },
             {
-                "q": "What's in the specialized library?",
-                "a": "Public-domain works and explicitly licensed material: classic commentaries (Calvin, Henry, Spurgeon, Augustine), academic lexicons (Gesenius, Thayer, Strong), grammars, and patristic treatises — all publicly citable."
+                "q": "Do I need digital books?",
+                "a": "Preach works best with your own library: the commentaries and books you already use, as PDFs. If you don’t have digital books yet, you can still study the text in Greek and Hebrew, ask the tutors and write your sermons."
             },
             {
                 "q": "How does tutor routing work?",
-                "a": "When you ask a question, a router reads it and automatically picks the right specialist. For an interdisciplinary question, it can consult several tutors and synthesize the answer while keeping each attribution."
+                "a": "When you ask a question, Preach picks the right tutor for the topic —exegesis, Hebrew, Greek or theology— and shows you who is answering."
             },
             {
-                "q": "What happens when the 30-day trial ends?",
-                "a": "If you don't cancel before day 30, your plan's first month is charged automatically. You can cancel anytime from your account — no fine print. Cancel during the trial and you're never charged."
+                "q": "What happens when the 30 days end?",
+                "a": "Nothing is charged: the trial asks for no card. Your account moves to essential access: your sermons, series and studies stay with you, and you can keep writing and printing your sermons, with 20 queries a month. Choose a plan and you get everything back; choose it during the trial and you keep the days you have left."
             },
             {
                 "q": "Is there free material to make better use of my study time?",
@@ -318,9 +332,9 @@
     },
     "finalCta": {
         "heading": "Study with rigor. Preach with faithfulness.",
-        "description": "Preach brings your library, the biblical languages, specialized tutors, and ministry production together — so you can prepare sermons and studies with more faithfulness, traceability, and depth.",
-        "cta": "Start free",
-        "disclaimer": "No card required to get started."
+        "description": "Preach brings together your library, the biblical languages, your studies and your sermons so you can prepare with faithfulness, traceability and depth.",
+        "cta": "Try 30 days",
+        "disclaimer": "No card. Nothing is charged when it ends."
     },
     "footer": {
         "tagline": "A knowledge platform for pastoral ministry. Deep study. Faithful exposition. Clear application.",
@@ -339,62 +353,6 @@
         "recaptchaPost": "apply."
     },
     "mocks": {
-        "hebrew": {
-            "header": "Hebrew Trainer · Genesis 1:1",
-            "source": "BHS · Morphology",
-            "gloss": "in the beginning God created",
-            "analysisOf": "Analysis of",
-            "morphology": [
-                { "label": "Root", "value": "ברא" },
-                { "label": "Binyan", "value": "Qal" },
-                { "label": "Aspect", "value": "Perfect" },
-                { "label": "Person", "value": "3ms" }
-            ]
-        },
-        "greek": {
-            "header": "Greek Tutor · John 1:14",
-            "morphologyLabel": "NA28 · Morphology",
-            "analysisOf": "Analysis of",
-            "gloss": "\"and the Word became flesh\"",
-            "morphology": [
-                { "label": "Lexeme", "value": "γίνομαι" },
-                { "label": "Tense", "value": "Aorist" },
-                { "label": "Voice", "value": "Middle" },
-                { "label": "Mood", "value": "Indicative" }
-            ]
-        },
-        "library": {
-            "title": "My library",
-            "searchPlaceholder": "Search my library…",
-            "upload": "Upload",
-            "books": [
-                { "title": "Institutes of the Christian Religion", "author": "John Calvin", "pages": "1,462 pp" },
-                { "title": "Commentary on the Whole Bible", "author": "Matthew Henry", "pages": "6 vols" },
-                { "title": "Systematic Theology", "author": "Wayne Grudem", "pages": "1,264 pp" },
-                { "title": "Hebrew Grammar", "author": "Gesenius-Kautzsch", "pages": "622 pp" },
-                { "title": "Treasury of David", "author": "Charles Spurgeon", "pages": "7 vols" },
-                { "title": "The City of God", "author": "Augustine of Hippo", "pages": "1,097 pp" }
-            ]
-        },
-        "sermon": {
-            "header": "Sermon · Romans 12:1-2",
-            "export": "Export ↓",
-            "titleLabel": "Title",
-            "title": "Rational worship: transformed lives as a living sacrifice",
-            "propositionLabel": "Proposition",
-            "proposition": "The believer offers his whole life to God as a rational act of worship, renewed by the transforming understanding of the Word.",
-            "outlineLabel": "Outline",
-            "outline": [
-                "The call: present your bodies",
-                "The nature: a living, holy, pleasing sacrifice",
-                "The means: the renewing of the mind"
-            ],
-            "sourcesLabel": "Sources consulted",
-            "source1Author": "Calvin",
-            "source1Book": "Commentary on Romans",
-            "source2Author": "Moo",
-            "source2Book": "The Epistle to the Romans"
-        },
         "tutors": {
             "title": "Automatic routing",
             "active": "Active",
@@ -404,29 +362,12 @@
             "questionAfter": "be interpreted exegetically in light of the original Greek?",
             "available": "Available tutors",
             "routed": "Routed",
-            "areas": ["Exegesis", "Hebrew · OT", "Greek · NT", "Biblical counseling", "Systematic theology"]
-        },
-        "chat": {
-            "sessionsTitle": "Sessions",
-            "sessions": [
-                "Verbal aspect in Hebrew",
-                "The aorist in Jn 1:14",
-                "Pastoral — Rom 12:1-2",
-                "Image of God",
-                "Kenosis in Phil 2"
-            ],
-            "userMessage": "What is the perfect aspect in Biblical Hebrew?",
-            "author": "Dr. Berith · Hebrew",
-            "answerTitle": "The perfect aspect (qatal) in Biblical Hebrew",
-            "para1pre": "Biblical Hebrew, unlike English, does not primarily mark the verb's chronological tense but its",
-            "para1emphasis": "aspect",
-            "para2pre": "In",
-            "para2ref": "Gen 1:1",
-            "para2mid": ", the verb",
-            "para2post": "presents creation as a completed act",
-            "bibliographyTitle": "Bibliography",
-            "bibBook": "Hebrew Grammar",
-            "continuePlaceholder": "Continue the conversation..."
+            "areas": [
+                "Exegesis",
+                "Hebrew · OT",
+                "Greek · NT",
+                "Systematic theology"
+            ]
         }
     }
 }

@@ -115,9 +115,24 @@ export function EmbudoDashboard() {
                             </tbody>
                         </table>
                     </Card>
+                    {data.regalo && data.regalo.recibieron > 0 && (
+                        <Card className="p-4">
+                            <h2 className="text-sm font-semibold">{t('embudo.regalo.titulo')}</h2>
+                            <p className="mt-1 text-xs text-muted-foreground">{t('embudo.regalo.nota')}</p>
+                            <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                {(['recibieron', 'volvieron', 'activaron', 'pagaron'] as const).map((k) => (
+                                    <div key={k}>
+                                        <dt className="text-xs text-muted-foreground">{t(`embudo.regalo.${k}`)}</dt>
+                                        <dd className="text-lg font-semibold tabular-nums">{data.regalo[k]}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </Card>
+                    )}
                     <Card className="p-4 space-y-1 text-xs text-muted-foreground">
                         <p>{t('embudo.notaActivacion')}</p>
                         <p>{t('embudo.notaPago')}</p>
+                        <p>{t('embudo.notaVisitas')}</p>
                         {data.sinFecha > 0 && <p>{t('embudo.sinFecha', { count: data.sinFecha })}</p>}
                         <p>{t('embudo.generado', { fecha: new Date(data.generado).toLocaleString(i18n.language) })}</p>
                     </Card>

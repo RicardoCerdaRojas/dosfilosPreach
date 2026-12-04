@@ -1,16 +1,14 @@
-// Static marketing snapshot of the paid plans + free tier for the landing page.
+// Los planes pagados para el landing (relanzamiento, fase 5).
 //
-// SOURCE OF TRUTH (captured 2026-06-18):
-//   - packages/domain/src/config/planMetadata.ts (prices, ids, sortOrder, descriptions ES)
-//   - packages/domain/src/config/planIds.ts (display names: Personal / Pro / Equipo)
-//   - scripts/billing/migrate-plan-quotas.js (standard/premium pages per month)
-//   - scripts/billing/migrate-exegesis-plan-quotas.js (exegesis USD per month)
-//   - packages/web/src/utils/featureLabels.ts (feature labels) — inlined here
-//   - scripts/seed-plan-translations-v2.js (EN copy)
+// FUENTE: la colección `plans/` de producción, leída el 2026-12-03:
+//   Personal 9 / Pro 14,99 / Equipo 44,99 al mes (90 / 150 / 450 al año).
+// La app lee `plans/` en vivo; el landing es estático y copia estos valores.
+// Una prueba (web: src/__tests__/preciosDelLanding.test.ts) los compara con
+// `domain/config/planMetadata.ts` para que no vuelvan a separarse.
 //
-// This is a MARKETING snapshot, not a billing source. The live app still reads
-// plans from Firestore via usePlans(). If prices change in planMetadata.ts,
-// update this file too. CTAs route to the app's /register?plan=<id>.
+// Solo se afirma lo que el producto entrega: no hay plan gratuito (la prueba
+// completa de 30 días, sin tarjeta, es para todos) y Equipo NO promete varios
+// usuarios (no existe todavía).
 //
 // STUDY_UNIT_USD = $2 (domain). Exegesis "estudios" = exegesisUsdPerMonth / 2.
 
@@ -35,17 +33,21 @@ export interface MarketingPlan {
     premiumPagesPerMonth: number;
     /** USD allowance for the exégesis bucket (→ "estudios" at $2 each). */
     exegesisUsdPerMonth: number;
+    /** Libros en la biblioteca personal. */
+    libraryDocsLimit: number;
+    /** Consultas al mes (biblioteca y tutores); -1 = sin límite. */
+    queriesPerMonth: number;
     features: PlanFeature[];
 }
 
 const F = {
-    sermonCreate: { es: 'Crear sermones', en: 'Create sermons' },
-    exportPdf: { es: 'Exportar sermones a PDF', en: 'Export sermons to PDF' },
-    libraryUpload: { es: 'Biblioteca personal', en: 'Personal library' },
-    aiAssistant: { es: 'Asistente de redacción de sermones', en: 'AI-powered sermon assistant' },
-    semanticSearch: { es: 'Búsqueda semántica', en: 'Semantic search' },
-    advancedHomiletics: { es: 'Homilética avanzada', en: 'Advanced homiletical analysis' },
-    customTemplates: { es: 'Plantillas personalizadas', en: 'Custom sermon templates' },
+    sermones: { es: 'Sermones y series sin límite', en: 'Unlimited sermons and series' },
+    impreso: { es: 'Sermón impreso con diseño de libro y enlace para compartir', en: 'Book-style printed sermon and a link to share' },
+    citas: { es: 'Cada cita con su página, comprobable con un clic', en: 'Every citation with its page, checkable in one click' },
+    idiomas5: { es: 'Griego y hebreo: 5 sesiones de cada uno al mes', en: 'Greek and Hebrew: 5 sessions of each per month' },
+    idiomasLibre: { es: 'Griego y hebreo sin límite', en: 'Unlimited Greek and Hebrew' },
+    todoPersonal: { es: 'Todo lo de Personal', en: 'Everything in Personal' },
+    todoPro: { es: 'Todo lo de Pro', en: 'Everything in Pro' },
 };
 
 export const MARKETING_PLANS: MarketingPlan[] = [
@@ -53,23 +55,25 @@ export const MARKETING_PLANS: MarketingPlan[] = [
         id: 'basic',
         name: { es: 'Personal', en: 'Personal' },
         description: {
-            es: 'Para comenzar tu ministerio de predicación',
-            en: 'To get started with your preaching ministry',
+            es: 'Para tu estudio personal con biblioteca propia',
+            en: 'For your personal study with your own library',
         },
-        priceMonthly: 9.99,
+        priceMonthly: 9,
         sortOrder: 0,
         isPopular: false,
         standardPagesPerMonth: 800,
         premiumPagesPerMonth: 40,
         exegesisUsdPerMonth: 0,
-        features: [F.sermonCreate, F.exportPdf, F.libraryUpload],
+        libraryDocsLimit: 15,
+        queriesPerMonth: 500,
+        features: [F.citas, F.sermones, F.impreso, F.idiomas5],
     },
     {
         id: 'pro',
         name: { es: 'Pro', en: 'Pro' },
         description: {
-            es: 'Para pastores que predican regularmente',
-            en: 'For pastors who preach regularly',
+            es: 'Para pastores que predican cada semana',
+            en: 'For pastors who preach every week',
         },
         priceMonthly: 14.99,
         sortOrder: 1,
@@ -77,30 +81,26 @@ export const MARKETING_PLANS: MarketingPlan[] = [
         standardPagesPerMonth: 2_500,
         premiumPagesPerMonth: 150,
         exegesisUsdPerMonth: 10,
-        features: [F.sermonCreate, F.aiAssistant, F.exportPdf, F.libraryUpload, F.semanticSearch],
+        libraryDocsLimit: 50,
+        queriesPerMonth: 2_000,
+        features: [F.todoPersonal, F.idiomasLibre],
     },
     {
         id: 'team',
         name: { es: 'Equipo', en: 'Team' },
         description: {
-            es: 'Para equipos pastorales e iglesias',
-            en: 'For ministry teams and churches',
+            es: 'Para quien estudia mucho: más libros, más estudios y consultas sin límite',
+            en: 'For heavy study: more books, more studies and unlimited queries',
         },
-        priceMonthly: 24.99,
+        priceMonthly: 44.99,
         sortOrder: 2,
         isPopular: false,
         standardPagesPerMonth: 5_000,
         premiumPagesPerMonth: 300,
         exegesisUsdPerMonth: 30,
-        features: [
-            F.sermonCreate,
-            F.aiAssistant,
-            F.advancedHomiletics,
-            F.exportPdf,
-            F.customTemplates,
-            F.libraryUpload,
-            F.semanticSearch,
-        ],
+        libraryDocsLimit: 200,
+        queriesPerMonth: -1,
+        features: [F.todoPro, F.idiomasLibre],
     },
 ];
 

@@ -30,10 +30,8 @@ interface PlanCardProps {
  *
  *  - Standard   → white card, dark CTA, subtle hover.
  *  - Popular    → tinted gradient bg, primary-shadow, inline pill in header.
- *  - Free       → reserved for future inline use (currently promoted to a
- *                 standalone banner outside the grid; see FreeTierBanner).
  *
- * "Más popular" is rendered as an inline pill in the title row rather than
+ * "Recomendado" is rendered as an inline pill in the title row rather than
  * a top ribbon — the ribbon collided with shadcn Card's default `py-6`
  * leaving a white sliver above it AND made the popular card 24px taller
  * than its siblings. The inline pill keeps grid alignment perfect.
@@ -86,7 +84,7 @@ export function PlanCard({
                     </CardTitle>
                     {isPopular && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]">
-                            Más popular
+                            Recomendado
                         </span>
                     )}
                 </div>

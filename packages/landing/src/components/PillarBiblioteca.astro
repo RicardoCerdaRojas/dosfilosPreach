@@ -1,13 +1,11 @@
 ---
 import { createT, type Lang } from '@/lib/i18n';
-import { buildMockProps } from '@/lib/mockProps';
 import PillarSection from '@/components/PillarSection.astro';
-import { LibraryMock } from '@/components/mocks/LibraryMock';
+import Captura from '@/components/Captura.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = createT(lang);
-const mocks = buildMockProps(lang);
 ---
 <PillarSection
     id="pilar-1"
@@ -17,5 +15,5 @@ const mocks = buildMockProps(lang);
     description={t('pillars.biblioteca.description')}
     bullets={t('pillars.biblioteca.bullets')}
 >
-    <LibraryMock slot="mockup" {...mocks.library} />
+    <Captura slot="mockup" src="/capturas/biblioteca.png" alt={t('capturas.biblioteca.alt')} leyenda={t('capturas.biblioteca.leyenda')} ancho={912} alto={660} />
 </PillarSection>

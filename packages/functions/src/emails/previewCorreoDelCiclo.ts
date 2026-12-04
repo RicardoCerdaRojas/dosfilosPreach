@@ -5,6 +5,7 @@ import { CLAVES_DEL_CICLO, type ClaveDelCiclo } from './ciclo/calendario';
 import { CorreoDelCiclo, asuntoDelCiclo, esCorreoDelFundador, type Locale } from './templates/ciclo/CorreoDelCiclo';
 import { leerPrecios, preciosEn, fechaLarga, REMITENTE_DEL_FUNDADOR } from './ciclo/datosDelCiclo';
 import { REMITENTE } from './remitente';
+import { AnuncioDelRelanzamiento, asuntoDelAnuncio } from './templates/relanzamiento/AnuncioDelRelanzamiento';
 
 const SUPER_ADMIN_EMAIL = 'rdocerda@gmail.com';
 
@@ -20,10 +21,20 @@ export const previewCorreoDelCiclo = onCall<{ clave?: string; locale?: string; n
         if (request.auth.token.email !== SUPER_ADMIN_EMAIL) throw new HttpsError('permission-denied', 'Super-admin only');
 
         const { clave, locale, name } = request.data ?? {};
-        if (!CLAVES_DEL_CICLO.includes(clave as ClaveDelCiclo)) throw new HttpsError('invalid-argument', 'clave');
-        const c = clave as ClaveDelCiclo;
         const l: Locale = locale === 'en' ? 'en' : 'es';
         const nombre = (typeof name === 'string' && name.trim()) || (l === 'en' ? 'Preacher' : 'Predicador');
+
+        // El anuncio del regalo del relanzamiento (fase 5): fin a 30 días.
+        if (clave === 'anuncio') {
+            const finDelRegalo = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            const html = await render(AnuncioDelRelanzamiento({
+                datos: { nombre, locale: l, fechaFin: fechaLarga(finDelRegalo, 'America/Santiago', l) },
+            }));
+            return { clave, locale: l, subject: asuntoDelAnuncio(l), from: REMITENTE_DEL_FUNDADOR, html };
+        }
+
+        if (!CLAVES_DEL_CICLO.includes(clave as ClaveDelCiclo)) throw new HttpsError('invalid-argument', 'clave');
+        const c = clave as ClaveDelCiclo;
         const fin = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
         const html = await render(CorreoDelCiclo({

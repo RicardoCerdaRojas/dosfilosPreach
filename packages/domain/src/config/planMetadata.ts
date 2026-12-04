@@ -1,6 +1,11 @@
 /**
  * Domain - Plan Metadata
  * Pure TypeScript types and configuration
+ *
+ * Precios e ids de Stripe copiados de `plans/` en producción (2026-12-03):
+ * Personal 9 / Pro 14,99 / Equipo 44,99. La app cobra con lo que lee de
+ * Firestore; esta copia la usa el landing estático, y una prueba (web,
+ * preciosDelLanding) impide que vuelvan a separarse.
  */
 
 export interface PlanMetadata {
@@ -22,9 +27,9 @@ export const PLAN_CONFIGS: Record<string, PlanMetadata> = {
         // "Personal" — see `planIds.ts` for the canonical mapping.
         id: 'basic',
         name: 'Personal',
-        description: 'Para comenzar tu ministerio de predicación',
-        priceMonthly: 9.99,
-        stripePriceId: 'price_1Snh3X08MCNNnSDL4izMKQex',
+        description: 'Para tu estudio personal con biblioteca propia',
+        priceMonthly: 9,
+        stripePriceId: 'price_1TQqnE08MCNNnSDLuJzaqRDh',
         features: [
             'sermon:create',
             'sermon:export_pdf',
@@ -38,7 +43,7 @@ export const PLAN_CONFIGS: Record<string, PlanMetadata> = {
     pro: {
         id: 'pro',
         name: 'Pro',
-        description: 'Para pastores que predican regularmente',
+        description: 'Para pastores que predican cada semana',
         priceMonthly: 14.99,
         stripePriceId: 'price_1Snh5U08MCNNnSDLVggbHmWm',
         features: [
@@ -58,9 +63,9 @@ export const PLAN_CONFIGS: Record<string, PlanMetadata> = {
         // "Equipo" — see `planIds.ts`.
         id: 'team',
         name: 'Equipo',
-        description: 'Para equipos pastorales e iglesias',
-        priceMonthly: 24.99,
-        stripePriceId: 'price_1SgDiK08MCNNnSDL3mCVFwl4',
+        description: 'Para quien estudia mucho: más libros, más estudios y consultas sin límite',
+        priceMonthly: 44.99,
+        stripePriceId: 'price_1TQqsS08MCNNnSDLEnA83nUM',
         features: [
             'sermon:create',
             'sermon:ai_assistant',

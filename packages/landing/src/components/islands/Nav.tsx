@@ -108,10 +108,10 @@ export function Nav({ lang, navLabels, signIn, startFree, menu }: NavProps) {
                             {signIn}
                         </a>
                         <a
-                            href={`${APP}/register?plan=free`}
+                            href={`${APP}/register`}
                             data-track="cta_hero_click"
                             data-track-source="nav"
-                            data-track-dest="register_free"
+                            data-track-dest="register_trial"
                             className="inline-flex items-center justify-center bg-white text-slate-900 hover:bg-slate-200 text-[13px] font-medium h-8 rounded-md ml-1 px-3.5 transition-colors"
                         >
                             {startFree}
@@ -153,10 +153,10 @@ export function Nav({ lang, navLabels, signIn, startFree, menu }: NavProps) {
                                 {signIn}
                             </a>
                             <a
-                                href={`${APP}/register?plan=free`}
+                                href={`${APP}/register`}
                                 data-track="cta_hero_click"
                                 data-track-source="nav_mobile"
-                                data-track-dest="register_free"
+                                data-track-dest="register_trial"
                                 className="flex-1 inline-flex items-center justify-center h-10 rounded-md bg-white text-slate-900 font-medium"
                             >
                                 {startFree}

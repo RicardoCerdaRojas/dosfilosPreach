@@ -98,30 +98,30 @@ export function ManualPredicacionThankYouPage() {
 
                     {/* Soft CTA — warmest signup moment we have. The
                         visitor just trusted us with an email, so we
-                        ask for the next step (free account) instead
+                        ask for the next step (the 30-day trial) instead
                         of dropping them. */}
                     <div className="border-t border-white/10 pt-12 max-w-xl mx-auto">
                         <p className="text-[11px] uppercase tracking-[0.2em] text-indigo-300 font-medium mb-4">
                             Mientras revisas el manual
                         </p>
                         <h2 className="font-reading text-[24px] md:text-[28px] leading-tight text-white mb-4">
-                            Conoce Preach. Sin tarjeta, sin compromiso.
+                            Conoce Preach: un mes completo, sin tarjeta.
                         </h2>
                         <p className="text-[14.5px] text-slate-400 leading-relaxed mb-8 max-w-md mx-auto">
-                            La plataforma que reúne biblioteca, idiomas bíblicos, tutores
-                            especializados y producción ministerial —para que el manual no
-                            quede solo en tu inbox.
+                            Tu biblioteca con citas que se comprueban, griego y hebreo con
+                            método, y tus sermones en orden —para que el manual no quede solo
+                            en tu bandeja. Al terminar no se cobra nada.
                         </p>
 
                         <Link
-                            to="/register?plan=free&utm_source=lead_magnet&utm_medium=thank_you&utm_campaign=manual_predicacion"
+                            to="/register?utm_source=lead_magnet&utm_medium=thank_you&utm_campaign=manual_predicacion"
                             onClick={() => track('cta_hero_click', {
                                 source: 'lead_magnet_thank_you',
-                                destination: 'register_free',
+                                destination: 'register_trial',
                             })}
                         >
                             <Button className="bg-white text-slate-900 hover:bg-slate-200 h-11 px-6 rounded-md text-[14px] font-medium gap-1.5">
-                                Empezar gratis sin tarjeta
+                                Probar 30 días
                                 <ArrowRight className="h-3.5 w-3.5" />
                             </Button>
                         </Link>

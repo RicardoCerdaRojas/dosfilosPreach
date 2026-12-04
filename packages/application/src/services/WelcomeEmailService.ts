@@ -32,7 +32,7 @@ export class WelcomeEmailService {
     }
 
     /** Un correo del ciclo de la prueba (fase 3), con los textos y precios reales. */
-    async previewCorreoDelCiclo(input: { clave: ClaveDelCicloDePrueba; locale: 'es' | 'en'; name: string }): Promise<{ subject: string; from: string; html: string }> {
+    async previewCorreoDelCiclo(input: { clave: ClaveDeVistaPreviaDelCiclo; locale: 'es' | 'en'; name: string }): Promise<{ subject: string; from: string; html: string }> {
         const callable = httpsCallable<typeof input, { subject: string; from: string; html: string }>(getFunctions(), 'previewCorreoDelCiclo');
         return (await callable(input)).data;
     }
@@ -40,5 +40,8 @@ export class WelcomeEmailService {
 
 /** Las claves del ciclo de correos de la prueba (espejo de functions/src/emails/ciclo/calendario.ts). */
 export type ClaveDelCicloDePrueba = 'dia2' | 'dia5' | 'dia7' | 'dia10' | 'faltan7' | 'manana' | 'esencial';
+
+/** Lo que se puede previsualizar junto al ciclo: sus claves y el anuncio del regalo (fase 5). */
+export type ClaveDeVistaPreviaDelCiclo = ClaveDelCicloDePrueba | 'anuncio';
 
 export const welcomeEmailService = new WelcomeEmailService();

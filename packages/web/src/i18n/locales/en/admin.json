@@ -547,6 +547,32 @@
       "confirm": "Extend",
       "loading": "Extending..."
     },
+    "regaloDialog": {
+      "boton": "Relaunch gift",
+      "title": "Relaunch gift",
+      "description": "Opens a 30-day full trial for each checked account and sends the email “Preach has changed a lot. Here’s a month to see it”, signed by you; replies come to you. Once per account.",
+      "loading": "Looking for accounts on essential access…",
+      "empty": "No accounts on essential access without the gift.",
+      "yaRecibieron_one": "{{count}} account already received it.",
+      "yaRecibieron_other": "{{count}} accounts already received it.",
+      "todas": "Check all",
+      "ninguna": "Uncheck all",
+      "creada": "Account from {{fecha}}",
+      "confirm_one": "Give a month to {{count}} account",
+      "confirm_other": "Give a month to {{count}} accounts",
+      "sending": "Giving…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "listError": "Couldn't read the list of accounts.",
+      "sendError": "Couldn't give the gift.",
+      "resultado": {
+        "regalado": "Given until {{fecha}}",
+        "correoFallo": "Given until {{fecha}}, but the email didn't go out: write to them by hand",
+        "ya-recibio": "Had already received it",
+        "no-corresponde": "No longer on essential access",
+        "error": "Couldn't: {{detalle}}"
+      }
+    },
     "stats": {
       "total": "Total",
       "subscribers": "Subscribers",
@@ -998,9 +1024,18 @@
     "desglose": "sermon {{sermon}} · study {{estudio}} · query {{consulta}}",
     "total": "Total",
     "notaActivacion": "Activated: published a sermon, created an exegetical work or asked their library (including topic search), at any time: older cohorts had more time. Visits and signups started go by event week; the rest, by signup week.",
+    "notaVisitas": "Visits: since the relaunch, the landing page is preach.dosfilos.com, and it does not send its visits to this dashboard yet (they show in Google Analytics). Only visits recorded inside the app count here.",
     "notaPago": "Paid: a real charge (invoice over US$0) or an active subscription already charged. Choosing a plan during the trial is not yet paying. Courtesy accounts and the super admin are excluded. Visits and signups: distinct sessions.",
     "sinFecha_one": "{{count}} older account without a signup date is not in the cohorts.",
     "sinFecha_other": "{{count}} older accounts without a signup date are not in the cohorts.",
-    "generado": "Computed: {{fecha}}"
+    "generado": "Computed: {{fecha}}",
+    "regalo": {
+      "titulo": "Relaunch gift",
+      "nota": "Accounts that received the gift month. Only what they did after receiving it counts: signing in, publishing a sermon, creating a study or querying their library, and paying.",
+      "recibieron": "Received it",
+      "volvieron": "Came back",
+      "activaron": "Activated",
+      "pagaron": "Paid"
+    }
   }
 }

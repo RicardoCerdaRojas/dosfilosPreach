@@ -5,4 +5,3 @@ export { FloatingHelpButton } from './FloatingHelpButton';
 export { DashboardTour, useDashboardTourTrigger } from './DashboardTour';
 export { ActivationBanner } from './ActivationBanner';
 export { CelebrationModal } from './CelebrationModal';
-export { WelcomeModal } from './WelcomeModal';

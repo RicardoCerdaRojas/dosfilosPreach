@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { sermonService, exportService } from '@dosfilos/application';
-import { SermonEntity, sermonPrintAuthor } from '@dosfilos/domain';
+import { SermonEntity, sermonPrintAuthor, etiquetasVisibles } from '@dosfilos/domain';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileText, Download, BookOpen, Minus, Plus, Type } from 'lucide-react';
@@ -238,14 +238,14 @@ export function PublicSermonPage() {
 
                 {/* Footer Info */}
                 <div className="pt-12 border-t space-y-8">
-                    {(sermon.tags.length > 0 || sermon.category) && (
+                    {(etiquetasVisibles(sermon.tags).length > 0 || sermon.category) && (
                         <div className="flex flex-wrap gap-2 justify-center">
                             {sermon.category && (
                                 <Badge variant="outline" className="text-sm py-1 px-3 border-primary/20 bg-primary/5">
                                     {sermon.category}
                                 </Badge>
                             )}
-                            {sermon.tags.map((tag, i) => (
+                            {etiquetasVisibles(sermon.tags).map((tag, i) => (
                                 <Badge key={i} variant="outline" className="text-sm py-1 px-3">
                                     {tag}
                                 </Badge>

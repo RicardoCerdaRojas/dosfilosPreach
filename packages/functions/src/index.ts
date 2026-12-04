@@ -161,6 +161,7 @@ export { renovarCuotaDeCortesia } from './admin/renovarCuotaDeCortesia';
 export { cerrarCuotasSinDerecho } from './billing/cerrarCuotasSinDerecho';
 export { embudoDelRelanzamiento } from './analytics/embudoDelRelanzamiento';
 export { extendUserTrialAdmin } from './admin/extendUserTrialAdmin';
+export { regaloDelRelanzamiento } from './admin/regaloDelRelanzamiento';
 export { setUserFeatureFlags } from './admin/setUserFeatureFlags';
 export { ingestCoreLibraryConfessions } from './admin/confessions/ingestCoreLibrary';
 export { tagConfessionDoctrineLevels } from './admin/confessions/tagDoctrineLevels';

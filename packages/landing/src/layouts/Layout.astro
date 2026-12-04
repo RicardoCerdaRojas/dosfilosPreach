@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { createT, type Lang } from '../lib/i18n';
 import Analytics from '../components/Analytics.astro';
+import { MARKETING_PLANS } from '../config/plans';
 
 interface Props {
   lang: Lang;
@@ -14,7 +15,6 @@ const { lang, title, description, path = '/' } = Astro.props;
 const t = createT(lang);
 
 const SITE = 'https://preach.dosfilos.com';
-const APP = 'https://app.preach.dosfilos.com';
 const canonical = `${SITE}/${lang}${path}`;
 const altEs = `${SITE}/es${path}`;
 const altEn = `${SITE}/en${path}`;
@@ -39,7 +39,13 @@ const softwareSchema = {
   operatingSystem: 'Web',
   url: `${SITE}/`,
   description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  // Sin plan gratuito (fase 5): las ofertas son los planes pagados.
+  offers: MARKETING_PLANS.map((p) => ({
+    '@type': 'Offer',
+    name: p.name[lang],
+    price: p.priceMonthly.toFixed(2),
+    priceCurrency: 'USD',
+  })),
 };
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -82,6 +88,12 @@ const faqSchema = {
   <body class="bg-white text-slate-900 antialiased overflow-x-hidden" style="color-scheme: light">
     <Analytics />
     <slot />
+
+    <!-- Los utm del primer contacto viajan en los enlaces a la app (fase 5). -->
+    <script>
+      import { instalarEnlacesConUtm } from '../lib/enlacesConUtm';
+      instalarEnlacesConUtm();
+    </script>
 
     <!-- Reveal observer global (reemplaza Reveal.tsx; cero hidratación React) -->
     <script is:inline>

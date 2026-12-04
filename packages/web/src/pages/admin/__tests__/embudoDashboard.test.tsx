@@ -8,7 +8,7 @@ const semana = (inicio: string, altas: number, activadas: number, pagaron: numbe
 });
 vi.mock('@/hooks/admin/useEmbudo', () => ({
     useEmbudo: () => ({
-        data: { semanas: [semana('2026-12-07', 2, 1, 0), semana('2026-12-14', 4, 2, 1)], sinFecha: 6, generado: '2026-12-16T12:00:00Z' },
+        data: { semanas: [semana('2026-12-07', 2, 1, 0), semana('2026-12-14', 4, 2, 1)], sinFecha: 6, regalo: { recibieron: 9, volvieron: 4, activaron: 2, pagaron: 1 }, generado: '2026-12-16T12:00:00Z' },
         isLoading: false, error: null, refetch: vi.fn(), isFetching: false,
     }),
 }));
@@ -26,5 +26,12 @@ describe('EmbudoDashboard (fase 4)', () => {
         expect(total.textContent).toContain('3(50 %)');
         expect(total.textContent).toContain('1(17 %)');
         expect(screen.getByText(/embudo.sinFecha/)).toBeTruthy();
+    });
+
+    it('la fila del regalo del relanzamiento (fase 5): lo recibieron, volvieron, se activaron, pagaron', () => {
+        render(<EmbudoDashboard />);
+        expect(screen.getByText('embudo.regalo.titulo')).toBeTruthy();
+        const valores = ['recibieron', 'volvieron', 'activaron', 'pagaron'].map((k) => screen.getByText(`embudo.regalo.${k}`).nextElementSibling?.textContent);
+        expect(valores).toEqual(['9', '4', '2', '1']);
     });
 });

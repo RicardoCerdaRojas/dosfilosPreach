@@ -164,3 +164,15 @@ export function legacyCategoryTag(category: string | null | undefined): string |
     const clave = c.toLowerCase();
     return clave in CATEGORIAS ? CATEGORIAS[clave]! : c;
 }
+
+/**
+ * Etiquetas que no se le muestran al pastor (relanzamiento, fase 5; D8: nunca
+ * «IA»). El generador exprés —ya retirado— marcaba sus sermones con «AI
+ * Generated»; esos sermones viejos la conservan en `tags`. No se borra del
+ * dato: deja de mostrarse en tarjetas, tablas y filtros.
+ */
+const ETIQUETAS_OCULTAS = new Set(['ai generated', 'ai-generated', 'generado por ia', 'ia']);
+
+export function etiquetasVisibles(tags: readonly string[] | null | undefined): string[] {
+    return (tags ?? []).filter((t) => t.trim() && !ETIQUETAS_OCULTAS.has(t.trim().toLowerCase()));
+}

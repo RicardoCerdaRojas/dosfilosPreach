@@ -1,20 +1,14 @@
 ---
 import { createT, type Lang } from '@/lib/i18n';
-import { buildMockProps } from '@/lib/mockProps';
 import { ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
-import { HeroCarousel } from '@/components/islands/HeroCarousel';
-import { TutorsMock } from '@/components/mocks/TutorsMock';
+import Captura from '@/components/Captura.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = createT(lang);
-const mocks = buildMockProps(lang);
 
 const APP = 'https://app.preach.dosfilos.com';
 const leadMagnetHref = `${APP}/recursos/manual-para-predicadores?utm_source=landing&utm_medium=hero_link&utm_campaign=manual_predicacion`;
-
-const panels = t<Array<{ label: string; sub: string }>>('heroCarousel.panels');
-const panelAriaLabel = t('heroCarousel.panelAriaLabel');
 ---
 <section class="relative bg-slate-950 text-white overflow-hidden">
     <div
@@ -62,9 +56,9 @@ const panelAriaLabel = t('heroCarousel.panelAriaLabel');
                     style="animation-delay: 300ms"
                 >
                     <a
-                        href={`${APP}/register?plan=free`}
+                        href={`${APP}/register`}
                         data-track="cta_hero_click"
-                        data-track-dest="register_free"
+                        data-track-dest="register_trial"
                         class="inline-flex items-center justify-center bg-white text-slate-900 hover:bg-slate-200 h-11 px-6 rounded-md text-[14px] font-medium gap-1.5 transition-colors"
                     >
                         {t('hero.ctaPrimary')}
@@ -108,21 +102,16 @@ const panelAriaLabel = t('heroCarousel.panelAriaLabel');
                 class="lg:col-span-6 animate-fade-up"
                 style="animation-delay: 500ms"
             >
-                <div class="hidden lg:block">
-                    <HeroCarousel
-                        client:visible
-                        panels={panels}
-                        panelAriaLabel={panelAriaLabel}
-                        hebrew={mocks.hebrew}
-                        greek={mocks.greek}
-                        chat={mocks.chat}
-                        library={mocks.library}
-                        sermon={mocks.sermon}
-                    />
-                </div>
-                <div class="lg:hidden">
-                    <TutorsMock {...mocks.tutors} />
-                </div>
+                <Captura
+                    src="/capturas/organizacion.png"
+                    alt={t('capturas.hero.alt')}
+                    leyenda={t('capturas.hero.leyenda')}
+                    ancho={828}
+                    alto={966}
+                    prioridad
+                    oscuro
+                    class="max-w-[560px] mx-auto lg:ml-auto"
+                />
             </div>
         </div>
 

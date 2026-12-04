@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
+    etiquetasVisibles,
     isHiddenFromSermonList,
     isPreached,
     localDayFrom,
@@ -165,7 +166,7 @@ export function useSermonsListView({ sermons, seedOf, getSeriesName, now }: Opti
             for (const b of librosDe.get(s.id) ?? []) libros.set(b.id, { id: b.id, name: b.nameEs, nameEn: b.nameEn, order: b.canonicalOrder, testament: b.testament });
             const a = sermonYear(s);
             if (a) anios.add(a);
-            for (const t of s.tags) if (t.trim()) etiquetas.add(t);
+            for (const t of etiquetasVisibles(s.tags)) etiquetas.add(t);
         }
         // Un filtro puesto cuyo valor ya no está (se borró el único sermón de
         // 2023) sigue a la vista en su lista, para que se vea qué filtra.

@@ -4,15 +4,14 @@ interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = createT(lang);
 
+// Los textos de base que la app usa de verdad (fase 5). Antes había una
+// lista de autores de una «biblioteca especializada» que no existe: la
+// biblioteca común está en pausa y el pastor estudia con sus propios libros.
 const AUTHORS = [
-    'Juan Calvino',
-    'Matthew Henry',
-    'Charles Spurgeon',
-    'Agustín de Hipona',
-    'Juan Crisóstomo',
-    'Gesenius',
-    'Wayne Grudem',
-    'Herman Bavinck',
+    'Westminster Leningrad Codex',
+    'Open Scriptures Hebrew Bible',
+    'SBL Greek New Testament',
+    'MorphGNT',
 ];
 ---
 <section class="border-y border-slate-200 bg-white py-10">

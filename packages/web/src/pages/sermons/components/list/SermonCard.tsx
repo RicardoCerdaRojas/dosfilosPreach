@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
-import { sermonGaps, type AIProject, type SermonEntity } from '@dosfilos/domain';
+import { etiquetasVisibles, sermonGaps, type AIProject, type SermonEntity } from '@dosfilos/domain';
 import { Checkbox } from '@/components/ui/checkbox';
 import { SermonStatusChip } from '@/components/sermons/SermonStatusChip';
 import { SermonGapsNote } from '@/components/sermons/SermonGapsNote';
@@ -172,8 +172,8 @@ export const SermonCard: React.FC<SermonCardProps> = ({ sermon, versions, series
             <SermonGapsNote gaps={gaps} className="mt-2.5" />
 
             <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                <p className="relative z-10 min-w-0 truncate text-xs text-muted-foreground" title={sermon.tags.join(', ') || undefined}>
-                    {sermon.tags.slice(0, 3).join(' · ')}
+                <p className="relative z-10 min-w-0 truncate text-xs text-muted-foreground" title={etiquetasVisibles(sermon.tags).join(', ') || undefined}>
+                    {etiquetasVisibles(sermon.tags).slice(0, 3).join(' · ')}
                 </p>
                 <SermonRowActions
                     sermon={sermon}

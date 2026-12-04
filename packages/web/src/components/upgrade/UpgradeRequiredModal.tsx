@@ -137,7 +137,7 @@ export function UpgradeRequiredModal({
                                 standardPagesPerMonth={plan.limits?.standardPagesPerMonth}
                                 premiumPagesPerMonth={plan.limits?.premiumPagesPerMonth}
                                 exegesisUsdPerMonth={plan.limits?.exegesisUsdPerMonth}
-                                isPopular={plan.highlightText === 'Más Popular'}
+                                isPopular={!!plan.highlightText}
                                 ctaLabel={`Actualizar a ${plan.name}`}
                                 onCtaClick={() => handleUpgrade(plan.id)}
                             />
