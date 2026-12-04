@@ -27,7 +27,16 @@
         "leadMagnetPrefix": "Not ready yet?",
         "leadMagnetText": "Download the free preaching manual",
         "footerLead": "A serious tool for those who handle the Word.",
-        "footerBody": "Your library, the biblical languages, your studies and your sermons in one place —for expository preaching, academic work and class preparation."
+        "footerBody": "Your library, the biblical languages, your studies and your sermons in one place —for expository preaching, academic work and class preparation.",
+        "pestanas": {
+            "label": "What you can do in Preach",
+            "biblioteca": "Library",
+            "idiomas": "Greek & Hebrew",
+            "sermones": "Sermons",
+            "bibliotecaNota": "Citations with their page",
+            "idiomasNota": "Word by word",
+            "sermonesNota": "Series and archive"
+        }
     },
     "capturas": {
         "hero": {
