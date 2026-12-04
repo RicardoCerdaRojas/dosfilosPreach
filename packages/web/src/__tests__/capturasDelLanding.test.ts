@@ -65,7 +65,7 @@ describe('pestañas del hero (fundador, 2026-12-04)', () => {
         // La primera elegida y con prioridad de carga; las otras dos, fuera del foco.
         expect(hero).toMatch(/aria-selected=\{i === 0 \? 'true' : 'false'\}/);
         expect(hero.match(/role="tabpanel"/g)).toHaveLength(3);
-        expect(hero.match(/\binert\b\n/g)).toHaveLength(2);
+        expect(hero.match(/data-inactivo inert/g)).toHaveLength(2);
         expect(hero.match(/\bprioridad\b/g)).toHaveLength(1);
     });
 
@@ -76,9 +76,17 @@ describe('pestañas del hero (fundador, 2026-12-04)', () => {
     it('los nombres de las pestañas existen en los dos idiomas, sin «IA»', () => {
         for (const lang of ['es', 'en']) {
             const p = JSON.parse(readFileSync(join(WEB, `src/i18n/locales/${lang}/landing.json`), 'utf8')).hero.pestanas;
-            for (const k of ['label', 'biblioteca', 'idiomas', 'sermones']) expect(p?.[k], `${lang}.${k}`).toBeTruthy();
+            for (const k of ['label', 'biblioteca', 'idiomas', 'sermones', 'bibliotecaNota', 'idiomasNota', 'sermonesNota']) expect(p?.[k], `${lang}.${k}`).toBeTruthy();
             expect(JSON.stringify(p)).not.toMatch(/\bIA\b|\bAI\b/);
         }
+    });
+});
+
+describe('tipografía serif del landing', () => {
+    it('«Source Serif 4» va entre comillas y se carga: sin comillas el «4» invalida la declaración y todo sale en Inter', () => {
+        const config = readFileSync(join(LANDING, 'tailwind.config.cjs'), 'utf8');
+        expect(config).toMatch(/reading: \['"Source Serif 4"'/);
+        expect(readFileSync(join(LANDING, 'src/styles/global.css'), 'utf8')).toMatch(/family=Source\+Serif\+4/);
     });
 });
 

@@ -12,7 +12,9 @@ module.exports = {
         bible: ['Crimson Pro', 'serif'],
         hebrew: ['Ezra SIL', 'Ezra SIL SR', 'SBL Hebrew', 'Times New Roman', 'serif'],
         greek: ['SBL Greek', 'GFS Didot', 'Gentium Plus', 'Gentium', 'Times New Roman', 'serif'],
-        reading: ['Source Serif 4', 'Source Serif Pro', 'Charter', 'Iowan Old Style', 'Georgia', 'serif'],
+        // Entre comillas: sin ellas el «4» deja la declaración inválida y el
+        // navegador la descarta (los títulos salían en Inter).
+        reading: ['"Source Serif 4"', 'Source Serif Pro', 'Charter', 'Iowan Old Style', 'Georgia', 'serif'],
       },
     },
   },

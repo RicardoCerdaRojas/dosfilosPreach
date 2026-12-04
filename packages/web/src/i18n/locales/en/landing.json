@@ -32,7 +32,10 @@
             "label": "What you can do in Preach",
             "biblioteca": "Library",
             "idiomas": "Greek & Hebrew",
-            "sermones": "Sermons"
+            "sermones": "Sermons",
+            "bibliotecaNota": "Citations with their page",
+            "idiomasNota": "Word by word",
+            "sermonesNota": "Series and archive"
         }
     },
     "capturas": {
