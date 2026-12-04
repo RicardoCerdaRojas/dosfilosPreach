@@ -76,6 +76,12 @@ async function elegirPdf(dialogo: HTMLElement) {
     const archivo = { name: 'ti1-anotado.pdf', arrayBuffer: async () => new ArrayBuffer(4) };
     fireEvent.change(within(dialogo).getByTestId('pdf-feedback-file'), { target: { files: [archivo] } });
     await waitFor(() => expect(within(dialogo).getAllByTestId('pdf-feedback-row')).toHaveLength(NOTAS.length));
+    // Las filas se pintan antes de que el diálogo sepa que hay comentarios sin
+    // agregar (lo avisa un efecto de PdfFeedbackImport). En CI, con carga, un
+    // Escape o un «Guardar» en ese hueco veía el diálogo «sin cambios» y la
+    // prueba fallaba sin aviso. El diálogo abre vacío: «Guardar» se habilita
+    // justo cuando le llega el aviso de pendientes.
+    await waitFor(() => expect(within(dialogo).getByText('feedbackDialog.save').closest('button')).not.toBeDisabled());
     return within(dialogo).getAllByTestId('pdf-feedback-row');
 }
 const elegida = (fila: HTMLElement) => within(fila).getAllByRole('radio').find(r => r.getAttribute('aria-checked') === 'true')!.textContent;
@@ -185,15 +191,16 @@ describe('leer los comentarios del PDF', () => {
         const dialogo = abrirDevolucion();
         await elegirPdf(dialogo);
         fireEvent.keyDown(dialogo, { key: 'Escape' });
-        // El aviso se abre un instante después: esperarlo (en CI, con carga, `getByRole` llegaba antes; main tras #831).
         expect(await screen.findByRole('alertdialog')).toHaveTextContent('discardChanges.title');
     });
 
     it('«Guardar» con comentarios leídos sin agregar pregunta: agregarlos y guardar, guardar sin ellos o volver', async () => {
         pintar();
         const dialogo = abrirDevolucion();
-        fireEvent.change(within(dialogo).getByPlaceholderText('feedbackDialog.textPlaceholder'), { target: { value: 'Muy buen trabajo.' } });
+        // Primero el PDF: con el diálogo vacío, `elegirPdf` sabe cuándo llegó el
+        // aviso de pendientes («Guardar» se habilita); con texto ya estaría habilitado.
         await elegirPdf(dialogo);
+        fireEvent.change(within(dialogo).getByPlaceholderText('feedbackDialog.textPlaceholder'), { target: { value: 'Muy buen trabajo.' } });
         fireEvent.click(within(dialogo).getByText('feedbackDialog.save'));
         const alerta = await screen.findByRole('alertdialog');
         // La marca sin texto está incompleta: «Agregarlos y guardar» agrega las otras dos y lo dice.
