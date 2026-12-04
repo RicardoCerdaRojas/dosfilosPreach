@@ -2,6 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getFirestore, FieldPath } from 'firebase-admin/firestore';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { sanitizeExtractedText } from './sanitizeExtractedText';
+import { fragmentoLegible } from './fragmentoLegible';
 
 interface RetrieveRequest {
     query: string;
@@ -189,6 +190,20 @@ export const retrieveChunks = onCall<RetrieveRequest>(
                 });
                 const snap = await vectorQuery.get();
                 docsToProcess = snap.docs;
+            }
+
+            // Solo lo que el que llama puede leer (revisión 2026-12-04). Antes, una
+            // llamada con solo `resourceIds` (o sin ningún filtro) buscaba en los
+            // fragmentos de TODOS los usuarios y los devolvía con su texto: el
+            // Admin SDK no pasa por `firestore.rules`. El super admin (auditoría
+            // RAG del panel) sigue viendo todo.
+            const ajenos = docsToProcess.filter((d) => !fragmentoLegible(d.data(), request.auth!.uid)).length;
+            if (ajenos > 0) {
+                const quien = await db.collection('users').doc(request.auth.uid).get();
+                if (quien.get('role') !== 'super_admin') {
+                    docsToProcess = docsToProcess.filter((d) => fragmentoLegible(d.data(), request.auth!.uid));
+                    console.warn(`[RetrieveChunks] ${ajenos} fragmento(s) de otro usuario descartado(s)`);
+                }
             }
 
             const scopeDesc = [
