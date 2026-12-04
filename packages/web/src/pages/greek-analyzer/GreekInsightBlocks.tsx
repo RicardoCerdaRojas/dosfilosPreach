@@ -1,8 +1,9 @@
 import { ArrowLeftRight, Loader2, Sparkles, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { GREEK_INSIGHT_PROMPT_VERSION, type GreekVerseInsight, type GreekVerseTokens } from '@dosfilos/domain';
+import { type GreekVerseInsight, type GreekVerseTokens } from '@dosfilos/domain';
 import { GreekRhetoricBlock } from './GreekRhetoricBlock';
+import { avisoDeAmpliar } from './avisoDeAmpliar';
 
 interface Props {
     insight: GreekVerseInsight | null;
@@ -42,6 +43,8 @@ export function GreekInsightBlocks({ insight, generating, error, cacheUnavailabl
         );
     }
 
+    const aviso = avisoDeAmpliar(insight);
+
     return (
         <>
             {/* AMPLIAR VA ARRIBA, pegado al versículo: es una acción SOBRE
@@ -49,9 +52,9 @@ export function GreekInsightBlocks({ insight, generating, error, cacheUnavailabl
                 faltan. Aparece cuando el caché es de una versión anterior —
                 adivinar por campos falló antes (el fundador tenía claves y
                 ningún botón para traer el orden de palabras). */}
-            {insight.promptVersion !== GREEK_INSIGHT_PROMPT_VERSION && (
+            {aviso && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border px-4 py-2">
-                    <p className="text-xs text-muted-foreground">{t('analyzer.expandPitch')}</p>
+                    <p className="text-xs text-muted-foreground">{t(`analyzer.${aviso}`)}</p>
                     <Button variant="ghost" size="sm" onClick={onGenerate} disabled={generating}>
                         {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                         {t('analyzer.expandBtn')}

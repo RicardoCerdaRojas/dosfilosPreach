@@ -759,6 +759,7 @@
     "keyWordBadge": "Clave",
     "significance": "Significancia para la predicación",
     "expandPitch": "Este análisis es anterior a las claves exegéticas. Amplíalo para ver qué palabras cargan el peso teológico y por qué.",
+    "expandPitchNewer": "Este análisis es de una versión anterior. Amplíalo para sumar lo que el análisis incorporó desde entonces.",
     "expandBtn": "Ampliar análisis",
     "frequency": "{{nt}}× en el NT",
     "frequencyInBook": "{{n}}× en {{book}}",

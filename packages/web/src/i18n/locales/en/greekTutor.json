@@ -735,6 +735,7 @@
     "keyWordBadge": "Key",
     "significance": "Significance for preaching",
     "expandPitch": "This analysis predates the exegetical keys. Expand it to see which words carry the theological weight and why.",
+    "expandPitchNewer": "This analysis is from an earlier version. Expand it to add what the analysis has gained since.",
     "expandBtn": "Expand analysis",
     "frequency": "{{nt}}× in the NT",
     "frequencyInBook": "{{n}}× in {{book}}",
