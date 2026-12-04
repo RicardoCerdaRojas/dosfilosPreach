@@ -22,8 +22,8 @@ const aplicar = process.argv.includes('--apply');
 
 /** Texto exacto leído → texto nuevo. Se aplica en cualquier lugar del documento. */
 export const REEMPLAZOS: ReadonlyArray<readonly [string, string]> = [
-    ['Asistente de sermones con IA', 'Asistente para estructurar sermones'],
-    ['AI-powered sermon assistant', 'Sermon structuring assistant'],
+    ['Asistente de sermones con IA', 'Asistente de investigación, estructuración de ideas y revisión'],
+    ['AI-powered sermon assistant', 'Research, idea-structuring and review assistant'],
     ['Para pastores que predican regularmente. Tutores Greek/Hebrew incluidos.', 'Para pastores que predican cada semana. Incluye los tutores de griego y hebreo.'],
     ['For pastors who preach regularly. Greek/Hebrew tutors included.', 'For pastors who preach every week. Greek and Hebrew tutors included.'],
     ['Para pastores que predican regularmente. Incluye tutores Greek/Hebrew.', 'Para pastores que predican cada semana. Incluye los tutores de griego y hebreo.'],

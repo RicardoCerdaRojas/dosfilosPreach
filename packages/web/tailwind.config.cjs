@@ -152,8 +152,11 @@ export default {
 					'serif'
 				],
 				// Reading-optimized serif for assistant message bodies (long-form theology)
+				// Entre comillas: sin ellas el «4» deja la declaración inválida, el
+				// navegador la descarta y todo sale en Inter (pasó en el landing y
+				// aquí, 2026-12-04).
 				reading: [
-					'Source Serif 4',
+					'"Source Serif 4"',
 					'Source Serif Pro',
 					'Charter',
 					'Iowan Old Style',
