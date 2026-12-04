@@ -1,0 +1,40 @@
+---
+/**
+ * Una captura REAL de la app (relanzamiento, fase 5): reemplaza a las
+ * maquetas armadas en código, que no mostraban nada de lo hecho entre junio y
+ * diciembre. Las imágenes viven en `public/capturas/`, con datos del fundador
+ * y sin llamadas pagas al sacarlas. `ancho` y `alto` son los de la imagen:
+ * reservan su lugar y la página no salta al cargar.
+ */
+interface Props {
+    src: string;
+    alt: string;
+    ancho: number;
+    alto: number;
+    /** La del hero se carga de inmediato; las demás, al acercarse. */
+    prioridad?: boolean;
+    leyenda?: string;
+    oscuro?: boolean;
+    class?: string;
+}
+const { src, alt, ancho, alto, prioridad = false, leyenda, oscuro = false, class: clase = '' } = Astro.props;
+---
+<figure class={clase}>
+    <div
+        class={`overflow-hidden rounded-xl border ${oscuro ? 'border-white/10 shadow-2xl shadow-indigo-950/60' : 'border-slate-200 shadow-xl shadow-slate-900/10'} bg-white`}
+    >
+        <img
+            src={src}
+            alt={alt}
+            width={ancho}
+            height={alto}
+            loading={prioridad ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchpriority={prioridad ? 'high' : undefined}
+            class="block w-full h-auto"
+        />
+    </div>
+    {leyenda && (
+        <figcaption class={`mt-3 text-[12.5px] leading-snug ${oscuro ? 'text-slate-400' : 'text-slate-500'}`}>{leyenda}</figcaption>
+    )}
+</figure>
