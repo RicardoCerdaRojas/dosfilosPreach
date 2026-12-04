@@ -154,14 +154,38 @@
         },
         "lenguas": {
             "eyebrow": "Pillar 02 · Original languages",
-            "title": "Biblical Hebrew and Koine Greek for real exegetical work.",
-            "description": "Study the text with morphology, syntax and lexicon. Preach separates the data of the text from the assistant’s reading: when it proposes a structure, such as a chiasm, it tells you “judge it yourself.”",
+            "title": "Greek and Hebrew: from the word to the argument.",
+            "sello": "Built on seminary-level exegetical method.",
+            "description": "It goes beyond morphology. Preach analyzes the form of each word, the clause it belongs to and the role it plays in the passage's argument. And it always separates what the text says from what the assistant suggests.",
             "bullets": [
-                "Hebrew on the Leningrad Codex (WLC), with OSHB morphology",
-                "Greek on the SBLGNT, with its morphology",
-                "Every word with its category, transliteration and literal and fluent translation",
-                "Academic typography: Ezra SIL, SBL Hebrew, SBL Greek"
-            ]
+                "The form, with the rule to recognize it: stem or tense, root type and how to identify it",
+                "The syntax of each verse: one clause per line, with its connector and the clause it depends on",
+                "The role of each word in its clause: subject, verb, object, complement",
+                "Hebrew on the Leningrad Codex (WLC) with OSHB morphology; Greek on the SBLGNT; syntax from MACULA",
+                "The assistant's reading is always labeled, and what is debatable is left to you: “you be the judge”"
+            ],
+            "lamina": {
+                "label": "Analyzing a verse, step by step",
+                "ampliar": "View larger",
+                "palabra": {
+                    "titulo": "The word",
+                    "nota": "Its form and how to spot it",
+                    "alt": "Ruth 1:1 in Hebrew with the card for וַיֵּלֶךְ open: Qal wayyiqtol, weak verb, verified against OSHB, and the rule to recognize the form",
+                    "leyenda": "Ruth 1:1: every word opens its card, with its form and the rule to recognize it."
+                },
+                "clausula": {
+                    "titulo": "The clause",
+                    "nota": "Each on its own line",
+                    "alt": "The diagram of Ruth 1:1: one line per clause, indented under the one that contains it, with its relation (narrative chain, infinitive) and the prepositional phrase set apart",
+                    "leyenda": "The diagram: each clause under the one that contains it, with its relation and the source of the syntax."
+                },
+                "argumento": {
+                    "titulo": "The argument",
+                    "nota": "The role of each word",
+                    "alt": "The cards for Ruth 1:1: each clause with the role of its words (subject, verb, complement) and the assistant's reading, labeled as such",
+                    "leyenda": "The cards: the role of each word in its clause, with the assistant's reading always labeled."
+                }
+            }
         },
         "tutores": {
             "eyebrow": "Pillar 03 · Tutors",

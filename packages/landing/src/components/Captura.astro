@@ -21,9 +21,11 @@ interface Props {
      * midan lo mismo.
      */
     recorte?: boolean;
+    /** Texto de un enlace que abre la captura en grande (capturas anchas). */
+    ampliar?: string;
     class?: string;
 }
-const { src, alt, ancho, alto, prioridad = false, leyenda, oscuro = false, recorte = false, class: clase = '' } = Astro.props;
+const { src, alt, ancho, alto, prioridad = false, leyenda, oscuro = false, recorte = false, ampliar, class: clase = '' } = Astro.props;
 ---
 <figure class={clase}>
     <div
@@ -41,7 +43,12 @@ const { src, alt, ancho, alto, prioridad = false, leyenda, oscuro = false, recor
         />
         {recorte && <div aria-hidden class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-white/0 to-white pointer-events-none" />}
     </div>
-    {leyenda && (
-        <figcaption class={`mt-3 text-[12.5px] leading-snug ${oscuro ? 'text-slate-400' : 'text-slate-500'}`}>{leyenda}</figcaption>
+    {(leyenda || ampliar) && (
+        <figcaption class={`mt-3 text-[12.5px] leading-snug ${oscuro ? 'text-slate-400' : 'text-slate-500'}`}>
+            {leyenda}
+            {ampliar && (
+                <a href={src} target="_blank" rel="noopener" class={`ml-2 underline underline-offset-2 whitespace-nowrap ${oscuro ? 'text-indigo-300 hover:text-white' : 'text-indigo-600 hover:text-indigo-800'}`}>{ampliar} ↗</a>
+            )}
+        </figcaption>
     )}
 </figure>

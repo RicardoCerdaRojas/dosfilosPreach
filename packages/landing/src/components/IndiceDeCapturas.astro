@@ -1,0 +1,166 @@
+---
+import Captura from '@/components/Captura.astro';
+
+/**
+ * Un ÍNDICE editorial sobre capturas reales: numerales y títulos en serif,
+ * como «Casos de uso» y los pilares, y una línea índigo que se desliza sobre
+ * el filete hasta la entrada elegida. Nunca cambia solo (no es un carrusel).
+ * Lo usan el hero y el pilar de lenguas (fundador, 2026-12-04).
+ *
+ * Debajo es el patrón de pestañas de WAI-ARIA (tablist/tab/tabpanel). Sin
+ * JavaScript se ve la primera entrada.
+ *
+ * `marco`:
+ *   - 'fijo': las capturas en un marco de la misma proporción y en la misma
+ *     celda; la página no salta al cambiar (el hero).
+ *   - 'natural': cada captura con su proporción; la altura cambia solo
+ *     cuando el visitante elige (capturas anchas que necesitan todo el ancho
+ *     para leerse, como el pilar de lenguas).
+ */
+export interface EntradaDelIndice {
+    clave: string;
+    titulo: string;
+    nota: string;
+    src: string;
+    alt: string;
+    leyenda: string;
+    ancho: number;
+    alto: number;
+}
+interface Props {
+    id: string;
+    label: string;
+    entradas: EntradaDelIndice[];
+    marco?: 'fijo' | 'natural';
+    prioridad?: boolean;
+    /** Texto del enlace que abre la captura en grande (solo `natural`). */
+    ampliar?: string;
+    class?: string;
+}
+const { id, label, entradas, marco = 'fijo', prioridad = false, ampliar, class: clase = '' } = Astro.props;
+const n = entradas.length;
+---
+<div data-indice-capturas class={clase}>
+    <div
+        role="tablist"
+        aria-label={label}
+        class="relative grid border-t border-white/15 mb-6"
+        style={`grid-template-columns: repeat(${n}, minmax(0, 1fr)); --elegida: 0; --n: ${n}`}
+    >
+        <span aria-hidden class="indice-linea absolute -top-px left-0 h-[2px] bg-indigo-400" />
+        {entradas.map((e, i) => (
+            <button
+                type="button"
+                role="tab"
+                id={`${id}-tab-${e.clave}`}
+                aria-controls={`${id}-panel-${e.clave}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-track={`${id}_tab_click`}
+                data-track-dest={e.clave}
+                class="group text-left pt-4 pb-1 pr-3 min-h-[44px] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-950"
+            >
+                <span aria-hidden class="block font-reading text-[13px] tabular-nums text-slate-400 group-aria-selected:text-indigo-300 transition-colors">
+                    {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="block font-reading text-[16px] sm:text-[19px] leading-[1.15] tracking-[-0.01em] mt-1 text-slate-400 group-hover:text-slate-200 group-aria-selected:text-white transition-colors">
+                    {e.titulo}
+                </span>
+                <span class="hidden sm:block text-[12.5px] leading-snug mt-1 text-slate-400 group-aria-selected:text-slate-300 transition-colors">
+                    {e.nota}
+                </span>
+            </button>
+        ))}
+    </div>
+
+    <div class={marco === 'fijo' ? 'grid' : ''}>
+        {entradas.map((e, i) => (
+            <div
+                role="tabpanel"
+                id={`${id}-panel-${e.clave}`}
+                aria-labelledby={`${id}-tab-${e.clave}`}
+                tabindex="0"
+                data-inactivo={i === 0 ? undefined : ''}
+                inert={i === 0 ? undefined : true}
+                class={marco === 'fijo' ? 'panel-fijo [grid-area:1/1]' : 'panel-natural'}
+            >
+                <Captura
+                    src={e.src}
+                    alt={e.alt}
+                    leyenda={e.leyenda}
+                    ancho={e.ancho}
+                    alto={e.alto}
+                    prioridad={prioridad && i === 0}
+                    oscuro
+                    recorte={marco === 'fijo'}
+                    ampliar={marco === 'natural' ? ampliar : undefined}
+                />
+            </div>
+        ))}
+    </div>
+</div>
+
+<style>
+    .indice-linea {
+        width: calc(100% / var(--n));
+        transform: translateX(calc(var(--elegida) * 100%));
+        transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .panel-fijo {
+        transition: opacity 350ms ease, transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .panel-fijo[data-inactivo] {
+        opacity: 0;
+        transform: translateY(8px);
+        visibility: hidden;
+        pointer-events: none;
+    }
+    .panel-natural[data-inactivo] { display: none; }
+    .panel-natural { animation: entra 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes entra {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .indice-linea, .panel-fijo { transition: none; }
+        .panel-fijo[data-inactivo] { transform: none; }
+        .panel-natural { animation: none; }
+    }
+</style>
+
+<script>
+    // Pestañas de WAI-ARIA: clic o flechas (Inicio/Fin) eligen; solo la
+    // elegida entra en el orden de tabulación. Nada cambia solo.
+    for (const raiz of document.querySelectorAll<HTMLElement>('[data-indice-capturas]')) {
+        const indice = raiz.querySelector<HTMLElement>('[role="tablist"]');
+        const pestanas = [...raiz.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const elegir = (i: number, enfocar: boolean) => {
+            indice?.style.setProperty('--elegida', String(i));
+            pestanas.forEach((p, j) => {
+                const activa = j === i;
+                p.setAttribute('aria-selected', String(activa));
+                p.tabIndex = activa ? 0 : -1;
+                const panel = document.getElementById(p.getAttribute('aria-controls') ?? '');
+                if (!panel) return;
+                panel.toggleAttribute('data-inactivo', !activa);
+                panel.toggleAttribute('inert', !activa);
+            });
+            if (enfocar) pestanas[i]?.focus();
+        };
+        pestanas.forEach((p, i) => {
+            p.addEventListener('click', () => elegir(i, false));
+            p.addEventListener('keydown', (e) => {
+                const n = pestanas.length;
+                const destino =
+                    e.key === 'ArrowRight' ? (i + 1) % n
+                    : e.key === 'ArrowLeft' ? (i - 1 + n) % n
+                    : e.key === 'Home' ? 0
+                    : e.key === 'End' ? n - 1
+                    : -1;
+                if (destino < 0) return;
+                e.preventDefault();
+                elegir(destino, true);
+            });
+        });
+    }
+</script>
