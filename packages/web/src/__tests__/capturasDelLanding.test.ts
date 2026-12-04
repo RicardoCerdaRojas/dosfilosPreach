@@ -28,9 +28,12 @@ describe('capturas del landing', () => {
     const fuentes = archivos(join(LANDING, 'src')).map((f) => [f, readFileSync(f, 'utf8')] as const);
 
     it('cada captura que el landing usa existe, y declara sus medidas reales', () => {
-        const usos = fuentes.flatMap(([f, c]) =>
-            [...c.matchAll(/src="\/capturas\/([\w-]+\.png)"[\s\S]*?ancho=\{(\d+)\}\s*alto=\{(\d+)\}/g)].map((m) => ({ f, archivo: m[1]!, ancho: Number(m[2]), alto: Number(m[3]) })));
-        expect(usos.length).toBeGreaterThanOrEqual(6);
+        // En atributos (`src="…" … ancho={…} alto={…}`) o en las entradas de un índice (`src: '…', … ancho: …, alto: …`).
+        const usos = fuentes.flatMap(([f, c]) => [
+            ...[...c.matchAll(/src="\/capturas\/([\w-]+\.png)"[\s\S]*?ancho=\{(\d+)\}\s*alto=\{(\d+)\}/g)],
+            ...[...c.matchAll(/src: '\/capturas\/([\w-]+\.png)'[^}]*?ancho: (\d+), alto: (\d+)/g)],
+        ].map((m) => ({ f, archivo: m[1]!, ancho: Number(m[2]), alto: Number(m[3]) })));
+        expect(usos.length).toBeGreaterThanOrEqual(10);
         for (const u of usos) {
             const ruta = join(LANDING, 'public/capturas', u.archivo);
             expect(existsSync(ruta), u.archivo).toBe(true);
@@ -55,29 +58,48 @@ describe('capturas del landing', () => {
     });
 });
 
-describe('pestañas del hero (fundador, 2026-12-04)', () => {
+describe('índice de capturas: hero y pilar de lenguas (fundador, 2026-12-04)', () => {
+    const indice = readFileSync(join(LANDING, 'src/components/IndiceDeCapturas.astro'), 'utf8');
     const hero = readFileSync(join(LANDING, 'src/components/HeroCapturas.astro'), 'utf8');
+    const lenguas = readFileSync(join(LANDING, 'src/components/PillarLenguas.astro'), 'utf8');
+    const claves = (c: string) => [...c.matchAll(/clave: '(\w+)'/g)].map((m) => m[1]);
 
-    it('tres pestañas, una por promesa del subtítulo, y abre en «Biblioteca»', () => {
+    it('pestañas de WAI-ARIA: la primera elegida, las demás fuera del foco', () => {
+        expect(indice).toMatch(/role="tablist"/);
+        expect(indice).toMatch(/role="tabpanel"/);
+        expect(indice).toMatch(/aria-selected=\{i === 0 \? 'true' : 'false'\}/);
+        expect(indice).toMatch(/inert=\{i === 0 \? undefined : true\}/);
+        expect(indice).toMatch(/prioridad=\{prioridad && i === 0\}/);
+    });
+
+    it('nunca cambia sola: no es un carrusel', () => {
+        expect(indice).not.toMatch(/setInterval|setTimeout|autoplay/i);
+    });
+
+    it('el hero: una captura por promesa del subtítulo, abre en «Biblioteca»', () => {
         expect(readFileSync(join(LANDING, 'src/components/Hero.astro'), 'utf8')).toMatch(/<HeroCapturas lang=\{lang\} \/>/);
-        expect(hero).toMatch(/role="tablist"/);
-        expect([...hero.matchAll(/clave: '(\w+)'/g)].map((m) => m[1])).toEqual(['biblioteca', 'idiomas', 'sermones']);
-        // La primera elegida y con prioridad de carga; las otras dos, fuera del foco.
-        expect(hero).toMatch(/aria-selected=\{i === 0 \? 'true' : 'false'\}/);
-        expect(hero.match(/role="tabpanel"/g)).toHaveLength(3);
-        expect(hero.match(/data-inactivo inert/g)).toHaveLength(2);
-        expect(hero.match(/\bprioridad\b/g)).toHaveLength(1);
+        expect(claves(hero)).toEqual(['biblioteca', 'idiomas', 'sermones']);
+        expect(hero).toMatch(/\bprioridad\b/);
     });
 
-    it('nunca cambian solas: no es un carrusel', () => {
-        expect(hero).not.toMatch(/setInterval|setTimeout|autoplay/i);
+    it('el pilar de lenguas: la palabra, la cláusula y el argumento, a todo el ancho', () => {
+        expect(claves(lenguas)).toEqual(['palabra', 'clausula', 'argumento']);
+        expect(lenguas).toMatch(/marco="natural"/);
+        expect(lenguas).not.toMatch(/\bprioridad\b/);
     });
 
-    it('los nombres de las pestañas existen en los dos idiomas, sin «IA»', () => {
+    it('los textos de las pestañas y del pilar existen en los dos idiomas, sin «IA»', () => {
         for (const lang of ['es', 'en']) {
-            const p = JSON.parse(readFileSync(join(WEB, `src/i18n/locales/${lang}/landing.json`), 'utf8')).hero.pestanas;
-            for (const k of ['label', 'biblioteca', 'idiomas', 'sermones', 'bibliotecaNota', 'idiomasNota', 'sermonesNota']) expect(p?.[k], `${lang}.${k}`).toBeTruthy();
-            expect(JSON.stringify(p)).not.toMatch(/\bIA\b|\bAI\b/);
+            const d = JSON.parse(readFileSync(join(WEB, `src/i18n/locales/${lang}/landing.json`), 'utf8'));
+            const p = d.hero.pestanas;
+            for (const k of ['label', 'biblioteca', 'idiomas', 'sermones', 'bibliotecaNota', 'idiomasNota', 'sermonesNota']) expect(p?.[k], `${lang}.hero.${k}`).toBeTruthy();
+            const l = d.pillars.lenguas;
+            for (const k of ['eyebrow', 'title', 'sello', 'description']) expect(l?.[k], `${lang}.lenguas.${k}`).toBeTruthy();
+            expect(l.bullets.length).toBeGreaterThanOrEqual(4);
+            for (const k of ['palabra', 'clausula', 'argumento']) {
+                for (const c of ['titulo', 'nota', 'alt', 'leyenda']) expect(l.lamina?.[k]?.[c], `${lang}.lamina.${k}.${c}`).toBeTruthy();
+            }
+            expect(JSON.stringify({ p, l })).not.toMatch(/\bIA\b|\bAI\b/);
         }
     });
 });

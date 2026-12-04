@@ -154,14 +154,38 @@
         },
         "lenguas": {
             "eyebrow": "Pilar 02 · Lenguas originales",
-            "title": "Hebreo bíblico y griego koiné para el trabajo exegético.",
-            "description": "Consulta el texto con morfología, sintaxis y léxico. Preach separa el dato del texto de la lectura del asistente: cuando propone una estructura, como un quiasmo, te dice «júzgalo tú».",
+            "title": "Griego y hebreo: de la palabra al argumento.",
+            "sello": "Desarrollado con metodología exegética de nivel seminario.",
+            "description": "No se queda en la morfología. Preach analiza la forma de cada palabra, la cláusula a la que pertenece y la función que cumple en el argumento del pasaje. Y siempre separa lo que dice el texto de lo que propone el asistente.",
             "bullets": [
-                "Hebreo sobre el Códice de Leningrado (WLC), con la morfología de OSHB",
-                "Griego sobre el SBLGNT, con su morfología",
-                "Cada palabra con su categoría, transliteración y traducción literal y fluida",
-                "Tipografía académica: Ezra SIL, SBL Hebrew, SBL Greek"
-            ]
+                "La forma, con la regla para reconocerla: binyan o tiempo verbal, tipo de raíz y cómo se identifica",
+                "La sintaxis de cada versículo: una cláusula por línea, con su conector y la cláusula de la que depende",
+                "La función de cada palabra en su cláusula: sujeto, verbo, objeto, complemento",
+                "Hebreo sobre el Códice de Leningrado (WLC) con la morfología de OSHB; griego sobre el SBLGNT; sintaxis de MACULA",
+                "Lo que es lectura del asistente va marcado, y lo discutible te lo deja a ti: «júzgalo tú»"
+            ],
+            "lamina": {
+                "label": "El análisis de un versículo, paso a paso",
+                "ampliar": "Ver en grande",
+                "palabra": {
+                    "titulo": "La palabra",
+                    "nota": "La forma y cómo se reconoce",
+                    "alt": "Rut 1:1 en hebreo con la ficha de וַיֵּלֶךְ abierta: Qal wayyiqtol, verbo débil, verificado con OSHB, y la regla para reconocer la forma",
+                    "leyenda": "Rut 1:1: cada palabra abre su ficha, con su forma y la regla para reconocerla."
+                },
+                "clausula": {
+                    "titulo": "La cláusula",
+                    "nota": "Cada una en su línea",
+                    "alt": "El diagrama de Rut 1:1: una línea por cláusula, sangrada bajo la que la contiene, con su relación (cadena narrativa, infinitivo) y la frase preposicional aparte",
+                    "leyenda": "El diagrama: cada cláusula bajo la que la contiene, con su relación y la fuente de la sintaxis."
+                },
+                "argumento": {
+                    "titulo": "El argumento",
+                    "nota": "La función de cada palabra",
+                    "alt": "Las tarjetas de Rut 1:1: cada cláusula con la función de sus palabras (sujeto, verbo, complemento) y la lectura del asistente, marcada como tal",
+                    "leyenda": "Las tarjetas: la función de cada palabra en su cláusula, y la lectura del asistente siempre marcada."
+                }
+            }
         },
         "tutores": {
             "eyebrow": "Pilar 03 · Tutores",

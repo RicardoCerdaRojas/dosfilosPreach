@@ -1,21 +1,73 @@
 ---
 import { createT, type Lang } from '@/lib/i18n';
-import PillarSection from '@/components/PillarSection.astro';
-import Captura from '@/components/Captura.astro';
+import Reveal from '@/components/Reveal.astro';
+import IndiceDeCapturas from '@/components/IndiceDeCapturas.astro';
 
+/**
+ * Pilar 02 (fundador, 2026-12-04): no solo morfología. La forma de cada
+ * palabra con la regla para reconocerla, la cláusula a la que pertenece y la
+ * función que cumple en el argumento, siempre separando el dato del texto de
+ * la lectura del asistente.
+ *
+ * A diferencia de los otros pilares, la lámina va a TODO el ancho: las
+ * capturas del Analizador son anchas y en media columna no se leen.
+ */
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = createT(lang);
+const bullets = t('pillars.lenguas.bullets') as unknown as string[];
+const l = (k: string) => t(`pillars.lenguas.lamina.${k}`);
 ---
-<PillarSection
-    id="pilar-2"
-    number="02"
-    eyebrow={t('pillars.lenguas.eyebrow')}
-    title={t('pillars.lenguas.title')}
-    description={t('pillars.lenguas.description')}
-    bullets={t('pillars.lenguas.bullets')}
-    reversed
-    dark
->
-    <Captura slot="mockup" src="/capturas/idiomas.png" alt={t('capturas.idiomas.alt')} leyenda={t('capturas.idiomas.leyenda')} ancho={828} alto={806} class="max-w-[620px] mx-auto" oscuro />
-</PillarSection>
+<section id="pilar-2" class="py-24 md:py-32 px-6 lg:px-10 bg-slate-950 text-white">
+    <div class="max-w-[1280px] mx-auto">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-end">
+            <div class="lg:col-span-6">
+                <Reveal>
+                    <div class="flex items-center gap-3 mb-8 text-slate-500">
+                        <span class="font-reading text-[48px] md:text-[64px] leading-none tabular-nums font-light">02</span>
+                        <div class="flex-1 h-px bg-current opacity-20" />
+                    </div>
+                    <div class="text-[11px] uppercase tracking-[0.2em] font-medium mb-4 text-indigo-400">
+                        {t('pillars.lenguas.eyebrow')}
+                    </div>
+                    <h2 class="font-reading text-[36px] md:text-[44px] leading-[1.05] tracking-[-0.02em] mb-6 text-white">
+                        {t('pillars.lenguas.title')}
+                    </h2>
+                    <p class="font-reading italic text-[17px] md:text-[18px] text-indigo-200 border-l-2 border-indigo-400 pl-4 mb-6">
+                        {t('pillars.lenguas.sello')}
+                    </p>
+                    <p class="text-[17px] leading-[1.65] text-slate-400">
+                        {t('pillars.lenguas.description')}
+                    </p>
+                </Reveal>
+            </div>
+            <div class="lg:col-span-6">
+                <Reveal delay={120}>
+                    <ul class="space-y-3">
+                        {bullets.map((b) => (
+                            <li class="flex gap-3 text-[14.5px] leading-relaxed text-slate-300">
+                                <span class="shrink-0 mt-2 h-1 w-1 rounded-full bg-indigo-400" />
+                                <span>{b}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Reveal>
+            </div>
+        </div>
+
+        <Reveal delay={180}>
+            <IndiceDeCapturas
+                id="lenguas"
+                label={l('label')}
+                marco="natural"
+                ampliar={l('ampliar')}
+                class="mt-16 md:mt-20"
+                entradas={[
+                    { clave: 'palabra', titulo: l('palabra.titulo'), nota: l('palabra.nota'), src: '/capturas/lenguas-palabra.png', alt: l('palabra.alt'), leyenda: l('palabra.leyenda'), ancho: 2000, alto: 1086 },
+                    { clave: 'clausula', titulo: l('clausula.titulo'), nota: l('clausula.nota'), src: '/capturas/lenguas-clausula.png', alt: l('clausula.alt'), leyenda: l('clausula.leyenda'), ancho: 2000, alto: 811 },
+                    { clave: 'argumento', titulo: l('argumento.titulo'), nota: l('argumento.nota'), src: '/capturas/lenguas-argumento.png', alt: l('argumento.alt'), leyenda: l('argumento.leyenda'), ancho: 2000, alto: 1116 },
+                ]}
+            />
+        </Reveal>
+    </div>
+</section>
