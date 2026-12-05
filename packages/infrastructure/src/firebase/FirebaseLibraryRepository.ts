@@ -125,13 +125,18 @@ export class FirebaseLibraryRepository implements ILibraryRepository {
      * library service unions both sets before returning.
      */
     async findSystemResources(): Promise<LibraryResourceEntity[]> {
+        // Solo los citables: las reglas no dejan leer los demás (2026-12-04) y
+        // rechazarían entera una consulta que no lo fije. Son pocos: se ordenan
+        // aquí, sin índice compuesto.
         const q = query(
             collection(db, this.collectionName),
             where('userId', '==', SYSTEM_SOURCE_OWNER_ID),
-            orderBy('createdAt', 'desc')
+            where('publiclyCitable', '==', true),
         );
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => this.firestoreToResource(doc.id, doc.data()));
+        return snapshot.docs
+            .map(doc => this.firestoreToResource(doc.id, doc.data()))
+            .sort((a, b) => (b.createdAt?.getTime?.() ?? 0) - (a.createdAt?.getTime?.() ?? 0));
     }
 
     /**

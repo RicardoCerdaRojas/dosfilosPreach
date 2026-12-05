@@ -26,7 +26,8 @@ const LIBRO = 'libro-del-pastor';
 const LIBRO_AJENO = 'libro-del-otro';
 const SISTEMA = '__system__';
 const LIBRO_COMUN = 'libro-de-la-biblioteca-comun';
-const LEGIBLES = [PASTOR, SISTEMA];
+/** De la plataforma, pero protegido (`publiclyCitable: false`): no se lee desde el navegador. */
+const LIBRO_PROTEGIDO = 'libro-protegido-de-la-plataforma';
 
 let env: RulesTestEnvironment;
 
@@ -54,7 +55,12 @@ async function sembrar() {
             await setDoc(doc(db, 'document_chunks', `${LIBRO}_chunk_${i}`), fragmento(PASTOR, LIBRO, i));
             await setDoc(doc(db, 'document_chunks', `${LIBRO_AJENO}_chunk_${i}`), fragmento(OTRO, LIBRO_AJENO, i));
             await setDoc(doc(db, 'document_chunks', `${LIBRO_COMUN}_chunk_${i}`), fragmento(SISTEMA, LIBRO_COMUN, i));
+            await setDoc(doc(db, 'document_chunks', `${LIBRO_PROTEGIDO}_chunk_${i}`), fragmento(SISTEMA, LIBRO_PROTEGIDO, i));
         }
+        // La regla mira el libro de cada fragmento de la plataforma.
+        await setDoc(doc(db, 'library_resources', LIBRO_COMUN), { userId: SISTEMA, publiclyCitable: true });
+        await setDoc(doc(db, 'library_resources', LIBRO_PROTEGIDO), { userId: SISTEMA, publiclyCitable: false });
+        await setDoc(doc(db, 'library_resources', LIBRO), { userId: PASTOR });
     });
 }
 
@@ -64,24 +70,41 @@ describe('document_chunks — lo propio', () => {
     it('las consultas de lectura del cliente (lo propio y la biblioteca común) pasan', async () => {
         await sembrar();
         const db = env.authenticatedContext(PASTOR).firestore();
-        // hasIndex / hasIndexBatch
-        await assertSucceeds(getDocs(query(fragmentos(db), where('userId', 'in', LEGIBLES), where('resourceId', '==', LIBRO), limit(1))));
-        // findByResourceIds (planificador): propios y comunes juntos
-        const r = await assertSucceeds(getDocs(query(fragmentos(db), where('userId', 'in', LEGIBLES), where('resourceId', 'in', [LIBRO, LIBRO_COMUN]))));
-        expect(new Set(r.docs.map((d: any) => d.data().resourceId))).toEqual(new Set([LIBRO, LIBRO_COMUN]));
+        // `fragmentosDeUnLibro`: lo propio con `userId == uid`, lo de la plataforma
+        // con `userId == '__system__'` + `resourceId == X` (hasIndex, hasIndexBatch,
+        // firstChunksText, textoDeLaSeccion, el resto de findByResourceIds).
+        await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', PASTOR), where('resourceId', '==', LIBRO), limit(1))));
+        await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', SISTEMA), where('resourceId', '==', LIBRO_COMUN), limit(1))));
+        await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', SISTEMA), where('resourceId', '==', LIBRO_COMUN), where('chunkIndex', 'in', [0, 1, 2]))));
+        // findByResourceIds: lo propio de a 10 libros
+        const r = await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', PASTOR), where('resourceId', 'in', [LIBRO, LIBRO_COMUN]))));
+        expect(new Set(r.docs.map((d: any) => d.data().resourceId))).toEqual(new Set([LIBRO]));
         // firstChunksText (leer bibliografía de la portada)
-        await assertSucceeds(getDocs(query(fragmentos(db), where('userId', 'in', LEGIBLES), where('resourceId', '==', LIBRO), where('chunkIndex', 'in', [0, 1, 2]))));
+        await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', PASTOR), where('resourceId', '==', LIBRO), where('chunkIndex', 'in', [0, 1, 2]))));
         // search / findByUserId
         await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', PASTOR))));
         await assertSucceeds(getDoc(doc(db, 'document_chunks', `${LIBRO}_chunk_0`)));
         await assertSucceeds(getDoc(doc(db, 'document_chunks', `${LIBRO_COMUN}_chunk_0`)));
     });
 
-    it('CONTRATO DEL PLANIFICADOR: pedir libros ajenos con el filtro de dueño no falla, devuelve vacío', async () => {
+    it('CONTRATO DEL PLANIFICADOR: pedir libros ajenos como propios no falla, devuelve vacío', async () => {
         await sembrar();
         const db = env.authenticatedContext(PASTOR).firestore();
-        const r = await assertSucceeds(getDocs(query(fragmentos(db), where('userId', 'in', LEGIBLES), where('resourceId', 'in', [LIBRO_AJENO, 'inexistente']))));
+        const r = await assertSucceeds(getDocs(query(fragmentos(db), where('userId', '==', PASTOR), where('resourceId', 'in', [LIBRO_AJENO, 'inexistente']))));
         expect(r.docs).toHaveLength(0);
+        // …y pedirlos como de la plataforma es rechazado (el cliente lo toma como vacío).
+        await assertFails(getDocs(query(fragmentos(db), where('userId', '==', SISTEMA), where('resourceId', '==', LIBRO_AJENO))));
+    });
+
+    it('FASE 0 PLAN EQUIPO: un libro de la plataforma que no se puede citar no se lee desde el navegador', async () => {
+        await sembrar();
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertFails(getDoc(doc(db, 'document_chunks', `${LIBRO_PROTEGIDO}_chunk_0`)));
+        await assertFails(getDocs(query(fragmentos(db), where('userId', '==', SISTEMA), where('resourceId', '==', LIBRO_PROTEGIDO))));
+        // Sin fijar el libro, la plataforma entera tampoco: la regla no se puede garantizar.
+        await assertFails(getDocs(query(fragmentos(db), where('userId', '==', SISTEMA))));
+        // La consulta vieja (`userId in [uid, '__system__']`) ya no pasa para un libro propio.
+        await assertFails(getDocs(query(fragmentos(db), where('userId', 'in', [PASTOR, SISTEMA]), where('resourceId', '==', LIBRO))));
     });
 
     it('borrar los fragmentos de un libro propio (deleteByResourceId) pasa', async () => {
