@@ -1,5 +1,5 @@
 /**
- * Las 11 confesiones de dominio público como libros de la biblioteca de la
+ * Las confesiones de dominio público como libros de la biblioteca de la
  * plataforma (`__system__`), consultables y citables por todos (fase 4 de
  * docs/FASE_CONFESIONES_PD_2026-12.md, aprobada 2026-12-05).
  *
@@ -46,6 +46,10 @@ export const AUTORES: Readonly<Record<ConfesionDeLaBiblioteca, string>> = {
     'heidelberg-catechism': 'Ursinus, Zacharias; Olevianus, Caspar',
     'canons-of-dort': 'Synod of Dort',
     'augsburg-confession': 'Melanchthon, Philipp',
+    'westminster-confession-american': 'Assembly of Divines at Westminster',
+    'westminster-larger-catechism-american': 'Assembly of Divines at Westminster',
+    'scots-confession': 'Knox, John; Winram, John; Spottiswoode, John; Willock, John; Douglas, John; Row, John',
+    'abstract-of-principles-1858': 'Manly, Basil, Jr.',
 };
 
 /**
@@ -115,6 +119,7 @@ function cuerpoDeSeccion(seccion: SeedSection): string {
     if (seccion.question && seccion.answer) partes.push(`Q. ${seccion.question}\nA. ${seccion.answer}`);
     else partes.push(seccion.text);
     if (seccion.proofTexts?.length) partes.push(`Proof texts: ${seccion.proofTexts.map(textoDePrueba).join('; ')}.`);
+    if (seccion.note) partes.push(`Note: ${seccion.note}`);
     return partes.join('\n\n');
 }
 

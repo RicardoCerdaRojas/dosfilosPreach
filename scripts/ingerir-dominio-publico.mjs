@@ -61,7 +61,7 @@ const resumen = {
 };
 
 console.log('─'.repeat(64));
-console.log(aplicar ? 'APLICANDO' : 'ENSAYO — no se escribe nada (usá --aplicar)');
+console.log(aplicar ? 'APLICANDO' : 'ENSAYO — no se escribe nada (usa --aplicar)');
 console.log('─'.repeat(64));
 for (const [k, v] of Object.entries(resumen)) console.log(`  ${k.padEnd(13)} ${v}`);
 

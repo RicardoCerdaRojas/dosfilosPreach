@@ -48,4 +48,18 @@ describe('aggregateLexiconAttributions', () => {
         expect(sourceIds).toContain('lexicon-lsj');
         expect(sourceIds).toContain('lexicon-bdb');
     });
+
+    it('la licencia real de cada edición digital: LSJ no es dominio público', () => {
+        const blocks = aggregateLexiconAttributions(
+            [study()],
+            [
+                { lemma: 'λόγος', language: 'greek', source: 'lsj' },
+                { lemma: 'חֶסֶד', language: 'hebrew', source: 'bdb' },
+            ],
+        );
+        const texto = (id: string) => blocks.find((b) => b.sourceId === id)!.lines.join(' ');
+        expect(texto('lexicon-lsj')).toMatch(/CC BY-SA 4\.0/);
+        expect(texto('lexicon-lsj')).not.toMatch(/public domain/i);
+        expect(texto('lexicon-bdb')).toMatch(/Open Scriptures, CC BY 4\.0/);
+    });
 });

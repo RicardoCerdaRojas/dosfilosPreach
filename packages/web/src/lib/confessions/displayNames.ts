@@ -1,5 +1,5 @@
 /**
- * Spanish display names for the 14 CORE Library confession ids.
+ * Spanish display names for the CORE Library confession ids.
  *
  * The Firestore catalog stores `shortTitle`, `tradition` and `year` in
  * English (canonical scholarly form). For Spanish-locale users we render
@@ -23,6 +23,14 @@ const ES_DISPLAY_NAMES: Record<string, string> = {
     'heidelberg-catechism': 'Catecismo de Heidelberg',
     'canons-of-dort': 'Cánones de Dort',
     'augsburg-confession': 'Confesión de Augsburgo',
+    'london-baptist-confession-1689': 'Confesión Bautista de Londres de 1689',
+    'baptist-catechism-1693': 'Catecismo Bautista (Keach)',
+    'savoy-declaration': 'Declaración de Saboya',
+    'thirty-nine-articles': 'Treinta y Nueve Artículos',
+    'westminster-confession-american': 'Confesión de Westminster (texto americano)',
+    'westminster-larger-catechism-american': 'Catecismo Mayor de Westminster (texto americano)',
+    'scots-confession': 'Confesión Escocesa',
+    'abstract-of-principles-1858': 'Resumen de Principios (1858)',
     'schaff-creeds-vol-1': 'Schaff, Credos Vol. I',
     'schaff-creeds-vol-2': 'Schaff, Credos Vol. II',
     'schaff-creeds-vol-3': 'Schaff, Credos Vol. III',
@@ -35,6 +43,9 @@ const ES_TRADITIONS: Record<string, string> = {
     'Reformed / Presbyterian': 'Reformada / Presbiteriana',
     'Reformed': 'Reformada',
     'Lutheran': 'Luterana',
+    'Reformed Baptist': 'Bautista reformada',
+    'Congregational': 'Congregacional',
+    'Anglican': 'Anglicana',
     'Cross-denominational': 'Interdenominacional',
     'Early church / ecumenical creeds': 'Iglesia primitiva / credos ecuménicos',
     'Protestant': 'Protestante',

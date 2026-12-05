@@ -6,7 +6,10 @@
  * Fuentes, fijadas para que el resultado se pueda reproducir:
  *   - reformed-standards/compendium @ COMPENDIUM_SHA (Apache-2.0): Westminster
  *     (Confesión 1647 y Catecismos), 1689, Keach, Savoy, 39 Artículos, Belga,
- *     Heidelberg (traducción antigua de dominio público) y Dort.
+ *     Heidelberg (traducción antigua de dominio público), Dort, la Confesión
+ *     Escocesa (1560) y el Abstract of Principles (1858).
+ *   - El texto americano de Westminster (Confesión y Catecismo Mayor): el de
+ *     1647 con los cambios de `revisionAmericana.ts`.
  *   - Project Gutenberg #275 (dominio público): la Confesión de Augsburgo.
  *
  *   npx tsx scripts/confesiones/convertirConfesiones.ts
@@ -17,6 +20,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { catecismoMayorAmericano, confesionAmericana } from './revisionAmericana';
 // js-yaml llega por dependencias del monorepo; solo lo usa este script.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const yaml = require('js-yaml') as { load: (s: string) => unknown };
@@ -26,8 +30,15 @@ const RAW = (ruta: string) => `https://raw.githubusercontent.com/reformed-standa
 const GUTENBERG_AUGSBURGO = 'https://www.gutenberg.org/cache/epub/275/pg275.txt';
 const DESTINO = join(__dirname, '../../src/admin/confessions/data');
 
+/** La edición del texto americano: qué es y de dónde salen los cambios. */
+const EDICION_AMERICANA_WCF = 'Westminster Confession of Faith, American text: the 1647 text with the American amendments of 1788 as in the Philadelphia printing of 1789 (new proof texts from Schaff, The Creeds of Christendom, vol. 3, 1877), the verbal variants of that printing that the OPC keeps today, and the later omissions in 22.3, 24.4 and 25.6, as confessed by the OPC';
+const EDICION_AMERICANA_WLC = 'Westminster Larger Catechism, American text: the 1647 text with the American amendment of 1788 (Q. 109) and the verbal variants of the Philadelphia printing of 1789 that the OPC keeps today';
+
 type Versos = string[] | Record<string, string[]> | undefined;
-interface Seccion { sectionReference: string; title?: string; text: string; question?: string; answer?: string; proofTexts?: string[]; order: number }
+interface Seccion { sectionReference: string; title?: string; text: string; question?: string; answer?: string; proofTexts?: string[]; note?: string; order: number }
+
+/** La nota de la edición, si la hay (solo el texto americano de Westminster). */
+const conNota = (nota: unknown) => (typeof nota === 'string' && nota.trim() ? { note: nota.trim() } : {});
 
 /** Sin marcas de nota ([a], [12]), sin markdown simple y con los espacios normalizados. */
 export function limpiar(texto: string): string {
@@ -48,7 +59,8 @@ export function textosDePrueba(v: Versos): string[] | undefined {
     if (!v) return undefined;
     const todos = Array.isArray(v) ? v : Object.values(v).flat();
     // La fuente trae algún `null` suelto (Keach P. 104): no es un texto de prueba.
-    const unicos = [...new Set(todos.filter((x) => x !== null && x !== undefined && String(x).trim() !== '').map(String))];
+    // La Escocesa trae «John.14.-John.16»: el punto suelto antes del guion sobra.
+    const unicos = [...new Set(todos.filter((x) => x !== null && x !== undefined && String(x).trim() !== '').map((x) => String(x).trim().replace(/\.(?=-|$)/g, '')))];
     return unicos.length ? unicos : undefined;
 }
 
@@ -58,7 +70,7 @@ export function deConfesion(doc: Doc): Seccion[] {
     const out: Seccion[] = [];
     for (const ch of doc.chapters ?? []) {
         if (Array.isArray(ch.articles)) {
-            for (const a of ch.articles) out.push({ sectionReference: `${ch.number}.${a.number}`, title: limpiar(ch.name), text: limpiar(a.text), proofTexts: textosDePrueba(a.verses), order: 0 });
+            for (const a of ch.articles) out.push({ sectionReference: `${ch.number}.${a.number}`, title: limpiar(ch.name), text: limpiar(a.text), proofTexts: textosDePrueba(a.verses), ...conNota(a.note), order: 0 });
         } else {
             out.push({ sectionReference: String(ch.number), title: limpiar(ch.name), text: limpiar(ch.text), proofTexts: textosDePrueba(ch.verses), order: 0 });
         }
@@ -93,7 +105,7 @@ export function deCatecismo(doc: Doc): Seccion[] {
     return preguntas.map(({ q, dia }, i) => {
         const question = limpiar(q.question);
         const answer = limpiar(q.answer);
-        return { sectionReference: `Q${q.number}`, ...(dia ? { title: `Lord's Day ${dia}` } : {}), text: `${question} ${answer}`, question, answer, proofTexts: textosDePrueba(q.verses), order: i + 1 };
+        return { sectionReference: `Q${q.number}`, ...(dia ? { title: `Lord's Day ${dia}` } : {}), text: `${question} ${answer}`, question, answer, proofTexts: textosDePrueba(q.verses), ...conNota(q.note), order: i + 1 };
     });
 }
 
@@ -126,7 +138,7 @@ export function deAugsburgo(txt: string): Seccion[] {
     return out.map((s, i) => ({ ...s, order: i + 1 }));
 }
 
-const COMPENDIUM: Array<{ id: string; ruta: string; tipo: 'confesion' | 'catecismo'; edicion: string }> = [
+const COMPENDIUM: Array<{ id: string; ruta: string; tipo: 'confesion' | 'catecismo'; edicion: string; revision?: (doc: Doc) => Doc }> = [
     { id: 'westminster-confession', ruta: 'westminster/wcf.yaml', tipo: 'confesion', edicion: 'Westminster Confession of Faith, 1647 text' },
     { id: 'westminster-shorter-catechism', ruta: 'westminster/wsc.yaml', tipo: 'catecismo', edicion: 'Westminster Shorter Catechism, 1647' },
     { id: 'westminster-larger-catechism', ruta: 'westminster/wlc.yaml', tipo: 'catecismo', edicion: 'Westminster Larger Catechism, 1647' },
@@ -137,6 +149,11 @@ const COMPENDIUM: Array<{ id: string; ruta: string; tipo: 'confesion' | 'catecis
     { id: 'belgic-confession', ruta: 'three-forms-of-unity/belgic-confession.yaml', tipo: 'confesion', edicion: 'Belgic Confession, 1561 (older public-domain English translation)' },
     { id: 'heidelberg-catechism', ruta: 'three-forms-of-unity/heidelberg-catechism.yaml', tipo: 'catecismo', edicion: 'Heidelberg Catechism, 1563 (older public-domain English translation)' },
     { id: 'canons-of-dort', ruta: 'three-forms-of-unity/canons-of-dort.yaml', tipo: 'confesion', edicion: 'Canons of Dort, 1619' },
+    // Fase 5a: el texto americano (D7), desde la misma transcripción de 1647.
+    { id: 'westminster-confession-american', ruta: 'westminster/wcf.yaml', tipo: 'confesion', edicion: EDICION_AMERICANA_WCF, revision: confesionAmericana },
+    { id: 'westminster-larger-catechism-american', ruta: 'westminster/wlc.yaml', tipo: 'catecismo', edicion: EDICION_AMERICANA_WLC, revision: catecismoMayorAmericano },
+    { id: 'scots-confession', ruta: 'scottish/scots-confession.yaml', tipo: 'confesion', edicion: 'The Scots Confession, 1560' },
+    { id: 'abstract-of-principles-1858', ruta: 'second-london/1858-abstract-of-principles.yaml', tipo: 'confesion', edicion: 'Abstract of Principles, 1858' },
 ];
 
 function escribir(id: string, edition: string, sections: Seccion[]) {
@@ -149,7 +166,8 @@ async function main() {
     for (const c of COMPENDIUM) {
         const res = await fetch(RAW(c.ruta));
         if (!res.ok) throw new Error(`${c.ruta}: HTTP ${res.status}`);
-        const doc = yaml.load(await res.text()) as Doc;
+        const leido = yaml.load(await res.text()) as Doc;
+        const doc = c.revision ? c.revision(leido) : leido;
         const secciones = c.tipo === 'confesion' ? deConfesion(doc) : deCatecismo(doc);
         escribir(c.id, `${c.edicion} — transcription: reformed-standards/compendium @ ${COMPENDIUM_SHA} (Apache-2.0)`, secciones);
     }

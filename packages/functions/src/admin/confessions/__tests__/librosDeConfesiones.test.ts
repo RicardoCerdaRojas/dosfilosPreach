@@ -8,6 +8,7 @@ import {
     textoDePrueba,
 } from '../../../../scripts/confesiones/librosDeConfesiones';
 import { loadLocalSeed } from '../loader';
+import { citaDeSeccion } from '../librosDeLaPlataforma';
 import { chunkStructuredMarkdown } from '../../../library/markdownChunker';
 import { sanitizeExtractedText } from '../../../library/sanitizeExtractedText';
 import { libroDelTitulo, refsDeFragmento } from '../../../library/pasajes/refsDeTexto';
@@ -79,7 +80,7 @@ describe.each(CONFESIONES_DE_LA_BIBLIOTECA)('libro de %s', (id) => {
         expect(encabezados).toHaveLength(semilla.sections.length);
         expect(new Set(encabezados).size).toBe(encabezados.length);
         const orden = [...semilla.sections].sort((a, b) => a.order - b.order).map((s) => s.sectionReference);
-        encabezados.forEach((e, i) => expect(e.endsWith(orden[i]!), e).toBe(true));
+        encabezados.forEach((e, i) => expect(e).toBe(citaDeSeccion(ficha, orden[i]!)));
     });
 
     it('cada fragmento queda dentro de una sola sección, y toda sección tiene fragmento', () => {
@@ -89,6 +90,17 @@ describe.each(CONFESIONES_DE_LA_BIBLIOTECA)('libro de %s', (id) => {
         for (const c of chunks.filter((c) => !conSeccion.includes(c))) {
             expect(c.text).not.toMatch(/Proof texts:/);
         }
+    });
+
+    it('la nota de la edición va en su sección, dentro del mismo fragmento que la sección', () => {
+        const sorted = [...semilla.sections].sort((a, b) => a.order - b.order);
+        const cuerpos = markdown.split(/^## .+$/m).slice(1);
+        sorted.forEach((s, i) => {
+            if (s.note) expect(cuerpos[i], s.sectionReference).toContain(`Note: ${s.note}`);
+            else expect(cuerpos[i], s.sectionReference).not.toContain('Note:');
+        });
+        if (id.endsWith('-american')) expect(sorted.some((s) => s.note)).toBe(true);
+        for (const c of chunks.filter((c) => /Note: /.test(c.text))) expect(encabezados).toContain(c.section);
     });
 
     it('ni el título ni los encabezados inventan pasajes', () => {

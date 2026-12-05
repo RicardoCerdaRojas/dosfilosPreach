@@ -40,7 +40,7 @@ const ATTRIBUTION_BY_SOURCE: Record<LexiconSource, AttributionBlock> = {
         title: 'Liddell-Scott-Jones Greek-English Lexicon',
         lines: [
             'Greek lexical glosses: Liddell-Scott-Jones Greek-English Lexicon',
-            '(Perseus Digital Library, public domain).',
+            '(digital text: Perseus Digital Library, CC BY-SA 4.0).',
         ],
     },
     bdb: {
@@ -48,7 +48,7 @@ const ATTRIBUTION_BY_SOURCE: Record<LexiconSource, AttributionBlock> = {
         title: 'Brown-Driver-Briggs Hebrew-English Lexicon',
         lines: [
             'Hebrew lexical glosses: Brown-Driver-Briggs Hebrew-English Lexicon',
-            '(public domain).',
+            '(1906 text in the public domain; digital edition: Open Scriptures, CC BY 4.0).',
         ],
     },
 };
