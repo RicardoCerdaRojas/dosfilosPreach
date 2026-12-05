@@ -60,9 +60,12 @@ export class AdminConfessionService {
     }
 
     async tagDoctrineLevels(args: TagDoctrineLevelsArgs = {}): Promise<TagDoctrineLevelsResponse> {
+        // La función tiene 540 s; el cliente esperaba 70 s y mostraba un error
+        // mientras el servidor seguía clasificando.
         const fn = httpsCallable<TagDoctrineLevelsArgs, TagDoctrineLevelsResponse>(
             getFunctions(),
             'tagConfessionDoctrineLevels',
+            { timeout: 540_000 },
         );
         const { data } = await fn(args);
         return data;

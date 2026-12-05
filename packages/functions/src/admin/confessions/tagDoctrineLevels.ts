@@ -25,6 +25,21 @@ import type { ILlmClient } from '../../llm/LlmClient';
  * gemini-2.5-flash with JSON output. Whole CORE v1 tagging fits well
  * under $1.
  */
+/** Secciones clasificadas a la vez: rápido sin saturar la cuota del modelo. */
+export const CONCURRENCIA = 8;
+
+/** Corre `tarea` sobre cada elemento, como máximo `n` a la vez. */
+export async function enParalelo<T>(items: readonly T[], n: number, tarea: (item: T) => Promise<void>): Promise<void> {
+    let siguiente = 0;
+    const trabajador = async () => {
+        while (siguiente < items.length) {
+            const item = items[siguiente++]!;
+            await tarea(item);
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, trabajador));
+}
+
 export const tagConfessionDoctrineLevels = onCall(
     { ...appCheckCallableOptions(), secrets: ['GEMINI_API_KEY'], timeoutSeconds: 540 },
     async (request) => {
@@ -84,12 +99,17 @@ export const tagConfessionDoctrineLevels = onCall(
             let skipped = 0;
             let failed = 0;
 
-            for (const sectionDoc of sectionsSnap.docs) {
-                const section = sectionDoc.data();
-                if (!force && section.doctrineLevel) {
+            const pendientes = sectionsSnap.docs.filter((sectionDoc) => {
+                if (!force && sectionDoc.data().doctrineLevel) {
                     skipped += 1;
-                    continue;
+                    return false;
                 }
+                return true;
+            });
+            // De a CONCURRENCIA a la vez (2026-12-05): de una en una, el Catecismo
+            // Mayor (196 secciones) rozaba el límite de 9 minutos de la función.
+            await enParalelo(pendientes, CONCURRENCIA, async (sectionDoc) => {
+                const section = sectionDoc.data();
                 try {
                     const result = await classifySection(llm, {
                         confessionTitle: confData.title,
@@ -108,7 +128,7 @@ export const tagConfessionDoctrineLevels = onCall(
                     console.error(`Tagging failed for ${confDoc.id}/${sectionDoc.id}:`, err);
                     failed += 1;
                 }
-            }
+            });
 
             report.push({ confessionId: confDoc.id, tagged, skipped, failed });
         }
