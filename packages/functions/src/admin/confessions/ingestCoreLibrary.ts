@@ -5,6 +5,7 @@ import { CONFESSION_CATALOG, CatalogEntry } from './catalog';
 import { hasLocalSeed, loadLocalSeed, SeedSection } from './loader';
 import { writeAuditLog } from '../auditLog';
 import { appCheckCallableOptions } from '../../config/appCheckOptions';
+import { idDeSeccion } from './librosDeLaPlataforma';
 
 /**
  * Cloud Function: Ingest CORE Library confession catalog.
@@ -130,7 +131,7 @@ async function persistConfession(
         for (let i = 0; i < seedSections.length; i += 400) {
         const batch = db.batch();
         for (const section of seedSections.slice(i, i + 400)) {
-            const sectionId = sanitizeSectionId(section.sectionReference);
+            const sectionId = idDeSeccion(section.sectionReference);
             const sectionRef = sectionsRef.doc(sectionId);
             // `merge`: volver a cargar una confesión NO borra el nivel doctrinal
             // ni la revisión pastoral que ya tenga cada sección.
@@ -151,12 +152,4 @@ async function persistConfession(
     }
 
     return sectionCount;
-}
-
-/**
- * Firestore doc IDs cannot contain `/`. Replace it with `_` so section
- * references like "Q&A 1" or "1.1" survive as stable IDs.
- */
-function sanitizeSectionId(ref: string): string {
-    return ref.replace(/[/]/g, '_').replace(/\s+/g, '-');
 }
