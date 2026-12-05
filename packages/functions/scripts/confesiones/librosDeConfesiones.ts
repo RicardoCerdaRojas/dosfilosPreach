@@ -19,28 +19,22 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFESSION_CATALOG, type CatalogEntry } from '../../src/admin/confessions/catalog';
 import { loadLocalSeed, type SeedSection, type SeedSectionFile } from '../../src/admin/confessions/loader';
+import {
+    CONFESIONES_DE_LA_BIBLIOTECA,
+    citaDeSeccion,
+    idDelLibro,
+    type ConfesionDeLaBiblioteca,
+} from '../../src/admin/confessions/librosDeLaPlataforma';
 
-/** Las 11 de la fase 1 (los credos ya tenían texto; Chicago tiene derechos reservados). */
-export const CONFESIONES_DE_LA_BIBLIOTECA = [
-    'westminster-confession',
-    'westminster-shorter-catechism',
-    'westminster-larger-catechism',
-    'london-baptist-confession-1689',
-    'baptist-catechism-1693',
-    'savoy-declaration',
-    'thirty-nine-articles',
-    'belgic-confession',
-    'heidelberg-catechism',
-    'canons-of-dort',
-    'augsburg-confession',
-] as const;
+export { CONFESIONES_DE_LA_BIBLIOTECA, idDelLibro };
+
 
 /**
  * El autor, en la forma que da una buena clave de cita: la cita se arma con el
  * apellido (`apellidoDelAutor`: lo de antes de la coma, o la última palabra),
  * así «(Westminster, WCF 1.1)» y no «(Assembly, …)».
  */
-export const AUTORES: Readonly<Record<(typeof CONFESIONES_DE_LA_BIBLIOTECA)[number], string>> = {
+export const AUTORES: Readonly<Record<ConfesionDeLaBiblioteca, string>> = {
     'westminster-confession': 'Assembly of Divines at Westminster',
     'westminster-shorter-catechism': 'Assembly of Divines at Westminster',
     'westminster-larger-catechism': 'Assembly of Divines at Westminster',
@@ -53,9 +47,6 @@ export const AUTORES: Readonly<Record<(typeof CONFESIONES_DE_LA_BIBLIOTECA)[numb
     'canons-of-dort': 'Synod of Dort',
     'augsburg-confession': 'Melanchthon, Philipp',
 };
-
-/** Prefijo de los libros de dominio público de la plataforma (como `pd-jfb-1871`). */
-export const idDelLibro = (confessionId: string) => `pd-${confessionId}`;
 
 /**
  * Nombre inglés de cada libro OSIS, en una grafía que reconoce `refsDeTexto`.
@@ -109,14 +100,6 @@ export function textoDePrueba(osis: string): string {
     return `${enTexto(a)}-${b.capitulo}${b.versiculo ? `:${b.versiculo}` : ''}`;
 }
 
-/** La cita corta del catálogo con la referencia puesta: «WCF 1.1», «Belgic Confession, Art. 4». */
-export function citaDeSeccion(entrada: CatalogEntry, seccion: Pick<SeedSection, 'sectionReference'>): string {
-    const ref = seccion.sectionReference;
-    // «Art. Part I Summary» no: el «Art.» solo va delante de un número.
-    const plantilla = /^\d/.test(ref) ? entrada.citation.short : entrada.citation.short.replace(/Art\. (?=\{section_reference\})/, '');
-    return plantilla.replace('{section_reference}', ref);
-}
-
 /**
  * Un texto tomado de Project Gutenberg se distribuye sin su nombre ni su marca:
  * sus términos (§1.E) exigen la licencia completa a quien copie el texto con el
@@ -160,7 +143,7 @@ export function markdownDeConfesion(entrada: CatalogEntry, semilla: SeedSectionF
     const secciones = [...semilla.sections].sort((a, b) => a.order - b.order);
     return [
         cabecera(entrada, semilla),
-        ...secciones.map((s) => `## ${citaDeSeccion(entrada, s)}\n\n${cuerpoDeSeccion(s)}`),
+        ...secciones.map((s) => `## ${citaDeSeccion(entrada, s.sectionReference)}\n\n${cuerpoDeSeccion(s)}`),
     ].join('\n\n') + '\n';
 }
 

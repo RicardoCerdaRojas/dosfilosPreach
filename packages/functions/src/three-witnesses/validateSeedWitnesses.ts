@@ -15,9 +15,10 @@ import {
     WITNESS_CONFESSION_SYSTEM,
     type PromptClaim,
     type SeedContext,
-    type TraditionSection,
 } from './prompts';
 import { MODEL_FAST } from '../llm/modelCatalog';
+import { embedQuery } from '../library/retrieveChunks';
+import { SELECCION_VERSION, seccionesPertinentes } from './seccionesPertinentes';
 
 /**
  * Pastoral Fidelity Phase 2 — three-witnesses orchestrator (ADR-011).
@@ -130,49 +131,12 @@ function buildCacheId(args: {
         claimDigest,
         args.confessionalWitnessesEnabled ? 'wON' : 'wOFF',
         WITNESS_PROMPT_VERSION,
+        SELECCION_VERSION,
     ]
         .map((s) => String(s).replace(/__+/g, '_'))
         .join('__');
 }
 
-/** Reads core+distinctive tagged sections across all traditions (admin SDK). */
-async function fetchTraditionSections(): Promise<TraditionSection[]> {
-    const db = admin.firestore();
-    // Map confessionId → tradition label (small catalog, single read).
-    const traditionById = new Map<string, string>();
-    try {
-        const confessions = await db.collection('confessions').get();
-        confessions.forEach((d) => {
-            const data = d.data();
-            traditionById.set(d.id, String(data.shortTitle ?? data.tradition ?? d.id));
-        });
-    } catch (err) {
-        console.warn('[validateSeedWitnesses] confessions read failed', err);
-    }
-
-    try {
-        const snap = await db
-            .collectionGroup('sections')
-            .where('doctrineLevel', 'in', ['core', 'distinctive'])
-            .limit(MAX_TRADITION_SECTIONS)
-            .get();
-        return snap.docs.map((d) => {
-            const data = d.data();
-            const confessionId = d.ref.parent.parent?.id ?? 'unknown';
-            return {
-                tradition: traditionById.get(confessionId) ?? confessionId,
-                sectionReference: String(data.sectionReference ?? d.id),
-                doctrineLevel: (data.doctrineLevel ?? 'distinctive') as TraditionSection['doctrineLevel'],
-                text: String(data.text ?? '').slice(0, 600),
-            };
-        });
-    } catch (err) {
-        // Missing collectionGroup index degrades gracefully — T3 still
-        // classifies core via the curated list in the prompt.
-        console.warn('[validateSeedWitnesses] sections collectionGroup failed', err);
-        return [];
-    }
-}
 
 export const validateSeedWitnesses = onCall(
     { ...appCheckCallableOptions(), secrets: ['GEMINI_API_KEY'], timeoutSeconds: 120 },
@@ -244,7 +208,19 @@ export const validateSeedWitnesses = onCall(
             return { witnesses: cd?.witnesses, cacheHit: true, cacheId };
         }
 
-        const sections = await fetchTraditionSections();
+        // Las secciones que vienen al caso de lo que afirma el sermón, más los
+        // credos. Arranca ya: en el modo completo corre junto a los otros dos
+        // testigos, que no la necesitan (tarda unos segundos: once búsquedas).
+        // El modo rápido solo mira lo central: le bastan los credos.
+        const seleccion = seccionesPertinentes(
+            { db, vectorDe: (texto) => embedQuery(texto, apiKey) },
+            claims.map((c) => c.text).join('\n'),
+            MAX_TRADITION_SECTIONS,
+            { soloCredos: mode === 'inline-core' },
+        ).catch((err) => {
+            console.warn('[validateSeedWitnesses] selección de secciones falló', err);
+            return [];
+        });
 
         // Vía el port: el adapter mide el consumo (tokens → USD) que antes se
         // perdía al llamar al SDK directo. Mismo modelo, misma config.
@@ -273,7 +249,7 @@ export const validateSeedWitnesses = onCall(
                 // alone), keeping the call to a single Flash request.
                 const confParsed = await callWitness(
                     WITNESS_CONFESSION_SYSTEM,
-                    buildConfessionPrompt(claims, CORE_DOCTRINES, sections, false),
+                    buildConfessionPrompt(claims, CORE_DOCTRINES, await seleccion, false),
                 );
                 context = claims.map((_, i) => ({ index: i, dissents: false, confidence: 0, reasoning: '', evidence: [] }));
                 parallels = context.map((v) => ({ ...v }));
@@ -282,10 +258,10 @@ export const validateSeedWitnesses = onCall(
                 const [ctxParsed, parParsed, confParsed] = await Promise.all([
                     callWitness(WITNESS_CONTEXT_SYSTEM, buildContextPrompt(claims, ctx)),
                     callWitness(WITNESS_PARALLELS_SYSTEM, buildParallelsPrompt(claims, ctx, crossRefs, seedParallels)),
-                    callWitness(
+                    seleccion.then((sections) => callWitness(
                         WITNESS_CONFESSION_SYSTEM,
                         buildConfessionPrompt(claims, CORE_DOCTRINES, sections, confessionalWitnessesEnabled),
-                    ),
+                    )),
                 ]);
                 context = normalizeVerdicts(ctxParsed, claims.length);
                 parallels = normalizeVerdicts(parParsed, claims.length);
