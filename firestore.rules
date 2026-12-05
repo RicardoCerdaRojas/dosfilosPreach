@@ -586,12 +586,17 @@ service cloud.firestore {
       // apuntan a un libro ya borrado lo esperan así. Deja distinguir si un id
       // existe, pero los ids de las subidas son UUID aleatorios y los
       // predecibles (la semilla) son catálogo de la biblioteca común.
+      // Lo de la plataforma (`__system__`), solo si se puede citar
+      // (`publiclyCitable`): un libro protegido compartido no expone su
+      // `textContent` al navegador (2026-12-04, fase 0 del plan Equipo).
       allow get: if resource == null
                  || isOwner(resource.data.userId)
-                 || (isAuthenticated() && resource.data.userId == '__system__')
+                 || (isAuthenticated() && resource.data.userId == '__system__'
+                     && resource.data.get('publiclyCitable', false) == true)
                  || isSuperAdmin();
       allow list: if isOwner(resource.data.userId)
-                  || (isAuthenticated() && resource.data.userId == '__system__')
+                  || (isAuthenticated() && resource.data.userId == '__system__'
+                      && resource.data.get('publiclyCitable', false) == true)
                   || isSuperAdmin();
       // Nadie se publica solo en lo compartido (era posible hasta el
       // 2026-10-16): ni pasando un recurso propio a `__system__`, ni
@@ -622,9 +627,17 @@ service cloud.firestore {
     // que no lo garantice): `userId in [uid, '__system__']` para leer,
     // `userId == uid` para borrar. Los libros «core» de un administrador y
     // la administración van por callables (Admin SDK).
+    //
+    // Desde el 2026-12-04 (fase 0 del plan Equipo) un fragmento de la
+    // plataforma solo se lee si su libro se puede citar (`publiclyCitable`).
+    // La regla mira el libro con `get()`, así que la consulta tiene que fijar
+    // el libro por igualdad: `userId == '__system__'` + `resourceId == X`.
+    // La consulta vieja `userId in [uid, '__system__']` ya no pasa: el cliente
+    // pide por separado lo suyo y lo de la plataforma (`duenioDeFragmentos`).
     match /document_chunks/{chunkId} {
       allow read: if isOwner(resource.data.userId)
-                  || (isAuthenticated() && resource.data.userId == '__system__');
+                  || (isAuthenticated() && resource.data.userId == '__system__'
+                      && get(/databases/$(database)/documents/library_resources/$(resource.data.resourceId)).data.get('publiclyCitable', false) == true);
       allow delete: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
       allow update: if isOwner(resource.data.userId)

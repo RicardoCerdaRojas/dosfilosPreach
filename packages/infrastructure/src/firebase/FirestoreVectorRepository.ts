@@ -14,7 +14,7 @@ import {
     ChunkSearchResult
 } from '@dosfilos/domain';
 import { db } from '../config/firebase';
-import { duenosLegibles, uidDeLaSesion } from './duenioDeFragmentos';
+import { fragmentosDeUnLibro, uidDeLaSesion } from './duenioDeFragmentos';
 
 
 /**
@@ -184,19 +184,16 @@ export class FirestoreVectorRepository implements IVectorRepository {
     async hasIndexBatch(resourceIds: readonly string[]): Promise<Set<string>> {
         const indexados = new Set<string>();
         if (resourceIds.length === 0) return indexados;
-        const duenos = duenosLegibles();
         await Promise.all(
             [...new Set(resourceIds)].map(async (resourceId) => {
                 try {
-                    const snapshot = await getDocs(
-                        query(
-                            collection(db, FirestoreVectorRepository.COLLECTION_NAME),
-                            where('userId', 'in', duenos),
-                            where('resourceId', '==', resourceId),
-                            limit(1),
-                        ),
-                    );
-                    if (!snapshot.empty) indexados.add(resourceId);
+                    const docs = await fragmentosDeUnLibro((dueno) => query(
+                        collection(db, FirestoreVectorRepository.COLLECTION_NAME),
+                        where('userId', '==', dueno),
+                        where('resourceId', '==', resourceId),
+                        limit(1),
+                    ));
+                    if (docs.length > 0) indexados.add(resourceId);
                 } catch (error) {
                     console.error(`❌ hasIndexBatch error para ${resourceId}:`, error);
                 }
@@ -207,15 +204,13 @@ export class FirestoreVectorRepository implements IVectorRepository {
 
     async hasIndex(resourceId: string): Promise<boolean> {
         try {
-            const chunksQuery = query(
+            const docs = await fragmentosDeUnLibro((dueno) => query(
                 collection(db, FirestoreVectorRepository.COLLECTION_NAME),
-                where('userId', 'in', duenosLegibles()),
+                where('userId', '==', dueno),
                 where('resourceId', '==', resourceId),
-                limit(1)
-            );
-
-            const snapshot = await getDocs(chunksQuery);
-            return !snapshot.empty;
+                limit(1),
+            ));
+            return docs.length > 0;
         } catch (error) {
             console.error(`❌ hasIndex error for ${resourceId}:`, error);
             return false;

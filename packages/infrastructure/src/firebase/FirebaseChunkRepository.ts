@@ -13,7 +13,7 @@ import {
     VectorValue,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
-import { duenosLegibles, uidDeLaSesion } from './duenioDeFragmentos';
+import { fragmentosDeLaPlataforma, fragmentosDeUnLibro, uidDeLaSesion } from './duenioDeFragmentos';
 import { DocumentChunkEntity } from '@dosfilos/domain';
 
 
@@ -71,14 +71,13 @@ export class FirebaseChunkRepository {
      * distintos se resuelven con los índices simples: no pide índice compuesto.
      */
     async firstChunksText(resourceId: string, count = 8): Promise<string> {
-        const q = query(
+        const docs = await fragmentosDeUnLibro((dueno) => query(
             collection(db, this.collectionName),
-            where('userId', 'in', duenosLegibles()),
+            where('userId', '==', dueno),
             where('resourceId', '==', resourceId),
             where('chunkIndex', 'in', Array.from({ length: count }, (_, i) => i)),
-        );
-        const snapshot = await getDocs(q);
-        return snapshot.docs
+        ));
+        return docs
             .map(d => this.firestoreToChunk(d.id, d.data()))
             .sort((a, b) => a.chunkIndex - b.chunkIndex)
             .map(c => c.text)
@@ -89,18 +88,17 @@ export class FirebaseChunkRepository {
      * El texto de una SECCIÓN de un libro sin hojas (A8c): JFB guarda cada
      * versículo como sección («JAS 3:17») y todo en la «hoja 1», así que el
      * visor de PDF no tiene qué abrir. Se lee lo propio o lo compartido
-     * (`duenosLegibles`); igualdades + `in`, sin índice compuesto.
+     * (`fragmentosDeUnLibro`); igualdades, sin índice compuesto.
      */
     async textoDeLaSeccion(resourceId: string, seccion: string, max = 24): Promise<string> {
-        const q = query(
+        const docs = await fragmentosDeUnLibro((dueno) => query(
             collection(db, this.collectionName),
-            where('userId', 'in', duenosLegibles()),
+            where('userId', '==', dueno),
             where('resourceId', '==', resourceId),
             where('metadata.section', '==', seccion),
             limit(max),
-        );
-        const snapshot = await getDocs(q);
-        return snapshot.docs
+        ));
+        return docs
             .map(d => this.firestoreToChunk(d.id, d.data()))
             .sort((a, b) => a.chunkIndex - b.chunkIndex)
             .map(c => c.text.trim())
@@ -132,18 +130,27 @@ export class FirebaseChunkRepository {
         const allChunks: DocumentChunkEntity[] = [];
         const batchSize = 10;
 
+        // Lo propio, de a 10 libros por consulta.
+        const uid = uidDeLaSesion();
         for (let i = 0; i < resourceIds.length; i += batchSize) {
             const batchIds = resourceIds.slice(i, i + batchSize);
-            const q = query(
+            const snapshot = await getDocs(query(
                 collection(db, this.collectionName),
-                // 2 dueños × 10 recursos = 20 combinaciones (Firestore admite 30).
-                where('userId', 'in', duenosLegibles()),
-                where('resourceId', 'in', batchIds)
-            );
-            const snapshot = await getDocs(q);
-            const chunks = snapshot.docs.map(doc => this.firestoreToChunk(doc.id, doc.data()));
-            allChunks.push(...chunks);
+                where('userId', '==', uid),
+                where('resourceId', 'in', batchIds),
+            ));
+            allChunks.push(...snapshot.docs.map(d => this.firestoreToChunk(d.id, d.data())));
         }
+        // Los que no son propios pueden ser de la plataforma: uno por uno, porque
+        // la regla mira cada libro (solo los citables; los demás dan vacío).
+        const propios = new Set(allChunks.map(c => c.resourceId));
+        const resto = [...new Set(resourceIds)].filter(id => !propios.has(id));
+        const comunes = await Promise.all(resto.map(id => fragmentosDeLaPlataforma((dueno) => query(
+            collection(db, this.collectionName),
+            where('userId', '==', dueno),
+            where('resourceId', '==', id),
+        ))));
+        for (const docs of comunes) allChunks.push(...docs.map(d => this.firestoreToChunk(d.id, d.data())));
 
         return allChunks;
     }

@@ -52,7 +52,8 @@ async function sembrar() {
         await setDoc(doc(db, 'users', PASTOR), { role: 'user' });
         await setDoc(doc(db, 'library_resources', 'mio'), recurso(PASTOR));
         await setDoc(doc(db, 'library_resources', 'ajeno'), recurso(OTRO));
-        await setDoc(doc(db, 'library_resources', 'comun'), recurso(SISTEMA, { isSystemSource: true }));
+        await setDoc(doc(db, 'library_resources', 'comun'), recurso(SISTEMA, { isSystemSource: true, publiclyCitable: true }));
+        await setDoc(doc(db, 'library_resources', 'protegido'), recurso(SISTEMA, { isSystemSource: true, publiclyCitable: false }));
     });
 }
 
@@ -68,8 +69,17 @@ describe('library_resources — leer', () => {
         await assertSucceeds(getDocs(query(recursos(db), where('userId', '==', PASTOR), orderBy('createdAt', 'desc'))));
         // findByUserIdAndTitle
         await assertSucceeds(getDocs(query(recursos(db), where('userId', '==', PASTOR), where('title', '==', 'x'))));
-        // findSystemResources
-        await assertSucceeds(getDocs(query(recursos(db), where('userId', '==', SISTEMA), orderBy('createdAt', 'desc'))));
+        // findSystemResources: solo los citables (2026-12-04)
+        const r = await assertSucceeds(getDocs(query(recursos(db), where('userId', '==', SISTEMA), where('publiclyCitable', '==', true))));
+        expect(r.docs.map((d: any) => d.id)).toEqual(['comun']);
+    });
+
+    it('FASE 0 PLAN EQUIPO: un libro de la plataforma que no se puede citar no expone su texto', async () => {
+        await sembrar();
+        const db = env.authenticatedContext(PASTOR).firestore();
+        await assertFails(getDoc(doc(db, 'library_resources', 'protegido')));
+        // La consulta vieja, sin fijar «citable», ya no pasa.
+        await assertFails(getDocs(query(recursos(db), where('userId', '==', SISTEMA), orderBy('createdAt', 'desc'))));
     });
 
     it('un recurso borrado dice «no existe», no «permiso denegado»', async () => {
