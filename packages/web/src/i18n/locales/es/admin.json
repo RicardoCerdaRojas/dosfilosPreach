@@ -49,7 +49,9 @@
     "filter": {
       "all": "Todas",
       "sectioned": "Con secciones",
-      "reference": "Referencia"
+      "reference": "Referencia",
+      "untagged": "Sin etiquetar",
+      "pendingReview": "Por revisar"
     },
     "status": {
       "complete": "Completo",
@@ -73,8 +75,30 @@
       "tagSuccess": "Tagging completado: {{tagged}} taggeadas, {{skipped}} omitidas, {{failed}} fallidas",
       "tagError": "Error al taggear niveles doctrinales",
       "reviewSuccess": "Nivel actualizado",
-      "reviewError": "Error al actualizar nivel"
-    }
+      "reviewError": "Error al actualizar nivel",
+      "approveSuccess_one": "{{count}} sección aprobada",
+      "approveSuccess_other": "{{count}} secciones aprobadas",
+      "approveError": "Error al aprobar los niveles"
+    },
+    "untaggedCount_one": "{{count}} sección sin etiquetar",
+    "untaggedCount_other": "{{count}} secciones sin etiquetar",
+    "pendingReviewCount_one": "{{count}} por revisar",
+    "pendingReviewCount_other": "{{count}} por revisar",
+    "sectionFilter": {
+      "all": "Todas",
+      "pending": "Por revisar",
+      "untagged": "Sin etiquetar",
+      "core": "Centrales",
+      "distinctive": "Distintivas",
+      "open-evangelical": "Abiertas"
+    },
+    "approveVisible_one": "Aprobar {{count}} por revisar",
+    "approveVisible_other": "Aprobar las {{count}} por revisar",
+    "approveConfirm_one": "¿Aprobar {{count}} sección del filtro «{{filter}}»? El nivel propuesto no cambia: queda marcada como revisada.",
+    "approveConfirm_other": "¿Aprobar {{count}} secciones del filtro «{{filter}}»? El nivel propuesto no cambia: quedan marcadas como revisadas.",
+    "noSectionsInFilter": "No hay secciones con este filtro.",
+    "approveIncludesDistinctive_one": "Incluye {{count}} distintiva, que se aprobaría sin revisarla aparte.",
+    "approveIncludesDistinctive_other": "Incluye {{count}} distintivas, que se aprobarían sin revisarlas aparte."
   },
   "users": {
     "title": "Gestión de Usuarios",

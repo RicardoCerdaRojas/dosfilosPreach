@@ -166,6 +166,7 @@ export { setUserFeatureFlags } from './admin/setUserFeatureFlags';
 export { ingestCoreLibraryConfessions } from './admin/confessions/ingestCoreLibrary';
 export { tagConfessionDoctrineLevels } from './admin/confessions/tagDoctrineLevels';
 export { updateSectionDoctrineLevel } from './admin/confessions/updateSectionDoctrineLevel';
+export { approveConfessionDoctrineLevels } from './admin/confessions/approveDoctrineLevels';
 export { ingestBibleCrossReferences } from './admin/cross-references/ingestCrossReferences';
 export { lookupCrossReferences } from './admin/cross-references/lookupCrossReferences';
 export { ingestLibrarySeedSources } from './admin/coreLibrary/ingestLibrarySeed';

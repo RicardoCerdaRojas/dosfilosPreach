@@ -2,17 +2,22 @@ import {
     collection,
     doc,
     getDoc,
+    getCountFromServer,
     getDocs,
     orderBy,
     query,
     Timestamp,
+    where,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type {
     Confession,
     ConfessionSection,
     IConfessionRepository,
+    ProgresoDeSecciones,
 } from '@dosfilos/domain';
+
+const NIVELES = ['core', 'distinctive', 'open-evangelical'];
 
 /**
  * Reads the CORE Library confession catalog. Writes are server-side only
@@ -43,6 +48,18 @@ export class FirebaseConfessionRepository implements IConfessionRepository {
         const q = query(sectionsRef, orderBy('order', 'asc'));
         const snap = await getDocs(q);
         return snap.docs.map((d) => this.toSection(d.id, d.data()));
+    }
+
+    async countSectionProgress(confessionId: string): Promise<ProgresoDeSecciones> {
+        const sectionsRef = collection(db, this.collection, confessionId, 'sections');
+        const contar = async (q: Parameters<typeof getCountFromServer>[0]) =>
+            (await getCountFromServer(q)).data().count;
+        const [total, etiquetadas, revisadas] = await Promise.all([
+            contar(sectionsRef),
+            contar(query(sectionsRef, where('doctrineLevel', 'in', NIVELES))),
+            contar(query(sectionsRef, where('reviewStatus', '==', 'reviewed'))),
+        ]);
+        return { total, etiquetadas, revisadas };
     }
 
     private toConfession(id: string, data: any): Confession {
