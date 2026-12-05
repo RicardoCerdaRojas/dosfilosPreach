@@ -126,10 +126,14 @@ async function persistConfession(
 
     if (seedSections && seedSections.length > 0) {
         const sectionsRef = ref.collection('sections');
+        // De a 400: un lote de Firestore admite 500 escrituras.
+        for (let i = 0; i < seedSections.length; i += 400) {
         const batch = db.batch();
-        for (const section of seedSections) {
+        for (const section of seedSections.slice(i, i + 400)) {
             const sectionId = sanitizeSectionId(section.sectionReference);
             const sectionRef = sectionsRef.doc(sectionId);
+            // `merge`: volver a cargar una confesión NO borra el nivel doctrinal
+            // ni la revisión pastoral que ya tenga cada sección.
             batch.set(sectionRef, {
                 sectionReference: section.sectionReference,
                 title: section.title ?? null,
@@ -137,12 +141,13 @@ async function persistConfession(
                 question: section.question ?? null,
                 answer: section.answer ?? null,
                 topics: section.topics ?? null,
+                proofTexts: section.proofTexts ?? null,
                 order: section.order,
-                createdAt: FieldValue.serverTimestamp(),
                 updatedAt: FieldValue.serverTimestamp(),
-            });
+            }, { merge: true });
         }
         await batch.commit();
+        }
     }
 
     return sectionCount;

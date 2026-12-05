@@ -2,6 +2,19 @@ import apostlesSeed from './data/creed-apostles.json';
 import niceneSeed from './data/creed-nicene.json';
 import athanasianSeed from './data/creed-athanasian.json';
 import chalcedonSeed from './data/creed-chalcedon.json';
+// Confesiones de dominio público (2026-12-05): generadas por
+// scripts/confesiones/convertirConfesiones.ts; no editar a mano.
+import westminsterConfessionSeed from './data/westminster-confession.json';
+import westminsterShorterCatechismSeed from './data/westminster-shorter-catechism.json';
+import westminsterLargerCatechismSeed from './data/westminster-larger-catechism.json';
+import londonBaptistConfessionB1689Seed from './data/london-baptist-confession-1689.json';
+import baptistCatechismB1693Seed from './data/baptist-catechism-1693.json';
+import savoyDeclarationSeed from './data/savoy-declaration.json';
+import thirtyNineArticlesSeed from './data/thirty-nine-articles.json';
+import belgicConfessionSeed from './data/belgic-confession.json';
+import heidelbergCatechismSeed from './data/heidelberg-catechism.json';
+import canonsOfDortSeed from './data/canons-of-dort.json';
+import augsburgConfessionSeed from './data/augsburg-confession.json';
 
 /**
  * Shape of the per-source seed files under `./data/`. Each file lists
@@ -27,6 +40,8 @@ export interface SeedSection {
     question?: string;
     answer?: string;
     topics?: string[];
+    /** Textos de prueba bíblicos de la fuente, en OSIS (`Rom.14.7`). */
+    proofTexts?: string[];
     order: number;
 }
 
@@ -35,6 +50,17 @@ const SEEDS: Record<string, SeedSectionFile> = {
     'nicene-creed': niceneSeed as SeedSectionFile,
     'athanasian-creed': athanasianSeed as SeedSectionFile,
     'definition-of-chalcedon': chalcedonSeed as SeedSectionFile,
+    'westminster-confession': westminsterConfessionSeed as SeedSectionFile,
+    'westminster-shorter-catechism': westminsterShorterCatechismSeed as SeedSectionFile,
+    'westminster-larger-catechism': westminsterLargerCatechismSeed as SeedSectionFile,
+    'london-baptist-confession-1689': londonBaptistConfessionB1689Seed as SeedSectionFile,
+    'baptist-catechism-1693': baptistCatechismB1693Seed as SeedSectionFile,
+    'savoy-declaration': savoyDeclarationSeed as SeedSectionFile,
+    'thirty-nine-articles': thirtyNineArticlesSeed as SeedSectionFile,
+    'belgic-confession': belgicConfessionSeed as SeedSectionFile,
+    'heidelberg-catechism': heidelbergCatechismSeed as SeedSectionFile,
+    'canons-of-dort': canonsOfDortSeed as SeedSectionFile,
+    'augsburg-confession': augsburgConfessionSeed as SeedSectionFile,
 };
 
 export function hasLocalSeed(confessionId: string): boolean {
