@@ -43,6 +43,21 @@ export interface UpdateSectionDoctrineLevelArgs {
     levelRationale?: string;
 }
 
+export interface ApproveDoctrineLevelsArgs {
+    confessionId: string;
+    /**
+     * Las secciones que el fundador tiene a la vista con el filtro puesto, con
+     * el nivel que vio: el servidor no aprueba una cuyo nivel cambió entre medio.
+     */
+    sections: Array<{ sectionId: string; doctrineLevel: DoctrineLevelInput }>;
+}
+
+export interface ApproveDoctrineLevelsResponse {
+    success: boolean;
+    approved: number;
+    skipped: number;
+}
+
 /**
  * Thin facade over the CORE Library Cloud Functions. Each method maps
  * to one callable; UI feedback (toasts, progress) stays in the hooks.
@@ -77,6 +92,15 @@ export class AdminConfessionService {
             'updateSectionDoctrineLevel',
         );
         await fn(args);
+    }
+
+    async approveDoctrineLevels(args: ApproveDoctrineLevelsArgs): Promise<ApproveDoctrineLevelsResponse> {
+        const fn = httpsCallable<ApproveDoctrineLevelsArgs, ApproveDoctrineLevelsResponse>(
+            getFunctions(),
+            'approveConfessionDoctrineLevels',
+        );
+        const { data } = await fn(args);
+        return data;
     }
 }
 

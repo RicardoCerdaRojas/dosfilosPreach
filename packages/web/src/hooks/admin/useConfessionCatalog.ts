@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { FirebaseConfessionRepository } from '@dosfilos/infrastructure';
-import type { Confession, ConfessionSection } from '@dosfilos/domain';
+import type { Confession, ConfessionSection, ProgresoDeSecciones } from '@dosfilos/domain';
 
 const repo = new FirebaseConfessionRepository();
 
@@ -11,6 +11,7 @@ const repo = new FirebaseConfessionRepository();
  */
 export function useConfessionCatalog() {
     const [confessions, setConfessions] = useState<Confession[]>([]);
+    const [progreso, setProgreso] = useState<Record<string, ProgresoDeSecciones>>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -21,6 +22,21 @@ export function useConfessionCatalog() {
             next.sort((a, b) => a.shortTitle.localeCompare(b.shortTitle));
             setConfessions(next);
             setError(null);
+            // Avance del etiquetado por confesión: si un conteo falla, esa
+            // tarjeta queda sin cifras, el catálogo no se cae.
+            const pares = await Promise.all(
+                next
+                    .filter((c) => c.sectionType === 'sectioned')
+                    .map(async (c) => {
+                        try {
+                            return [c.id, await repo.countSectionProgress(c.id)] as const;
+                        } catch (err) {
+                            console.error(`No se pudo contar el avance de ${c.id}:`, err);
+                            return null;
+                        }
+                    }),
+            );
+            setProgreso(Object.fromEntries(pares.filter((p) => p !== null)));
         } catch (err: any) {
             setError(err.message ?? 'Failed to load catalog');
         } finally {
@@ -32,7 +48,7 @@ export function useConfessionCatalog() {
         refresh();
     }, [refresh]);
 
-    return { confessions, loading, error, refresh };
+    return { confessions, progreso, loading, error, refresh };
 }
 
 export function useConfessionSections(confessionId: string | null) {

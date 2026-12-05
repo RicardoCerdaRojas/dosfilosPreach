@@ -1,21 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
     Loader2,
     ArrowLeft,
     RefreshCw,
     ScrollText,
-    BookOpen,
     AlertCircle,
     Sparkles,
     CheckCircle2,
@@ -25,22 +17,19 @@ import { useAdminAuth } from '@/hooks/admin/useAdminAuth';
 import { useConfessionCatalog, useConfessionSections } from '@/hooks/admin/useConfessionCatalog';
 import { useIngestCoreLibrary } from '@/hooks/admin/useIngestCoreLibrary';
 import { useTagDoctrineLevels } from '@/hooks/admin/useTagDoctrineLevels';
-import { useUpdateSectionDoctrineLevel } from '@/hooks/admin/useUpdateSectionDoctrineLevel';
-import type { Confession, ConfessionSection, DoctrineLevel } from '@dosfilos/domain';
+import { useApproveDoctrineLevels } from '@/hooks/admin/useApproveDoctrineLevels';
+import {
+    esAprobable,
+    filtrarSecciones,
+    FILTROS_DE_SECCIONES,
+    type Confession,
+    type FiltroDeSecciones,
+} from '@dosfilos/domain';
 import { useConfirm } from '@/hooks/useConfirm';
-
-const DOCTRINE_LEVEL_TONE: Record<string, string> = {
-    core: 'bg-destructive/15 text-destructive border-destructive/30',
-    distinctive: 'bg-warning/15 text-warning border-warning/30',
-    'open-evangelical': 'bg-success/15 text-success border-success/30',
-};
-
-const STATUS_TONE: Record<string, string> = {
-    complete: 'bg-success/15 text-success border-success/30',
-    partial: 'bg-warning/15 text-warning border-warning/30',
-    pending: 'bg-muted text-muted-foreground border-muted-foreground/30',
-    'not-applicable': 'bg-muted/50 text-muted-foreground border-muted-foreground/20',
-};
+import { STATUS_TONE } from './confesiones/tonos';
+import { ConfessionCard } from './confesiones/ConfessionCard';
+import { SectionRow } from './confesiones/SectionRow';
+import { FILTROS_DEL_CATALOGO, pasaFiltroDelCatalogo, type FiltroDelCatalogo } from './confesiones/filtroDelCatalogo';
 
 /**
  * Admin viewer + ingest control for the Pastoral Fidelity CORE Library
@@ -54,10 +43,10 @@ export function ConfessionsAdmin() {
     const { confessionId } = useParams<{ confessionId?: string }>();
     const { t } = useTranslation('admin');
     const { isAdmin, loading: authLoading } = useAdminAuth();
-    const { confessions, loading, refresh } = useConfessionCatalog();
+    const { confessions, progreso, loading, refresh } = useConfessionCatalog();
     const { ingest, isLoading: ingesting } = useIngestCoreLibrary();
 
-    const [selectedFilter, setSelectedFilter] = useState<'all' | 'sectioned' | 'reference'>('all');
+    const [selectedFilter, setSelectedFilter] = useState<FiltroDelCatalogo>('all');
 
     if (authLoading || !isAdmin) {
         return (
@@ -69,7 +58,17 @@ export function ConfessionsAdmin() {
 
     if (confessionId) {
         const confession = confessions.find((c) => c.id === confessionId) ?? null;
-        return <ConfessionDetailView confession={confession} onBack={() => navigate('/dashboard/admin/confessions')} />;
+        return (
+            <ConfessionDetailView
+                confession={confession}
+                onBack={() => {
+                    // Al volver, el catálogo cuenta de nuevo lo etiquetado y revisado.
+                    void refresh();
+                    navigate('/dashboard/admin/confessions');
+                }}
+                onProgress={refresh}
+            />
+        );
     }
 
     const handleIngestAll = async () => {
@@ -77,10 +76,7 @@ export function ConfessionsAdmin() {
         if (ok) await refresh();
     };
 
-    const filtered = confessions.filter((c) => {
-        if (selectedFilter === 'all') return true;
-        return c.sectionType === selectedFilter;
-    });
+    const filtered = confessions.filter((c) => pasaFiltroDelCatalogo(c, progreso[c.id], selectedFilter));
 
     return (
         <div className="p-6 max-w-[95%] mx-auto">
@@ -118,8 +114,8 @@ export function ConfessionsAdmin() {
                 </div>
             </Card>
 
-            <div className="flex gap-2 mb-4">
-                {(['all', 'sectioned', 'reference'] as const).map((f) => (
+            <div className="flex gap-2 mb-4 flex-wrap">
+                {FILTROS_DEL_CATALOGO.map((f) => (
                     <Button
                         key={f}
                         size="sm"
@@ -147,6 +143,7 @@ export function ConfessionsAdmin() {
                         <ConfessionCard
                             key={c.id}
                             confession={c}
+                            progreso={progreso[c.id]}
                             onOpen={() => navigate(`/dashboard/admin/confessions/${c.id}`)}
                             onIngest={async () => {
                                 const r = await ingest([c.id]);
@@ -161,72 +158,27 @@ export function ConfessionsAdmin() {
     );
 }
 
-interface ConfessionCardProps {
-    confession: Confession;
-    onOpen: () => void;
-    onIngest: () => void;
-    ingesting: boolean;
-}
-
-function ConfessionCard({ confession, onOpen, onIngest, ingesting }: ConfessionCardProps) {
-    const { t } = useTranslation('admin');
-    const tone = STATUS_TONE[confession.ingestStatus] ?? '';
-
-    return (
-        <Card className="p-5 flex flex-col gap-3">
-            <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold truncate">{confession.shortTitle}</h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{confession.title}</p>
-                </div>
-                <Badge variant="outline" className={tone}>
-                    {t(`confessions.status.${confession.ingestStatus}`)}
-                </Badge>
-            </div>
-
-            <div className="text-xs text-muted-foreground space-y-1">
-                <div>
-                    <span className="font-medium">{t('confessions.tradition')}:</span> {confession.tradition}
-                </div>
-                <div>
-                    <span className="font-medium">{t('confessions.year')}:</span> {String(confession.year)}
-                </div>
-                <div>
-                    <span className="font-medium">{t('confessions.license')}:</span> {confession.license}
-                </div>
-                {confession.sectionType === 'sectioned' && (
-                    <div>
-                        <span className="font-medium">{t('confessions.sectionCount')}:</span> {confession.sectionCount}
-                    </div>
-                )}
-            </div>
-
-            <div className="flex gap-2 mt-auto">
-                {confession.sectionType === 'sectioned' && (
-                    <Button size="sm" variant="outline" onClick={onOpen} className="flex-1">
-                        <BookOpen className="h-3 w-3 mr-1.5" />
-                        {t('confessions.viewSections')}
-                    </Button>
-                )}
-                <Button size="sm" variant="ghost" onClick={onIngest} disabled={ingesting}>
-                    <RefreshCw className={`h-3 w-3 mr-1.5 ${ingesting ? 'animate-spin' : ''}`} />
-                    {t('confessions.reingest')}
-                </Button>
-            </div>
-        </Card>
-    );
-}
-
 interface DetailProps {
     confession: Confession | null;
     onBack: () => void;
+    /** Vuelve a contar el avance del catálogo tras etiquetar o aprobar. */
+    onProgress: () => void;
 }
 
-function ConfessionDetailView({ confession, onBack }: DetailProps) {
+function ConfessionDetailView({ confession, onBack, onProgress }: DetailProps) {
     const { t } = useTranslation('admin');
-    const { sections, loading, refresh } = useConfessionSections(confession?.id ?? null);
+    const { sections, loading, refresh: refreshSections } = useConfessionSections(confession?.id ?? null);
     const { tag, isLoading: tagging } = useTagDoctrineLevels();
+    const { approve, isLoading: approving } = useApproveDoctrineLevels();
     const { confirm, confirmDialog } = useConfirm();
+    const [filtro, setFiltro] = useState<FiltroDeSecciones>('all');
+    const visibles = useMemo(() => filtrarSecciones(sections, filtro), [sections, filtro]);
+    const aprobablesVisibles = useMemo(() => visibles.filter(esAprobable), [visibles]);
+
+    const refresh = () => {
+        refreshSections();
+        onProgress();
+    };
 
     if (!confession) {
         return (
@@ -253,9 +205,26 @@ function ConfessionDetailView({ confession, onBack }: DetailProps) {
         if (ok) refresh();
     };
 
-    const pendingReview = sections.filter(
-        (s) => s.doctrineLevel && s.reviewStatus !== 'reviewed',
-    ).length;
+    const handleApproveVisible = async () => {
+        const count = aprobablesVisibles.length;
+        // D4: las distintivas se revisan una por una; si el filtro las incluye
+        // sin mostrarlas aparte, el aviso lo dice con su número.
+        const distintivas = filtro === 'distinctive'
+            ? 0
+            : aprobablesVisibles.filter((s) => s.doctrineLevel === 'distinctive').length;
+        const body = [
+            t('confessions.approveConfirm', { count, filter: t(`confessions.sectionFilter.${filtro}`) }),
+            distintivas > 0 ? t('confessions.approveIncludesDistinctive', { count: distintivas }) : '',
+        ].filter(Boolean).join(' ');
+        if (!await confirm({ body })) return;
+        const ok = await approve({
+            confessionId: confession.id,
+            sections: aprobablesVisibles.map((s) => ({ sectionId: s.sectionId, doctrineLevel: s.doctrineLevel! })),
+        });
+        if (ok) refresh();
+    };
+
+    const pendingReview = sections.filter(esAprobable).length;
     const untagged = sections.filter((s) => !s.doctrineLevel).length;
 
     return (
@@ -312,115 +281,58 @@ function ConfessionDetailView({ confession, onBack }: DetailProps) {
                     <p className="text-xs text-muted-foreground mt-2">{t('confessions.pendingHint')}</p>
                 </Card>
             ) : (
+                <>
+                <div className="flex items-center gap-2 mb-4 flex-wrap">
+                    {FILTROS_DE_SECCIONES.map((f) => (
+                        <Button
+                            key={f}
+                            size="sm"
+                            variant={filtro === f ? 'default' : 'outline'}
+                            onClick={() => setFiltro(f)}
+                        >
+                            {t(`confessions.sectionFilter.${f}`)}
+                            <span className="ml-1.5 tabular-nums opacity-80">
+                                {filtrarSecciones(sections, f).length}
+                            </span>
+                        </Button>
+                    ))}
+                    {aprobablesVisibles.length > 0 && (
+                        <Button
+                            size="sm"
+                            variant="secondary"
+                            className="ml-auto"
+                            onClick={handleApproveVisible}
+                            disabled={approving || tagging}
+                        >
+                            {approving ? (
+                                <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
+                            ) : (
+                                <CheckCircle2 className="h-3 w-3 mr-1.5" />
+                            )}
+                            {t('confessions.approveVisible', { count: aprobablesVisibles.length })}
+                        </Button>
+                    )}
+                </div>
+                {visibles.length === 0 ? (
+                    <Card className="p-8 text-center">
+                        <p className="text-muted-foreground">{t('confessions.noSectionsInFilter')}</p>
+                    </Card>
+                ) : (
                 <div className="space-y-3">
-                    {sections.map((s) => (
+                    {visibles.map((s) => (
                         <SectionRow
                             key={s.sectionId}
                             section={s}
                             confessionId={confession.id}
-                            onChanged={refresh}
+                            onChanged={refreshSections}
                         />
                     ))}
                 </div>
+                )}
+                </>
             )}
 
             {confirmDialog}
         </div>
-    );
-}
-
-interface SectionRowProps {
-    section: ConfessionSection;
-    confessionId: string;
-    onChanged: () => void;
-}
-
-function SectionRow({ section, confessionId, onChanged }: SectionRowProps) {
-    const { t } = useTranslation('admin');
-    const { update, isLoading } = useUpdateSectionDoctrineLevel();
-    const [pendingLevel, setPendingLevel] = useState<DoctrineLevel | undefined>(undefined);
-
-    const level = pendingLevel ?? section.doctrineLevel;
-    const isPendingReview = !!section.doctrineLevel && section.reviewStatus !== 'reviewed';
-
-    const handleLevelChange = async (next: DoctrineLevel) => {
-        setPendingLevel(next);
-        const ok = await update({
-            confessionId,
-            sectionId: section.sectionId,
-            doctrineLevel: next,
-        });
-        if (ok) onChanged();
-        else setPendingLevel(undefined);
-    };
-
-    const handleMarkReviewed = async () => {
-        const ok = await update({
-            confessionId,
-            sectionId: section.sectionId,
-            reviewStatus: 'reviewed',
-        });
-        if (ok) onChanged();
-    };
-
-    return (
-        <Card className="p-4">
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <Badge variant="outline" className="font-mono text-xs">{section.sectionReference}</Badge>
-                {section.title && <h3 className="font-semibold text-sm">{section.title}</h3>}
-
-                <div className="ml-auto flex items-center gap-2">
-                    {level && (
-                        <Badge variant="outline" className={`text-xs ${DOCTRINE_LEVEL_TONE[level] ?? ''}`}>
-                            {level}
-                        </Badge>
-                    )}
-                    {isPendingReview && (
-                        <Badge variant="outline" className="text-xs bg-warning/15 text-warning border-warning/30">
-                            {t('confessions.reviewPending')}
-                        </Badge>
-                    )}
-                    {section.reviewStatus === 'reviewed' && (
-                        <Badge variant="outline" className="text-xs bg-success/15 text-success border-success/30">
-                            <CheckCircle2 className="h-3 w-3 mr-1" />
-                            {t('confessions.reviewed')}
-                        </Badge>
-                    )}
-                </div>
-            </div>
-            <p className="text-sm leading-relaxed mb-3">{section.text}</p>
-
-            {section.levelRationale && (
-                <div className="text-xs text-muted-foreground italic bg-muted/30 rounded p-2 mb-3">
-                    <span className="font-semibold not-italic">{t('confessions.rationale')}: </span>
-                    {section.levelRationale}
-                </div>
-            )}
-
-            <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-muted-foreground">{t('confessions.levelLabel')}:</span>
-                <Select
-                    value={level ?? ''}
-                    onValueChange={(v) => handleLevelChange(v as DoctrineLevel)}
-                    disabled={isLoading}
-                >
-                    <SelectTrigger className="h-8 w-48 text-xs">
-                        <SelectValue placeholder={t('confessions.levelPlaceholder')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="core">core</SelectItem>
-                        <SelectItem value="distinctive">distinctive</SelectItem>
-                        <SelectItem value="open-evangelical">open-evangelical</SelectItem>
-                    </SelectContent>
-                </Select>
-                {isPendingReview && (
-                    <Button size="sm" variant="outline" onClick={handleMarkReviewed} disabled={isLoading}>
-                        <CheckCircle2 className="h-3 w-3 mr-1.5" />
-                        {t('confessions.markReviewed')}
-                    </Button>
-                )}
-                {isLoading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
-            </div>
-        </Card>
     );
 }

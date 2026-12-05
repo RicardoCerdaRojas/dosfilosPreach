@@ -25,6 +25,7 @@ export type AdminAuditAction =
     | 'core_library.seed_ingest'
     | 'core_library.tag_doctrine_levels'
     | 'core_library.update_doctrine_level'
+    | 'core_library.approve_doctrine_levels'
     | 'cross_references.ingest'
     | 'anchor_fidelity.ingest_misreading'
     | 'anchor_fidelity.review_misreading'

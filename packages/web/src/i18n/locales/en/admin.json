@@ -39,7 +39,9 @@
     "filter": {
       "all": "All",
       "sectioned": "Sectioned",
-      "reference": "Reference"
+      "reference": "Reference",
+      "untagged": "Untagged",
+      "pendingReview": "To review"
     },
     "status": {
       "complete": "Complete",
@@ -63,8 +65,30 @@
       "tagSuccess": "Tagging complete: {{tagged}} tagged, {{skipped}} skipped, {{failed}} failed",
       "tagError": "Failed to tag doctrine levels",
       "reviewSuccess": "Level updated",
-      "reviewError": "Failed to update level"
-    }
+      "reviewError": "Failed to update level",
+      "approveSuccess_one": "{{count}} section approved",
+      "approveSuccess_other": "{{count}} sections approved",
+      "approveError": "Error approving levels"
+    },
+    "untaggedCount_one": "{{count}} section untagged",
+    "untaggedCount_other": "{{count}} sections untagged",
+    "pendingReviewCount_one": "{{count}} to review",
+    "pendingReviewCount_other": "{{count}} to review",
+    "sectionFilter": {
+      "all": "All",
+      "pending": "To review",
+      "untagged": "Untagged",
+      "core": "Core",
+      "distinctive": "Distinctive",
+      "open-evangelical": "Open"
+    },
+    "approveVisible_one": "Approve {{count}} to review",
+    "approveVisible_other": "Approve the {{count}} to review",
+    "approveConfirm_one": "Approve {{count}} section in the \"{{filter}}\" filter? The proposed level stays the same; it is marked as reviewed.",
+    "approveConfirm_other": "Approve {{count}} sections in the \"{{filter}}\" filter? The proposed levels stay the same; they are marked as reviewed.",
+    "noSectionsInFilter": "No sections match this filter.",
+    "approveIncludesDistinctive_one": "It includes {{count}} distinctive section, approved without a separate review.",
+    "approveIncludesDistinctive_other": "It includes {{count}} distinctive sections, approved without a separate review."
   },
   "common": {
     "accessDenied": {

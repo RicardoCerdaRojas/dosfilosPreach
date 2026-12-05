@@ -73,6 +73,7 @@ export * from './services/evaluatePublishGate'; // 🌱 Pastoral Fidelity Phase 
 export * from './services/passageCoverage'; // 🌱 Pastoral Fidelity ADR-035 Capa 2/3 — coverage contract + collector
 export * from './services/misreadingTurn'; // 🌱 Pastoral Fidelity ADR-035 CA1/CA3 — pure misreading-turn decision
 export * from './services/anchorAdmission'; // 🌱 Pastoral Fidelity ADR-036 — pure anchor admission + citability (fail-closed)
+export * from './services/revisionDeNiveles'; // Confesiones — filtros y aprobación en lote de niveles doctrinales
 export * from './services/curatedMisreadingMerge'; // 🌱 Pastoral Fidelity ADR-036 PR5 — curated floor merge (precedence)
 export * from './services/detectorMisreadingVerification'; // 🌱 Pastoral Fidelity ADR-036 PR6 — detector misreading verify (shadow corte 1 + drop)
 export * from './services/computePluralityCheck'; // 🌱 Pastoral Fidelity Phase 3 PR 3 — plurality (no-proof-texting) check (ADR-029 Q4)
