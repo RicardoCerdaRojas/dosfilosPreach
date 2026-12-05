@@ -21,9 +21,30 @@ export const CONFESIONES_DE_LA_BIBLIOTECA = [
     'heidelberg-catechism',
     'canons-of-dort',
     'augsburg-confession',
+    // Fase 5a (2026-12-05).
+    'westminster-confession-american',
+    'westminster-larger-catechism-american',
+    'scots-confession',
+    'abstract-of-principles-1858',
 ] as const;
 
 export type ConfesionDeLaBiblioteca = (typeof CONFESIONES_DE_LA_BIBLIOTECA)[number];
+
+/**
+ * Los textos americanos de Westminster difieren del de 1647 en 9 secciones de
+ * la Confesión y 2 del Catecismo Mayor: casi todo el libro repite al de 1647.
+ */
+const VARIANTES: ReadonlySet<ConfesionDeLaBiblioteca> = new Set([
+    'westminster-confession-american',
+    'westminster-larger-catechism-american',
+]);
+
+/**
+ * Las confesiones en las que busca la validación confesional: los libros sin
+ * las variantes, que repetirían a Westminster 1647 y le darían doble voz.
+ */
+export const CONFESIONES_DE_LA_VALIDACION: readonly ConfesionDeLaBiblioteca[] =
+    CONFESIONES_DE_LA_BIBLIOTECA.filter((id) => !VARIANTES.has(id));
 
 /** Prefijo de los libros de dominio público de la plataforma (como `pd-jfb-1871`). */
 export const idDelLibro = (confessionId: string) => `pd-${confessionId}`;
@@ -55,7 +76,8 @@ export function referenciaDelEncabezado(encabezado: string, entrada: Pick<Catalo
         if (!encabezado.startsWith(prefijo) || !encabezado.endsWith(despues)) continue;
         const ref = encabezado.slice(prefijo.length, encabezado.length - despues.length).trim();
         // «Art. Conclusion» no es de ninguna sección: sin número no va «Art.».
-        if (ref && !/^Art\. /.test(ref) && citaDeSeccion(entrada, ref) === encabezado) return ref;
+        // Ninguna referencia lleva paréntesis: «WCF 1.1 (American)» no es «1.1 (American)» de 1647.
+        if (ref && !/^Art\. /.test(ref) && !ref.includes('(') && citaDeSeccion(entrada, ref) === encabezado) return ref;
     }
     return null;
 }

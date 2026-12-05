@@ -26,7 +26,7 @@ import { confessionDisplayName, traditionDisplay, yearDisplay } from '@/lib/conf
  * audit log so a future reviewer can see why the pastor chose to silence
  * a component of the three-witness mechanism.
  *
- * The 14 catalog confessions are shown as a read-only roster so the
+ * The catalog confessions are shown as a read-only roster so the
  * pastor can see exactly which traditions are speaking when the toggle
  * is ON. They are not selectable — the model is "all or none", not
  * single anchor (ADR-001 retired).

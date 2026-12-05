@@ -21,6 +21,8 @@ export class LsjLexiconAdapter {
     }
 
     get attribution(): string {
-        return 'Liddell-Scott-Jones Greek-English Lexicon (Perseus Digital Library, public domain).';
+        // La digitalización de Perseus (y la de Logeion que parte de ella) es
+        // CC BY-SA 4.0, no dominio público: pide atribución y compartir igual.
+        return 'Liddell-Scott-Jones Greek-English Lexicon (digital text: Perseus Digital Library, CC BY-SA 4.0).';
     }
 }

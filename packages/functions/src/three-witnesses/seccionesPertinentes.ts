@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { CONFESSION_CATALOG } from '../admin/confessions/catalog';
 import {
-    CONFESIONES_DE_LA_BIBLIOTECA,
+    CONFESIONES_DE_LA_VALIDACION,
     idDeSeccion,
     idDelLibro,
     referenciaDelEncabezado,
@@ -26,12 +26,15 @@ import type { TraditionSection } from './prompts';
  */
 
 /** Cambia con la selección: los resultados guardados con la anterior no sirven. */
-export const SELECCION_VERSION = 's2';
+export const SELECCION_VERSION = 's3';
 
 export const CREDOS = ['apostles-creed', 'nicene-creed', 'athanasian-creed', 'definition-of-chalcedon'] as const;
 
-/** Secciones por confesión. 11 confesiones × 5 + 17 de los credos = 72, bajo el tope de 80. */
+/** Secciones por confesión. 13 confesiones × 5 + 17 de los credos = 82, bajo el tope. */
 export const POR_CONFESION = 5;
+
+/** Cuántas secciones lee el Testigo 3. Una prueba ata que quepan todas. */
+export const TOPE_DE_SECCIONES = 85;
 
 /** Fragmentos pedidos por confesión: un artículo largo ocupa varios, y la portada uno. */
 const FRAGMENTOS_POR_CONFESION = POR_CONFESION * 3;
@@ -121,7 +124,7 @@ export async function seccionesPertinentes(
     }))).flat();
 
     // El modo rápido (`inline-core`) solo mira lo central: le bastan los credos
-    // y no espera las once búsquedas.
+    // y no espera las búsquedas.
     if (opciones.soloCredos) return combinar(credos, [], tope);
 
     let vector: number[];
@@ -132,7 +135,7 @@ export async function seccionesPertinentes(
         return combinar(credos, [], tope);
     }
 
-    const porConfesion = await Promise.all(CONFESIONES_DE_LA_BIBLIOTECA.map(async (id) => {
+    const porConfesion = await Promise.all(CONFESIONES_DE_LA_VALIDACION.map(async (id) => {
         try {
             const snap = await db.collection('document_chunks')
                 .where('resourceId', '==', idDelLibro(id))

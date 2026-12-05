@@ -14,6 +14,8 @@ export class BdbLexiconAdapter {
     }
 
     get attribution(): string {
-        return 'Brown-Driver-Briggs Hebrew-English Lexicon (public domain).';
+        // El texto de 1906 es de dominio público; la edición digital de Open
+        // Scriptures es CC BY 4.0 y pide atribución.
+        return 'Brown-Driver-Briggs Hebrew-English Lexicon (1906 text in the public domain; digital edition: Open Scriptures, CC BY 4.0).';
     }
 }

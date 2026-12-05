@@ -18,7 +18,7 @@ import {
 } from './prompts';
 import { MODEL_FAST } from '../llm/modelCatalog';
 import { embedQuery } from '../library/retrieveChunks';
-import { SELECCION_VERSION, seccionesPertinentes } from './seccionesPertinentes';
+import { SELECCION_VERSION, TOPE_DE_SECCIONES, seccionesPertinentes } from './seccionesPertinentes';
 
 /**
  * Pastoral Fidelity Phase 2 — three-witnesses orchestrator (ADR-011).
@@ -48,7 +48,7 @@ const CORE_DOCTRINES: ReadonlyArray<{ id: string; statement: string }> = [
     { id: 'second-coming', statement: 'Cristo volverá a juzgar a vivos y muertos.' },
 ];
 
-const MAX_TRADITION_SECTIONS = 80;
+const MAX_TRADITION_SECTIONS = TOPE_DE_SECCIONES;
 
 type DoctrineLevel = 'core' | 'distinctive' | 'open-evangelical';
 

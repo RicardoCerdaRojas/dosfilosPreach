@@ -15,6 +15,12 @@ import belgicConfessionSeed from './data/belgic-confession.json';
 import heidelbergCatechismSeed from './data/heidelberg-catechism.json';
 import canonsOfDortSeed from './data/canons-of-dort.json';
 import augsburgConfessionSeed from './data/augsburg-confession.json';
+// Fase 5a (2026-12-05): el texto americano de Westminster, la Confesión
+// Escocesa y el Abstract of Principles. Mismo generador.
+import westminsterConfessionAmericanSeed from './data/westminster-confession-american.json';
+import westminsterLargerCatechismAmericanSeed from './data/westminster-larger-catechism-american.json';
+import scotsConfessionSeed from './data/scots-confession.json';
+import abstractOfPrinciplesSeed from './data/abstract-of-principles-1858.json';
 
 /**
  * Shape of the per-source seed files under `./data/`. Each file lists
@@ -42,6 +48,11 @@ export interface SeedSection {
     topics?: string[];
     /** Textos de prueba bíblicos de la fuente, en OSIS (`Rom.14.7`). */
     proofTexts?: string[];
+    /**
+     * Nota de la edición sobre esta sección, en el idioma del texto: qué
+     * cambió y en qué año (la revisión americana de Westminster, fase 5a).
+     */
+    note?: string;
     order: number;
 }
 
@@ -61,6 +72,10 @@ const SEEDS: Record<string, SeedSectionFile> = {
     'heidelberg-catechism': heidelbergCatechismSeed as SeedSectionFile,
     'canons-of-dort': canonsOfDortSeed as SeedSectionFile,
     'augsburg-confession': augsburgConfessionSeed as SeedSectionFile,
+    'westminster-confession-american': westminsterConfessionAmericanSeed as SeedSectionFile,
+    'westminster-larger-catechism-american': westminsterLargerCatechismAmericanSeed as SeedSectionFile,
+    'scots-confession': scotsConfessionSeed as SeedSectionFile,
+    'abstract-of-principles-1858': abstractOfPrinciplesSeed as SeedSectionFile,
 };
 
 export function hasLocalSeed(confessionId: string): boolean {

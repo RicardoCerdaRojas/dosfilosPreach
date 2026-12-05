@@ -4,11 +4,12 @@ import { CONFESSION_CATALOG } from '../../admin/confessions/catalog';
 import { loadLocalSeed } from '../../admin/confessions/loader';
 import {
     CONFESIONES_DE_LA_BIBLIOTECA,
+    CONFESIONES_DE_LA_VALIDACION,
     citaDeSeccion,
     idDeSeccion,
     referenciaDelEncabezado,
 } from '../../admin/confessions/librosDeLaPlataforma';
-import { CREDOS, POR_CONFESION, combinar, referenciasCercanas, seccionesPertinentes } from '../seccionesPertinentes';
+import { CREDOS, POR_CONFESION, SELECCION_VERSION, TOPE_DE_SECCIONES, combinar, referenciasCercanas, seccionesPertinentes } from '../seccionesPertinentes';
 import type { TraditionSection } from '../prompts';
 
 describe('referenciaDelEncabezado', () => {
@@ -29,6 +30,15 @@ describe('referenciaDelEncabezado', () => {
         expect(referenciaDelEncabezado('Augsburg Confession, Art. Conclusion', augsburgo)).toBeNull();
         expect(referenciaDelEncabezado('WCF 1.1', augsburgo)).toBeNull();
     });
+
+    it('el texto americano y el de 1647 no se confunden', () => {
+        const wcf = CONFESSION_CATALOG.find((c) => c.id === 'westminster-confession')!;
+        const am = CONFESSION_CATALOG.find((c) => c.id === 'westminster-confession-american')!;
+        expect(referenciaDelEncabezado('WCF 1.1 (American)', wcf)).toBeNull();
+        expect(referenciaDelEncabezado('WCF 1.1', am)).toBeNull();
+        expect(referenciaDelEncabezado('WCF 31.2 (American)', am)).toBe('31.2');
+        expect(referenciaDelEncabezado('Scots Confession, ch. 18', CONFESSION_CATALOG.find((c) => c.id === 'scots-confession')!)).toBe('18');
+    });
 });
 
 describe('referenciasCercanas', () => {
@@ -42,6 +52,23 @@ describe('referenciasCercanas', () => {
 
 const sec = (tradition: string, sectionReference: string, doctrineLevel: TraditionSection['doctrineLevel'] = 'core'): TraditionSection =>
     ({ tradition, sectionReference, doctrineLevel, text: `${tradition} ${sectionReference}` });
+
+describe('versión de la selección', () => {
+    it('cambia con la lista de confesiones: si cambia la lista, cambia la versión', () => {
+        // Al tocar la lista, sube SELECCION_VERSION y actualiza esta pareja:
+        // los resultados guardados con la lista anterior no sirven.
+        expect({ version: SELECCION_VERSION, confesiones: CONFESIONES_DE_LA_VALIDACION.length, ultima: CONFESIONES_DE_LA_VALIDACION.at(-1) })
+            .toEqual({ version: 's3', confesiones: 13, ultima: 'abstract-of-principles-1858' });
+    });
+});
+
+describe('tope', () => {
+    it('caben todas: las secciones de los credos y 5 de cada confesión', () => {
+        const deLosCredos = CREDOS.reduce((n, id) => n + loadLocalSeed(id)!.sections.length, 0);
+        expect(deLosCredos).toBe(17);
+        expect(deLosCredos + CONFESIONES_DE_LA_VALIDACION.length * POR_CONFESION).toBeLessThanOrEqual(TOPE_DE_SECCIONES);
+    });
+});
 
 describe('combinar', () => {
     it('credos primero, sin las abiertas, sin repetir y con tope', () => {
@@ -111,11 +138,14 @@ describe('seccionesPertinentes', () => {
     it('los credos siempre y, de cada confesión, sus secciones más cercanas', async () => {
         const { db, consultas } = firestoreFalso();
         const vectorDe = vi.fn(async () => [0.1, 0.2]);
-        const r = await seccionesPertinentes({ db, vectorDe }, 'Dios elige por gracia', 80);
+        const r = await seccionesPertinentes({ db, vectorDe }, 'Dios elige por gracia', 85);
 
         expect(vectorDe).toHaveBeenCalledWith('Dios elige por gracia');
-        // Cada libro de la plataforma, filtrado por su id y por el dueño compartido.
-        expect(consultas.map((c) => c.resourceId).sort()).toEqual(CONFESIONES_DE_LA_BIBLIOTECA.map((id) => `pd-${id}`).sort());
+        // Cada libro de la plataforma, filtrado por su id y por el dueño compartido;
+        // los textos americanos de Westminster no: repetirían al de 1647.
+        expect(consultas.map((c) => c.resourceId).sort()).toEqual(CONFESIONES_DE_LA_VALIDACION.map((id) => `pd-${id}`).sort());
+        expect(CONFESIONES_DE_LA_VALIDACION).toHaveLength(CONFESIONES_DE_LA_BIBLIOTECA.length - 2);
+        expect(CONFESIONES_DE_LA_VALIDACION.some((id) => id.endsWith('-american'))).toBe(false);
         expect(consultas.every((c) => c.userId === '__system__')).toBe(true);
 
         const porTradicion = new Map<string, number>();
@@ -124,13 +154,16 @@ describe('seccionesPertinentes', () => {
             const corto = CONFESSION_CATALOG.find((c) => c.id === id)!.shortTitle;
             expect(porTradicion.get(corto), id).toBe(3);
         }
-        for (const id of CONFESIONES_DE_LA_BIBLIOTECA) {
+        for (const id of CONFESIONES_DE_LA_VALIDACION) {
             const corto = CONFESSION_CATALOG.find((c) => c.id === id)!.shortTitle;
             expect(porTradicion.get(corto), id).toBe(POR_CONFESION);
         }
+        expect(porTradicion.has('WCF (American)')).toBe(false);
         // Los credos van primero.
         expect(r.slice(0, 12).every((s) => CREDOS.some((id) => CONFESSION_CATALOG.find((c) => c.id === id)!.shortTitle === s.tradition))).toBe(true);
-        expect(r.length).toBeLessThanOrEqual(80);
+        // Los credos (3 cada uno en este Firestore de juguete) + 5 por confesión: nada queda fuera.
+        expect(r).toHaveLength(CREDOS.length * 3 + CONFESIONES_DE_LA_VALIDACION.length * POR_CONFESION);
+        expect(r.length).toBeLessThanOrEqual(85);
     });
 
     it('lee la sección por su id saneado («Part I Summary» → «Part-I-Summary»)', async () => {

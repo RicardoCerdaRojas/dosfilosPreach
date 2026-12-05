@@ -143,6 +143,7 @@ async function persistConfession(
                 answer: section.answer ?? null,
                 topics: section.topics ?? null,
                 proofTexts: section.proofTexts ?? null,
+                note: section.note ?? null,
                 order: section.order,
                 updatedAt: FieldValue.serverTimestamp(),
             }, { merge: true });

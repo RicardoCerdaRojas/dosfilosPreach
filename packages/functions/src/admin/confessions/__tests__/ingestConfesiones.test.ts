@@ -69,4 +69,13 @@ describe('ingestCoreLibraryConfessions', () => {
         const conf = escrituras.find((e) => e.ruta === 'confessions/heidelberg-catechism')!;
         expect(conf.datos).toMatchObject({ ingestStatus: 'complete', sectionCount: 129, requiredAttribution: [expect.stringMatching(/Apache-2\.0/)] });
     });
+
+    it('el texto americano lleva la nota de cada sección cambiada; las demás, nota nula', async () => {
+        await cargar(['westminster-confession-american']);
+        const secciones = escrituras.filter((e) => e.ruta.includes('/sections/'));
+        expect(secciones).toHaveLength(171);
+        expect(secciones.find((e) => e.ruta.endsWith('/sections/23.3'))!.datos.note).toMatch(/1788/);
+        expect(secciones.find((e) => e.ruta.endsWith('/sections/1.1'))!.datos.note).toBeNull();
+        expect(secciones.filter((e) => e.datos.note).length).toBe(17);
+    });
 });
