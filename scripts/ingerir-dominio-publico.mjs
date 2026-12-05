@@ -76,8 +76,24 @@ if (ficha.ingestionStatus !== 'approved_full_ingestion') {
     console.error(`\n✗ ingestionStatus debe ser approved_full_ingestion (es "${ficha.ingestionStatus}")`);
     process.exit(1);
 }
-if (secciones < 100) {
-    console.error(`\n✗ Sólo ${secciones} secciones: el conversor probablemente falló.`);
+// Con `expectedSections` (los libros de confesiones, fase 4 de
+// docs/FASE_CONFESIONES_PD_2026-12.md) la cuenta es exacta: la Confesión de
+// Augsburgo tiene 31 secciones y está completa. Sin ella, el piso de siempre.
+if (ficha.expectedSections !== undefined ? secciones !== ficha.expectedSections : secciones < 100) {
+    const esperado = ficha.expectedSections ?? 'al menos 100';
+    console.error(`\n✗ ${secciones} secciones (se esperaban ${esperado}): el conversor probablemente falló.`);
+    process.exit(1);
+}
+
+admin.initializeApp({ projectId: 'dosfilosapp', storageBucket: BUCKET });
+const db = admin.firestore();
+const bucket = admin.storage().bucket();
+
+// Un libro ya cargado no se pisa: el disparador no reindexa un documento que
+// ya estaba en `ready`, así que quedaría el texto nuevo en Storage y el índice
+// viejo en `document_chunks`. Para reemplazarlo, se borra antes a mano.
+if ((await db.collection('library_resources').doc(ficha.id).get()).exists) {
+    console.error(`\n✗ ${ficha.id} ya existe. Para reemplazarlo, bórralo antes (el recurso y sus fragmentos).`);
     process.exit(1);
 }
 
@@ -85,10 +101,6 @@ if (!aplicar) {
     console.log('\nEnsayo terminado. Nada se escribió.');
     process.exit(0);
 }
-
-admin.initializeApp({ projectId: 'dosfilosapp', storageBucket: BUCKET });
-const db = admin.firestore();
-const bucket = admin.storage().bucket();
 
 const rutaStorage = `system-library/${ficha.id}/structured.md`;
 console.log(`\n1/3 subiendo ${resumen.tamañoMB} MB a Storage…`);
