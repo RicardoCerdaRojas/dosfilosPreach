@@ -187,7 +187,23 @@
     "next": "Next word",
     "close": "Close the card",
     "panelDescription": "Full word card: its form, its function in the verse and the sources.",
-    "reference": "{{ref}} · word {{n}} of {{total}}"
+    "reference": "{{ref}} · word {{n}} of {{total}}",
+    "lexicon": {
+      "titleGreek": "In the lexicon: Abbott-Smith",
+      "titleHebrew": "In the lexicon: BDB",
+      "inEnglish": "in English",
+      "loading": "Looking it up in the lexicon…",
+      "error": "The lexicon could not be opened. Check your connection and open the card again.",
+      "noGreekEntry": "Abbott-Smith has no entry for this lemma.",
+      "full": "See the full entry",
+      "less": "See less",
+      "complete": "Full entry",
+      "outline": "Outline of senses",
+      "outlineNote": "The digital BDB has not yet transcribed the citations of this entry (or only a few): it shows its senses.",
+      "logeion": "See in LSJ (Logeion)",
+      "attributionGreek": "G. Abbott-Smith, A Manual Greek Lexicon of the New Testament (1922), public domain.",
+      "attributionHebrew": "Brown, Driver and Briggs, Hebrew and English Lexicon (1906), public domain; digital edition by Open Scriptures (CC BY 4.0)."
+    }
   },
   "mirrorFicha": {
     "title": "Mirror repetition",

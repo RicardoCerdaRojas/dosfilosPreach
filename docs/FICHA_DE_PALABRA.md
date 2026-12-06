@@ -37,7 +37,7 @@ Cada fila es un bloque de la ficha: el dato, dónde estaba antes del rediseño, 
 | 26 | `he.explicacion` | Explicación pedagógica (con su formato) | tarjeta, panel | Para estudiar | — | asistente |
 | 27 | `he.investigar` | Investigar la palabra paso a paso (detective) | tarjeta | Acciones | — | — |
 
-## Griego (28 bloques)
+## Griego (29 bloques)
 
 | # | Bloque | Dato | Antes | Sección | Resumen | De dónde sale |
 |---|---|---|---|---|---|---|
@@ -46,26 +46,27 @@ Cada fila es un bloque de la ficha: el dato, dónde estaba antes del rediseño, 
 | 3 | `gr.palabraClave` | Insignia «Palabra clave» | tarjeta, tooltip | Encabezado | sí | asistente |
 | 4 | `gr.traduccion` | Traducción en contexto | tarjeta, tooltip | Encabezado | sí | asistente |
 | 5 | `gr.rango` | Rango semántico | tarjeta, tooltip | La palabra | — | asistente |
-| 6 | `gr.mismoLema` | El mismo lema otra vez en el versículo, con otra glosa en contexto (dato de MACULA) |  | La palabra | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 7 | `gr.frecuencia` | Frecuencia (NT, libro, palabra rara) | tarjeta, tooltip | La palabra | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 8 | `gr.composicion` | Composición de la palabra | tarjeta, tooltip | La palabra | — | asistente |
-| 9 | `gr.nombre` | Nota sobre el nombre | tarjeta, tooltip | La palabra | — | asistente |
-| 10 | `gr.celdas` | Tiempo, voz, modo, persona, caso, número, género, grado | tarjeta, tooltip | La forma | sí | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 11 | `gr.pistas` | Cómo se reconoce: la forma (pistas y su fuente) | tarjeta, tooltip | La forma | — | regla |
-| 12 | `gr.funcionVerbo` | Función del verbo | tarjeta, tooltip | Su función | sí | regla + asistente |
-| 13 | `gr.usoTiempo` | Uso del tiempo (indicativo) | tarjeta, tooltip | Su función | — | regla + asistente |
-| 14 | `gr.caso` | Función del caso, su puente de traducción y la función sintáctica | tarjeta, tooltip | Su función | sí | regla + asistente |
-| 15 | `gr.funcionSintactica` | Función sintáctica (texto del asistente) y puente de traducción | tarjeta, tooltip | Su función | sí | asistente |
-| 16 | `gr.preposicion` | Régimen de la preposición | tarjeta, tooltip | Su función | — | regla |
-| 17 | `gr.espejo` | Repetición en espejo de lemas (A B | B′ A′), dato del texto; puede ser un quiasmo |  | En el contexto | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 18 | `gr.apertura` | Vocativo al comienzo con imperativo o pregunta: señal de apertura de sección |  | En el contexto | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 19 | `gr.sentidoLouwNida` | Sentido de la preposición en el versículo (Louw-Nida, dato de MACULA) |  | Su función | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 20 | `gr.articulo` | Uso del artículo, su antecedente y la regla de anáfora | tarjeta, tooltip | Su función | — | regla + asistente |
-| 21 | `gr.condicional` | Clase de la condicional y su valor (Wallace) |  | Su función | sí | regla |
-| 22 | `gr.particulas` | Partículas y pronombre explícito | tarjeta, tooltip | Su función | — | regla + asistente |
-| 23 | `gr.agencia` | Agencia (agente de la pasiva) | tarjeta, tooltip | Su función | — | regla + asistente |
-| 24 | `gr.autos` | Uso de αὐτός | tarjeta, tooltip | Su función | — | regla + asistente |
-| 25 | `gr.antepuesta` | Antepuesta al verbo | tarjeta, tooltip | En el contexto | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
-| 26 | `gr.relaciones` | Relaciones con otras palabras | tarjeta, tooltip | En el contexto | — | asistente |
-| 27 | `gr.significancia` | Significancia (palabra clave) | tarjeta, tooltip | Para estudiar | — | asistente |
-| 28 | `gr.guardar` | Guardar hallazgo para el sermón | tarjeta | Acciones | — | — |
+| 6 | `gr.lexico` | Entrada del léxico (Abbott-Smith, 1922) y enlace al LSJ |  | La palabra | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 7 | `gr.mismoLema` | El mismo lema otra vez en el versículo, con otra glosa en contexto (dato de MACULA) |  | La palabra | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 8 | `gr.frecuencia` | Frecuencia (NT, libro, palabra rara) | tarjeta, tooltip | La palabra | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 9 | `gr.composicion` | Composición de la palabra | tarjeta, tooltip | La palabra | — | asistente |
+| 10 | `gr.nombre` | Nota sobre el nombre | tarjeta, tooltip | La palabra | — | asistente |
+| 11 | `gr.celdas` | Tiempo, voz, modo, persona, caso, número, género, grado | tarjeta, tooltip | La forma | sí | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 12 | `gr.pistas` | Cómo se reconoce: la forma (pistas y su fuente) | tarjeta, tooltip | La forma | — | regla |
+| 13 | `gr.funcionVerbo` | Función del verbo | tarjeta, tooltip | Su función | sí | regla + asistente |
+| 14 | `gr.usoTiempo` | Uso del tiempo (indicativo) | tarjeta, tooltip | Su función | — | regla + asistente |
+| 15 | `gr.caso` | Función del caso, su puente de traducción y la función sintáctica | tarjeta, tooltip | Su función | sí | regla + asistente |
+| 16 | `gr.funcionSintactica` | Función sintáctica (texto del asistente) y puente de traducción | tarjeta, tooltip | Su función | sí | asistente |
+| 17 | `gr.preposicion` | Régimen de la preposición | tarjeta, tooltip | Su función | — | regla |
+| 18 | `gr.espejo` | Repetición en espejo de lemas (A B | B′ A′), dato del texto; puede ser un quiasmo |  | En el contexto | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 19 | `gr.apertura` | Vocativo al comienzo con imperativo o pregunta: señal de apertura de sección |  | En el contexto | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 20 | `gr.sentidoLouwNida` | Sentido de la preposición en el versículo (Louw-Nida, dato de MACULA) |  | Su función | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 21 | `gr.articulo` | Uso del artículo, su antecedente y la regla de anáfora | tarjeta, tooltip | Su función | — | regla + asistente |
+| 22 | `gr.condicional` | Clase de la condicional y su valor (Wallace) |  | Su función | sí | regla |
+| 23 | `gr.particulas` | Partículas y pronombre explícito | tarjeta, tooltip | Su función | — | regla + asistente |
+| 24 | `gr.agencia` | Agencia (agente de la pasiva) | tarjeta, tooltip | Su función | — | regla + asistente |
+| 25 | `gr.autos` | Uso de αὐτός | tarjeta, tooltip | Su función | — | regla + asistente |
+| 26 | `gr.antepuesta` | Antepuesta al verbo | tarjeta, tooltip | En el contexto | — | datos (OSHB, MorphGNT, MACULA o conteo propio) |
+| 27 | `gr.relaciones` | Relaciones con otras palabras | tarjeta, tooltip | En el contexto | — | asistente |
+| 28 | `gr.significancia` | Significancia (palabra clave) | tarjeta, tooltip | Para estudiar | — | asistente |
+| 29 | `gr.guardar` | Guardar hallazgo para el sermón | tarjeta | Acciones | — | — |

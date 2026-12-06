@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import es from '@/i18n/locales/es/greekTutor.json';
 import type { GreekKeyInsight, GreekWordInsight, GreekWordToken } from '@dosfilos/domain';
 
@@ -12,6 +12,8 @@ vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k} ${JSON.stringify(o)}` : k), i18n: { language: 'es' } }),
 }));
 vi.mock('../useLemmaFrequency', () => ({ useNtLemmaFrequency: () => 28, frecuenciaNT: () => 28 }));
+const { servirLexicoLocal } = await import('@/components/word-ficha/__tests__/lexicoLocal');
+servirLexicoLocal();
 const { BLOQUES_GRIEGO, DESTINO_CLAVE, DESTINO_INSIGHT, DESTINO_TOKEN } = await import('../ficha/bloquesGriego');
 const { FichaCompleta, FichaResumen } = await import('@/components/word-ficha/Ficha');
 const { FichaPanelGriego, TarjetasResumenGriego } = await import('../FichasGriego');
@@ -50,6 +52,13 @@ describe('Ficha griega — paridad: ningún dato se pierde', () => {
             }
         }
         expect(ids.size).toBe(BLOQUES_GRIEGO.length);
+    });
+
+    it('Abbott-Smith del lema (χαρά «joy») y el enlace al LSJ', async () => {
+        render(<FichaCompleta registro={BLOQUES_GRIEGO} d={DATOS_NOMBRE as never} />);
+        const bloque = await screen.findByTestId('lexico-gr');
+        await waitFor(() => expect(bloque.textContent).toMatch(/\bjoy\b/));
+        expect(bloque.querySelector('a[href^="https://logeion.uchicago.edu/"]')).toBeTruthy();
     });
 
     it('con todos los campos llenos, la ficha muestra cada valor (verbo y nombre)', () => {
