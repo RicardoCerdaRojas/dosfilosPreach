@@ -12,27 +12,41 @@
  *   3. Si no, el nivel de movimiento es el más alto que se repite al menos dos
  *      veces (si ninguno se repite, el más alto que haya). Ese nivel y los más
  *      altos pasan a `##`; los más bajos bajan en la misma medida, desde `###`.
- * No toca lo que va dentro de un bloque de código (```).
+ * No toca lo que va dentro de un bloque de código (```), ni el texto: solo
+ * las líneas de título (con su fin de línea, también CRLF).
  */
 
-const TITULO_RE = /^(#{1,6})\s+(.*\S)\s*$/;
-const CERCO_RE = /^\s*(```|~~~)/;
+// ATX: hasta 3 espacios delante; la secuencia de cierre («# Título #») no es texto.
+const TITULO_RE = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+// Cerco de código (CommonMark): 3+ ``` o ~~~; el de ``` no lleva ` en la info.
+const CERCO_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
 interface Linea {
     texto: string;
     nivel: number | null;
     titulo: string;
+    /** El `\r` de un fin de línea CRLF: se devuelve igual. */
+    cr: string;
 }
 
 function leer(markdown: string): Linea[] {
-    let enCodigo = false;
-    return markdown.split('\n').map((texto) => {
-        if (CERCO_RE.test(texto)) {
-            enCodigo = !enCodigo;
-            return { texto, nivel: null, titulo: '' };
+    let cerco: string | null = null;
+    return markdown.split('\n').map((crudo) => {
+        const cr = crudo.endsWith('\r') ? '\r' : '';
+        const texto = cr ? crudo.slice(0, -1) : crudo;
+        const nada = { texto: crudo, nivel: null, titulo: '', cr };
+        const f = CERCO_RE.exec(texto);
+        if (cerco) {
+            // Cierra solo el mismo carácter, al menos igual de largo, sin info.
+            if (f && f[1]![0] === cerco[0] && f[1]!.length >= cerco.length && !f[2]!.trim()) cerco = null;
+            return nada;
         }
-        const m = enCodigo ? null : TITULO_RE.exec(texto);
-        return m ? { texto, nivel: m[1]!.length, titulo: m[2]! } : { texto, nivel: null, titulo: '' };
+        if (f && !(f[1]![0] === '`' && f[2]!.includes('`'))) {
+            cerco = f[1]!;
+            return nada;
+        }
+        const m = TITULO_RE.exec(texto);
+        return m && m[2]!.trim() ? { texto: crudo, nivel: m[1]!.length, titulo: m[2]!.trim(), cr } : nada;
     });
 }
 
@@ -41,14 +55,15 @@ export function normalizeSermonHeadings(markdown: string): string {
     let lineas = leer(markdown);
     if (!lineas.some((l) => l.nivel === 1)) return markdown;
 
-    // 2. El título repetido arriba.
+    // 2. El título repetido arriba: se quita y lo demás sigue la regla 3
+    // («# Título» y después solo `###` también tiene movimientos).
     const primera = lineas.findIndex((l) => l.texto.trim());
     const h1 = lineas.filter((l) => l.nivel === 1);
     if (h1.length === 1 && lineas[primera]?.nivel === 1) {
         lineas = lineas.slice(primera + 1);
         while (lineas[0] && !lineas[0].texto.trim()) lineas.shift();
-        return lineas.map((l) => l.texto).join('\n');
     }
+    if (!lineas.some((l) => l.nivel)) return lineas.map((l) => l.texto).join('\n');
 
     // 3. El nivel de movimiento.
     const cuenta = new Map<number, number>();
@@ -60,7 +75,7 @@ export function normalizeSermonHeadings(markdown: string): string {
         .map((l) => {
             if (!l.nivel) return l.texto;
             const nuevo = Math.min(6, l.nivel <= movimiento ? 2 : l.nivel - movimiento + 2);
-            return `${'#'.repeat(nuevo)} ${l.titulo}`;
+            return `${'#'.repeat(nuevo)} ${l.titulo}${l.cr}`;
         })
         .join('\n');
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { linkBibleReferences } from '../sermonBibleLinks';
+import { bibleRefFromHref, linkBibleReferences } from '../sermonBibleLinks';
 
 const destinos = (md: string) => [...md.matchAll(/\]\(#bible-([^)]+)\)/g)].map((m) => decodeURIComponent(m[1] ?? ""));
 const textos = (md: string) => [...md.matchAll(/\[([^\]]+)\]\(#bible-/g)].map((m) => m[1] ?? "");
@@ -65,5 +65,12 @@ describe('linkBibleReferences — títulos HTML del púlpito (D4)', () => {
 
     it('una línea de texto con «<h» no se toca', () => {
         expect(linkBibleReferences('Ver <hr> y Juan 3:16')).toBe('Ver <hr> y [Juan 3:16](#bible-Juan%203%3A16)');
+    });
+});
+
+describe('bibleRefFromHref', () => {
+    it('decodifica la referencia; un % suelto no lanza', () => {
+        expect(bibleRefFromHref('#bible-Juan%203%3A16')).toBe('Juan 3:16');
+        expect(bibleRefFromHref('#bible-100%')).toBe('100%');
     });
 });

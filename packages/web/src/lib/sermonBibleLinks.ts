@@ -72,3 +72,17 @@ function linkBibleReferences1(markdown: string): string {
         return `${prefijo}[${r}](#bible-${encodeURIComponent(r)})`;
     });
 }
+
+/**
+ * La referencia de un enlace `#bible-…`. Un `%` suelto en el texto («100%»)
+ * hace que `decodeURIComponent` lance y tumbe el render (revisión de los
+ * títulos): entonces vale el texto tal cual.
+ */
+export function bibleRefFromHref(href: string): string {
+    const crudo = href.replace('#bible-', '');
+    try {
+        return decodeURIComponent(crudo);
+    } catch {
+        return crudo;
+    }
+}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { sermonContentWithMarks } from '@dosfilos/domain';
 import type { SermonMark } from '@dosfilos/application';
 import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
-import { linkBibleReferences } from '@/lib/sermonBibleLinks';
+import { bibleRefFromHref, linkBibleReferences } from '@/lib/sermonBibleLinks';
 import { cn } from '@/lib/utils';
 import { MARK_COLOR_CLASS as COLOR } from './markColors';
 
@@ -51,7 +51,7 @@ const Manuscrito = forwardRef<HTMLDivElement, Props>(({ title, bibleReferences, 
             a: ({ node, ...props }: any) => {
                 const href: string = props.href || '';
                 if (href.startsWith('#bible-')) {
-                    const r = decodeURIComponent(href.replace('#bible-', ''));
+                    const r = bibleRefFromHref(href);
                     const hijos = typeof props.children === 'string' ? props.children.replace(/^📖\s*/, '') : props.children;
                     return (
                         <button

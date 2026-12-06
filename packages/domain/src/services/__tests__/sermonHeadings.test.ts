@@ -46,6 +46,24 @@ describe('normalizeSermonHeadings — la regla D1', () => {
         expect(normalizeSermonHeadings(md)).toBe(md);
     });
 
+    it('REVISIÓN: el cerco cierra solo con el mismo carácter y largo; «```x``` nota» no abre bloque', () => {
+        const largo = '````md\n```\n# no es título\n````\n\n# Real\n\n# Otro';
+        expect(normalizeSermonHeadings(largo)).toBe('````md\n```\n# no es título\n````\n\n## Real\n\n## Otro');
+        expect(normalizeSermonHeadings('```x``` nota\n# A\n# B\n## C')).toBe('```x``` nota\n## A\n## B\n### C');
+        expect(normalizeSermonHeadings('```\n# a\n```js\n# b\n```\n# A\n# B')).toBe('```\n# a\n```js\n# b\n```\n## A\n## B');
+        expect(normalizeSermonHeadings('~~~\n# dentro\n```\n# dentro\n~~~\n# A\n# B')).toBe('~~~\n# dentro\n```\n# dentro\n~~~\n## A\n## B');
+    });
+
+    it('REVISIÓN: quitado el título repetido, lo demás sigue la regla (solo `###` → movimientos)', () => {
+        expect(normalizeSermonHeadings('# Título\n\n### Punto 1\n\ntexto\n\n### Punto 2\n\n#### hondo')).toBe('### Punto 1\n\ntexto\n\n### Punto 2\n\n#### hondo'.replace(/### Punto/g, '## Punto').replace('#### hondo', '### hondo'));
+        expect(normalizeSermonHeadings('# Título\n\nsolo texto')).toBe('solo texto');
+    });
+
+    it('REVISIÓN: CRLF se conserva, también en los títulos; la secuencia de cierre y la sangría no son texto', () => {
+        expect(normalizeSermonHeadings('# Uno\r\nTexto\r\n# Dos\r\n')).toBe('## Uno\r\nTexto\r\n## Dos\r\n');
+        expect(normalizeSermonHeadings('  # A #\n# B ##\n## C# sostenido')).toBe('## A\n## B\n### C# sostenido');
+    });
+
     it('nunca pasa de `######`', () => {
         expect(normalizeSermonHeadings('# A\n\n# B\n\n###### hondo')).toBe('## A\n\n## B\n\n###### hondo');
     });
