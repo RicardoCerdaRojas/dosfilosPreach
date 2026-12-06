@@ -17,6 +17,7 @@ import { VerseNavBar } from './components/VerseNavBar';
 import { ModeSelectorInline } from './components/ModeSelectorInline';
 import { HebrewToolbar } from './components/HebrewToolbar';
 import { VerseAnalysisResult } from './components/VerseAnalysisResult';
+import { HebrewCredits } from './components/HebrewCredits';
 import { VersePreview } from './components/VersePreview';
 import { HebrewLoadingTips } from './components/HebrewLoadingTips';
 import { useVerseAnalysis } from './hooks/useVerseAnalysis';
@@ -231,6 +232,7 @@ export const VerseAnalyzerPage: React.FC<VerseAnalyzerPageProps> = ({
             }
           />
         )}
+        {!isAnalyzing && localAnalysis && <HebrewCredits />}
 
         {!isAnalyzing && !analysis && hebrewVerse && (
           <VersePreview

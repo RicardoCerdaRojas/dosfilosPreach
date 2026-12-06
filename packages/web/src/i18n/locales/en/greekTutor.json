@@ -1115,6 +1115,7 @@
       "staleTranslation": "The translation “{{own}}” comes from an analysis made before this rule. Re-analyze the verse to update it."
     },
     "fichaBridge": "Bridge",
-    "fichaFrequency": "Frequency"
+    "fichaFrequency": "Frequency",
+    "attributionLexicon": "Lexicon: G. Abbott-Smith, A Manual Greek Lexicon of the New Testament (1922), public domain."
   }
 }

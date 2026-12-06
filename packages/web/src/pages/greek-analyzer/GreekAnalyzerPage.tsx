@@ -379,6 +379,7 @@ export function GreekAnalyzerPage() {
                                 morphgnt/sblgnt
                             </a>{' '}
                             · CC BY-SA 4.0
+                            <span className="block">{t('analyzer.attributionLexicon')}</span>
                         </p>
                     </>
                 )}

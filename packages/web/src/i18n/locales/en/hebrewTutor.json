@@ -2,6 +2,7 @@
   "title": "Hebrew Tutor",
   "subtitle": "Morphological and syntactic analysis with Farfán's grammar rules",
   "verseAnalyzer": {
+    "credits": "Hebrew text: Westminster Leningrad Codex (public domain). Morphology: Open Scriptures Hebrew Bible (CC BY 4.0). Syntax: MACULA Hebrew, Clear Bible (CC BY 4.0). Lexicon: Brown, Driver and Briggs (1906, public domain), digital edition by Open Scriptures (CC BY 4.0).",
     "title": "Verse Analyzer",
     "description": "Select an Old Testament verse and get a complete morphological and syntactic analysis applying Farfán's grammar.",
     "selectVerse": "Select Verse",
