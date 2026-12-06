@@ -1,6 +1,6 @@
 {
     "title": "Sermons",
-    "search_placeholder": "Search by passage or title...",
+    "search_placeholder": "Search by passage, title or plan...",
     "status_draft": "Draft",
     "status_working": "Working",
     "status_ready": "Ready",
@@ -14,7 +14,6 @@
     "resume_preparation": "Resume Preparation",
     "error_loading": "Error loading sermon",
     "view_all": "View all",
-    "no_series": "No plan",
     "error_loading_list": "Couldn't load your sermons. Check your connection.",
     "empty_published": "You have no published sermons yet. Publish them in Preach on your computer and they'll show up here.",
     "no_content": "This sermon doesn't have content yet.",
@@ -45,5 +44,7 @@
     "offline_remove": "Remove from briefcase",
     "offline_ready_badge": "Ready offline",
     "marked_preached": "Marked as preached.",
-    "clear_search": "Clear search"
+    "clear_search": "Clear search",
+    "this_week": "This week",
+    "all_sermons": "All sermons"
 }

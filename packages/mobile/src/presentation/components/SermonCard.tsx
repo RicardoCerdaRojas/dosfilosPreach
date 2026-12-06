@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppTheme } from '@/core/theme/appTheme';
 import { SermonSummary } from '@/domain/models/sermon.model';
+import { sermonListDay } from '@/core/utils/sermonListSections';
 import { useBriefcaseIds } from '@/presentation/hooks/useSermonBriefcase';
 
 interface SermonCardProps {
@@ -13,6 +14,8 @@ interface SermonCardProps {
     /** En panel dividido, la tarjeta abierta se marca en vez de navegar. */
     active?: boolean;
     onPress?: () => void;
+    /** El nombre del plan, si lo tiene: se dice en vez de un ícono suelto. */
+    seriesTitle?: string;
 }
 
 /**
@@ -27,19 +30,21 @@ interface SermonCardProps {
  * ocupaba el lugar donde ahora entra el estado. Y la fecha pasa a tenue: es
  * dato de archivo, no jerarquía.
  */
-export const SermonCard: React.FC<SermonCardProps> = ({ sermon, active, onPress }) => {
+export const SermonCard: React.FC<SermonCardProps> = ({ sermon, active, onPress, seriesTitle }) => {
     const router = useRouter();
     const theme = useAppTheme();
     const { t, i18n } = useTranslation();
     const { data: saved } = useBriefcaseIds();
     const offlineReady = saved?.has(sermon.id) ?? false;
 
-    const formattedDate = sermon.publishedAt
-        ? sermon.publishedAt.toLocaleDateString(i18n.language, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-          })
+    // El día de predicación; si no tiene, el de publicación (T2). Se arma
+    // como día local: una fecha guardada sin hora es medianoche UTC.
+    const day = sermonListDay(sermon);
+    const formattedDate = day
+        ? new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))).toLocaleDateString(
+              i18n.language,
+              { year: 'numeric', month: 'short', day: 'numeric' },
+          )
         : '';
 
     return (
@@ -114,6 +119,15 @@ export const SermonCard: React.FC<SermonCardProps> = ({ sermon, active, onPress 
                             ·
                         </Text>
                         <MaterialIcons name="layers" size={13} color={theme.textMuted} />
+                        {seriesTitle ? (
+                            <Text
+                                style={{ color: theme.textMuted, fontSize: 12, flexShrink: 1 }}
+                                className="font-lexend ml-1"
+                                numberOfLines={1}
+                            >
+                                {seriesTitle}
+                            </Text>
+                        ) : null}
                     </>
                 ) : null}
             </View>

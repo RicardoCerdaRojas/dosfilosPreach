@@ -1,6 +1,6 @@
 {
     "title": "Sermones",
-    "search_placeholder": "Buscar por pasaje o título...",
+    "search_placeholder": "Buscar por pasaje, título o plan...",
     "status_draft": "Borrador",
     "status_working": "En Proceso",
     "status_ready": "Listo",
@@ -14,7 +14,6 @@
     "resume_preparation": "Continuar Preparación",
     "error_loading": "Error al cargar el sermón",
     "view_all": "Ver todos",
-    "no_series": "Sin plan",
     "error_loading_list": "No se pudo cargar la lista de sermones. Revisa tu conexión.",
     "empty_published": "Aún no tienes sermones publicados. Publícalos en Preach desde tu computadora y aparecerán aquí.",
     "no_content": "Este sermón no tiene contenido todavía.",
@@ -45,5 +44,7 @@
     "offline_remove": "Quitar del maletín",
     "offline_ready_badge": "Listo sin conexión",
     "marked_preached": "Marcado como predicado.",
-    "clear_search": "Borrar la búsqueda"
+    "clear_search": "Borrar la búsqueda",
+    "this_week": "Esta semana",
+    "all_sermons": "Todos los sermones"
 }
