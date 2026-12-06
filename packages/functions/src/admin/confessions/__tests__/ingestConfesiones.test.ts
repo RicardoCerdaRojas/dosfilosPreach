@@ -78,4 +78,16 @@ describe('ingestCoreLibraryConfessions', () => {
         expect(secciones.find((e) => e.ruta.endsWith('/sections/1.1'))!.datos.note).toBeNull();
         expect(secciones.filter((e) => e.datos.note).length).toBe(17);
     });
+
+    it('el español de 1880 va en `es` de cada sección y la edición en la confesión; sin traducción, `es` nulo', async () => {
+        await cargar(['westminster-confession-american', 'westminster-shorter-catechism', 'westminster-confession']);
+        const sec = (c: string, r: string) => escrituras.find((e) => e.ruta === `confessions/${c}/sections/${r}`)!.datos;
+        expect(sec('westminster-confession-american', '1.1').es).toMatchObject({ title: 'Las Sagradas Escrituras', text: expect.stringMatching(/^Aunque la luz de la naturaleza/) });
+        expect(sec('westminster-confession-american', '24.4').es).toMatchObject({ note: expect.stringMatching(/1887/) });
+        expect(sec('westminster-shorter-catechism', 'Q1').es).toMatchObject({ question: '¿Cuál es el fin principal del hombre?' });
+        expect(sec('westminster-confession', '1.1').es).toBeNull();
+        const conf = (c: string) => escrituras.find((e) => e.ruta === `confessions/${c}`)!.datos;
+        expect(conf('westminster-confession-american').spanishEdition).toMatch(/Thomson/);
+        expect(conf('westminster-confession').spanishEdition).toBeNull();
+    });
 });

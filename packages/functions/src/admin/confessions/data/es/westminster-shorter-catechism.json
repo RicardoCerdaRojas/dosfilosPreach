@@ -1,0 +1,756 @@
+{
+  "confessionId": "westminster-shorter-catechism",
+  "edition": "Catecismo Menor de Westminster, en Doctrinas y reglamentos de la Iglesia Presbiteriana (Monterey: Tipografía del Comercio, 1880), dominio público; ortografía actualizada y erratas de imprenta corregidas por Preach",
+  "sections": [
+    {
+      "sectionReference": "Q1",
+      "text": "¿Cuál es el fin principal del hombre? El fin principal del hombre es el de glorificar a Dios, y gozar de Él para siempre.",
+      "question": "¿Cuál es el fin principal del hombre?",
+      "answer": "El fin principal del hombre es el de glorificar a Dios, y gozar de Él para siempre.",
+      "order": 1
+    },
+    {
+      "sectionReference": "Q2",
+      "text": "¿Qué regla ha dado Dios para enseñarnos cómo hemos de glorificarle y gozar de Él? La palabra de Dios que se contiene en las Escrituras del Antiguo y del Nuevo Testamento, es la única regla que ha dado Dios para enseñarnos cómo hemos de glorificarle y gozar de Él.",
+      "question": "¿Qué regla ha dado Dios para enseñarnos cómo hemos de glorificarle y gozar de Él?",
+      "answer": "La palabra de Dios que se contiene en las Escrituras del Antiguo y del Nuevo Testamento, es la única regla que ha dado Dios para enseñarnos cómo hemos de glorificarle y gozar de Él.",
+      "order": 2
+    },
+    {
+      "sectionReference": "Q3",
+      "text": "¿Qué es lo que principalmente enseñan las Escrituras? Lo que principalmente enseñan las Escrituras es lo que el hombre ha de creer respecto a Dios, y los deberes que Dios impone al hombre.",
+      "question": "¿Qué es lo que principalmente enseñan las Escrituras?",
+      "answer": "Lo que principalmente enseñan las Escrituras es lo que el hombre ha de creer respecto a Dios, y los deberes que Dios impone al hombre.",
+      "order": 3
+    },
+    {
+      "sectionReference": "Q4",
+      "text": "¿Qué es Dios? Dios es un Espíritu, infinito, eterno e inmutable en su ser, sabiduría, poder, santidad, bondad, justicia y verdad.",
+      "question": "¿Qué es Dios?",
+      "answer": "Dios es un Espíritu, infinito, eterno e inmutable en su ser, sabiduría, poder, santidad, bondad, justicia y verdad.",
+      "order": 4
+    },
+    {
+      "sectionReference": "Q5",
+      "text": "¿Hay más de un Dios? No hay sino uno solo, el Dios vivo y verdadero.",
+      "question": "¿Hay más de un Dios?",
+      "answer": "No hay sino uno solo, el Dios vivo y verdadero.",
+      "order": 5
+    },
+    {
+      "sectionReference": "Q6",
+      "text": "¿Cuántas son las personas que hay en la Divinidad? Hay tres personas en la Divinidad; el Padre, el Hijo y el Espíritu Santo; y estas tres personas son un solo Dios, las mismas en sustancia, iguales en poder y en gloria.",
+      "question": "¿Cuántas son las personas que hay en la Divinidad?",
+      "answer": "Hay tres personas en la Divinidad; el Padre, el Hijo y el Espíritu Santo; y estas tres personas son un solo Dios, las mismas en sustancia, iguales en poder y en gloria.",
+      "order": 6
+    },
+    {
+      "sectionReference": "Q7",
+      "text": "¿Qué son los decretos de Dios? Los decretos de Dios son su propósito eterno, según el consejo de su propia voluntad, en virtud del cual ha preordenado; para su propia gloria, todo lo que sucede.",
+      "question": "¿Qué son los decretos de Dios?",
+      "answer": "Los decretos de Dios son su propósito eterno, según el consejo de su propia voluntad, en virtud del cual ha preordenado; para su propia gloria, todo lo que sucede.",
+      "order": 7
+    },
+    {
+      "sectionReference": "Q8",
+      "text": "¿Cómo ejecuta Dios sus decretos? Dios ejecuta sus decretos en las obras de creación y de providencia.",
+      "question": "¿Cómo ejecuta Dios sus decretos?",
+      "answer": "Dios ejecuta sus decretos en las obras de creación y de providencia.",
+      "order": 8
+    },
+    {
+      "sectionReference": "Q9",
+      "text": "¿Qué es la obra de creación? La obra de creación consiste en el haber hecho Dios todas las cosas de la nada, por su poderosa palabra, en el espacio de seis días, y todas muy buenas.",
+      "question": "¿Qué es la obra de creación?",
+      "answer": "La obra de creación consiste en el haber hecho Dios todas las cosas de la nada, por su poderosa palabra, en el espacio de seis días, y todas muy buenas.",
+      "order": 9
+    },
+    {
+      "sectionReference": "Q10",
+      "text": "¿Cómo creó Dios al hombre? Dios creó al hombre, varón y hembra, según su propia imagen, en ciencia, justicia y santidad, con dominio sobre las creaturas.",
+      "question": "¿Cómo creó Dios al hombre?",
+      "answer": "Dios creó al hombre, varón y hembra, según su propia imagen, en ciencia, justicia y santidad, con dominio sobre las creaturas.",
+      "order": 10
+    },
+    {
+      "sectionReference": "Q11",
+      "text": "¿Qué son las obras de providencia de Dios? Las obras de providencia de Dios son aquellas con que santa, sabia y poderosamente, preserva y gobierna a todas sus creaturas y todas las acciones de estas.",
+      "question": "¿Qué son las obras de providencia de Dios?",
+      "answer": "Las obras de providencia de Dios son aquellas con que santa, sabia y poderosamente, preserva y gobierna a todas sus creaturas y todas las acciones de estas.",
+      "order": 11
+    },
+    {
+      "sectionReference": "Q12",
+      "text": "¿Qué acto particular de providencia ejecutó Dios respecto del hombre en el estado en que este fue creado? Cuando Dios hubo creado al hombre, hizo con él una alianza de vida bajo condición de perfecta obediencia: vedándole comer del árbol de la ciencia del bien y del mal, so pena de muerte.",
+      "question": "¿Qué acto particular de providencia ejecutó Dios respecto del hombre en el estado en que este fue creado?",
+      "answer": "Cuando Dios hubo creado al hombre, hizo con él una alianza de vida bajo condición de perfecta obediencia: vedándole comer del árbol de la ciencia del bien y del mal, so pena de muerte.",
+      "order": 12
+    },
+    {
+      "sectionReference": "Q13",
+      "text": "¿Permanecieron nuestros primeros padres en el estado en que fueron creados? Nuestros primeros padres, dejados a su libre albedrío, cayeron del estado en que fueron creados, pecando contra Dios.",
+      "question": "¿Permanecieron nuestros primeros padres en el estado en que fueron creados?",
+      "answer": "Nuestros primeros padres, dejados a su libre albedrío, cayeron del estado en que fueron creados, pecando contra Dios.",
+      "order": 13
+    },
+    {
+      "sectionReference": "Q14",
+      "text": "¿Qué cosa es el pecado? El pecado es la falta de conformidad con la ley de Dios o la trasgresión de ella.",
+      "question": "¿Qué cosa es el pecado?",
+      "answer": "El pecado es la falta de conformidad con la ley de Dios o la trasgresión de ella.",
+      "order": 14
+    },
+    {
+      "sectionReference": "Q15",
+      "text": "¿Qué fue el pecado por cuya causa nuestros primeros padres cayeron del estado en que fueron creados? El pecado por cuya causa nuestros primeros padres cayeron del estado en que fueron creados, fue el comer del fruto prohibido.",
+      "question": "¿Qué fue el pecado por cuya causa nuestros primeros padres cayeron del estado en que fueron creados?",
+      "answer": "El pecado por cuya causa nuestros primeros padres cayeron del estado en que fueron creados, fue el comer del fruto prohibido.",
+      "order": 15
+    },
+    {
+      "sectionReference": "Q16",
+      "text": "¿Cayó todo el género humano en la primera trasgresión? Habiéndose hecho la alianza con Adam, no para él solo, sino también para su posteridad, todo el género humano descendiendo de él, según la generación ordinaria, pecó en él y cayó con él en su primera trasgresión.",
+      "question": "¿Cayó todo el género humano en la primera trasgresión?",
+      "answer": "Habiéndose hecho la alianza con Adam, no para él solo, sino también para su posteridad, todo el género humano descendiendo de él, según la generación ordinaria, pecó en él y cayó con él en su primera trasgresión.",
+      "order": 16
+    },
+    {
+      "sectionReference": "Q17",
+      "text": "¿A qué estado redujo la caída al hombre? La caída redujo al hombre a un estado de pecado y de miseria.",
+      "question": "¿A qué estado redujo la caída al hombre?",
+      "answer": "La caída redujo al hombre a un estado de pecado y de miseria.",
+      "order": 17
+    },
+    {
+      "sectionReference": "Q18",
+      "text": "¿En qué consiste lo pecaminoso del estado en que cayó el hombre? Lo pecaminoso del estado en que cayó el hombre consiste en la culpabilidad del primer pecado de Adam, la falta de justicia original y la depravación de toda su naturaleza (llamada comúnmente pecado original), con todas las trasgresiones actuales que de ella dimanan.",
+      "question": "¿En qué consiste lo pecaminoso del estado en que cayó el hombre?",
+      "answer": "Lo pecaminoso del estado en que cayó el hombre consiste en la culpabilidad del primer pecado de Adam, la falta de justicia original y la depravación de toda su naturaleza (llamada comúnmente pecado original), con todas las trasgresiones actuales que de ella dimanan.",
+      "order": 18
+    },
+    {
+      "sectionReference": "Q19",
+      "text": "¿En qué consiste la miseria del estado en que cayó el hombre? Todo el género humano perdió, por su caída, la comunión con Dios, está bajo su ira y maldición, y expuesto a todas las miserias de esta vida actual, a la muerte misma, y a las penas del infierno para siempre.",
+      "question": "¿En qué consiste la miseria del estado en que cayó el hombre?",
+      "answer": "Todo el género humano perdió, por su caída, la comunión con Dios, está bajo su ira y maldición, y expuesto a todas las miserias de esta vida actual, a la muerte misma, y a las penas del infierno para siempre.",
+      "order": 19
+    },
+    {
+      "sectionReference": "Q20",
+      "text": "¿Dejó Dios a todo el género humano a perecer en su estado de pecado y de miseria? Habiendo Dios, de su propia y soberana voluntad, elegido, desde el principio, a los que han de gozar de la vida eterna, entró en una alianza de gracia, para libertarles de su estado de pecado y de miseria, e introducirles en un estado de salud, por medio de un Redentor.",
+      "question": "¿Dejó Dios a todo el género humano a perecer en su estado de pecado y de miseria?",
+      "answer": "Habiendo Dios, de su propia y soberana voluntad, elegido, desde el principio, a los que han de gozar de la vida eterna, entró en una alianza de gracia, para libertarles de su estado de pecado y de miseria, e introducirles en un estado de salud, por medio de un Redentor.",
+      "order": 20
+    },
+    {
+      "sectionReference": "Q21",
+      "text": "¿Quién es el Redentor de los elegidos de Dios? El único Redentor de los elegidos de Dios es el Señor Jesucristo, quien, siendo el hijo eterno de Dios, se hizo hombre; y así era, y permanece para siempre, Dios y hombre, en dos naturalezas distintas y una sola persona.",
+      "question": "¿Quién es el Redentor de los elegidos de Dios?",
+      "answer": "El único Redentor de los elegidos de Dios es el Señor Jesucristo, quien, siendo el hijo eterno de Dios, se hizo hombre; y así era, y permanece para siempre, Dios y hombre, en dos naturalezas distintas y una sola persona.",
+      "order": 21
+    },
+    {
+      "sectionReference": "Q22",
+      "text": "¿De qué modo se hizo Cristo hombre, siendo como era Hijo de Dios? Cristo, el Hijo de Dios, se hizo hombre, tomándose un cuerpo verdadero y una alma racional; siendo concebido por obra del Espíritu Santo, en el vientre de la Virgen María, de la cual nació, mas sin pecado.",
+      "question": "¿De qué modo se hizo Cristo hombre, siendo como era Hijo de Dios?",
+      "answer": "Cristo, el Hijo de Dios, se hizo hombre, tomándose un cuerpo verdadero y una alma racional; siendo concebido por obra del Espíritu Santo, en el vientre de la Virgen María, de la cual nació, mas sin pecado.",
+      "order": 22
+    },
+    {
+      "sectionReference": "Q23",
+      "text": "¿Qué oficios ejecuta Cristo como Redentor nuestro? Cristo, como Redentor nuestro, ejecuta los oficios de Profeta, de Sacerdote y de Rey, tanto en su estado de humillación como en el de exaltación.",
+      "question": "¿Qué oficios ejecuta Cristo como Redentor nuestro?",
+      "answer": "Cristo, como Redentor nuestro, ejecuta los oficios de Profeta, de Sacerdote y de Rey, tanto en su estado de humillación como en el de exaltación.",
+      "order": 23
+    },
+    {
+      "sectionReference": "Q24",
+      "text": "¿Cómo ejecuta Cristo el oficio de Profeta? Cristo ejecuta el oficio de Profeta, revelándonos, por su palabra y Espíritu, la voluntad de Dios para nuestra salvación.",
+      "question": "¿Cómo ejecuta Cristo el oficio de Profeta?",
+      "answer": "Cristo ejecuta el oficio de Profeta, revelándonos, por su palabra y Espíritu, la voluntad de Dios para nuestra salvación.",
+      "order": 24
+    },
+    {
+      "sectionReference": "Q25",
+      "text": "¿Cómo ejecuta Cristo el oficio de Sacerdote? Cristo ejecuta el oficio de Sacerdote, en haberse ofrecido a sí mismo, una sola vez, en sacrificio para satisfacer las demandas de la justicia divina y reconciliarnos con Dios; y en interceder continuamente por nosotros.",
+      "question": "¿Cómo ejecuta Cristo el oficio de Sacerdote?",
+      "answer": "Cristo ejecuta el oficio de Sacerdote, en haberse ofrecido a sí mismo, una sola vez, en sacrificio para satisfacer las demandas de la justicia divina y reconciliarnos con Dios; y en interceder continuamente por nosotros.",
+      "order": 25
+    },
+    {
+      "sectionReference": "Q26",
+      "text": "¿Cómo ejecuta Cristo el oficio de Rey? Cristo ejecuta el oficio de Rey, sujetándonos a sí mismo, rigiendo y defendiéndonos, y restringiendo y venciendo a todos sus enemigos y los nuestros.",
+      "question": "¿Cómo ejecuta Cristo el oficio de Rey?",
+      "answer": "Cristo ejecuta el oficio de Rey, sujetándonos a sí mismo, rigiendo y defendiéndonos, y restringiendo y venciendo a todos sus enemigos y los nuestros.",
+      "order": 26
+    },
+    {
+      "sectionReference": "Q27",
+      "text": "¿En qué consistió la humillación de Cristo? La humillación de Cristo consistió en haber nacido, y esto, en una baja condición, sujeto a la ley, sufriendo las miserias de esta vida, la ira de Dios y la muerte maldita de la cruz: en haber sido sepultado y en haber permanecido bajo el dominio de la muerte por algún tiempo.",
+      "question": "¿En qué consistió la humillación de Cristo?",
+      "answer": "La humillación de Cristo consistió en haber nacido, y esto, en una baja condición, sujeto a la ley, sufriendo las miserias de esta vida, la ira de Dios y la muerte maldita de la cruz: en haber sido sepultado y en haber permanecido bajo el dominio de la muerte por algún tiempo.",
+      "order": 27
+    },
+    {
+      "sectionReference": "Q28",
+      "text": "¿En qué consiste la exaltación de Cristo? La exaltación de Cristo consiste en haber resucitado de entre los muertos al tercer día, en haber ascendido al cielo, en estar sentado a la diestra de Dios Padre, y en venir, el último día, para juzgar al mundo.",
+      "question": "¿En qué consiste la exaltación de Cristo?",
+      "answer": "La exaltación de Cristo consiste en haber resucitado de entre los muertos al tercer día, en haber ascendido al cielo, en estar sentado a la diestra de Dios Padre, y en venir, el último día, para juzgar al mundo.",
+      "order": 28
+    },
+    {
+      "sectionReference": "Q29",
+      "text": "¿Cómo somos hechos partícipes de la redención comprada por Cristo? Somos hechos partícipes de la redención comprada por Cristo, por la aplicación eficaz que de ella nos hace el Espíritu Santo.",
+      "question": "¿Cómo somos hechos partícipes de la redención comprada por Cristo?",
+      "answer": "Somos hechos partícipes de la redención comprada por Cristo, por la aplicación eficaz que de ella nos hace el Espíritu Santo.",
+      "order": 29
+    },
+    {
+      "sectionReference": "Q30",
+      "text": "¿Cómo nos aplica el Espíritu Santo la redención comprada por Cristo? El Espíritu nos aplica la redención comprada por Cristo, obrando fe en nosotros, y uniéndonos así a Cristo por nuestro llamamiento eficaz.",
+      "question": "¿Cómo nos aplica el Espíritu Santo la redención comprada por Cristo?",
+      "answer": "El Espíritu nos aplica la redención comprada por Cristo, obrando fe en nosotros, y uniéndonos así a Cristo por nuestro llamamiento eficaz.",
+      "order": 30
+    },
+    {
+      "sectionReference": "Q31",
+      "text": "¿Qué es llamamiento eficaz? Llamamiento eficaz es la obra del Espíritu de Dios, por la cual, convenciéndonos de nuestro pecado y de nuestra miseria, ilustrando nuestras mentes con el conocimiento de Cristo, y cambiando nuestras voluntades, nos persuade a abrazar a Cristo, que nos ha sido ofrecido gratuitamente en el Evangelio, y nos pone en capacidad de hacerlo.",
+      "question": "¿Qué es llamamiento eficaz?",
+      "answer": "Llamamiento eficaz es la obra del Espíritu de Dios, por la cual, convenciéndonos de nuestro pecado y de nuestra miseria, ilustrando nuestras mentes con el conocimiento de Cristo, y cambiando nuestras voluntades, nos persuade a abrazar a Cristo, que nos ha sido ofrecido gratuitamente en el Evangelio, y nos pone en capacidad de hacerlo.",
+      "order": 31
+    },
+    {
+      "sectionReference": "Q32",
+      "text": "¿De qué beneficios participan en esta vida los que son eficazmente llamados? Los que son eficazmente llamados participan en esta vida de la justificación, de la adopción, de la santificación, y de los varios beneficios que en esta vida acompañan a estas, o se derivan de ellas.",
+      "question": "¿De qué beneficios participan en esta vida los que son eficazmente llamados?",
+      "answer": "Los que son eficazmente llamados participan en esta vida de la justificación, de la adopción, de la santificación, y de los varios beneficios que en esta vida acompañan a estas, o se derivan de ellas.",
+      "order": 32
+    },
+    {
+      "sectionReference": "Q33",
+      "text": "¿Qué es la justificación? La justificación es un acto de la libre gracia de Dios, por el cual Él perdona todos nuestros pecados y nos acepta como justos: mas esto, solamente en virtud de la justicia de Cristo, la cual nos es imputada, y que recibimos por la fe únicamente.",
+      "question": "¿Qué es la justificación?",
+      "answer": "La justificación es un acto de la libre gracia de Dios, por el cual Él perdona todos nuestros pecados y nos acepta como justos: mas esto, solamente en virtud de la justicia de Cristo, la cual nos es imputada, y que recibimos por la fe únicamente.",
+      "order": 33
+    },
+    {
+      "sectionReference": "Q34",
+      "text": "¿Qué es la adopción? La adopción es un acto de la libre gracia de Dios, por el cual somos recibidos en el número, y tenemos derecho a todos los privilegios, de los hijos de Dios.",
+      "question": "¿Qué es la adopción?",
+      "answer": "La adopción es un acto de la libre gracia de Dios, por el cual somos recibidos en el número, y tenemos derecho a todos los privilegios, de los hijos de Dios.",
+      "order": 34
+    },
+    {
+      "sectionReference": "Q35",
+      "text": "¿Qué es la santificación? La santificación es la obra de la libre gracia de Dios por la cual somos completamente restablecidos a la imagen de Dios, y puestos en capacidad de morir más y más al pecado y de vivir piamente.",
+      "question": "¿Qué es la santificación?",
+      "answer": "La santificación es la obra de la libre gracia de Dios por la cual somos completamente restablecidos a la imagen de Dios, y puestos en capacidad de morir más y más al pecado y de vivir piamente.",
+      "order": 35
+    },
+    {
+      "sectionReference": "Q36",
+      "text": "¿Qué son los beneficios que en esta vida acompañan a la justificación, la adopción y la santificación, o que se derivan de ellas? Los beneficios que, en esta vida, acompañan a la justificación, la adopción y la santificación, o que se derivan de ellas, son: la seguridad del amor de Dios, la tranquilidad de conciencia, el gozo en el Espíritu Santo, el crecimiento en gracia y la perseverancia en ella hasta el fin.",
+      "question": "¿Qué son los beneficios que en esta vida acompañan a la justificación, la adopción y la santificación, o que se derivan de ellas?",
+      "answer": "Los beneficios que, en esta vida, acompañan a la justificación, la adopción y la santificación, o que se derivan de ellas, son: la seguridad del amor de Dios, la tranquilidad de conciencia, el gozo en el Espíritu Santo, el crecimiento en gracia y la perseverancia en ella hasta el fin.",
+      "order": 36
+    },
+    {
+      "sectionReference": "Q37",
+      "text": "¿Qué beneficios reciben de Cristo los creyentes, después de la muerte? Las almas de los creyentes son hechas, después de la muerte, perfectas en santidad y pasan inmediatamente a la gloria; y sus cuerpos, estando todavía unidos a Cristo, reposan en sus tumbas hasta la resurrección.",
+      "question": "¿Qué beneficios reciben de Cristo los creyentes, después de la muerte?",
+      "answer": "Las almas de los creyentes son hechas, después de la muerte, perfectas en santidad y pasan inmediatamente a la gloria; y sus cuerpos, estando todavía unidos a Cristo, reposan en sus tumbas hasta la resurrección.",
+      "order": 37
+    },
+    {
+      "sectionReference": "Q38",
+      "text": "¿Qué beneficios reciben de Cristo los creyentes, después de la resurrección? Los creyentes, levantándose en gloria en la resurrección, serán públicamente reconocidos y absueltos en el día del Juicio, y entrarán en una perfecta bienaventuranza, en el pleno goce de Dios, por toda la eternidad.",
+      "question": "¿Qué beneficios reciben de Cristo los creyentes, después de la resurrección?",
+      "answer": "Los creyentes, levantándose en gloria en la resurrección, serán públicamente reconocidos y absueltos en el día del Juicio, y entrarán en una perfecta bienaventuranza, en el pleno goce de Dios, por toda la eternidad.",
+      "order": 38
+    },
+    {
+      "sectionReference": "Q39",
+      "text": "¿Qué es el deber que Dios exige al hombre? El deber que Dios exige al hombre, es la obediencia a su voluntad revelada.",
+      "question": "¿Qué es el deber que Dios exige al hombre?",
+      "answer": "El deber que Dios exige al hombre, es la obediencia a su voluntad revelada.",
+      "order": 39
+    },
+    {
+      "sectionReference": "Q40",
+      "text": "¿Qué fue la primera regla que Dios reveló al hombre como guía de obediencia? La primera regla que Dios reveló al hombre como guía de obediencia, fue la ley moral,",
+      "question": "¿Qué fue la primera regla que Dios reveló al hombre como guía de obediencia?",
+      "answer": "La primera regla que Dios reveló al hombre como guía de obediencia, fue la ley moral,",
+      "order": 40
+    },
+    {
+      "sectionReference": "Q41",
+      "text": "¿En qué se halla comprendida sumariamente la ley moral? La ley moral se halla comprendida sumariamente en los diez mandamientos.",
+      "question": "¿En qué se halla comprendida sumariamente la ley moral?",
+      "answer": "La ley moral se halla comprendida sumariamente en los diez mandamientos.",
+      "order": 41
+    },
+    {
+      "sectionReference": "Q42",
+      "text": "¿Qué es el resumen de los diez mandamientos? El resumen de los diez mandamientos es: Amar al Señor nuestro Dios de todo nuestro corazón, de toda nuestra alma, de todas nuestras fuerzas y de todo nuestro entendimiento; y a nuestro prójimo como a nosotros mismos.",
+      "question": "¿Qué es el resumen de los diez mandamientos?",
+      "answer": "El resumen de los diez mandamientos es: Amar al Señor nuestro Dios de todo nuestro corazón, de toda nuestra alma, de todas nuestras fuerzas y de todo nuestro entendimiento; y a nuestro prójimo como a nosotros mismos.",
+      "order": 42
+    },
+    {
+      "sectionReference": "Q43",
+      "text": "¿Qué es el prefacio de los diez mandamientos? El prefacio de los diez mandamientos es \"Yo soy el Señor tu Dios, que te saqué de la tierra de Egipto, de la casa de la servidumbre.\"",
+      "question": "¿Qué es el prefacio de los diez mandamientos?",
+      "answer": "El prefacio de los diez mandamientos es \"Yo soy el Señor tu Dios, que te saqué de la tierra de Egipto, de la casa de la servidumbre.\"",
+      "order": 43
+    },
+    {
+      "sectionReference": "Q44",
+      "text": "¿Qué nos enseña el prefacio de los diez mandamientos? El prefacio de los diez mandamientos nos enseña, que siendo Dios el Señor y nuestro Dios y Redentor, estamos, por tanto, obligados a guardar todos sus mandamientos.",
+      "question": "¿Qué nos enseña el prefacio de los diez mandamientos?",
+      "answer": "El prefacio de los diez mandamientos nos enseña, que siendo Dios el Señor y nuestro Dios y Redentor, estamos, por tanto, obligados a guardar todos sus mandamientos.",
+      "order": 44
+    },
+    {
+      "sectionReference": "Q45",
+      "text": "¿Cuál es el primer mandamiento? El primer mandamiento es \"No tendrás dioses ajenos delante de mí.\"",
+      "question": "¿Cuál es el primer mandamiento?",
+      "answer": "El primer mandamiento es \"No tendrás dioses ajenos delante de mí.\"",
+      "order": 45
+    },
+    {
+      "sectionReference": "Q46",
+      "text": "¿Qué se ordena en este mandamiento? El primer mandamiento nos ordena que conozcamos y confesemos a Dios como a nuestro único y verdadero Dios, y que, en consecuencia, le adoremos y glorifiquemos.",
+      "question": "¿Qué se ordena en este mandamiento?",
+      "answer": "El primer mandamiento nos ordena que conozcamos y confesemos a Dios como a nuestro único y verdadero Dios, y que, en consecuencia, le adoremos y glorifiquemos.",
+      "order": 46
+    },
+    {
+      "sectionReference": "Q47",
+      "text": "¿Qué se prohíbe en este mandamiento? Este mandamiento nos prohíbe que neguemos a Dios, o que dejemos de adorarle y glorificarle como el verdadero Dios y el nuestro; o que rindamos a ningún otro ser la adoración y gloria que a Él solo son debidas.",
+      "question": "¿Qué se prohíbe en este mandamiento?",
+      "answer": "Este mandamiento nos prohíbe que neguemos a Dios, o que dejemos de adorarle y glorificarle como el verdadero Dios y el nuestro; o que rindamos a ningún otro ser la adoración y gloria que a Él solo son debidas.",
+      "order": 47
+    },
+    {
+      "sectionReference": "Q48",
+      "text": "¿Qué cosa especial se nos enseña con estas palabras, \"delante de mí\", en el primer mandamiento? En estas palabras, \"delante de mí\", contenidas en este mandamiento, se nos enseña que Dios, que todo lo ve, se percibe del pecado de rendir culto a otro cualquiera, y se ofende de ello.",
+      "question": "¿Qué cosa especial se nos enseña con estas palabras, \"delante de mí\", en el primer mandamiento?",
+      "answer": "En estas palabras, \"delante de mí\", contenidas en este mandamiento, se nos enseña que Dios, que todo lo ve, se percibe del pecado de rendir culto a otro cualquiera, y se ofende de ello.",
+      "order": 48
+    },
+    {
+      "sectionReference": "Q49",
+      "text": "¿Cuál es el segundo mandamiento? El segundo mandamiento es: \"No harás para ti imagen ni semejanza alguna de lo que hay arriba en el cielo, ni de lo que hay abajo en la tierra, ni de las cosas que están en las aguas debajo de la tierra. No te inclinarás delante de ellas ni las servirás: porque yo el Señor tu Dios soy un Dios celoso, que visito la iniquidad de los padres sobre los hijos, hasta la tercera y la cuarta generación de los que me aborrecen, y que hago misericordia a millares de los que me aman, y guardan mis mandamientos.\"",
+      "question": "¿Cuál es el segundo mandamiento?",
+      "answer": "El segundo mandamiento es: \"No harás para ti imagen ni semejanza alguna de lo que hay arriba en el cielo, ni de lo que hay abajo en la tierra, ni de las cosas que están en las aguas debajo de la tierra. No te inclinarás delante de ellas ni las servirás: porque yo el Señor tu Dios soy un Dios celoso, que visito la iniquidad de los padres sobre los hijos, hasta la tercera y la cuarta generación de los que me aborrecen, y que hago misericordia a millares de los que me aman, y guardan mis mandamientos.\"",
+      "order": 49
+    },
+    {
+      "sectionReference": "Q50",
+      "text": "¿Qué se ordena en el segundo mandamiento? En el segundo mandamiento se ordena que recibamos, observemos y guardemos, puros y completos, todos los actos de culto y todas las leyes que Dios ha establecido en su palabra.",
+      "question": "¿Qué se ordena en el segundo mandamiento?",
+      "answer": "En el segundo mandamiento se ordena que recibamos, observemos y guardemos, puros y completos, todos los actos de culto y todas las leyes que Dios ha establecido en su palabra.",
+      "order": 50
+    },
+    {
+      "sectionReference": "Q51",
+      "text": "¿Qué se prohíbe en el segundo mandamiento? El segundo mandamiento prohíbe que rindamos culto a Dios por medio de imágenes o por cualquier otro medio que no esté autorizado por su palabra.",
+      "question": "¿Qué se prohíbe en el segundo mandamiento?",
+      "answer": "El segundo mandamiento prohíbe que rindamos culto a Dios por medio de imágenes o por cualquier otro medio que no esté autorizado por su palabra.",
+      "order": 51
+    },
+    {
+      "sectionReference": "Q52",
+      "text": "¿Qué son las razones determinantes del segundo mandamiento? Las razones determinantes del segundo mandamiento son; la soberanía y dominio de Dios sobre nosotros, y el celo que Él tiene para su propio culto.",
+      "question": "¿Qué son las razones determinantes del segundo mandamiento?",
+      "answer": "Las razones determinantes del segundo mandamiento son; la soberanía y dominio de Dios sobre nosotros, y el celo que Él tiene para su propio culto.",
+      "order": 52
+    },
+    {
+      "sectionReference": "Q53",
+      "text": "¿Cuál es el tercer mandamiento? El tercer mandamiento es: \"No tomarás en vano el nombre del Señor tu Dios: porque el Señor no dará por inocente al que tomare en vano su nombre.\"",
+      "question": "¿Cuál es el tercer mandamiento?",
+      "answer": "El tercer mandamiento es: \"No tomarás en vano el nombre del Señor tu Dios: porque el Señor no dará por inocente al que tomare en vano su nombre.\"",
+      "order": 53
+    },
+    {
+      "sectionReference": "Q54",
+      "text": "¿Qué se exige en el tercer mandamiento? El tercer mandamiento exige el usar santa y reverentemente de los nombres, los títulos, los atributos, las ordenanzas, la palabra y las obras de Dios.",
+      "question": "¿Qué se exige en el tercer mandamiento?",
+      "answer": "El tercer mandamiento exige el usar santa y reverentemente de los nombres, los títulos, los atributos, las ordenanzas, la palabra y las obras de Dios.",
+      "order": 54
+    },
+    {
+      "sectionReference": "Q55",
+      "text": "¿Qué se prohíbe en el tercer mandamiento? El tercer mandamiento prohíbe toda profanación o abuso de cualquier cosa por la cual Dios se da a conocer.",
+      "question": "¿Qué se prohíbe en el tercer mandamiento?",
+      "answer": "El tercer mandamiento prohíbe toda profanación o abuso de cualquier cosa por la cual Dios se da a conocer.",
+      "order": 55
+    },
+    {
+      "sectionReference": "Q56",
+      "text": "¿Qué es la razón determinante del tercer mandamiento? La razón determinante del tercer mandamiento es: que por más que eviten los infractores de este mandamiento el castigo humano, el Señor nuestro Dios no les dejará escapar de su justo juicio.",
+      "question": "¿Qué es la razón determinante del tercer mandamiento?",
+      "answer": "La razón determinante del tercer mandamiento es: que por más que eviten los infractores de este mandamiento el castigo humano, el Señor nuestro Dios no les dejará escapar de su justo juicio.",
+      "order": 56
+    },
+    {
+      "sectionReference": "Q57",
+      "text": "¿Cuál es el cuarto mandamiento? El cuarto mandamiento es: \"Acuérdate del día de descanso para santificarlo. Seis días trabajarás y harás toda tu obra; mas el séptimo día será día de descanso al Señor tu Dios: no harás en él obra ninguna; tú, ni tu hijo, ni tu hija, ni tu siervo, ni tu sierva, ni tu bestia, ni el extranjero que está dentro de tus puertas: porque en seis días hizo el Señor el cielo y la tierra, el mar y todo lo que en ellos hay, y el séptimo día reposó: por tanto bendijo el Señor al día de descanso y lo santificó.\"",
+      "question": "¿Cuál es el cuarto mandamiento?",
+      "answer": "El cuarto mandamiento es: \"Acuérdate del día de descanso para santificarlo. Seis días trabajarás y harás toda tu obra; mas el séptimo día será día de descanso al Señor tu Dios: no harás en él obra ninguna; tú, ni tu hijo, ni tu hija, ni tu siervo, ni tu sierva, ni tu bestia, ni el extranjero que está dentro de tus puertas: porque en seis días hizo el Señor el cielo y la tierra, el mar y todo lo que en ellos hay, y el séptimo día reposó: por tanto bendijo el Señor al día de descanso y lo santificó.\"",
+      "order": 57
+    },
+    {
+      "sectionReference": "Q58",
+      "text": "¿Qué se exige en el cuarto mandamiento? El cuarto mandamiento exige a nosotros que consagremos a Dios todo el tiempo que Él ha señalado en su palabra, y especialmente un día entero en cada siete, como un descanso santificado a Él.",
+      "question": "¿Qué se exige en el cuarto mandamiento?",
+      "answer": "El cuarto mandamiento exige a nosotros que consagremos a Dios todo el tiempo que Él ha señalado en su palabra, y especialmente un día entero en cada siete, como un descanso santificado a Él.",
+      "order": 58
+    },
+    {
+      "sectionReference": "Q59",
+      "text": "¿Cuál día de los siete ha señalado Dios para ser el descanso semanal? Desde la creación del mundo hasta la resurrección de Cristo, Dios señaló al séptimo día de la semana para ser el descanso semanal; mas desde entonces ha señalado al primer día de la semana; el cual ha de continuar hasta el fin del mundo y es el Descanso Cristiano.",
+      "question": "¿Cuál día de los siete ha señalado Dios para ser el descanso semanal?",
+      "answer": "Desde la creación del mundo hasta la resurrección de Cristo, Dios señaló al séptimo día de la semana para ser el descanso semanal; mas desde entonces ha señalado al primer día de la semana; el cual ha de continuar hasta el fin del mundo y es el Descanso Cristiano.",
+      "order": 59
+    },
+    {
+      "sectionReference": "Q60",
+      "text": "¿Cómo ha de santificarse el día Domingo? Hemos de santificar al día Domingo absteniéndonos santamente en todo este día, aun de aquellos empleos y recreaciones mundanales que son lícitos en los demás días; y ocupando todo el tiempo en los ejercicios públicos y privados del culto de Dios, salvo aquella parte que se emplee en hacer obras de necesidad o de misericordia.",
+      "question": "¿Cómo ha de santificarse el día Domingo?",
+      "answer": "Hemos de santificar al día Domingo absteniéndonos santamente en todo este día, aun de aquellos empleos y recreaciones mundanales que son lícitos en los demás días; y ocupando todo el tiempo en los ejercicios públicos y privados del culto de Dios, salvo aquella parte que se emplee en hacer obras de necesidad o de misericordia.",
+      "order": 60
+    },
+    {
+      "sectionReference": "Q61",
+      "text": "¿Qué se prohíbe en el cuarto mandamiento? El cuarto mandamiento prohíbe la omisión o el cumplimiento negligente de los deberes exigidos; la profanación del día por la ociosidad, o por hacer lo que es en sí pecaminoso o por innecesarios pensamientos, palabras u obras respecto a nuestros empleos o recreaciones mundanas.",
+      "question": "¿Qué se prohíbe en el cuarto mandamiento?",
+      "answer": "El cuarto mandamiento prohíbe la omisión o el cumplimiento negligente de los deberes exigidos; la profanación del día por la ociosidad, o por hacer lo que es en sí pecaminoso o por innecesarios pensamientos, palabras u obras respecto a nuestros empleos o recreaciones mundanas.",
+      "order": 61
+    },
+    {
+      "sectionReference": "Q62",
+      "text": "¿Qué son las razones determinantes del cuarto mandamiento? Las razones determinantes del cuarto mandamiento son: el habernos concedido Dios seis días de la semana para nuestras propias ocupaciones; el haber reservado para sí mismo una propiedad especial en el séptimo; el haber bendecido al día de descanso y, finalmente, su propio ejemplo.",
+      "question": "¿Qué son las razones determinantes del cuarto mandamiento?",
+      "answer": "Las razones determinantes del cuarto mandamiento son: el habernos concedido Dios seis días de la semana para nuestras propias ocupaciones; el haber reservado para sí mismo una propiedad especial en el séptimo; el haber bendecido al día de descanso y, finalmente, su propio ejemplo.",
+      "order": 62
+    },
+    {
+      "sectionReference": "Q63",
+      "text": "¿Cuál es el quinto mandamiento? El quinto mandamiento es: \"Honra a tu padre y a tu madre, para que tus días se alarguen sobre la tierra que te da el Señor tu Dios\".",
+      "question": "¿Cuál es el quinto mandamiento?",
+      "answer": "El quinto mandamiento es: \"Honra a tu padre y a tu madre, para que tus días se alarguen sobre la tierra que te da el Señor tu Dios\".",
+      "order": 63
+    },
+    {
+      "sectionReference": "Q64",
+      "text": "¿Qué se exige en el quinto mandamiento? El quinto mandamiento exige que rindamos el debido honor y cumplamos con nuestras obligaciones, a toda persona en su respectivo puesto o relación, como superior, inferior o igual.",
+      "question": "¿Qué se exige en el quinto mandamiento?",
+      "answer": "El quinto mandamiento exige que rindamos el debido honor y cumplamos con nuestras obligaciones, a toda persona en su respectivo puesto o relación, como superior, inferior o igual.",
+      "order": 64
+    },
+    {
+      "sectionReference": "Q65",
+      "text": "¿Qué se prohíbe en el quinto mandamiento? El quinto mandamiento prohíbe que descuidemos y rebajemos el honor o el servicio que corresponde a cada uno en el puesto o relación que ocupa.",
+      "question": "¿Qué se prohíbe en el quinto mandamiento?",
+      "answer": "El quinto mandamiento prohíbe que descuidemos y rebajemos el honor o el servicio que corresponde a cada uno en el puesto o relación que ocupa.",
+      "order": 65
+    },
+    {
+      "sectionReference": "Q66",
+      "text": "¿Qué es la razón determinante del quinto mandamiento? La razón determinante del quinto mandamiento es la promesa de larga vida y de prosperidad (en cuanto sirva a la gloria de Dios, y a su propio bien) hecha a todos los que guarden este mandamiento.",
+      "question": "¿Qué es la razón determinante del quinto mandamiento?",
+      "answer": "La razón determinante del quinto mandamiento es la promesa de larga vida y de prosperidad (en cuanto sirva a la gloria de Dios, y a su propio bien) hecha a todos los que guarden este mandamiento.",
+      "order": 66
+    },
+    {
+      "sectionReference": "Q67",
+      "text": "¿Cuál es el sexto mandamiento? El sexto mandamiento es: \"No matarás.\"",
+      "question": "¿Cuál es el sexto mandamiento?",
+      "answer": "El sexto mandamiento es: \"No matarás.\"",
+      "order": 67
+    },
+    {
+      "sectionReference": "Q68",
+      "text": "¿Qué se exige en el sexto mandamiento? El sexto mandamiento exige que hagamos todos los esfuerzos legítimos para preservar nuestra propia vida y la de otros.",
+      "question": "¿Qué se exige en el sexto mandamiento?",
+      "answer": "El sexto mandamiento exige que hagamos todos los esfuerzos legítimos para preservar nuestra propia vida y la de otros.",
+      "order": 68
+    },
+    {
+      "sectionReference": "Q69",
+      "text": "¿Qué se prohíbe en el sexto mandamiento? El sexto mandamiento prohíbe el destruir nuestra propia vida o el tomar injustamente la de nuestro prójimo, como también todo lo que tiende a este resultado.",
+      "question": "¿Qué se prohíbe en el sexto mandamiento?",
+      "answer": "El sexto mandamiento prohíbe el destruir nuestra propia vida o el tomar injustamente la de nuestro prójimo, como también todo lo que tiende a este resultado.",
+      "order": 69
+    },
+    {
+      "sectionReference": "Q70",
+      "text": "¿Cuál es el séptimo mandamiento? El séptimo mandamiento es: \"No cometerás adulterio.\"",
+      "question": "¿Cuál es el séptimo mandamiento?",
+      "answer": "El séptimo mandamiento es: \"No cometerás adulterio.\"",
+      "order": 70
+    },
+    {
+      "sectionReference": "Q71",
+      "text": "¿Qué se exige en el séptimo mandamiento? El séptimo mandamiento exige que preservemos nuestra propia castidad y la de nuestros prójimos, en corazón, palabra y comportamiento.",
+      "question": "¿Qué se exige en el séptimo mandamiento?",
+      "answer": "El séptimo mandamiento exige que preservemos nuestra propia castidad y la de nuestros prójimos, en corazón, palabra y comportamiento.",
+      "order": 71
+    },
+    {
+      "sectionReference": "Q72",
+      "text": "¿Qué se prohíbe en el séptimo mandamiento? El séptimo mandamiento prohíbe todo pensamiento, palabra o acción deshonesta.",
+      "question": "¿Qué se prohíbe en el séptimo mandamiento?",
+      "answer": "El séptimo mandamiento prohíbe todo pensamiento, palabra o acción deshonesta.",
+      "order": 72
+    },
+    {
+      "sectionReference": "Q73",
+      "text": "¿Cuál es el octavo mandamiento? El octavo mandamiento es: \"No hurtarás.\"",
+      "question": "¿Cuál es el octavo mandamiento?",
+      "answer": "El octavo mandamiento es: \"No hurtarás.\"",
+      "order": 73
+    },
+    {
+      "sectionReference": "Q74",
+      "text": "¿Qué se exige en el octavo mandamiento? El octavo mandamiento exige que procuremos y promovamos por todo medio legítimo la prosperidad y bienestar de nosotros mismos y de nuestro prójimo.",
+      "question": "¿Qué se exige en el octavo mandamiento?",
+      "answer": "El octavo mandamiento exige que procuremos y promovamos por todo medio legítimo la prosperidad y bienestar de nosotros mismos y de nuestro prójimo.",
+      "order": 74
+    },
+    {
+      "sectionReference": "Q75",
+      "text": "¿Qué se prohíbe en el octavo mandamiento? El octavo mandamiento prohíbe todo lo que impide o tiende a impedir injustamente, la prosperidad y bienestar nuestro, o de nuestro prójimo,",
+      "question": "¿Qué se prohíbe en el octavo mandamiento?",
+      "answer": "El octavo mandamiento prohíbe todo lo que impide o tiende a impedir injustamente, la prosperidad y bienestar nuestro, o de nuestro prójimo,",
+      "order": 75
+    },
+    {
+      "sectionReference": "Q76",
+      "text": "¿Cuál es el nono mandamiento? El nono mandamiento es: \"No hablarás contra tu prójimo falso testimonio.\"",
+      "question": "¿Cuál es el nono mandamiento?",
+      "answer": "El nono mandamiento es: \"No hablarás contra tu prójimo falso testimonio.\"",
+      "order": 76
+    },
+    {
+      "sectionReference": "Q77",
+      "text": "¿Qué se exige en el nono mandamiento? El nono mandamiento exige que sostengamos y promovamos la verdad entre hombre y hombre, como también nuestro buen nombre y el de nuestro prójimo, especialmente en dar testimonio.",
+      "question": "¿Qué se exige en el nono mandamiento?",
+      "answer": "El nono mandamiento exige que sostengamos y promovamos la verdad entre hombre y hombre, como también nuestro buen nombre y el de nuestro prójimo, especialmente en dar testimonio.",
+      "order": 77
+    },
+    {
+      "sectionReference": "Q78",
+      "text": "¿Qué se prohíbe en el nono mandamiento? El nono mandamiento prohíbe todo lo que perjudica a la verdad, o daña a nuestro buen nombre o al de nuestro prójimo.",
+      "question": "¿Qué se prohíbe en el nono mandamiento?",
+      "answer": "El nono mandamiento prohíbe todo lo que perjudica a la verdad, o daña a nuestro buen nombre o al de nuestro prójimo.",
+      "order": 78
+    },
+    {
+      "sectionReference": "Q79",
+      "text": "¿Cuál es el décimo mandamiento? El décimo mandamiento es: \"No codiciarás la casa de tu prójimo; no codiciarás la mujer de tu prójimo, ni su siervo, ni su sierva, ni su buey, ni su asno, ni cosa alguna que sea de tu prójimo.",
+      "question": "¿Cuál es el décimo mandamiento?",
+      "answer": "El décimo mandamiento es: \"No codiciarás la casa de tu prójimo; no codiciarás la mujer de tu prójimo, ni su siervo, ni su sierva, ni su buey, ni su asno, ni cosa alguna que sea de tu prójimo.",
+      "order": 79
+    },
+    {
+      "sectionReference": "Q80",
+      "text": "¿Qué se exige en el décimo mandamiento? El décimo mandamiento exige que nos contentemos con nuestra propia condición, y que tengamos siempre una justa y caritativa disposición de ánimo respecto de nuestro prójimo y de todo lo que es suyo.",
+      "question": "¿Qué se exige en el décimo mandamiento?",
+      "answer": "El décimo mandamiento exige que nos contentemos con nuestra propia condición, y que tengamos siempre una justa y caritativa disposición de ánimo respecto de nuestro prójimo y de todo lo que es suyo.",
+      "order": 80
+    },
+    {
+      "sectionReference": "Q81",
+      "text": "¿Qué se prohíbe en el décimo mandamiento? El décimo mandamiento prohíbe todo descontento de nuestra propia condición; la envidia, o pesar del bien de nuestro prójimo; y todo deseo o afición desordenada hacia las cosas que son suyas.",
+      "question": "¿Qué se prohíbe en el décimo mandamiento?",
+      "answer": "El décimo mandamiento prohíbe todo descontento de nuestra propia condición; la envidia, o pesar del bien de nuestro prójimo; y todo deseo o afición desordenada hacia las cosas que son suyas.",
+      "order": 81
+    },
+    {
+      "sectionReference": "Q82",
+      "text": "¿Puede algún hombre guardar perfectamente los mandamientos de Dios? Ningún mero hombre, desde la caída, puede en esta vida, guardar perfectamente los mandamientos de Dios, mas diariamente los quebranta en pensamiento, en palabra y en hecho.",
+      "question": "¿Puede algún hombre guardar perfectamente los mandamientos de Dios?",
+      "answer": "Ningún mero hombre, desde la caída, puede en esta vida, guardar perfectamente los mandamientos de Dios, mas diariamente los quebranta en pensamiento, en palabra y en hecho.",
+      "order": 82
+    },
+    {
+      "sectionReference": "Q83",
+      "text": "¿Son igualmente detestables todas las trasgresiones de la ley? Algunas trasgresiones en sí, y por razón de circunstancias agravantes, son más detestables que otras, a la vista de Dios.",
+      "question": "¿Son igualmente detestables todas las trasgresiones de la ley?",
+      "answer": "Algunas trasgresiones en sí, y por razón de circunstancias agravantes, son más detestables que otras, a la vista de Dios.",
+      "order": 83
+    },
+    {
+      "sectionReference": "Q84",
+      "text": "¿Qué es lo que todo pecado merece? Todo pecado merece la ira y maldición de Dios, tanto en esta vida como en la venidera.",
+      "question": "¿Qué es lo que todo pecado merece?",
+      "answer": "Todo pecado merece la ira y maldición de Dios, tanto en esta vida como en la venidera.",
+      "order": 84
+    },
+    {
+      "sectionReference": "Q85",
+      "text": "¿Qué exige Dios a nosotros para que escapemos de la ira y maldición que hemos merecido por el pecado? Para que escapemos de la ira y maldición de Dios, que hemos merecido por razón del pecado, Dios exige a nosotros, la fe en Jesucristo, el arrepentimiento para vida, y el empleo diligente de todos los medios exteriores, por los cuales Cristo nos comunica los beneficios de la redención.",
+      "question": "¿Qué exige Dios a nosotros para que escapemos de la ira y maldición que hemos merecido por el pecado?",
+      "answer": "Para que escapemos de la ira y maldición de Dios, que hemos merecido por razón del pecado, Dios exige a nosotros, la fe en Jesucristo, el arrepentimiento para vida, y el empleo diligente de todos los medios exteriores, por los cuales Cristo nos comunica los beneficios de la redención.",
+      "order": 85
+    },
+    {
+      "sectionReference": "Q86",
+      "text": "¿Qué cosa es la fe en Jesucristo? La fe en Jesucristo es una gracia salvadora, por la cual recibimos a Cristo como nos está ofrecido en el Evangelio, y confiamos solamente en Él para la salud.",
+      "question": "¿Qué cosa es la fe en Jesucristo?",
+      "answer": "La fe en Jesucristo es una gracia salvadora, por la cual recibimos a Cristo como nos está ofrecido en el Evangelio, y confiamos solamente en Él para la salud.",
+      "order": 86
+    },
+    {
+      "sectionReference": "Q87",
+      "text": "¿Qué cosa es el arrepentimiento para vida? El arrepentimiento para vida es una gracia salvadora, por la cual el pecador, teniendo un verdadero sentimiento de sus pecados, y conociendo la misericordia de Dios en Cristo, con dolor y odio de sus pecados se convierte de ellos a Dios, con plena determinación de alcanzar una nueva obediencia.",
+      "question": "¿Qué cosa es el arrepentimiento para vida?",
+      "answer": "El arrepentimiento para vida es una gracia salvadora, por la cual el pecador, teniendo un verdadero sentimiento de sus pecados, y conociendo la misericordia de Dios en Cristo, con dolor y odio de sus pecados se convierte de ellos a Dios, con plena determinación de alcanzar una nueva obediencia.",
+      "order": 87
+    },
+    {
+      "sectionReference": "Q88",
+      "text": "¿Qué son los medios exteriores y ordinarios por los cuales Cristo nos comunica los beneficios de la redención? Los medios exteriores y ordinarios por los cuales Cristo nos comunica los beneficios de la redención son sus ordenanzas, y especialmente, la palabra, los sacramentos y la oración; a todos los cuales hace Él eficaces para la salvación de los elegidos.",
+      "question": "¿Qué son los medios exteriores y ordinarios por los cuales Cristo nos comunica los beneficios de la redención?",
+      "answer": "Los medios exteriores y ordinarios por los cuales Cristo nos comunica los beneficios de la redención son sus ordenanzas, y especialmente, la palabra, los sacramentos y la oración; a todos los cuales hace Él eficaces para la salvación de los elegidos.",
+      "order": 88
+    },
+    {
+      "sectionReference": "Q89",
+      "text": "¿Cómo viene la palabra a ser eficaz para la salvación? El Espíritu de Dios hace que la lectura, y aun más especialmente, la predicación de la palabra, sean medios eficaces de convencer y de convertir a los pecadores, y de hacerlos crecer en santidad y consuelo, por la fe, para la salvación.",
+      "question": "¿Cómo viene la palabra a ser eficaz para la salvación?",
+      "answer": "El Espíritu de Dios hace que la lectura, y aun más especialmente, la predicación de la palabra, sean medios eficaces de convencer y de convertir a los pecadores, y de hacerlos crecer en santidad y consuelo, por la fe, para la salvación.",
+      "order": 89
+    },
+    {
+      "sectionReference": "Q90",
+      "text": "¿Cómo ha de ser leída y escuchada la palabra para que se haga eficaz a la salud? A fin de que la palabra se haga eficaz para nuestra salud, hemos de prestarle atención con diligencia, preparación de espíritu y oración; hemos de recibirla con fe y amor, atesorarla en el corazón y practicarla en la vida.",
+      "question": "¿Cómo ha de ser leída y escuchada la palabra para que se haga eficaz a la salud?",
+      "answer": "A fin de que la palabra se haga eficaz para nuestra salud, hemos de prestarle atención con diligencia, preparación de espíritu y oración; hemos de recibirla con fe y amor, atesorarla en el corazón y practicarla en la vida.",
+      "order": 90
+    },
+    {
+      "sectionReference": "Q91",
+      "text": "¿Cómo se hacen los sacramentos medios eficaces de salvación? Los sacramentos vienen a ser medios eficaces de salvación, no porque haya alguna virtud en ellos, o en aquel que los administra; sino solamente por la bendición de Cristo, y la operación de su Espíritu en aquellos que los reciben con fe.",
+      "question": "¿Cómo se hacen los sacramentos medios eficaces de salvación?",
+      "answer": "Los sacramentos vienen a ser medios eficaces de salvación, no porque haya alguna virtud en ellos, o en aquel que los administra; sino solamente por la bendición de Cristo, y la operación de su Espíritu en aquellos que los reciben con fe.",
+      "order": 91
+    },
+    {
+      "sectionReference": "Q92",
+      "text": "¿Qué cosa es un sacramento? Un sacramento es una práctica sagrada instituida por Cristo; la cual, por medio de signos sensibles, representa a Cristo y a los beneficios de la nueva alianza, y los confirma y aplica a los creyentes.",
+      "question": "¿Qué cosa es un sacramento?",
+      "answer": "Un sacramento es una práctica sagrada instituida por Cristo; la cual, por medio de signos sensibles, representa a Cristo y a los beneficios de la nueva alianza, y los confirma y aplica a los creyentes.",
+      "order": 92
+    },
+    {
+      "sectionReference": "Q93",
+      "text": "¿Cuáles son los sacramentos del Nuevo Testamento? Los sacramentos del Nuevo Testamento son: \"El Bautismo y la Cena del Señor.\"",
+      "question": "¿Cuáles son los sacramentos del Nuevo Testamento?",
+      "answer": "Los sacramentos del Nuevo Testamento son: \"El Bautismo y la Cena del Señor.\"",
+      "order": 93
+    },
+    {
+      "sectionReference": "Q94",
+      "text": "¿Qué cosa es el Bautismo? El Bautismo es un sacramento, en el cual, el lavamiento con agua, en nombre del Padre, del Hijo, y del Espíritu Santo, significa y sella nuestra unión con Cristo, nuestra participación en los beneficios de la alianza de gracia y nuestro comprometimiento de ser del Señor.",
+      "question": "¿Qué cosa es el Bautismo?",
+      "answer": "El Bautismo es un sacramento, en el cual, el lavamiento con agua, en nombre del Padre, del Hijo, y del Espíritu Santo, significa y sella nuestra unión con Cristo, nuestra participación en los beneficios de la alianza de gracia y nuestro comprometimiento de ser del Señor.",
+      "order": 94
+    },
+    {
+      "sectionReference": "Q95",
+      "text": "¿A quiénes ha de administrarse el Bautismo? El Bautismo no debe administrarse a los que están fuera de la iglesia visible hasta que no profesen su fe en Cristo y su obediencia a él; mas, los párvulos de los que son miembros de la iglesia visible han de ser bautizados.",
+      "question": "¿A quiénes ha de administrarse el Bautismo?",
+      "answer": "El Bautismo no debe administrarse a los que están fuera de la iglesia visible hasta que no profesen su fe en Cristo y su obediencia a él; mas, los párvulos de los que son miembros de la iglesia visible han de ser bautizados.",
+      "order": 95
+    },
+    {
+      "sectionReference": "Q96",
+      "text": "¿Qué se entiende por la \"La Cena del Señor\"? La Cena del Señor es un sacramento, por el cual, dando y recibiendo pan y vino, según la ordenanza de Cristo, se simboliza su muerte; y aquellos que dignamente lo reciben son hechos, no de una manera corporal y carnal, sino por la fe, partícipes de su cuerpo y sangre, como también de todos los beneficios consiguientes; lo cual conduce a su nutrimento espiritual y a su crecimiento en la gracia.",
+      "question": "¿Qué se entiende por la \"La Cena del Señor\"?",
+      "answer": "La Cena del Señor es un sacramento, por el cual, dando y recibiendo pan y vino, según la ordenanza de Cristo, se simboliza su muerte; y aquellos que dignamente lo reciben son hechos, no de una manera corporal y carnal, sino por la fe, partícipes de su cuerpo y sangre, como también de todos los beneficios consiguientes; lo cual conduce a su nutrimento espiritual y a su crecimiento en la gracia.",
+      "order": 96
+    },
+    {
+      "sectionReference": "Q97",
+      "text": "¿Qué se requiere para recibir dignamente la Cena del Señor? Para que los participantes reciban dignamente la Cena del Señor, es necesario que hagan un examen, del conocimiento que tienen para distinguir al cuerpo del Señor: de su fe para alimentarse en él; de su arrepentimiento, amor y nueva obediencia, para que no sea, que recibiendo indignamente el sacramento, coman y beban su propia condenación.",
+      "question": "¿Qué se requiere para recibir dignamente la Cena del Señor?",
+      "answer": "Para que los participantes reciban dignamente la Cena del Señor, es necesario que hagan un examen, del conocimiento que tienen para distinguir al cuerpo del Señor: de su fe para alimentarse en él; de su arrepentimiento, amor y nueva obediencia, para que no sea, que recibiendo indignamente el sacramento, coman y beban su propia condenación.",
+      "order": 97
+    },
+    {
+      "sectionReference": "Q98",
+      "text": "¿Qué se entiende por Oración? La oración es un acto por el cual manifestamos a Dios, en nombre de Cristo, nuestros deseos de obtener aquello que sea conforme a su voluntad, confesando al mismo tiempo nuestros pecados y reconociendo con gratitud sus beneficios.",
+      "question": "¿Qué se entiende por Oración?",
+      "answer": "La oración es un acto por el cual manifestamos a Dios, en nombre de Cristo, nuestros deseos de obtener aquello que sea conforme a su voluntad, confesando al mismo tiempo nuestros pecados y reconociendo con gratitud sus beneficios.",
+      "order": 98
+    },
+    {
+      "sectionReference": "Q99",
+      "text": "¿Qué regla nos ha dado Dios para dirigirnos en la oración? Toda la palabra de Dios es útil para dirigirnos en la oración; pero la regla especial es aquella oración que Cristo enseñó a sus discípulos y que comúnmente se llama \"La Oración del Señor\".",
+      "question": "¿Qué regla nos ha dado Dios para dirigirnos en la oración?",
+      "answer": "Toda la palabra de Dios es útil para dirigirnos en la oración; pero la regla especial es aquella oración que Cristo enseñó a sus discípulos y que comúnmente se llama \"La Oración del Señor\".",
+      "order": 99
+    },
+    {
+      "sectionReference": "Q100",
+      "text": "¿Qué nos enseña el prefacio de la oración del Señor? El prefacio de la oración del Señor; que es, \"Padre nuestro, que estás en los cielos\"; nos enseña a acercarnos con santa reverencia y toda confianza a Dios, como a un padre que puede y quiere socorrernos; y también a orar con otros y por otros.",
+      "question": "¿Qué nos enseña el prefacio de la oración del Señor?",
+      "answer": "El prefacio de la oración del Señor; que es, \"Padre nuestro, que estás en los cielos\"; nos enseña a acercarnos con santa reverencia y toda confianza a Dios, como a un padre que puede y quiere socorrernos; y también a orar con otros y por otros.",
+      "order": 100
+    },
+    {
+      "sectionReference": "Q101",
+      "text": "¿Qué rogamos en la primera petición? En la primera petición, que es, \"Santificado sea tu nombre,\" rogamos que Dios ayude a nosotros y a los demás hombres a glorificarle en todo aquello por lo cual se hace conocer; y también que él disponga todas las cosas para su propia gloria.",
+      "question": "¿Qué rogamos en la primera petición?",
+      "answer": "En la primera petición, que es, \"Santificado sea tu nombre,\" rogamos que Dios ayude a nosotros y a los demás hombres a glorificarle en todo aquello por lo cual se hace conocer; y también que él disponga todas las cosas para su propia gloria.",
+      "order": 101
+    },
+    {
+      "sectionReference": "Q102",
+      "text": "¿Qué rogamos en la segunda petición? En la segunda petición, que es, \"Venga tu reino,\" rogamos la destrucción del reino de Satanás; el progreso del reino de gracia; que nosotros y los demás hombres seamos introducidos y conservados en este; y que venga pronto el reino de gloria.",
+      "question": "¿Qué rogamos en la segunda petición?",
+      "answer": "En la segunda petición, que es, \"Venga tu reino,\" rogamos la destrucción del reino de Satanás; el progreso del reino de gracia; que nosotros y los demás hombres seamos introducidos y conservados en este; y que venga pronto el reino de gloria.",
+      "order": 102
+    },
+    {
+      "sectionReference": "Q103",
+      "text": "¿Qué rogamos en la tercera petición? En la tercera petición, que es, \"Hágase tu voluntad, así en la tierra como en el cielo\", rogamos que Dios, por su gracia, nos dé facultad y buena disposición para conocer, obedecer, y someternos en todo, a su santa voluntad, así como lo hacen los ángeles en el cielo.",
+      "question": "¿Qué rogamos en la tercera petición?",
+      "answer": "En la tercera petición, que es, \"Hágase tu voluntad, así en la tierra como en el cielo\", rogamos que Dios, por su gracia, nos dé facultad y buena disposición para conocer, obedecer, y someternos en todo, a su santa voluntad, así como lo hacen los ángeles en el cielo.",
+      "order": 103
+    },
+    {
+      "sectionReference": "Q104",
+      "text": "¿Qué rogamos en la cuarta petición? En la cuarta petición, que es, \"El pan nuestro de cada día, dánosle hoy\", rogamos a Dios, el dador de todo lo bueno, que nos dé una porción suficiente de las cosas temporales, y que con ellas nos conceda el goce de su bendición.",
+      "question": "¿Qué rogamos en la cuarta petición?",
+      "answer": "En la cuarta petición, que es, \"El pan nuestro de cada día, dánosle hoy\", rogamos a Dios, el dador de todo lo bueno, que nos dé una porción suficiente de las cosas temporales, y que con ellas nos conceda el goce de su bendición.",
+      "order": 104
+    },
+    {
+      "sectionReference": "Q105",
+      "text": "¿Qué rogamos en la quinta petición? En la quinta petición, que es, \"Perdónanos nuestras deudas, así como nosotros perdonamos a nuestros deudores\", rogamos que Dios, por amor de Cristo, perdone gratuitamente todos nuestros pecados: y somos estimulados a pedir esto, porque, con su gracia nos hallamos en disposición de perdonar sinceramente a otros.",
+      "question": "¿Qué rogamos en la quinta petición?",
+      "answer": "En la quinta petición, que es, \"Perdónanos nuestras deudas, así como nosotros perdonamos a nuestros deudores\", rogamos que Dios, por amor de Cristo, perdone gratuitamente todos nuestros pecados: y somos estimulados a pedir esto, porque, con su gracia nos hallamos en disposición de perdonar sinceramente a otros.",
+      "order": 105
+    },
+    {
+      "sectionReference": "Q106",
+      "text": "¿Qué rogamos en la sexta petición? En la sexta petición, que es, \"No nos dejes caer en tentación, mas líbranos de mal\", rogamos que Dios nos guarde de ser tentados a pecar, o nos sostenga y nos libre cuando seamos tentados.",
+      "question": "¿Qué rogamos en la sexta petición?",
+      "answer": "En la sexta petición, que es, \"No nos dejes caer en tentación, mas líbranos de mal\", rogamos que Dios nos guarde de ser tentados a pecar, o nos sostenga y nos libre cuando seamos tentados.",
+      "order": 106
+    },
+    {
+      "sectionReference": "Q107",
+      "text": "¿Qué nos enseña la conclusión de la Oración del Señor? La conclusión de la oración del Señor, que es, \"Porque tuyo es el reino y el poder y la gloria por siempre jamás. Amén\", nos enseña a derivar solamente de Dios los incentivos que nos mueven a orar; y también a alabarle en nuestras oraciones, atribuyéndole a él solo el dominio, el poder y la gloria. Y en testimonio de nuestro deseo y seguridad de ser oídos, decimos, \"Amén\".",
+      "question": "¿Qué nos enseña la conclusión de la Oración del Señor?",
+      "answer": "La conclusión de la oración del Señor, que es, \"Porque tuyo es el reino y el poder y la gloria por siempre jamás. Amén\", nos enseña a derivar solamente de Dios los incentivos que nos mueven a orar; y también a alabarle en nuestras oraciones, atribuyéndole a él solo el dominio, el poder y la gloria. Y en testimonio de nuestro deseo y seguridad de ser oídos, decimos, \"Amén\".",
+      "order": 107
+    }
+  ],
+  "language": "es"
+}
