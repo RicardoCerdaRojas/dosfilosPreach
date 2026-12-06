@@ -20,6 +20,8 @@ vi.mock('react-i18next', () => ({
     // `exists`: un valor fuera del catálogo («DESCONOCIDO…») no tiene traducción.
     useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o ? `${k} ${JSON.stringify(o)}` : k), i18n: { language: 'es', exists: (k: string) => !k.includes('DESCONOCIDO') } }),
 }));
+const { servirLexicoLocal } = await import('@/components/word-ficha/__tests__/lexicoLocal');
+servirLexicoLocal();
 const { BLOQUES_HEBREO, DESTINO_NOMBRE, DESTINO_PALABRA, DESTINO_VERBO } = await import('../../ficha/bloquesHebreo');
 const { FichaCompleta, FichaResumen } = await import('@/components/word-ficha/Ficha');
 const { TarjetasResumenHebreo } = await import('../FichasHebreo');
@@ -52,6 +54,7 @@ const PALABRA: WordAnalysis = {
         morphCode: 'OSHB-CODIGO-HVqc/Sp2ms', strongNumber: '398', agreesWithAnalysis: false,
         corrections: [{ field: 'person', analysis: '3', oshb: '2', reason: 'oshb' as never }],
     },
+    oshbLemmas: ['398'],
 } as WordAnalysis;
 
 const INF = { ordinal: 9, text: 'אֲכָלְךָ', form: 'construct' as const, rule: 'trasConstructo' as const, allowed: ['genitive'] as const, status: 'medida' as const };
@@ -88,6 +91,13 @@ describe('Ficha hebrea — paridad: ningún dato se pierde', () => {
             }
         }
         expect(ids.size).toBe(BLOQUES_HEBREO.length);
+    });
+
+    it('el BDB de la palabra (Strong 398, אָכַל «eat») con su rótulo de estado', async () => {
+        render(<FichaCompleta registro={BLOQUES_HEBREO} d={DATOS} />);
+        const bloque = await screen.findByTestId('lexico-he');
+        await waitFor(() => expect(bloque.textContent).toMatch(/\beat\b/));
+        expect(bloque.textContent).toMatch(/wordFicha\.lexicon\.(outline|complete)/);
     });
 
     it('con todos los campos llenos, la ficha completa muestra cada valor', () => {

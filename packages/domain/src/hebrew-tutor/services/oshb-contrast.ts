@@ -121,17 +121,19 @@ export function applyOshbMorphology(
         const tramo = tramos[i];
         if (!tramo) return w;
         const propios = tokens.slice(tramo.start, tramo.start + tramo.count);
+        const lemas = propios.map(t => t.lemma).filter((l): l is string => !!l);
+        const conLemas = lemas.length ? { ...w, oshbLemmas: lemas } : w;
         const conCodigo = propios.find(t => parseOshbVerb(t.oshbMorphCode)) ?? propios[0];
         const code = conCodigo?.oshbMorphCode ?? '';
-        if (!code) return w;
+        if (!code) return conLemas;
         const oshbVerb = parseOshbVerb(code);
         const base = { morphCode: code, strongNumber: conCodigo?.lemma ?? '' };
         // Sólo se compara —y sólo se muestra la insignia— cuando los dos lados
         // son verbo: en un sustantivo «coincide con OSHB» no diría nada.
-        if (w.category !== GrammaticalCategory.VERB || !w.verbMorphology || !oshbVerb) return w;
+        if (w.category !== GrammaticalCategory.VERB || !w.verbMorphology || !oshbVerb) return conLemas;
         const { verbMorphology, corrections } = contrastVerbWithOshb(w.verbMorphology, oshbVerb);
         return {
-            ...w,
+            ...conLemas,
             verbMorphology,
             oshbReference: { ...base, agreesWithAnalysis: corrections.length === 0, corrections },
         };

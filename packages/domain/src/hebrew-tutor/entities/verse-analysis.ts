@@ -124,6 +124,13 @@ export interface WordAnalysis {
    * Visible in the UI so the user can evaluate discrepancies.
    */
   readonly oshbReference?: OshbReference;
+
+  /**
+   * Los lemas de OSHB de los tokens de la palabra («b/7225», «1254 a»), en
+   * todas las palabras (no solo los verbos). Los pone `applyOshbMorphology`
+   * al leer, también sobre análisis guardados. Lleva al BDB de la ficha.
+   */
+  readonly oshbLemmas?: readonly string[];
 }
 
 /** Un rasgo del verbo que OSHB corrigió: lo que decía el análisis y lo que dice OSHB. */

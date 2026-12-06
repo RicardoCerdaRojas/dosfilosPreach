@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import { STRUCTURE_RULE_SOURCES, type WordAnalysis } from '@dosfilos/domain';
+import { oshbStrongKeys, STRUCTURE_RULE_SOURCES, type WordAnalysis } from '@dosfilos/domain';
 import { ArticuloAntecedente, FuncionSintactica } from './piezasDatosHebreo';
 import { PreposicionCompleta, PreposicionCorta, VerboCompleto, VerboCorto } from './piezasVerboHebreo';
 import { FrontedNote } from '@/components/language-structure/FrontedNote';
 import { RepeticionEspejo } from '@/components/language-structure/RepeticionEspejo';
 import type { FichaRegistro } from '@/components/word-ficha/fichaRegistro';
+import { BloqueLexico } from '@/components/word-ficha/lexicon/BloqueLexico';
 import { FichaCaja, FichaCeldas, FichaFilas, FichaFuncion, FichaOrigenRotulo, FichaPistas } from '@/components/word-ficha/FichaPiezas';
 import { SpeechNote } from '../components/SpeechNote';
 import { MorphemeSpan } from '../components/MorphemeSpan';
@@ -96,6 +97,12 @@ export const BLOQUES_HEBREO: FichaRegistro<DatosHebreo> = [
         id: 'he.lexico', dato: 'Léxico (glosa)', seccion: 'palabra', origen: 'asistente', antes: ['tarjeta', 'tooltip'],
         hay: (d) => !!d.word.lemmaGloss,
         Completo: function Lexico({ d }) { const { t } = useTranslation('hebrewTutor'); return <FichaFilas filas={[[t('verseAnalyzer.ficha.lexicon'), <strong className="font-semibold">{d.word.lemmaGloss}</strong>]]} />; },
+    },
+    {
+        // Fase 5c (D13): las entradas del BDB de los Strong de OSHB, con su estado (completa o esquema).
+        id: 'he.bdb', dato: 'Entrada del léxico (BDB, 1906), completa o esquema de sentidos', seccion: 'palabra', origen: 'datos', antes: [],
+        hay: (d) => oshbStrongKeys(d.word.oshbLemmas).length > 0,
+        Completo: ({ d }) => <BloqueLexico idioma="he" claves={oshbStrongKeys(d.word.oshbLemmas)} />,
     },
     {
         // Revisión del profesor (2026-11, Rut 2:1 מוֹדַע): en la BHS el círculo remite al margen,
@@ -263,6 +270,7 @@ export const DESTINO_PALABRA: Readonly<Record<keyof WordAnalysis, Destino>> = {
     morphemes: 'he.morfemas',
     clauseTag: { fuera: 'Se ve en el versículo (marcas de sintaxis), no en la ficha.' },
     oshbReference: 'he.oshb',
+    oshbLemmas: 'he.bdb',
 };
 export const DESTINO_VERBO: Readonly<Record<keyof NonNullable<WordAnalysis['verbMorphology']>, Destino>> = {
     binyan: 'he.celdas', verbForm: 'he.celdas', verbType: 'he.celdas', rootClassification: 'he.celdas',
