@@ -17,6 +17,7 @@ import {
     writeBriefcase,
     writeListSnapshot,
 } from '@/data/offline/offlineSermons';
+import { bumpPreached } from '@/core/utils/bumpPreached';
 import { useAuthStore } from '@/presentation/state/auth.store';
 import { useConnectivityStore } from '@/presentation/state/connectivity.store';
 
@@ -213,20 +214,8 @@ export const useUpdateSermon = (id: string) => {
  * cinco minutos en caché: el sermón recién marcado seguía «sin predicar»
  * (revisión adversarial de A5).
  */
-function bumpTimesPreached(queryClient: ReturnType<typeof useQueryClient>, id: string, delta: number, at?: Date) {
-    // La última predicación también: el inicio deja de ofrecer el sermón con
-    // fecha de hoy en cuanto se registra (T1). Al deshacer la única, se borra.
-    const bump = (s: SermonSummary): SermonSummary => {
-        if (s.id !== id) return s;
-        const timesPreached = Math.max(0, s.timesPreached + delta);
-        const lastPreachedAt =
-            delta > 0 && at && (!s.lastPreachedAt || at > s.lastPreachedAt)
-                ? at
-                : timesPreached === 0
-                  ? undefined
-                  : s.lastPreachedAt;
-        return { ...s, timesPreached, lastPreachedAt };
-    };
+function bumpTimesPreached(queryClient: ReturnType<typeof useQueryClient>, id: string, delta: number, at: Date) {
+    const bump = (s: SermonSummary): SermonSummary => bumpPreached(s, id, delta, at);
     queryClient.setQueryData<SermonSummary[]>(PUBLISHED_ALL_KEY, (list) => list?.map(bump));
     queryClient.setQueryData<SermonListGroup[]>(['sermons', 'published-groups'], (groups) =>
         groups?.map((g) => ({ ...g, sermons: g.sermons.map(bump) })),
@@ -252,9 +241,9 @@ export const useRemovePreachingLog = (id: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (log: PreachingLog) => repository.removePreachingLog(id, log),
-        onSuccess: () => {
+        onSuccess: (_data, log) => {
             queryClient.invalidateQueries({ queryKey: ['sermon', id] });
-            bumpTimesPreached(queryClient, id, -1);
+            bumpTimesPreached(queryClient, id, -1, log.date);
         },
     });
 };

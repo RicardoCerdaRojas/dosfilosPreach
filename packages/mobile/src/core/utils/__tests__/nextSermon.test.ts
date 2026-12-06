@@ -92,11 +92,17 @@ describe('la fecha de predicación (T1, tablet al día)', () => {
         expect(sermonOf(pickNextSermon(lista, null, pin, SUNDAY.getTime()))).toBe('cinco');
     });
 
+    it('REVISIÓN: predicada otra copia del mismo sermón desde la fecha, tampoco se ofrece', () => {
+        const guardada = s('copia-1', 20, 1, { scheduledDate: fecha(4), lastPreachedAt: new Date(2026, 9, 4, 12), sourceSermonId: 'borrador' });
+        const delPlan = s('copia-2', 21, 0, { scheduledDate: fecha(4), sourceSermonId: 'borrador' });
+        expect(sermonOf(pickNextSermon([...SERMONS, guardada, delPlan], null, null, SUNDAY.getTime()))).toBe('dos');
+    });
+
     it('fuera de la semana no cuenta: ayer, o dentro de siete días', () => {
         const lista = [...SERMONS, s('ayer', 20, 0, { scheduledDate: fecha(3) }), s('lejos', 21, 0, { scheduledDate: fecha(11) })];
         expect(sermonOf(pickNextSermon(lista, null, null, SUNDAY.getTime()))).toBe('dos');
         // El sábado 10 es el último día de la semana que empieza el domingo 4.
-        const sabado = [...SERMONS, s('sabado', 3, 0, { scheduledDate: fecha(10) })];
+        const sabado = [...SERMONS, s('sabado', 25, 0, { scheduledDate: fecha(10) })];
         expect(sermonOf(pickNextSermon(sabado, null, null, SUNDAY.getTime()))).toBe('sabado');
     });
 

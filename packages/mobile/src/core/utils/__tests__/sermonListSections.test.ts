@@ -25,7 +25,7 @@ describe('lista de sermones de la tablet (T2)', () => {
     const groups: SermonListGroup[] = [
         {
             seriesId: 'jonas',
-            seriesTitle: 'Jonás',
+            seriesTitle: 'Profetas menores',
             sermons: [s('jonas-1', { publishedAt: local(9, 1) }), s('jonas-4', { publishedAt: local(10, 20), bibleReferences: ['Jonás 4:1-11'] })],
         },
         {
@@ -54,7 +54,7 @@ describe('lista de sermones de la tablet (T2)', () => {
     });
 
     it('busca sin acentos, por palabras, pasajes, etiquetas y el nombre del plan', () => {
-        expect(ids(sermonListSections(groups, HOY, 'jonas').all)).toEqual(['jonas-4', 'jonas-1']);
+        expect(ids(sermonListSections(groups, HOY, 'profetas').all)).toEqual(['jonas-4', 'jonas-1']);
         expect(ids(sermonListSections(groups, HOY, 'ultima palabra').week)).toEqual(['esdras']);
         expect(ids(sermonListSections(groups, HOY, 'oracion').all)).toEqual(['viejo']);
         expect(ids(sermonListSections(groups, HOY, 'jonás 4').all)).toEqual(['jonas-4']);
@@ -62,7 +62,7 @@ describe('lista de sermones de la tablet (T2)', () => {
 
     it('el nombre del plan de cada sermón, para la tarjeta', () => {
         const { seriesTitleOf } = sermonListSections(groups, HOY, '');
-        expect(seriesTitleOf.get('jonas-1')).toBe('Jonás');
+        expect(seriesTitleOf.get('jonas-1')).toBe('Profetas menores');
         expect(seriesTitleOf.has('esdras')).toBe(false);
     });
 });

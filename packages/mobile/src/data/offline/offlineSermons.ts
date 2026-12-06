@@ -233,6 +233,10 @@ export async function loadSermon(id: string, deps: SermonLoadDeps): Promise<Serm
                 .write({ sermon: live, savedAt: (deps.now?.() ?? new Date()).toISOString() })
                 .catch(() => undefined);
         }
+        // No llegó el sermón pero está guardado: el servidor dice que ya no
+        // existe (una copia que la unificación borró, antes de moverse) o la
+        // caché del SDK no lo tiene. Se lee lo guardado.
+        if (!live && entry) return { sermon: entry.sermon, origin: 'briefcase', savedAt: entry.savedAt };
         return { sermon: live, origin: fromCache ? 'cache' : 'live' };
     } catch (error) {
         if (entry) return { sermon: entry.sermon, origin: 'briefcase', savedAt: entry.savedAt };
@@ -290,12 +294,17 @@ export async function loadPublishedList(deps: ListLoadDeps): Promise<ListLoad> {
  * borrado. Sin red, la lista mostraba las dos y el sermón vivo no estaba
  * guardado; con red, abrir la copia decía «no encontrado».
  */
+export interface Orphan {
+    from: string;
+    to: string;
+}
+
 export function briefcaseOrphans(
     saved: readonly BriefcaseEntry[],
     live: readonly SermonSummary[],
-): Array<{ from: string; to: string }> {
+): Orphan[] {
     const vivos = new Set(live.map((s) => s.id));
-    const out: Array<{ from: string; to: string }> = [];
+    const out: Orphan[] = [];
     for (const { sermon } of saved) {
         if (vivos.has(sermon.id)) continue;
         const s = sermon as { sourceSermonId?: string | null; versionOf?: string | null };
@@ -314,7 +323,10 @@ export interface RekeyDeps {
 
 /**
  * Guarda el sermón vivo en lugar de cada copia huérfana y borra la copia.
- * Solo con lo que llegó DEL SERVIDOR; si falla, la copia queda como estaba.
+ * Solo si el servidor confirma que la copia YA NO EXISTE: una copia
+ * archivada (la unificación archivó las viejas) o un sermón archivado en la
+ * web tampoco están entre los publicados, y lo guardado es lo que el pastor
+ * preparó. Solo con lo que llegó DEL SERVIDOR; si falla, queda como estaba.
  * Devuelve cuántas se movieron.
  */
 export async function rekeyBriefcase(
@@ -326,6 +338,8 @@ export async function rekeyBriefcase(
     let movidas = 0;
     for (const { from, to } of briefcaseOrphans(saved, live)) {
         try {
+            const copia = await deps.fetchLive(from);
+            if (copia.sermon || copia.fromCache) continue;
             if (!guardados.has(to)) {
                 const { sermon, fromCache } = await deps.fetchLive(to);
                 if (!sermon || fromCache) continue;

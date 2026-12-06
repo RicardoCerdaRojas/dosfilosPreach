@@ -257,8 +257,9 @@ describe('tablet al día (T1, T4)', () => {
             copia('borrador', {}),
             copia('sin-destino', { sourceSermonId: 'tampoco-esta' }),
             copia('suelto-borrado', {}),
+            copia('version-viva', { versionOf: 'raiz' }),
         ];
-        expect(briefcaseOrphans(saved, [summary('borrador'), summary('raiz')])).toEqual([
+        expect(briefcaseOrphans(saved, [summary('borrador'), summary('raiz'), summary('version-viva')])).toEqual([
             { from: 'copia-borrada', to: 'borrador' },
             { from: 'version-borrada', to: 'raiz' },
         ]);
@@ -272,7 +273,8 @@ describe('tablet al día (T1, T4)', () => {
         const movidas = await rekeyBriefcase(await listBriefcase('pastor'), [summary('borrador-a'), summary('borrador-b')], {
             fetchLive: async (id) => {
                 pedidos.push(id);
-                return { sermon: sermon({ id, title: 'vivo' }), fromCache: false };
+                // Las copias ya no existen en el servidor; los borradores sí.
+                return { sermon: id.startsWith('copia') ? null : sermon({ id, title: 'vivo' }), fromCache: false };
             },
             write: writeBriefcase,
             remove: async (id) => {
@@ -281,7 +283,7 @@ describe('tablet al día (T1, T4)', () => {
             now: () => new Date('2026-12-06T12:00:00Z'),
         });
         expect(movidas).toBe(2);
-        expect(pedidos).toEqual(['borrador-a']);
+        expect(pedidos).toEqual(['copia-a', 'borrador-a', 'copia-b']);
         expect((await listBriefcase('pastor')).map((e) => e.sermon.id).sort()).toEqual(['borrador-a', 'borrador-b']);
         expect((await readBriefcase('borrador-a'))?.sermon.title).toBe('vivo');
     });
@@ -295,8 +297,46 @@ describe('tablet al día (T1, T4)', () => {
         };
         expect(await rekeyBriefcase(saved, vivos, { fetchLive: async (id) => ({ sermon: sermon({ id }), fromCache: true }), write: writeBriefcase, remove })).toBe(0);
         expect(await rekeyBriefcase(saved, vivos, { fetchLive: async () => ({ sermon: null, fromCache: false }), write: writeBriefcase, remove })).toBe(0);
+        // Que la copia no esté en la caché del SDK no prueba que se borró.
+        expect(await rekeyBriefcase(saved, vivos, { fetchLive: async (id) => ({ sermon: id === 'copia-a' ? null : sermon({ id }), fromCache: id === 'copia-a' }), write: writeBriefcase, remove })).toBe(0);
         expect(await rekeyBriefcase(saved, vivos, { fetchLive: () => Promise.reject(new Error('red')), write: writeBriefcase, remove })).toBe(0);
         expect(await readBriefcase('copia-a')).not.toBeNull();
         expect(await readBriefcase('borrador-a')).toBeNull();
+    });
+
+    it('REVISIÓN: una copia que sigue existiendo (archivada en la unificación o en la web) no se toca', async () => {
+        await writeBriefcase(copia('archivada', { versionOf: 'raiz' }));
+        const pedidos: string[] = [];
+        const movidas = await rekeyBriefcase(await listBriefcase('pastor'), [summary('raiz')], {
+            fetchLive: async (id) => {
+                pedidos.push(id);
+                return { sermon: sermon({ id, status: 'archived' }), fromCache: false };
+            },
+            write: writeBriefcase,
+            remove: async () => {
+                throw new Error('no debía borrar');
+            },
+        });
+        expect(movidas).toBe(0);
+        expect(pedidos).toEqual(['archivada']);
+        expect(await readBriefcase('archivada')).not.toBeNull();
+    });
+
+    it('REVISIÓN: abierta con red antes de moverse, el servidor dice que no existe y se lee lo guardado', async () => {
+        const entry = copia('copia-a', { sourceSermonId: 'borrador-a' });
+        const r = await loadSermon('copia-a', {
+            fetchLive: async () => ({ sermon: null, fromCache: false }),
+            read: async () => entry,
+            write: async () => undefined,
+            deadlineMs: 1000,
+        });
+        expect(r.origin).toBe('briefcase');
+        expect(r.sermon?.id).toBe('copia-a');
+        // La caché del SDK sin el documento tampoco gana a lo guardado.
+        const cache = await loadSermon('copia-a', { fetchLive: async () => ({ sermon: null, fromCache: true }), read: async () => entry, write: async () => undefined, deadlineMs: 1000 });
+        expect(cache.origin).toBe('briefcase');
+        // Sin copia guardada, sigue siendo «no encontrado».
+        const sin = await loadSermon('x', { fetchLive: async () => ({ sermon: null, fromCache: false }), read: async () => null, write: async () => undefined, deadlineMs: 1000 });
+        expect(sin.sermon).toBeNull();
     });
 });

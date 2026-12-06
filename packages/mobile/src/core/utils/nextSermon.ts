@@ -76,8 +76,10 @@ export function scheduledThisWeek<T extends NextCandidate>(sermons: readonly T[]
     for (const s of sermons) {
         const dia = storedDay(s.scheduledDate);
         if (!dia || dia < hoy || dia > fin) continue;
-        const ultima = storedDay(s.lastPreachedAt);
-        if (ultima && ultima >= dia) continue;
+        // Predicado desde su fecha en CUALQUIER copia del mismo sermón: sin
+        // red puede estar la guardada y la del plan (revisión adversarial).
+        const predicado = sermons.some((o) => sameSermon(o, s) && (storedDay(o.lastPreachedAt) ?? '') >= dia);
+        if (predicado) continue;
         if (!elegido || dia < elegido.dia) elegido = { s, dia };
     }
     return elegido?.s ?? null;

@@ -205,7 +205,11 @@ export default function HomeScreen() {
                             </TouchableOpacity>
                         </View>
                         {rest.map((sermon) => (
-                            <SermonCard key={sermon.id} sermon={sermon} />
+                            <SermonCard
+                                key={sermon.id}
+                                sermon={sermon}
+                                seriesTitle={(groups ?? []).find((g) => g.seriesId && g.seriesId === sermon.seriesId)?.seriesTitle ?? undefined}
+                            />
                         ))}
                     </>
                 ) : null}
