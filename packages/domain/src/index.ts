@@ -49,6 +49,7 @@ export * from './services/sentenceSegmentation'; // 🌱 Púlpito M-05 — singl
 export * from './services/sermonReading'; // 🌱 Púlpito M-05 — offset-preserving reading model of a section
 export * from './services/lineBreakFixtures'; // 🌱 Atril: tinta y lectura — los casos de LINE_BREAK_RULE, para los tres lectores
 export * from './services/sermonSections'; // 🌱 Púlpito premium A7 — secciones y slugs, una sola copia para web y tablet
+export * from './services/sermonHeadings'; // Niveles de título del markdown pegado (`#` → `##`), D1 de la corrección de títulos
 export * from './services/planStatus'; // 🌱 Planes — estado deducido, no guardado
 export * from './services/movementBudget'; // 🌱 Púlpito F2 — presupuesto de tiempo por movimiento (riel)
 export * from './services/pageGrouping'; // 🌱 Púlpito F2 — bloques que no se separan entre páginas

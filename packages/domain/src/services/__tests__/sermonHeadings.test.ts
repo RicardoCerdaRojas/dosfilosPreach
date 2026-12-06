@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeSermonHeadings } from '../sermonHeadings';
+import { extractSectionsWithBody } from '../sermonSections';
+import { buildReadingBlocks } from '../sermonReading';
+import reales from './fixtures/sermonesConTitulosH1.json';
+
+/**
+ * Esqueletos (títulos + «texto») de los 6 sermones de producción que traían
+ * `#` (2026-12-06): 5 todavía así y el de Esdras 4 antes de corregirlo a mano.
+ */
+const R = reales as Record<string, string>;
+const titulos = (md: string) => md.split('\n').filter((l) => /^#/.test(l));
+const movimientos = (md: string) => extractSectionsWithBody(md).filter((s) => s.title).map((s) => s.title);
+
+describe('normalizeSermonHeadings — la regla D1', () => {
+    it('sin ningún `#`, el texto queda idéntico (los sermones del asistente)', () => {
+        const delAsistente = 'Intro\n\n### Contexto\n\ntexto\n\n## Punto I\n\n### Exposición\n\ntexto\n\n#### hondo\n\n## Conclusión';
+        expect(normalizeSermonHeadings(delAsistente)).toBe(delAsistente);
+        expect(normalizeSermonHeadings('')).toBe('');
+    });
+
+    it('un solo `#` en la primera línea es el título repetido: se quita y lo demás queda igual', () => {
+        const md = '\n# Título repetido\n\n## Introducción\n\ntexto\n\n### Contexto\n\n## Punto I';
+        expect(normalizeSermonHeadings(md)).toBe('## Introducción\n\ntexto\n\n### Contexto\n\n## Punto I');
+    });
+
+    it('`#` como movimiento: `#` → `##`, `##` → `###`, `###` → `####`', () => {
+        expect(normalizeSermonHeadings('# I. Uno\n\n## A. sub\n\n### hondo\n\n# II. Dos')).toBe('## I. Uno\n\n### A. sub\n\n#### hondo\n\n## II. Dos');
+    });
+
+    it('un `#` suelto entre `##` que se repiten es otro movimiento; los `##` no bajan', () => {
+        expect(normalizeSermonHeadings('## 1. Uno\n\n## 2. Dos\n\n### sub\n\n# Cierre')).toBe('## 1. Uno\n\n## 2. Dos\n\n### sub\n\n## Cierre');
+    });
+
+    it('un `#` que no es la primera línea y nada se repite: es el movimiento', () => {
+        expect(normalizeSermonHeadings('texto\n\n# Único\n\n## sub')).toBe('texto\n\n## Único\n\n### sub');
+    });
+
+    it('no toca lo que va dentro de un bloque de código, ni el texto', () => {
+        const md = '# I. Uno\n\n```\n# no es título\n```\n\nUn #hashtag y **negrita**.\n\n# II. Dos';
+        expect(normalizeSermonHeadings(md)).toBe('## I. Uno\n\n```\n# no es título\n```\n\nUn #hashtag y **negrita**.\n\n## II. Dos');
+    });
+
+    it('`#` sin espacio («#tema») no es título', () => {
+        const md = '#tema\n\n## Uno\n\n## Dos';
+        expect(normalizeSermonHeadings(md)).toBe(md);
+    });
+
+    it('nunca pasa de `######`', () => {
+        expect(normalizeSermonHeadings('# A\n\n# B\n\n###### hondo')).toBe('## A\n\n## B\n\n###### hondo');
+    });
+});
+
+describe('los 6 sermones reales con `#`', () => {
+    it('ninguno deja un `#` suelto, y los movimientos son los que el pastor escribió', () => {
+        expect(Object.keys(R)).toHaveLength(6);
+        for (const [nombre, md] of Object.entries(R)) {
+            const n = normalizeSermonHeadings(md);
+            expect(titulos(n).some((t) => /^#\s/.test(t)), nombre).toBe(false);
+            // El texto no cambia: solo las líneas de título.
+            const texto = (x: string) => x.split('\n').filter((l) => !/^#{1,6}\s/.test(l)).join('\n').trim();
+            expect(texto(n), nombre).toBe(texto(md));
+        }
+    });
+
+    it('Esdras 4 (antes de corregir): 5 movimientos, como quedó corregido a mano', () => {
+        expect(movimientos(R['El Dios que tiene la última palabra (antes de corregir)']!)).toEqual([
+            'Introducción',
+            'I. Recordar que la oposición a la obra de Dios es persistente (vv. 6-10)',
+            'II. Recordar que la oposición a la obra de Dios tuerce la verdad (vv. 11-16)',
+            'III. Recordar que la oposición a la obra de Dios no tiene la última palabra (vv. 17-24)',
+            'Conclusión',
+        ]);
+    });
+
+    it('título repetido arriba (Matrimonios): se quita y quedan Introducción, los 3 puntos y la Conclusión', () => {
+        const m = movimientos(R['Matrimonios que Testifican: El Poder de la Piedad en 1 Pedro 3']!);
+        expect(m[0]).toBe('Introducción');
+        expect(m.filter((t) => /^Punto I+:/.test(t))).toHaveLength(3);
+        expect(m).toContain('Conclusión');
+        expect(m).not.toContain('El Matrimonio Que Predica: Belleza, Honor y Oración en Un Mundo Hostil');
+    });
+
+    it('`#` suelto al final (La muerte): los 5 puntos más el Cierre', () => {
+        const m = movimientos(R['La muerte desde los ojos de Dios']!);
+        expect(m).toHaveLength(6);
+        expect(m.at(-1)).toBe('Cierre pastoral sugerido');
+    });
+
+    it('`#` como movimiento (reconciliación, oración, conocimiento): los `#` son los movimientos y los `##` subtítulos que la tablet reconoce', () => {
+        for (const nombre of ['Una perspectiva bíblica para la reconciliación', 'Una oración genuina pero incompleta', 'Cuando el conocimiento de Cristo no transforma nuestra vida juntos']) {
+            const md = R[nombre]!;
+            const h1 = md.split('\n').filter((l) => /^#\s/.test(l)).map((l) => l.replace(/^#\s+/, '').trim());
+            expect(movimientos(md), nombre).toEqual(h1);
+            for (const s of extractSectionsWithBody(md)) {
+                const bloques = buildReadingBlocks(s.body) as Array<{ kind?: string; text?: string }>;
+                expect(bloques.some((b) => /^#/.test(b.text ?? '')), `${nombre} / ${s.title}`).toBe(false);
+            }
+        }
+    });
+});
