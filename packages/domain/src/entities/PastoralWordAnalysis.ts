@@ -11,6 +11,31 @@
 /** Lexicon adapter that produced a given lookup. */
 export type LexiconSource = 'curated' | 'lsj' | 'bdb';
 
+/**
+ * La fuente principal de la glosa de un análisis (fase 5d de confesiones,
+ * D20): el curado; si no, el léxico leído; si tampoco, `none`. Los análisis
+ * anteriores a 5d dicen `lsj` o `bdb` SIN haber leído ningún léxico: un
+ * léxico cuenta como leído solo si el análisis trae `lexicon`.
+ */
+export type AnalysisLexiconSource = 'curated' | 'abbott-smith' | 'bdb' | 'none' | 'lsj';
+
+/** Un léxico que el asistente de verdad leyó, y su atribución. */
+export type ConsultedLexicon = 'curated' | 'abbott-smith' | 'bdb';
+
+/**
+ * El léxico de dominio público que se leyó para el análisis (5d, D17–D19):
+ * la palabra se ubicó en su versículo y estas claves (lema de MorphGNT o
+ * Strong de OSHB) llevaron a la entrada. Alcanza para dibujarla en el panel
+ * con el bloque de la ficha de palabra.
+ */
+export interface PastoralWordLexicon {
+    fuente: 'abbott-smith' | 'bdb';
+    idioma: 'gr' | 'he';
+    claves: string[];
+    lema: string;
+    estado: 'completa' | 'esquema';
+}
+
 /** Language scope of a word study (mirrors `WordStudy.language`). */
 export type WordStudyLanguage = 'greek' | 'hebrew';
 
@@ -74,8 +99,10 @@ export interface PastoralWordAnalysis {
     resonances: WordResonance[];
     /** 2-3 sentences on WHY this word carries weight in the verse. */
     theologicalWeight: string;
-    /** Lexicon source used as primary input (for attribution). */
-    lexiconSource: LexiconSource;
+    /** Fuente principal de la glosa (ver `AnalysisLexiconSource`). */
+    lexiconSource: AnalysisLexiconSource;
+    /** El léxico de dominio público que se leyó; ausente si ninguno (o análisis anterior a 5d). */
+    lexicon?: PastoralWordLexicon;
     /** Optional language tag (mirrors the study). */
     language: WordStudyLanguage;
 }
@@ -123,4 +150,16 @@ export interface LexiconEntry {
     source: LexiconSource;
     /** Required attribution snippet for the source (citation engine consumes). */
     attribution: string;
+}
+
+/**
+ * Los léxicos que un análisis de verdad leyó (D20): el curado si fue la fuente
+ * de la glosa, y Abbott-Smith o el BDB si trae `lexicon`. Un análisis viejo
+ * rotulado `lsj`/`bdb` sin `lexicon` no leyó ninguno.
+ */
+export function consultedLexicons(a: Pick<PastoralWordAnalysis, 'lexiconSource' | 'lexicon'>): ConsultedLexicon[] {
+    const leidos: ConsultedLexicon[] = [];
+    if (a.lexiconSource === 'curated') leidos.push('curated');
+    if (a.lexicon) leidos.push(a.lexicon.fuente);
+    return leidos;
 }

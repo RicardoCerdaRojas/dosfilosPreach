@@ -437,6 +437,10 @@ export class FirestorePastoralSeedRepository implements IPastoralSeedRepository 
                 wordAnalysisId: w.wordAnalysisId ?? undefined,
                 lemma: w.lemma ?? undefined,
                 language: w.language ?? undefined,
+                // Fase 5d: los léxicos que leyó el análisis (solo los conocidos).
+                lexiconSources: Array.isArray(w.lexiconSources)
+                    ? w.lexiconSources.filter((f: unknown) => f === 'curated' || f === 'abbott-smith' || f === 'bdb')
+                    : undefined,
             } satisfies WordStudy)),
             timeSpentSeconds: data.timeSpentSeconds ?? 0,
             completedAt: data.completedAt ? this.toDate(data.completedAt) : undefined,

@@ -8,7 +8,9 @@ import { LexiconEntry, WordStudyLanguage } from '@dosfilos/domain';
  *
  * Fase 5c de confesiones (2026-12, D13): el BDB de Open Scriptures ya está
  * en `public/language-data/v1/lexicon/he/` (por Strong de OSHB con su letra)
- * y lo muestra la ficha de palabra; conectarlo aquí es la fase 5d (D16).
+ * y lo muestra la ficha de palabra. Desde la fase 5d el estudio pastoral de
+ * palabra lo lee en el servidor (`functions/src/pastoral-word-study/lexico/`,
+ * ADR-047), no por este adaptador.
  */
 export class BdbLexiconAdapter {
     lookup(_lemma: string, language: WordStudyLanguage): LexiconEntry | null {

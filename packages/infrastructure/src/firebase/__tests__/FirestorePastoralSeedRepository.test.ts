@@ -69,3 +69,20 @@ describe('FirestorePastoralSeedRepository — origin', () => {
         expect(seed.origin).toBeUndefined();
     });
 });
+
+describe('FirestorePastoralSeedRepository — léxicos leídos por el estudio (fase 5d)', () => {
+    const estudio = { word: 'λόγος', reference: 'Juan 1:1', pastorDiscovery: 'x'.repeat(40), wordAnalysisId: 'greek__λόγος__h__1.0.0+lex1' };
+
+    it('guarda y lee `lexiconSources`; descarta valores desconocidos', () => {
+        const out = toFs({ passage: 'Juan 1:1', wordStudies: { studies: [{ ...estudio, lexiconSources: ['curated', 'abbott-smith'] }], timeSpentSeconds: 0 } }, false);
+        const guardado = (out.wordStudies as { studies: Array<{ lexiconSources: string[] }> }).studies[0]!;
+        expect(guardado.lexiconSources).toEqual(['curated', 'abbott-smith']);
+        const seed = (repo as any).toSeed('s1', { sermonId: 'srm1', userId: 'u1', passage: 'Juan 1:1', wordStudies: { studies: [{ ...estudio, lexiconSources: ['abbott-smith', 'lsj', 7] }] } });
+        expect(seed.wordStudies.studies[0].lexiconSources).toEqual(['abbott-smith']);
+    });
+
+    it('un estudio anterior a 5d se lee sin `lexiconSources` (no acredita ninguno)', () => {
+        const seed = (repo as any).toSeed('s1', { sermonId: 'srm1', userId: 'u1', passage: 'Juan 1:1', wordStudies: { studies: [estudio] } });
+        expect(seed.wordStudies.studies[0].lexiconSources).toBeUndefined();
+    });
+});

@@ -1,4 +1,4 @@
-import type { LexiconSource, WordStudyLanguage } from '../entities/PastoralWordAnalysis';
+import type { ConsultedLexicon, LexiconSource, WordStudyLanguage } from '../entities/PastoralWordAnalysis';
 import type { WordStudy } from '../entities/PastoralSeed';
 import type { AttributionBlock } from './aggregateRequiredAttributions';
 
@@ -10,10 +10,11 @@ import type { AttributionBlock } from './aggregateRequiredAttributions';
  * `CitationManifest`, because lexicon entries reach the artefact via the
  * seed, not via the per-resource library.
  *
- * For now the aggregator only emits the curated v1 block. LSJ/BDB
- * adapters ship as stubs (ADR-017) so their attribution is dormant
- * until the real datasets land — at which point the adapter map below
- * gets the missing entries.
+ * Fase 5d de confesiones (D20): se acredita SOLO lo que se leyó. Cada
+ * estudio guarda `lexiconSources` (los léxicos que leyó su análisis); un
+ * estudio sin ese campo (anterior a 5d o escrito a mano) no acredita
+ * ninguno. Antes se suponía «curado» por tener `wordAnalysisId`, y 31 de los
+ * 38 análisis de producción no lo habían usado.
  */
 export interface LexiconUsageHint {
     /** Lemma cited from this lexicon source. */
@@ -21,10 +22,10 @@ export interface LexiconUsageHint {
     /** Language of the study (drives which fallback we credit). */
     language: WordStudyLanguage;
     /** Source that the analysis recorded as primary. */
-    source: LexiconSource;
+    source: LexiconSource | ConsultedLexicon;
 }
 
-const ATTRIBUTION_BY_SOURCE: Record<LexiconSource, AttributionBlock> = {
+const ATTRIBUTION_BY_SOURCE: Record<LexiconSource | ConsultedLexicon, AttributionBlock> = {
     curated: {
         sourceId: 'lexicon-curated-v1',
         title: 'Preach Curated Pastoral Lexicon v1.0',
@@ -41,6 +42,14 @@ const ATTRIBUTION_BY_SOURCE: Record<LexiconSource, AttributionBlock> = {
         lines: [
             'Greek lexical glosses: Liddell-Scott-Jones Greek-English Lexicon',
             '(digital text: Perseus Digital Library, CC BY-SA 4.0).',
+        ],
+    },
+    'abbott-smith': {
+        sourceId: 'lexicon-abbott-smith',
+        title: 'Abbott-Smith, A Manual Greek Lexicon of the New Testament',
+        lines: [
+            'Greek lexical entries: G. Abbott-Smith, A Manual Greek Lexicon of the New Testament',
+            '(1922, public domain; TEI markup: translatable-exegetical-tools).',
         ],
     },
     bdb: {
@@ -65,24 +74,13 @@ export function aggregateLexiconAttributions(
     studies: WordStudy[],
     usageHints: LexiconUsageHint[] = [],
 ): AttributionBlock[] {
-    const sources = new Set<LexiconSource>();
+    const sources = new Set<LexiconSource | ConsultedLexicon>();
 
     for (const hint of usageHints) {
         sources.add(hint.source);
     }
-
-    // Heuristic per ADR-017: a study with `wordAnalysisId` is presumed
-    // to have consulted the lexicon. The curated set covers the common
-    // case in v1; LSJ/BDB are dormant. When the explicit
-    // `lexiconSource` field arrives in a future iteration of WordStudy
-    // we'll branch off that instead.
-    if (sources.size === 0) {
-        for (const s of studies) {
-            if (s.wordAnalysisId) {
-                sources.add('curated');
-                break;
-            }
-        }
+    for (const s of studies) {
+        for (const fuente of s.lexiconSources ?? []) sources.add(fuente);
     }
 
     const blocks: AttributionBlock[] = [];

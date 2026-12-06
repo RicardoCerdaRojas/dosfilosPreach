@@ -12,7 +12,9 @@ import { LexiconEntry, WordStudyLanguage } from '@dosfilos/domain';
  * clásico, entradas enormes, CC BY-SA). La ficha de palabra muestra
  * Abbott-Smith (NT, dominio público) desde
  * `public/language-data/v1/lexicon/gr/` y enlaza el LSJ en Logeion. Si el
- * estudio pastoral de palabra pasa a leer un léxico, será ese (fase 5d, D16).
+ * estudio pastoral de palabra lee ese mismo léxico desde la fase 5d, pero
+ * en el servidor (`functions/src/pastoral-word-study/lexico/`, ADR-047), no
+ * por este adaptador ni por `CompositeLexicon`, que no usa nadie.
  *
  * Until then telemetry `lexicon_gap_greek` logs every curated miss to
  * guide both curated v1.1 expansion AND LSJ adapter wire-up priority.

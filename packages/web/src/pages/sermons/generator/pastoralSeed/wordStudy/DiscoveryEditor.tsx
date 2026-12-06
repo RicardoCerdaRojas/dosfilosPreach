@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Save, CheckCircle2 } from 'lucide-react';
 import {
     PASTORAL_SEED_THRESHOLDS,
+    type ConsultedLexicon,
     type KeyWordCandidate,
     type WordStudy,
     type WordStudyLanguage,
@@ -16,6 +17,8 @@ interface Props {
     selected: KeyWordCandidate | null;
     language: WordStudyLanguage;
     wordAnalysisId: string | null;
+    /** Fase 5d: los léxicos que leyó el análisis, para acreditarlos en la auditoría. */
+    lexiconSources?: ConsultedLexicon[];
     onSave: (study: WordStudy) => Promise<void>;
     onSaved: () => void;
 }
@@ -26,13 +29,13 @@ interface Props {
  * the LLM analysis above. No pre-fill (ADR-021); the hint is a static
  * prompt. The save handler stamps `lemma + language + wordAnalysisId`
  * so the seed audit can trace each study back to its analysis cache
- * doc.
+ * doc, and (5d) `lexiconSources` so it credits only the lexicons read.
  *
  * `pasteEvents` audit deliberately NOT wired here — Step 6 (Insight)
  * is the only field that today has paste audit. If telemetry shows
  * heavy paste on discovery, a follow-up wires it.
  */
-export function DiscoveryEditor({ selected, language, wordAnalysisId, onSave, onSaved }: Props) {
+export function DiscoveryEditor({ selected, language, wordAnalysisId, lexiconSources, onSave, onSaved }: Props) {
     const { t } = useTranslation('wordStudy');
     const [draft, setDraft] = useState('');
     const [saving, setSaving] = useState(false);
@@ -66,6 +69,9 @@ export function DiscoveryEditor({ selected, language, wordAnalysisId, onSave, on
             };
             if (wordAnalysisId) {
                 study.wordAnalysisId = wordAnalysisId;
+            }
+            if (lexiconSources?.length) {
+                study.lexiconSources = [...lexiconSources];
             }
             await onSave(study);
             setSavedKey(cardKey);

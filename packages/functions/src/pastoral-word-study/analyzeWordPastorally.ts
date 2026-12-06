@@ -9,130 +9,35 @@ import {
     lookupCuratedEntry,
 } from './curatedLexicon';
 import { MODEL_FAST } from '../llm/modelCatalog';
+import { leerLexicoDeLaPalabra } from './lexico/leerLexico';
+import { armarAnalisis, buildPrompt, idDeCache, SYSTEM_PROMPT, type AnalysisOutput, type CrossRef, type Curado, type Language } from './promptDelAnalisis';
 
 /**
  * Pastoral Fidelity Phase 1.5 — callable that produces a pastoral
  * analysis for one word from the passage.
  *
  * Flow:
- *   1. Build deterministic cache key (language, lemma, passageHash, curatedVersion).
- *   2. Read `pastoralWordAnalyses/{id}`; on hit, return cached analysis.
- *   3. Resolve lexicon (curated first, sentinel fallback).
- *   4. Pull cross-refs from `bibleCrossReferences` (callable helper).
- *   5. Run Gemini Flash with the pastoral analysis prompt.
- *   6. Persist + return.
+ *   1. Lexicon (since 5d): the Abbott-Smith or BDB entry of the word located
+ *      in its verse (D17), in parallel with the cross-refs; never blocks.
+ *   2. Build deterministic cache key (language, lemma, passageHash, version,
+ *      and the lexicon keys found) and read `pastoralWordAnalyses/{id}`.
+ *   3. Curated gloss: by the text lemma first, then the assistant's.
+ *   4. Run Gemini Flash with the pastoral analysis prompt.
+ *   5. Persist (unless the lexicon read failed: a retry may find it) + return.
  *
  * Cache writes use admin Firestore so client rules can stay read-only.
  *
  * Cost: ~1 Flash call per miss; cached repeats are 1 read.
  */
 
-type Language = 'greek' | 'hebrew';
-
-interface CrossRef {
-    reference: string;
-    topic?: string;
-    strength?: number;
-}
-
-interface AnalysisOutput {
-    word: { original: string; transliteration: string; lemma: string };
-    gloss: { primary: string; semanticRange: string[] };
-    grammaticalFunctionInVerse: string;
-    resonances: Array<{ reference: string; howRelated: string }>;
-    theologicalWeight: string;
-    lexiconSource: 'curated' | 'lsj' | 'bdb';
-    language: Language;
-}
-
-const SYSTEM_PROMPT = `Eres un asistente exegético para pastores hispanohablantes que preparan sermones.
-
-Tu trabajo en este turno: producir un análisis pastoral de UNA palabra del pasaje original. Recibirás contexto léxico curado y cross-references; integrarás todo en un análisis que el pastor pueda absorber rápido y usar para predicar.
-
-REGLAS DURAS:
-- Devuelve SIEMPRE JSON válido — sin Markdown, sin prosa, sin code fences.
-- "grammaticalFunctionInVerse": describe la función gramatical EN ESTE verso (caso/tiempo/voz + qué hace en la oración). NO un paradigma genérico.
-- "resonances": elige 2-3 de las cross-references provistas que se relacionen temáticamente con el lema. Genera un "howRelated" pastoral en español (1-2 frases) — NO copies texto del engine.
-- "theologicalWeight": 2-3 frases sobre POR QUÉ esta palabra carga peso en este verso. Pastoral, no académico.
-- "gloss.primary": prefiere la gloss curated cuando esté provista; de lo contrario destila el rango semántico.
-- "gloss.semanticRange": 3-5 sentidos, ordenados por relevancia al verso.
-
-NO enseñes griego/hebreo. NO expliques cómo memorizar la forma. El pastor está cerrando su estudio para predicar, no estudiando para un examen.
-`;
-
-function buildPrompt(args: {
-    word: string;
-    lemma: string;
-    verseRef: string;
-    passage: string;
-    language: Language;
-    lexicon: {
-        primaryGloss: string;
-        semanticRange: string[];
-        theologicalNote?: string;
-        source: string;
-    };
-    crossRefs: CrossRef[];
-}): string {
-    const langLabel = args.language === 'greek' ? 'griego' : 'hebreo';
-    const crossRefBlock = args.crossRefs.length === 0
-        ? '(sin cross-references disponibles)'
-        : args.crossRefs
-            .map((p) => `- ${p.reference}${p.topic ? ` [tema: ${p.topic}]` : ''}${typeof p.strength === 'number' ? ` (strength ${p.strength.toFixed(2)})` : ''}`)
-            .join('\n');
-    const theologicalNoteBlock = args.lexicon.theologicalNote
-        ? `Nota teológica curada: ${args.lexicon.theologicalNote}\n`
-        : '';
-
-    return `Pasaje: ${args.passage}
-Verso donde aparece la palabra: ${args.verseRef}
-Palabra original (${langLabel}): ${args.word}
-Lema: ${args.lemma}
-
-Contexto léxico (source: ${args.lexicon.source}):
-- Gloss primaria: ${args.lexicon.primaryGloss || '(no provista — destila del rango)'}
-- Rango semántico: ${args.lexicon.semanticRange.join('; ') || '(no provisto)'}
-${theologicalNoteBlock}
-Cross-references disponibles del engine:
-${crossRefBlock}
-
-Produce un análisis pastoral estructurado. Schema de salida JSON:
-{
-  "word": {
-    "original": "${args.word}",
-    "transliteration": "...",
-    "lemma": "${args.lemma}"
-  },
-  "gloss": {
-    "primary": "...",
-    "semanticRange": ["...", "...", "..."]
-  },
-  "grammaticalFunctionInVerse": "...",
-  "resonances": [
-    { "reference": "Gálatas 5:1", "howRelated": "..." },
-    { "reference": "Romanos 6:18", "howRelated": "..." }
-  ],
-  "theologicalWeight": "..."
-}
-
-Selecciona 2-3 resonancias DE LA LISTA PROVISTA (no inventes referencias). Solo el JSON.`;
-}
-
-function safeParseJson(text: string): unknown {
-    const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
-    const firstBrace = cleaned.search(/[{\[]/);
-    const lastBrace = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
-    if (firstBrace === -1 || lastBrace === -1) {
-        throw new Error('Respuesta del modelo no contiene JSON detectable.');
-    }
-    return JSON.parse(cleaned.substring(firstBrace, lastBrace + 1));
-}
-
-function buildCacheId(args: { language: Language; lemma: string; passageHash: string; curatedVersion: string }): string {
-    return [args.language, args.lemma, args.passageHash, args.curatedVersion]
-        .map((s) => s.replace(/__+/g, '_'))
-        .join('__');
-}
+/**
+ * La clave de caché lleva la versión del curado y, desde la fase 5d de
+ * confesiones (D21), la de los léxicos: un análisis hecho sin léxico no se
+ * sirve a quien ahora lo tendría. Los análisis viejos (`…__1.0.0`) siguen
+ * legibles por su id desde los estudios que ya los guardaron.
+ */
+const VERSION_DE_LEXICOS = 'lex1';
+const versionDeCache = () => `${CURATED_LEXICON_VERSION}+${VERSION_DE_LEXICOS}`;
 
 async function fetchCrossRefs(book: string, chapter: number, verse: number): Promise<CrossRef[]> {
     try {
@@ -191,34 +96,33 @@ export const analyzeWordPastorally = onCall(
         }
 
         const curatedVersion = CURATED_LEXICON_VERSION;
-        const cacheId = buildCacheId({ language, lemma, passageHash, curatedVersion });
+        const cacheVersion = versionDeCache();
+
+        // 1. Léxico (D17) y cross-refs, en paralelo; ninguno bloquea.
+        const [{ lectura: lexico, fallo: falloDelLexico }, crossRefs] = await Promise.all([
+            leerLexicoDeLaPalabra({ verseRef, word, lemma, language }),
+            verseBook && Number.isFinite(verseChapter) && Number.isFinite(verseNumber)
+                ? fetchCrossRefs(verseBook, verseChapter, verseNumber)
+                : Promise.resolve<CrossRef[]>([]),
+        ]);
+
+        // 2. Caché: la clave lleva las claves del léxico ubicado, así un pedido
+        // con otro versículo no sirve ni pisa el análisis de otra palabra.
+        const cacheId = idDeCache({ language, lemma, passageHash, version: cacheVersion, claves: lexico?.claves });
         const db = admin.firestore();
         const cacheRef = db.collection('pastoralWordAnalyses').doc(cacheId);
-
-        // 1. Cache probe
         const cached = await cacheRef.get();
         if (cached.exists) {
             const data = cached.data();
             return { analysis: data?.analysis, cacheHit: true, cacheId };
         }
 
-        // 2. Lexicon lookup (curated first, sentinel fallback)
-        const curatedHit = lookupCuratedEntry(lemma, language);
-        const lexicon = curatedHit ?? {
-            primaryGloss: '',
-            semanticRange: [],
-            theologicalNote: undefined,
-            source: language === 'greek' ? 'lsj' : 'bdb',
-            transliteration: transliteration || '',
-        };
+        // El curado, primero por el lema del texto («Κύριος» → κύριος) y, si no, por el del asistente.
+        const lemaDelTexto = lexico ? (language === 'greek' ? lexico.claves[0] : lexico.lema) : undefined;
+        const curado: Curado | null = (lemaDelTexto ? lookupCuratedEntry(lemaDelTexto, language) : null)
+            ?? lookupCuratedEntry(lemma, language);
 
-        // 3. Cross-refs (best effort)
-        let crossRefs: CrossRef[] = [];
-        if (verseBook && Number.isFinite(verseChapter) && Number.isFinite(verseNumber)) {
-            crossRefs = await fetchCrossRefs(verseBook, verseChapter, verseNumber);
-        }
-
-        // 4. Gemini call
+        // 3. Gemini call
         // Vía el port: el adapter mide el consumo (tokens → USD) que antes se
         // perdía al llamar al SDK directo. Mismo modelo, misma config.
         const llm = new GeminiLlmClient(apiKey, MODEL_FAST, {
@@ -230,66 +134,30 @@ export const analyzeWordPastorally = onCall(
         try {
             const raw = await llm.generate({
                 system: SYSTEM_PROMPT,
-                prompt: buildPrompt({
-                    word,
-                    lemma,
-                    verseRef,
-                    passage,
-                    language,
-                    lexicon: {
-                        primaryGloss: lexicon.primaryGloss,
-                        semanticRange: lexicon.semanticRange,
-                        theologicalNote: lexicon.theologicalNote,
-                        source: lexicon.source,
-                    },
-                    crossRefs,
-                }),
+                prompt: buildPrompt({ word, lemma, verseRef, passage, language, curado, lexico, crossRefs }),
                 responseMimeType: 'application/json',
                 temperature: 0.3,
             });
-            const parsed = safeParseJson(raw) as Record<string, unknown>;
-            const wordObj = (parsed.word ?? {}) as Record<string, unknown>;
-            const glossObj = (parsed.gloss ?? {}) as Record<string, unknown>;
-            const resonancesRaw = Array.isArray(parsed.resonances) ? parsed.resonances : [];
-
-            analysis = {
-                word: {
-                    original: String(wordObj.original ?? word),
-                    transliteration: String(wordObj.transliteration ?? lexicon.transliteration ?? transliteration ?? ''),
-                    lemma: String(wordObj.lemma ?? lemma),
-                },
-                gloss: {
-                    primary: String(glossObj.primary ?? lexicon.primaryGloss ?? ''),
-                    semanticRange: Array.isArray(glossObj.semanticRange)
-                        ? (glossObj.semanticRange as unknown[]).map((s) => String(s))
-                        : lexicon.semanticRange,
-                },
-                grammaticalFunctionInVerse: String(parsed.grammaticalFunctionInVerse ?? ''),
-                resonances: resonancesRaw.map((r) => {
-                    const o = (r ?? {}) as Record<string, unknown>;
-                    return {
-                        reference: String(o.reference ?? ''),
-                        howRelated: String(o.howRelated ?? ''),
-                    };
-                }).filter((r) => r.reference),
-                theologicalWeight: String(parsed.theologicalWeight ?? ''),
-                lexiconSource: (lexicon.source as 'curated' | 'lsj' | 'bdb'),
-                language,
-            };
+            analysis = armarAnalisis(raw, { word, lemma, transliteration, language, curado, lexico });
         } catch (err) {
             console.error('[analyzeWordPastorally] gemini failed', err);
             throw new HttpsError('internal', err instanceof Error ? err.message : 'Analyze failed');
         }
 
-        // 5. Persist cache (best-effort)
+        // 4. Persist cache (best-effort). Si el léxico falló (red, plazo), no
+        // se guarda: el próximo pedido lo vuelve a intentar.
+        if (falloDelLexico) return { analysis, cacheHit: false, cacheId };
         try {
             await cacheRef.set({
                 language,
                 lemma,
                 passageHash,
                 curatedVersion,
+                cacheVersion,
                 verseRef,
                 analysis,
+                // Telemetría (5d): cómo se ubicó la palabra, o null si quedó sin léxico.
+                lexicoUbicadoPor: lexico?.ubicadaPor ?? null,
                 createdAt: FieldValue.serverTimestamp(),
                 updatedAt: FieldValue.serverTimestamp(),
             });

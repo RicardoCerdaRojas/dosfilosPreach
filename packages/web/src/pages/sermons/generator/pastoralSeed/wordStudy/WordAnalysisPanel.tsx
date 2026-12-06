@@ -3,6 +3,7 @@ import { Loader2, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { KeyWordCandidate, PastoralWordAnalysis, WordStudyLanguage } from '@dosfilos/domain';
 import { ResonanceCard } from './ResonanceCard';
+import { BloqueLexico } from '@/components/word-ficha/lexicon/BloqueLexico';
 
 interface Props {
     selected: KeyWordCandidate | null;
@@ -130,6 +131,15 @@ export function WordAnalysisPanel({
                     </h5>
                     <p className="text-sm leading-snug">{analysis.theologicalWeight}</p>
                 </section>
+            )}
+
+            {/* Fase 5d (D19): la entrada que leyó el asistente, para contrastarla con su análisis. */}
+            {analysis.lexicon && (
+                <BloqueLexico
+                    idioma={analysis.lexicon.idioma}
+                    claves={analysis.lexicon.claves}
+                    lema={analysis.lexicon.idioma === 'gr' ? analysis.lexicon.claves[0] : undefined}
+                />
             )}
         </div>
     );

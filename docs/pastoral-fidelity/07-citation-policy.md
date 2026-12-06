@@ -170,6 +170,13 @@ Used with segmentation and tokenization for retrieval.
 > 2026-05-30; implementación en `aggregateRequiredAttributions.ts`. Ver
 > [phase-3 bitácora 2026-06-02](./phases/phase-3-claim-source-fidelity.md).
 
+> **Actualización fase 5d de confesiones (2026-12-06, [ADR-047](./decisions/ADR-047-public-domain-lexicons-in-word-study.md)):**
+> el estudio pastoral de palabra le pasa al asistente la entrada de **Abbott-Smith** (1922, dominio
+> público) o del **BDB** (1906, dominio público; edición digital Open Scriptures, CC BY 4.0) de la
+> palabra ubicada en su versículo. El asistente no le atribuye al léxico nada que la entrada no diga,
+> ni citas a una entrada que es solo «esquema de sentidos». La auditoría acredita un léxico solo si el
+> análisis lo leyó (`consultedLexicons`, `WordStudy.lexiconSources`).
+
 Implementación:
 
 - Citation engine computa una lista de `requiredAttributions[]` para todo el artefacto

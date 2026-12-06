@@ -87,6 +87,12 @@ export interface WordStudy {
     lemma?: string;
     /** Original-language family this study came from. */
     language?: 'greek' | 'hebrew';
+    /**
+     * Fase 5d: los léxicos que leyó el análisis de este estudio
+     * (`consultedLexicons`), para acreditarlos. Ausente en estudios anteriores
+     * o escritos a mano: no se acredita ninguno.
+     */
+    lexiconSources?: ('curated' | 'abbott-smith' | 'bdb')[];
 }
 
 export interface ParallelRef {
