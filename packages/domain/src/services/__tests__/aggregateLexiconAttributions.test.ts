@@ -19,21 +19,34 @@ describe('aggregateLexiconAttributions', () => {
         expect(aggregateLexiconAttributions([study()])).toEqual([]);
     });
 
-    it('emits the curated attribution block when any study has a wordAnalysisId', () => {
-        const blocks = aggregateLexiconAttributions([study({ wordAnalysisId: 'greek__dik__abc__1.0.0' })]);
+    it('emits the curated attribution block when a study read the curated lexicon', () => {
+        const blocks = aggregateLexiconAttributions([study({ wordAnalysisId: 'greek__dik__abc__1.0.0+lex1', lexiconSources: ['curated'] })]);
         expect(blocks).toHaveLength(1);
         expect(blocks[0].sourceId).toBe('lexicon-curated-v1');
         expect(blocks[0].title).toContain('Preach Curated Pastoral Lexicon');
         expect(blocks[0].lines.length).toBeGreaterThan(0);
     });
 
+    it('5d (D20): un estudio con análisis pero sin `lexiconSources` (anterior a 5d) no acredita ningún léxico', () => {
+        expect(aggregateLexiconAttributions([study({ wordAnalysisId: 'greek__dik__abc__1.0.0' })])).toEqual([]);
+    });
+
+    it('5d: acredita Abbott-Smith y el BDB que de verdad se leyeron, con su licencia', () => {
+        const blocks = aggregateLexiconAttributions([
+            study({ lexiconSources: ['curated', 'abbott-smith'] }),
+            study({ language: 'hebrew', lexiconSources: ['bdb'] }),
+        ]);
+        expect(blocks.map((b) => b.sourceId)).toEqual(['lexicon-curated-v1', 'lexicon-abbott-smith', 'lexicon-bdb']);
+        expect(blocks[1]!.lines.join(' ')).toMatch(/1922, public domain/);
+    });
+
     it('deduplicates blocks per sourceId', () => {
         const blocks = aggregateLexiconAttributions([
-            study({ wordAnalysisId: 'greek__a__abc__1.0.0' }),
-            study({ wordAnalysisId: 'greek__b__abc__1.0.0' }),
+            study({ wordAnalysisId: 'greek__a__abc__1.0.0+lex1', lexiconSources: ['abbott-smith'] }),
+            study({ wordAnalysisId: 'greek__b__abc__1.0.0+lex1', lexiconSources: ['abbott-smith'] }),
         ]);
         expect(blocks).toHaveLength(1);
-        expect(blocks[0].sourceId).toBe('lexicon-curated-v1');
+        expect(blocks[0].sourceId).toBe('lexicon-abbott-smith');
     });
 
     it('honours explicit usage hints for LSJ + BDB sources', () => {

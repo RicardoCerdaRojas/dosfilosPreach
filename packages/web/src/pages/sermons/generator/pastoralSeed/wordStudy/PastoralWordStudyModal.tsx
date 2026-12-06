@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
 import {
+    consultedLexicons,
     inferLanguageFromBook,
     type KeyWordCandidate,
     type WordStudy,
@@ -164,6 +165,7 @@ export function PastoralWordStudyModal({
                                     selected={selected}
                                     language={language}
                                     wordAnalysisId={cacheId}
+                                    lexiconSources={consultedLexicons(analysis)}
                                     onSave={onAddWordStudy}
                                     onSaved={() => {/* MorphologyStep refreshes via seed hook */}}
                                 />
