@@ -15,6 +15,7 @@ import {
     sermonStatusAfter,
     InvalidSermonStatusTransitionError,
     sermonContentFingerprint,
+    normalizeSermonHeadings,
     type SermonStatusAction,
     type SermonEditableSnapshot,
     type PreachingLog,
@@ -52,7 +53,8 @@ export class SermonService {
             const sermon = SermonEntity.create({
                 userId: data.userId,
                 title: data.title,
-                content: data.content,
+                // Un markdown pegado con `#` queda en el formato de Preach (D2).
+                content: normalizeSermonHeadings(data.content),
                 bibleReferences: data.bibleReferences || [],
                 tags: data.tags || [],
                 category: data.category,
@@ -138,6 +140,9 @@ export class SermonService {
                     Object.entries(data).filter(([k]) => !editables.has(k) || (changed as string[]).includes(k)),
                 ) as typeof data;
             }
+            // Después de la fusión, para no inventar conflictos: lo que se
+            // guarda ya va en el formato de Preach (D2).
+            if (typeof cambios.content === 'string') cambios = { ...cambios, content: normalizeSermonHeadings(cambios.content) };
             const updatedSermon = sermon.update(cambios);
             return await this.sermonRepository.update(updatedSermon);
         } catch (error: any) {
