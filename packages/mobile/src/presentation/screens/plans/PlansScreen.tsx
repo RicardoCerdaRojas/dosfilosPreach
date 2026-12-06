@@ -423,7 +423,9 @@ function PlanDetail({ plan, standalone }: { plan: PlanBoard; standalone: boolean
                                                 style={{ color: theme.textMuted, fontSize: 14 }}
                                                 className="font-lexend ml-2"
                                             >
-                                                {item.status === 'in_progress'
+                                                {/* Hay borrador: falta terminarlo. El estado
+                                                    guardado del plan se queda atrás (T4). */}
+                                                {item.draftId
                                                     ? t('plans:finish_on_computer')
                                                     : t('plans:start_on_computer')}
                                             </Text>

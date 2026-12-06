@@ -58,6 +58,8 @@ export function PreachExitSheet({
     const setLastPlace = useReaderSettingsStore((s) => s.setLastPreachingPlace);
     const [location, setLocation] = useState(lastPlace);
     const [notes, setNotes] = useState('');
+    // La ocasión, como en la web (fase 5.2): «Culto dominical», «Retiro».
+    const [occasion, setOccasion] = useState('');
 
     /**
      * Salir del atril MARCA el sermón como predicado.
@@ -74,6 +76,7 @@ export function PreachExitSheet({
             location: location.trim(),
             durationMinutes: Math.max(1, Math.round(elapsedSeconds / 60)),
             ...(notes.trim() ? { notes: notes.trim() } : {}),
+            ...(occasion.trim() ? { occasion: occasion.trim() } : {}),
         });
         onLeave();
     };
@@ -163,6 +166,22 @@ export function PreachExitSheet({
                                 borderRadius: 10,
                                 paddingHorizontal: 14,
                                 paddingVertical: 12,
+                            }}
+                            className="font-lexend text-base"
+                        />
+                        <TextInput
+                            value={occasion}
+                            onChangeText={setOccasion}
+                            placeholder={t('preach:log_occasion')}
+                            placeholderTextColor={tokens.textSecondary}
+                            style={{
+                                color: tokens.textPrimary,
+                                borderColor: tokens.border,
+                                borderWidth: 1,
+                                borderRadius: 10,
+                                paddingHorizontal: 14,
+                                paddingVertical: 12,
+                                marginTop: 10,
                             }}
                             className="font-lexend text-base"
                         />
