@@ -7,8 +7,9 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }
 import { PreachManuscript } from '../PreachManuscript';
 
 const PEGADO = '# Introducción\n\n## Ilustración\n\nTexto.\n\n# I. Recordar (vv. 6-10)\n\n## Lectura: Esdras 4:6-7\n\nY en el reinado de Asuero.';
+const TITULO = 'El Dios que tiene la última palabra';
 const dibujar = (content: string, onOpenReference = vi.fn(), fontSize = 24) =>
-    render(<PreachManuscript title="El Dios que tiene la última palabra" bibleReferences={[]} content={content} marks={[]} fontSize={fontSize} onRemoveMark={vi.fn()} onOpenReference={onOpenReference} />);
+    render(<PreachManuscript title={TITULO} bibleReferences={[]} content={content} marks={[]} fontSize={fontSize} onRemoveMark={vi.fn()} onOpenReference={onOpenReference} />);
 
 describe('púlpito web: títulos del markdown pegado (D1, D4, D5)', () => {
     it('los `#` pegados son movimientos (h2 con sección), no un h1 gigante; los `##` son subtítulos', () => {
