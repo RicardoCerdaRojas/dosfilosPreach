@@ -80,3 +80,4 @@ export { FirestoreTermGlossaryRepository } from './firebase/FirestoreTermGlossar
 export { FirestoreVoiceProfileRepository } from './firebase/FirestoreVoiceProfileRepository';
 export { SermonProseReader } from './exegesis/SermonProseReader';
 export * from './language-structure/HostedLanguageStructureProvider';
+export * from './language-structure/HostedLexiconProvider';
