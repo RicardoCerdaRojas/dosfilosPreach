@@ -5,6 +5,8 @@ import { render, screen } from '@testing-library/react';
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'es' } }),
 }));
+const { servirLexicoLocal } = await import('@/components/word-ficha/__tests__/lexicoLocal');
+servirLexicoLocal();
 const { BLOQUES_HEBREO } = await import('../../ficha/bloquesHebreo');
 const { FichaCompleta } = await import('@/components/word-ficha/Ficha');
 

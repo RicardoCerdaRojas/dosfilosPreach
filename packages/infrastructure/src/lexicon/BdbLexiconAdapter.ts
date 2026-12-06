@@ -4,8 +4,11 @@ import { LexiconEntry, WordStudyLanguage } from '@dosfilos/domain';
  * Pastoral Fidelity Phase 1.5 — BDB fallback adapter for Hebrew lemmas
  * outside the curated v1 set.
  *
- * Ships as a graceful stub — see the LSJ adapter docblock for the same
- * rationale and follow-up tracking.
+ * Ships as a graceful stub — see the LSJ adapter docblock.
+ *
+ * Fase 5c de confesiones (2026-12, D13): el BDB de Open Scriptures ya está
+ * en `public/language-data/v1/lexicon/he/` (por Strong de OSHB con su letra)
+ * y lo muestra la ficha de palabra; conectarlo aquí es la fase 5d (D16).
  */
 export class BdbLexiconAdapter {
     lookup(_lemma: string, language: WordStudyLanguage): LexiconEntry | null {

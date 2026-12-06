@@ -187,7 +187,23 @@
     "next": "Palabra siguiente",
     "close": "Cerrar la ficha",
     "panelDescription": "Ficha completa de la palabra: su forma, su función en el versículo y las fuentes.",
-    "reference": "{{ref}} · palabra {{n}} de {{total}}"
+    "reference": "{{ref}} · palabra {{n}} de {{total}}",
+    "lexicon": {
+      "titleGreek": "En el léxico: Abbott-Smith",
+      "titleHebrew": "En el léxico: BDB",
+      "inEnglish": "en inglés",
+      "loading": "Buscando en el léxico…",
+      "error": "No se pudo abrir el léxico. Revisa tu conexión y vuelve a abrir la ficha.",
+      "noGreekEntry": "Abbott-Smith no trae este lema.",
+      "full": "Ver la entrada completa",
+      "less": "Ver menos",
+      "complete": "Entrada completa",
+      "outline": "Esquema de sentidos",
+      "outlineNote": "La edición digital del BDB aún no transcribe las citas de esta entrada (o solo algunas): muestra sus sentidos.",
+      "logeion": "Ver en el LSJ (Logeion)",
+      "attributionGreek": "G. Abbott-Smith, A Manual Greek Lexicon of the New Testament (1922), dominio público.",
+      "attributionHebrew": "Brown, Driver y Briggs, Hebrew and English Lexicon (1906), dominio público; edición digital de Open Scriptures (CC BY 4.0)."
+    }
   },
   "mirrorFicha": {
     "title": "Repetición en espejo",

@@ -2,6 +2,7 @@
   "title": "Entrenador de Hebreo",
   "subtitle": "Análisis morfológico y sintáctico con las reglas de Farfán",
   "verseAnalyzer": {
+    "credits": "Texto hebreo: Westminster Leningrad Codex (dominio público). Morfología: Open Scriptures Hebrew Bible (CC BY 4.0). Sintaxis: MACULA Hebrew, Clear Bible (CC BY 4.0). Léxico: Brown, Driver y Briggs (1906, dominio público), edición digital de Open Scriptures (CC BY 4.0).",
     "title": "Analizador de Versículos",
     "description": "Selecciona un versículo del Antiguo Testamento y obtén un análisis morfológico y sintáctico completo aplicando la gramática de Farfán.",
     "selectVerse": "Seleccionar Versículo",

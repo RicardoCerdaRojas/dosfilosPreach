@@ -1139,6 +1139,7 @@
       "staleTranslation": "La traducción «{{own}}» es de un análisis anterior a esta regla. Re-analiza el versículo para actualizarla."
     },
     "fichaBridge": "Puente",
-    "fichaFrequency": "Frecuencia"
+    "fichaFrequency": "Frecuencia",
+    "attributionLexicon": "Léxico: G. Abbott-Smith, A Manual Greek Lexicon of the New Testament (1922), dominio público."
   }
 }

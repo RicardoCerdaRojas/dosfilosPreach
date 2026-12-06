@@ -33,6 +33,14 @@ describe('la fórmula de juramento', () => {
         expect(r.verbTable[0]).toMatchObject({ verbForm: VerbForm.JUSSIVE, temporalValue: OATH_FORMULA_VALUE });
     });
 
+    it('5c: cada palabra lleva sus lemas de OSHB (no solo los verbos), también sin código de verbo', () => {
+        const r = applyOshbMorphology(analisis, tokens);
+        expect(r.words.map(w => w.oshbLemmas)).toEqual([['3541'], ['6213 a'], ['3068'], ['l'], ['c/3541'], ['3254']]);
+        expect(r.words[0]!.oshbReference).toBeUndefined();
+        const sinCodigo = applyOshbMorphology(analisis, tokens.map(t => ({ ...t, oshbMorphCode: '' })));
+        expect(sinCodigo.words[2]!.oshbLemmas).toEqual(['3068']);
+    });
+
     it('H7: la palabra se traduce en el código, «haga» y «añada» (Rut 1:17 decía «él hará… él añadirá»)', () => {
         const r = markOathFormula(applyOshbMorphology(analisis, tokens), tokens);
         expect(r.words[1]!.translation).toBe('haga');

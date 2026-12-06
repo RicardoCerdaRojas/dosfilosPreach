@@ -3,6 +3,7 @@ import { BookmarkPlus, Check, Star } from 'lucide-react';
 import { greekRecognitionClues, louwNidaSenses, STRUCTURE_RULE_SOURCES, translationBridge, type GreekKeyInsight, type GreekWordInsight, type GreekWordToken } from '@dosfilos/domain';
 import { FrontedNote } from '@/components/language-structure/FrontedNote';
 import type { FichaRegistro } from '@/components/word-ficha/fichaRegistro';
+import { BloqueLexico } from '@/components/word-ficha/lexicon/BloqueLexico';
 import { AperturaSeccion, MismoLema, RepeticionEspejo, SentidoLouwNida } from './piezasDatosGriego';
 import { FichaCaja, FichaCeldas, FichaFilas, FichaFuncion, FichaOrigenRotulo, FichaPistas } from '@/components/word-ficha/FichaPiezas';
 import { cn } from '@/lib/utils';
@@ -70,6 +71,12 @@ export const BLOQUES_GRIEGO: FichaRegistro<DatosGriego> = [
         id: 'gr.rango', dato: 'Rango semántico', seccion: 'palabra', origen: 'asistente', antes: ['tarjeta', 'tooltip'],
         hay: (d) => !!d.insight?.semanticRange,
         Completo: function Rango({ d }) { const { t } = useTranslation('greekTutor'); return <FichaFilas filas={[[t('analyzer.fields.semanticRange'), d.insight!.semanticRange]]} />; },
+    },
+    {
+        // Fase 5c (D12): la entrada de Abbott-Smith, léxico del NT de dominio público; el LSJ, por enlace.
+        id: 'gr.lexico', dato: 'Entrada del léxico (Abbott-Smith, 1922) y enlace al LSJ', seccion: 'palabra', origen: 'datos', antes: [],
+        hay: (d) => !!d.token.lemma,
+        Completo: ({ d }) => <BloqueLexico idioma="gr" claves={[d.token.lemma]} lema={d.token.lemma} />,
     },
     {
         // U10 (revisión del profesor, Stg 3:5 ἡλίκον «small» / ἡλίκην «how great»): el mismo lema otra vez en el
