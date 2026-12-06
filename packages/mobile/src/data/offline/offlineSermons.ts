@@ -91,6 +91,8 @@ export function reviveSummary(raw: any): SermonSummary {
         ...raw,
         publishedAt: asDate(raw.publishedAt),
         updatedAt: asDate(raw.updatedAt),
+        createdAt: asDate(raw.createdAt),
+        scheduledDate: asDate(raw.scheduledDate),
         lastPreachedAt: asDate(raw.lastPreachedAt),
     } as SermonSummary;
 }
@@ -112,6 +114,8 @@ export function summaryFromSermon(s: Sermon): SermonSummary {
         hasContent: (s.content ?? '').trim().length > 0,
         publishedAt: s.publishedAt,
         updatedAt: s.updatedAt,
+        createdAt: s.createdAt,
+        scheduledDate: s.scheduledDate,
         versionOf: (s as { versionOf?: string }).versionOf,
         sourceSermonId: (s as { sourceSermonId?: string }).sourceSermonId,
         timesPreached: history.length,
@@ -275,4 +279,64 @@ export async function loadPublishedList(deps: ListLoadDeps): Promise<ListLoad> {
         }
         return { summaries: [...byId.values()], origin: snapshot ? 'snapshot' : 'briefcase' };
     }
+}
+
+// ── Copias huérfanas de la unificación ────────────────────────────────────
+
+/**
+ * Las copias del maletín cuyo sermón ya no está entre los publicados pero
+ * apuntan a uno que sí. La unificación de pares (#844, 2026-11-30) dejó el
+ * BORRADOR y borró la última copia publicada: lo guardado quedó con el id
+ * borrado. Sin red, la lista mostraba las dos y el sermón vivo no estaba
+ * guardado; con red, abrir la copia decía «no encontrado».
+ */
+export function briefcaseOrphans(
+    saved: readonly BriefcaseEntry[],
+    live: readonly SermonSummary[],
+): Array<{ from: string; to: string }> {
+    const vivos = new Set(live.map((s) => s.id));
+    const out: Array<{ from: string; to: string }> = [];
+    for (const { sermon } of saved) {
+        if (vivos.has(sermon.id)) continue;
+        const s = sermon as { sourceSermonId?: string | null; versionOf?: string | null };
+        const raiz = s.sourceSermonId ?? s.versionOf;
+        if (raiz && vivos.has(raiz)) out.push({ from: sermon.id, to: raiz });
+    }
+    return out;
+}
+
+export interface RekeyDeps {
+    fetchLive: (id: string) => Promise<LiveSermon>;
+    write: (entry: BriefcaseEntry) => Promise<void>;
+    remove: (id: string) => Promise<void>;
+    now?: () => Date;
+}
+
+/**
+ * Guarda el sermón vivo en lugar de cada copia huérfana y borra la copia.
+ * Solo con lo que llegó DEL SERVIDOR; si falla, la copia queda como estaba.
+ * Devuelve cuántas se movieron.
+ */
+export async function rekeyBriefcase(
+    saved: readonly BriefcaseEntry[],
+    live: readonly SermonSummary[],
+    deps: RekeyDeps,
+): Promise<number> {
+    const guardados = new Set(saved.map((e) => e.sermon.id));
+    let movidas = 0;
+    for (const { from, to } of briefcaseOrphans(saved, live)) {
+        try {
+            if (!guardados.has(to)) {
+                const { sermon, fromCache } = await deps.fetchLive(to);
+                if (!sermon || fromCache) continue;
+                await deps.write({ sermon, savedAt: (deps.now?.() ?? new Date()).toISOString() });
+                guardados.add(to);
+            }
+            await deps.remove(from);
+            movidas++;
+        } catch {
+            // Queda para la próxima vez que haya red.
+        }
+    }
+    return movidas;
 }

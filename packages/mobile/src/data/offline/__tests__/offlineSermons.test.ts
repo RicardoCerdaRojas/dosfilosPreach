@@ -9,6 +9,8 @@ import {
     loadSermon,
     readBriefcase,
     readListSnapshot,
+    rekeyBriefcase,
+    briefcaseOrphans,
     writeBriefcase,
     writeListSnapshot,
     type BriefcaseEntry,
@@ -222,5 +224,79 @@ describe('revisión adversarial de A1', () => {
         });
         await jest.advanceTimersByTimeAsync(15_000);
         await expect(pendiente).resolves.toMatchObject({ origin: 'live' });
+    });
+});
+
+describe('tablet al día (T1, T4)', () => {
+    it('la lista guardada vuelve con la fecha de predicación y la de creación como fechas', async () => {
+        const conFecha = { ...summary('a'), scheduledDate: new Date('2026-12-06T03:00:00Z'), createdAt: new Date('2026-12-01T10:00:00Z') };
+        await writeListSnapshot('pastor', [conFecha]);
+        const [leido] = (await readListSnapshot('pastor'))!;
+        expect(leido!.scheduledDate?.getTime()).toBe(Date.parse('2026-12-06T03:00:00Z'));
+        expect(leido!.createdAt).toBeInstanceOf(Date);
+    });
+
+    it('el renglón de un sermón guardado lleva su fecha de predicación (sin red, el inicio la usa)', async () => {
+        await writeBriefcase({ sermon: sermon({ scheduledDate: new Date('2026-12-06T03:00:00Z') }), savedAt: 'x' });
+        const { summaries } = await loadPublishedList({
+            fetchLive: () => Promise.reject(new Error('sin red')),
+            readSnapshot: async () => null,
+            writeSnapshot: async () => undefined,
+            listBriefcase: () => listBriefcase('pastor'),
+            deadlineMs: 10,
+        });
+        expect(summaries[0]!.scheduledDate?.getTime()).toBe(Date.parse('2026-12-06T03:00:00Z'));
+    });
+
+    const copia = (id: string, over: Record<string, unknown>) => ({ sermon: sermon({ id, ...over } as Partial<Sermon>), savedAt: 'x' });
+
+    it('huérfana: la copia borrada que apunta al borrador que quedó; las demás no', () => {
+        const saved = [
+            copia('copia-borrada', { sourceSermonId: 'borrador' }),
+            copia('version-borrada', { versionOf: 'raiz' }),
+            copia('borrador', {}),
+            copia('sin-destino', { sourceSermonId: 'tampoco-esta' }),
+            copia('suelto-borrado', {}),
+        ];
+        expect(briefcaseOrphans(saved, [summary('borrador'), summary('raiz')])).toEqual([
+            { from: 'copia-borrada', to: 'borrador' },
+            { from: 'version-borrada', to: 'raiz' },
+        ]);
+    });
+
+    it('guarda el sermón vivo y borra la copia; si el vivo ya estaba guardado, solo borra', async () => {
+        await writeBriefcase(copia('copia-a', { sourceSermonId: 'borrador-a' }));
+        await writeBriefcase(copia('copia-b', { sourceSermonId: 'borrador-b' }));
+        await writeBriefcase(copia('borrador-b', {}));
+        const pedidos: string[] = [];
+        const movidas = await rekeyBriefcase(await listBriefcase('pastor'), [summary('borrador-a'), summary('borrador-b')], {
+            fetchLive: async (id) => {
+                pedidos.push(id);
+                return { sermon: sermon({ id, title: 'vivo' }), fromCache: false };
+            },
+            write: writeBriefcase,
+            remove: async (id) => {
+                await AsyncStorage.removeItem(`briefcase:${id}`);
+            },
+            now: () => new Date('2026-12-06T12:00:00Z'),
+        });
+        expect(movidas).toBe(2);
+        expect(pedidos).toEqual(['borrador-a']);
+        expect((await listBriefcase('pastor')).map((e) => e.sermon.id).sort()).toEqual(['borrador-a', 'borrador-b']);
+        expect((await readBriefcase('borrador-a'))?.sermon.title).toBe('vivo');
+    });
+
+    it('sin el sermón del servidor (caché del SDK, falla o no existe), la copia queda', async () => {
+        await writeBriefcase(copia('copia-a', { sourceSermonId: 'borrador-a' }));
+        const saved = await listBriefcase('pastor');
+        const vivos = [summary('borrador-a')];
+        const remove = async () => {
+            throw new Error('no debía borrar');
+        };
+        expect(await rekeyBriefcase(saved, vivos, { fetchLive: async (id) => ({ sermon: sermon({ id }), fromCache: true }), write: writeBriefcase, remove })).toBe(0);
+        expect(await rekeyBriefcase(saved, vivos, { fetchLive: async () => ({ sermon: null, fromCache: false }), write: writeBriefcase, remove })).toBe(0);
+        expect(await rekeyBriefcase(saved, vivos, { fetchLive: () => Promise.reject(new Error('red')), write: writeBriefcase, remove })).toBe(0);
+        expect(await readBriefcase('copia-a')).not.toBeNull();
+        expect(await readBriefcase('borrador-a')).toBeNull();
     });
 });

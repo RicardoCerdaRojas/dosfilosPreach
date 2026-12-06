@@ -133,7 +133,7 @@ export default function HomeScreen() {
                 ) : next ? (
                     <NextSermon
                         sermon={next}
-                        scheduledDate={plannedItem?.scheduledDate}
+                        scheduledDate={plannedItem?.scheduledDate ?? next.scheduledDate}
                         week={plannedItem?.week}
                         pinned={choice?.kind === 'sermon' && choice.pinned}
                         now={now}

@@ -67,3 +67,43 @@ describe('copias del mismo sermón', () => {
         expect(sameSermon(s('a', 1), s('b', 1))).toBe(false);
     });
 });
+
+describe('la fecha de predicación (T1, tablet al día)', () => {
+    // Como lo guarda la web en Chile: medianoche local = 03:00 UTC.
+    const fecha = (dia: number) => new Date(Date.UTC(2026, 9, dia, 3));
+    // Fecha guardada sin hora: medianoche UTC (los diálogos del plan).
+    const soloDia = (dia: number) => new Date(Date.UTC(2026, 9, dia));
+
+    it('REGRESIÓN: un sermón suelto con fecha de hoy sale, aunque haya plan y sea el más nuevo', () => {
+        const hoy = s('esdras', 30, 0, { scheduledDate: fecha(4) });
+        const choice = pickNextSermon([...SERMONS, hoy], { sermon: SERMONS[1] }, null, SUNDAY.getTime());
+        expect(sermonOf(choice)).toBe('esdras');
+        expect(choice?.kind === 'sermon' && choice.pinned).toBe(false);
+    });
+
+    it('de los que tienen fecha esta semana, el más cercano; una fecha sin hora vale su día', () => {
+        const lista = [...SERMONS, s('jueves', 2, 0, { scheduledDate: fecha(8) }), s('martes', 3, 0, { scheduledDate: soloDia(6) })];
+        expect(sermonOf(pickNextSermon(lista, null, null, SUNDAY.getTime()))).toBe('martes');
+    });
+
+    it('lo elegido a mano sigue mandando sobre la fecha', () => {
+        const pin = { sermonId: 'cinco', preachedAtPin: 0, pinnedAt: SUNDAY.getTime(), until: pinExpiry(SUNDAY) };
+        const lista = [...SERMONS, s('hoy', 2, 0, { scheduledDate: fecha(4) })];
+        expect(sermonOf(pickNextSermon(lista, null, pin, SUNDAY.getTime()))).toBe('cinco');
+    });
+
+    it('fuera de la semana no cuenta: ayer, o dentro de siete días', () => {
+        const lista = [...SERMONS, s('ayer', 20, 0, { scheduledDate: fecha(3) }), s('lejos', 21, 0, { scheduledDate: fecha(11) })];
+        expect(sermonOf(pickNextSermon(lista, null, null, SUNDAY.getTime()))).toBe('dos');
+        // El sábado 10 es el último día de la semana que empieza el domingo 4.
+        const sabado = [...SERMONS, s('sabado', 3, 0, { scheduledDate: fecha(10) })];
+        expect(sermonOf(pickNextSermon(sabado, null, null, SUNDAY.getTime()))).toBe('sabado');
+    });
+
+    it('predicado desde su fecha ya no es «lo que viene»; predicado antes de la fecha, sí', () => {
+        const hoyPredicado = s('hoy', 2, 1, { scheduledDate: fecha(4), lastPreachedAt: new Date(2026, 9, 4, 12) });
+        expect(sermonOf(pickNextSermon([...SERMONS, hoyPredicado], null, null, SUNDAY.getTime()))).toBe('dos');
+        const viejo = s('viejo', 2, 1, { scheduledDate: fecha(4), lastPreachedAt: new Date(2025, 2, 9, 12) });
+        expect(sermonOf(pickNextSermon([...SERMONS, viejo], null, null, SUNDAY.getTime()))).toBe('viejo');
+    });
+});

@@ -22,6 +22,9 @@ export interface SermonSummary {
     hasContent: boolean;
     publishedAt?: Date;
     updatedAt?: Date;
+    createdAt?: Date;
+    /** La fecha de predicación que el pastor puso en la web (puede venir sin hora: medianoche UTC). */
+    scheduledDate?: Date;
     /** Si este doc es una versión publicada de otro sermón, el id raíz. */
     versionOf?: string;
     /** Si es la COPIA publicada de un borrador, el id de ese borrador. */
