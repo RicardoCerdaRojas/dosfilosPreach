@@ -89,6 +89,7 @@ export class FirebaseConfessionRepository implements IConfessionRepository {
             doNotUseFor: data.doNotUseFor ?? undefined,
             ecumenicalAffirmation: data.ecumenicalAffirmation ?? undefined,
             recommendedDocumentsInside: data.recommendedDocumentsInside ?? undefined,
+            spanishEdition: data.spanishEdition ?? undefined,
             createdAt: this.toDate(data.createdAt),
             updatedAt: this.toDate(data.updatedAt),
         };
@@ -102,6 +103,7 @@ export class FirebaseConfessionRepository implements IConfessionRepository {
             text: data.text,
             question: data.question ?? undefined,
             answer: data.answer ?? undefined,
+            es: data.es ?? null,
             topics: data.topics ?? undefined,
             doctrineLevel: data.doctrineLevel ?? undefined,
             reviewStatus: data.reviewStatus ?? undefined,

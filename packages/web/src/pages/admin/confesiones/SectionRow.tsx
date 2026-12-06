@@ -75,6 +75,13 @@ export function SectionRow({ section, confessionId, onChanged }: SectionRowProps
                 </div>
             </div>
             <p className="text-sm leading-relaxed mb-3">{section.text}</p>
+            {section.es?.text && (
+                <div className="text-sm leading-relaxed mb-3 border-l-2 border-border pl-3" lang="es">
+                    <span className="text-xs font-semibold text-muted-foreground">{t('confessions.spanishText')}: </span>
+                    {section.es.text}
+                    {section.es.note && <span className="block text-xs text-muted-foreground mt-1">{section.es.note}</span>}
+                </div>
+            )}
 
             {section.levelRationale && (
                 <div className="text-xs text-muted-foreground italic bg-muted/30 rounded p-2 mb-3">

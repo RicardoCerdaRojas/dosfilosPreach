@@ -245,6 +245,11 @@ function ConfessionDetailView({ confession, onBack, onProgress }: DetailProps) {
                     </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground mt-3">{confession.rightsStatus}</p>
+                {confession.spanishEdition && (
+                    <p className="text-xs text-muted-foreground mt-1" lang="es">
+                        {t('confessions.spanishEdition')}: {confession.spanishEdition}
+                    </p>
+                )}
 
                 {sections.length > 0 && (
                     <div className="flex items-center gap-3 mt-4 flex-wrap">

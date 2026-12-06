@@ -18,7 +18,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFESSION_CATALOG, type CatalogEntry } from '../../src/admin/confessions/catalog';
-import { loadLocalSeed, type SeedSection, type SeedSectionFile } from '../../src/admin/confessions/loader';
+import { loadLocalSeed, spanishEdition, type SeedSection, type SeedSectionFile } from '../../src/admin/confessions/loader';
 import {
     CONFESIONES_DE_LA_BIBLIOTECA,
     citaDeSeccion,
@@ -84,24 +84,43 @@ function punto(osis: string): Punto | null {
     return { libro, capitulo, versiculo };
 }
 
-const enTexto = (p: Punto) => `${NOMBRE_INGLES[p.libro]} ${p.capitulo}${p.versiculo ? `:${p.versiculo}` : ''}`;
+/** Nombre español de cada libro OSIS, como lo escriben las Biblias actuales (y lo lee `refsDeTexto`). */
+export const NOMBRE_ESPANOL: Readonly<Record<string, string>> = {
+    Gen: 'Génesis', Exod: 'Éxodo', Lev: 'Levítico', Num: 'Números', Deut: 'Deuteronomio',
+    Josh: 'Josué', Judg: 'Jueces', Ruth: 'Rut', '1Sam': '1 Samuel', '2Sam': '2 Samuel',
+    '1Kgs': '1 Reyes', '2Kgs': '2 Reyes', '1Chr': '1 Crónicas', '2Chr': '2 Crónicas',
+    Ezra: 'Esdras', Neh: 'Nehemías', Esth: 'Ester', Job: 'Job', Ps: 'Salmos', Prov: 'Proverbios',
+    Eccl: 'Eclesiastés', Song: 'Cantares', Isa: 'Isaías', Jer: 'Jeremías',
+    Lam: 'Lamentaciones', Ezek: 'Ezequiel', Dan: 'Daniel', Hos: 'Oseas', Joel: 'Joel',
+    Amos: 'Amós', Obad: 'Abdías', Jonah: 'Jonás', Mic: 'Miqueas', Nah: 'Nahúm',
+    Hab: 'Habacuc', Zeph: 'Sofonías', Hag: 'Hageo', Zech: 'Zacarías', Mal: 'Malaquías',
+    Matt: 'Mateo', Mark: 'Marcos', Luke: 'Lucas', John: 'Juan', Acts: 'Hechos', Rom: 'Romanos',
+    '1Cor': '1 Corintios', '2Cor': '2 Corintios', Gal: 'Gálatas', Eph: 'Efesios',
+    Phil: 'Filipenses', Col: 'Colosenses', '1Thess': '1 Tesalonicenses',
+    '2Thess': '2 Tesalonicenses', '1Tim': '1 Timoteo', '2Tim': '2 Timoteo', Titus: 'Tito',
+    Phlm: 'Filemón', Heb: 'Hebreos', Jas: 'Santiago', '1Pet': '1 Pedro', '2Pet': '2 Pedro',
+    '1John': '1 Juan', '2John': '2 Juan', '3John': '3 Juan', Jude: 'Judas', Rev: 'Apocalipsis',
+};
+
+type Nombres = Readonly<Record<string, string>>;
+const enTexto = (p: Punto, nombres: Nombres = NOMBRE_INGLES) => `${nombres[p.libro]} ${p.capitulo}${p.versiculo ? `:${p.versiculo}` : ''}`;
 
 /**
  * «Rom.1.19-Rom.1.20» → «Romans 1:19-20»; «Ps.19.1-Ps.20.3» → «Psalm 19:1-20:3»;
  * «Isa.53» → «Isaiah 53». Una referencia que no se entiende sale tal cual: se
  * lee igual, y la prueba de las claves la delata.
  */
-export function textoDePrueba(osis: string): string {
+export function textoDePrueba(osis: string, nombres: Nombres = NOMBRE_INGLES): string {
     const [ini, fin, ...resto] = osis.split('-');
     const a = ini ? punto(ini) : null;
     if (!a || resto.length) return osis;
-    if (fin === undefined) return enTexto(a);
+    if (fin === undefined) return enTexto(a, nombres);
     const b = punto(fin);
     if (!b) return osis;
-    if (b.libro !== a.libro) return `${enTexto(a)} - ${enTexto(b)}`;
-    if (!a.versiculo && !b.versiculo) return `${enTexto(a)}-${b.capitulo}`;
-    if (a.versiculo && b.versiculo && a.capitulo === b.capitulo) return `${enTexto(a)}-${b.versiculo}`;
-    return `${enTexto(a)}-${b.capitulo}${b.versiculo ? `:${b.versiculo}` : ''}`;
+    if (b.libro !== a.libro) return `${enTexto(a, nombres)} - ${enTexto(b, nombres)}`;
+    if (!a.versiculo && !b.versiculo) return `${enTexto(a, nombres)}-${b.capitulo}`;
+    if (a.versiculo && b.versiculo && a.capitulo === b.capitulo) return `${enTexto(a, nombres)}-${b.versiculo}`;
+    return `${enTexto(a, nombres)}-${b.capitulo}${b.versiculo ? `:${b.versiculo}` : ''}`;
 }
 
 /**
@@ -118,7 +137,7 @@ function cuerpoDeSeccion(seccion: SeedSection): string {
     if (seccion.title) partes.push(`${seccion.title.replace(/\.$/, '')}.`);
     if (seccion.question && seccion.answer) partes.push(`Q. ${seccion.question}\nA. ${seccion.answer}`);
     else partes.push(seccion.text);
-    if (seccion.proofTexts?.length) partes.push(`Proof texts: ${seccion.proofTexts.map(textoDePrueba).join('; ')}.`);
+    if (seccion.proofTexts?.length) partes.push(`Proof texts: ${seccion.proofTexts.map((o) => textoDePrueba(o)).join('; ')}.`);
     if (seccion.note) partes.push(`Note: ${seccion.note}`);
     return partes.join('\n\n');
 }
@@ -211,12 +230,91 @@ export function libroDeConfesion(confessionId: string): { ficha: FichaDeLibro; m
     return { ficha: fichaDeConfesion(entrada, semilla), markdown: markdownDeConfesion(entrada, semilla) };
 }
 
+/**
+ * Los libros en español (fase 5b): mismo texto de la confesión, traducción de
+ * dominio público. No son confesiones aparte del catálogo: salen de la sección
+ * `es` de la semilla inglesa, con los textos de prueba de esa semilla.
+ */
+export const LIBROS_EN_ESPANOL = [
+    {
+        confessionId: 'westminster-confession-american',
+        id: 'pd-westminster-confession-es',
+        title: 'Confesión de fe de Westminster (Monterey, 1880)',
+        shortTitle: 'CFW',
+        cita: (ref: string) => `CFW ${ref}`,
+    },
+    {
+        confessionId: 'westminster-shorter-catechism',
+        id: 'pd-westminster-shorter-catechism-es',
+        title: 'Catecismo Menor de Westminster (Monterey, 1880)',
+        shortTitle: 'CMW',
+        cita: (ref: string) => `CMW ${ref.replace(/^Q/, 'P. ')}`,
+    },
+] as const;
+
+const FUENTE_1880 = 'https://archive.org/details/doctrinasyreglam00west';
+
+function cuerpoEnEspanol(seccion: SeedSection): string {
+    const es = seccion.es!;
+    const partes: string[] = [];
+    if (es.title) partes.push(`${es.title.replace(/\.$/, '')}.`);
+    if (es.question && es.answer) partes.push(`P. ${es.question}\nR. ${es.answer}`);
+    else partes.push(es.text);
+    if (seccion.proofTexts?.length) partes.push(`Textos de prueba: ${seccion.proofTexts.map((o) => textoDePrueba(o, NOMBRE_ESPANOL)).join('; ')}.`);
+    if (es.note) partes.push(`Nota: ${es.note}`);
+    return partes.join('\n\n');
+}
+
+export function libroEnEspanol(libroId: (typeof LIBROS_EN_ESPANOL)[number]['id']): { ficha: FichaDeLibro; markdown: string } {
+    const libro = LIBROS_EN_ESPANOL.find((l) => l.id === libroId)!;
+    const semilla = loadLocalSeed(libro.confessionId);
+    const edicion = spanishEdition(libro.confessionId);
+    if (!semilla || !edicion || semilla.sections.some((s) => !s.es)) throw new Error(`${libro.confessionId} sin texto en español`);
+    const secciones = [...semilla.sections].sort((a, b) => a.order - b.order);
+    const markdown = [
+        [`# ${libro.title}`, '', `${edicion}.`, 'Los textos de prueba son los de la edición inglesa del mismo texto.', `Fuente: ${FUENTE_1880}`].join('\n'),
+        ...secciones.map((s) => `## ${libro.cita(s.sectionReference)}\n\n${cuerpoEnEspanol(s)}`),
+    ].join('\n\n') + '\n';
+    const ficha: FichaDeLibro = {
+        id: libro.id,
+        title: libro.title,
+        shortTitle: libro.shortTitle,
+        author: 'Asamblea de Westminster',
+        year: 1880,
+        type: 'theology',
+        scope: 'whole-bible',
+        coversBibleBooks: [],
+        language: 'Spanish',
+        license: 'Public Domain',
+        licenseUrl: null,
+        rightsStatus: `Dominio público (impreso en 1880). ${edicion}.`,
+        ingestionStatus: 'approved_full_ingestion',
+        riskLevel: 'low',
+        sourceUrl: FUENTE_1880,
+        citation: {
+            short: `${libro.shortTitle} {section_reference}`,
+            footnote: `${libro.title.replace(/ \(.*\)$/, '')}, {section_reference}.`,
+            bibliography: `${libro.title.replace(/ \(.*\)$/, '')}. En Doctrinas y reglamentos de la Iglesia Presbiteriana. Monterey: Tipografía del Comercio, 1880.`,
+            ragDisplay: `Fuente: ${libro.title.replace(/ \(.*\)$/, '')}, {section_reference}.`,
+        },
+        coreStores: [],
+        expectedSections: secciones.length,
+    };
+    return { ficha, markdown };
+}
+
 function main() {
     const salida = process.argv[2];
     if (!salida) throw new Error('Uso: npx tsx scripts/confesiones/librosDeConfesiones.ts <carpeta-de-salida>');
     mkdirSync(salida, { recursive: true });
     for (const id of CONFESIONES_DE_LA_BIBLIOTECA) {
         const { ficha, markdown } = libroDeConfesion(id);
+        writeFileSync(join(salida, `${ficha.id}.json`), `${JSON.stringify(ficha, null, 2)}\n`);
+        writeFileSync(join(salida, `${ficha.id}.md`), markdown);
+        console.log(`${ficha.id}: ${ficha.expectedSections} secciones, ${(markdown.length / 1024).toFixed(0)} KB`);
+    }
+    for (const { id } of LIBROS_EN_ESPANOL) {
+        const { ficha, markdown } = libroEnEspanol(id);
         writeFileSync(join(salida, `${ficha.id}.json`), `${JSON.stringify(ficha, null, 2)}\n`);
         writeFileSync(join(salida, `${ficha.id}.md`), markdown);
         console.log(`${ficha.id}: ${ficha.expectedSections} secciones, ${(markdown.length / 1024).toFixed(0)} KB`);

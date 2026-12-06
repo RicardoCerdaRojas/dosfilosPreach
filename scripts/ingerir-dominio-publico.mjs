@@ -155,6 +155,6 @@ const doc = {
 await db.collection('library_resources').doc(ficha.id).set(doc);
 
 console.log('3/3 listo. El disparador de auto-indexado toma el recurso solo.');
-console.log(`\nVerificá el avance con:`);
+console.log(`\nVerifica el avance con:`);
 console.log(`  node scripts/verificar-ingesta.mjs ${ficha.id}`);
 console.log(`\nIndexador vigente: ${INDEXER_VERSION_CURRENT} · ${secciones} secciones a vectorizar.`);

@@ -2,7 +2,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { CONFESSION_CATALOG, CatalogEntry } from './catalog';
-import { hasLocalSeed, loadLocalSeed, SeedSection } from './loader';
+import { hasLocalSeed, loadLocalSeed, SeedSection, spanishEdition } from './loader';
 import { writeAuditLog } from '../auditLog';
 import { appCheckCallableOptions } from '../../config/appCheckOptions';
 import { idDeSeccion } from './librosDeLaPlataforma';
@@ -121,6 +121,7 @@ async function persistConfession(
         doNotUseFor: entry.doNotUseFor ?? null,
         ecumenicalAffirmation: entry.ecumenicalAffirmation ?? null,
         recommendedDocumentsInside: entry.recommendedDocumentsInside ?? null,
+        spanishEdition: spanishEdition(entry.id),
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
     });
@@ -144,6 +145,9 @@ async function persistConfession(
                 topics: section.topics ?? null,
                 proofTexts: section.proofTexts ?? null,
                 note: section.note ?? null,
+                // Todas las claves: con `merge`, un mapa se mezcla por dentro y una
+                // nota quitada en el archivo quedaría viva en Firestore.
+                es: section.es ? { title: null, question: null, answer: null, note: null, ...section.es } : null,
                 order: section.order,
                 updatedAt: FieldValue.serverTimestamp(),
             }, { merge: true });

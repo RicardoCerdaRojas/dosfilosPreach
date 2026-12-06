@@ -21,6 +21,10 @@ import westminsterConfessionAmericanSeed from './data/westminster-confession-ame
 import westminsterLargerCatechismAmericanSeed from './data/westminster-larger-catechism-american.json';
 import scotsConfessionSeed from './data/scots-confession.json';
 import abstractOfPrinciplesSeed from './data/abstract-of-principles-1858.json';
+// Fase 5b (2026-12-05): Westminster en español (Monterey, 1880), generado por
+// scripts/confesiones/thomson1880.ts desde la transcripción diplomática.
+import westminsterConfessionAmericanEs from './data/es/westminster-confession-american.json';
+import westminsterShorterCatechismEs from './data/es/westminster-shorter-catechism.json';
 
 /**
  * Shape of the per-source seed files under `./data/`. Each file lists
@@ -53,7 +57,35 @@ export interface SeedSection {
      * cambió y en qué año (la revisión americana de Westminster, fase 5a).
      */
     note?: string;
+    /** El texto en español, si la confesión tiene traducción de dominio público. */
+    es?: SeedSectionSpanish;
     order: number;
+}
+
+export interface SeedSectionSpanish {
+    text: string;
+    title?: string;
+    question?: string;
+    answer?: string;
+    note?: string;
+}
+
+/** El archivo español de una confesión: misma referencia de sección que el inglés. */
+export interface SpanishSeedFile {
+    confessionId: string;
+    language: 'es';
+    edition: string;
+    sections: Array<SeedSectionSpanish & { sectionReference: string; order: number }>;
+}
+
+const ESPANOL: Record<string, SpanishSeedFile> = {
+    'westminster-confession-american': westminsterConfessionAmericanEs as SpanishSeedFile,
+    'westminster-shorter-catechism': westminsterShorterCatechismEs as SpanishSeedFile,
+};
+
+/** La edición española de una confesión, o null. */
+export function spanishEdition(confessionId: string): string | null {
+    return ESPANOL[confessionId]?.edition ?? null;
 }
 
 const SEEDS: Record<string, SeedSectionFile> = {
@@ -82,6 +114,18 @@ export function hasLocalSeed(confessionId: string): boolean {
     return confessionId in SEEDS;
 }
 
+/**
+ * La semilla, con el español de cada sección cuando lo hay. Una sección que el
+ * inglés tiene y el español no (o al revés) es un error de datos: se lanza.
+ */
 export function loadLocalSeed(confessionId: string): SeedSectionFile | null {
-    return SEEDS[confessionId] ?? null;
+    const semilla = SEEDS[confessionId];
+    if (!semilla) return null;
+    const es = ESPANOL[confessionId];
+    if (!es) return semilla;
+    const porRef = new Map(es.sections.map(({ sectionReference, order: _o, ...resto }) => [sectionReference, resto]));
+    if (porRef.size !== semilla.sections.length || semilla.sections.some((s) => !porRef.has(s.sectionReference))) {
+        throw new Error(`${confessionId}: las secciones en español no coinciden con las inglesas`);
+    }
+    return { ...semilla, sections: semilla.sections.map((s) => ({ ...s, es: porRef.get(s.sectionReference)! })) };
 }

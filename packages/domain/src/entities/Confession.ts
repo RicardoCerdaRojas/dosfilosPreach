@@ -40,6 +40,15 @@ export type ConfessionIngestStatus = 'pending' | 'partial' | 'complete' | 'not-a
  */
 export type DoctrineLevel = 'core' | 'distinctive' | 'open-evangelical';
 
+/** Una sección en español: texto en ortografía actual y, si cambió, la nota de la edición. */
+export interface ConfessionSectionSpanish {
+    text: string;
+    title?: string;
+    question?: string;
+    answer?: string;
+    note?: string;
+}
+
 /**
  * One discrete section of a sectioned source — WCF chapter+paragraph,
  * Heidelberg Q&A, creed clause, etc. Stored under
@@ -60,6 +69,12 @@ export interface ConfessionSection {
      */
     question?: string;
     answer?: string;
+    /**
+     * El texto en español de una traducción de dominio público, cuando la hay
+     * (Westminster de 1880, fase 5b). Mismo contenido que `text`; null si no
+     * hay traducción.
+     */
+    es?: ConfessionSectionSpanish | null;
     /** Topical tags useful for search; populated during tagging pass. */
     topics?: string[];
     /** Set in PR 0.4. Undefined = not yet tagged. */
@@ -116,6 +131,8 @@ export interface Confession {
     ecumenicalAffirmation?: boolean;
     /** Documents inside a historical collection (Schaff Vol II → 4 creeds). */
     recommendedDocumentsInside?: string[];
+    /** Spanish translation stored per section (`ConfessionSection.es`): edition and credits. */
+    spanishEdition?: string;
 
     createdAt: Date;
     updatedAt: Date;

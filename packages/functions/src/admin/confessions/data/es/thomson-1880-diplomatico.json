@@ -1,0 +1,2267 @@
+{
+  "fuente": "Doctrinas y reglamentos de la Iglesia Presbiteriana (Monterey: Tipografía del Comercio, 1880), archive.org doctrinasyreglam00west (Princeton Theological Seminary Library). Confesión traducida del inglés por H. C. Thomson.",
+  "metodo": "Transcripción diplomática (lo impreso, con su ortografía y sus erratas), sin los textos de prueba ni las notas del editor. Dos lecturas independientes del escaneo, cotejadas palabra por palabra; los 113 desacuerdos se decidieron mirando la imagen ampliada (2026-12-05). «paginasPdf» es la página del PDF de archive.org (impresa + 2). «dudas» anota lo que la lectura no pudo asegurar.",
+  "confesion": [
+    {
+      "ref": "1.1",
+      "titulo": "Las Sagradas Escrituras",
+      "texto": "Aunque la luz de la naturaleza y las obras de la Creacion y de la Providencia, manifiestan la bondad, sabiduría y poder de Dios, de tal manera que los hombres quedan sin excusa; (1) sin embargo, no son suficientes para dar aquel conocimiento de Dios, y de su voluntad, que es necesario para la salvacion; (2) por cuya razon plugo á Dios en varios tiempos, y de diversas maneras, revelarse ó declarar su voluntad á su iglesia; (3) y ademas para mejor conservar y propagar la verdad, y para el mejor consuelo y establecimiento de la iglesia contra la corrupcion de la carne, la malicia de Satanás y del mundo, le plugo ponerlo todo en escrito; (4) por lo cual, las Sagradas Escrituras son muy necesaria; (5) y mas, puesto que han cesado ya los modos anteriores por los cuales Dios reveló su voluntad á su pueblo. (6).",
+      "paginasPdf": [
+        7
+      ],
+      "dudas": "«muy necesaria» (sic, singular) en el impreso."
+    },
+    {
+      "ref": "1.2",
+      "texto": "Bajo el título de las “Sagradas Escrituras” ó la palabra de Dios escrita, se contienen todos los libros del Antiguo y del Nuevo Testamento; que son los siguientes:\nEL ANTIGUO TESTAMENTO.\nGénesis. Exodo. Levítico. Números. Deuteronomio. Josué. Jueces. Ruth. I Samuel. II Samuel. I Reyes. II Reyes. I Crónicas. II Crónicas. Esdras. Nehemías. Esther. Job. Salmos. Proverbios. Eclesiastés. Cantar de los Cantares. Isaías. Jeremías. Lamentaciones. Ezequiel. Daniel. Oseas. Joel. Amós. Abdías. Jonás. Michéas. Nahum. Habacuc. Sofonías. Aggéo. Zacarías. y Malachías.\nEL NUEVO TESTAMENTO.\nLos Evangelios segun los Santos Mateo, Marcos, Lúcas, y Juan; los Hechos de los Apóstoles; las Epístolas de San Pablo á los Romanos; 1.ª Corintios, 2.ª Corintios; Gálatas, Efesios, Filipenses, Colosenses, 1.ª Tesalonicenses, 2.ª Tesalonicenses, 1.ª Timotéo, 2.ª Timotéo, Tito, Filemon, y Hebreos. La Epístola de Santiago, 1.ª y 2.ª de San Pedro, 1.ª 2.ª y 3.ª de San Juan, La Epístola de San Júdas. El Apocalípsis.\nTodos estos fueron dados por la inspiracion de Dios para ser la regla de la fé y de la práctica.",
+      "paginasPdf": [
+        8,
+        9
+      ],
+      "dudas": "La sección incluye la lista de libros con los encabezados «EL ANTIGUO TESTAMENTO.» y «EL NUEVO TESTAMENTO.» (saltos de línea conservados). Los ordinales se imprimen «1. ª» (a volada subrayada); transcritos «1.ª». Sin llamadas numeradas: los textos de prueba van sin número."
+    },
+    {
+      "ref": "1.3",
+      "texto": "Los libros que comunmente se titulan Apócrifos, por no ser de inspiracion divina, no son parte del Cánon de las Sagradas Escrituras; y por lo mismo, no son de autoridad para la iglesia de Dios; ni deben ser aprobados ni usados, sino de la misma manera de la que son otros escritos humanos.",
+      "paginasPdf": [
+        9
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "1.4",
+      "texto": "La autoridad de las Sagradas Escrituras, la que hace que deben creerse y obedecerse, no depende del testimonio de ningun hombre ó iglesia cualquiera que fuera, sino enteramente del de Dios, quien es su autor, porque El es la misma verdad; por esto deben ser recibidas porque son la palabra de Dios.",
+      "paginasPdf": [
+        10
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "1.5",
+      "texto": "El testimonio de la iglesia puede mover é inducirnos á guardar para las Sagradas Escrituras una estimacion alta y reverencial; (1) y las siguientes consideraciones; á saber: el carácter celestial del contenido en la Biblia; la eficacia de su doctrina; la magestad de su estilo; el consentimiento ó consecuencia, armonía y concordancia de todas sus partes; el objeto que propone todo, (que es el de dar toda gloria á Dios;) el claro descubrimiento que hace del único modo de alcanzar la salvacion el hombre; la muchedumbre de sus otras incomparables excelencias, y su entera perfeccion; son todos argumentos, por los cuales la Biblia demuestra que es la palabra de Dios. Sin embargo, nuestra persuasion y completa conviccion de que su verdad es infalible y su autoridad divina, provienen de la obra interior del Espíritu Santo, quien dá testimonio juntamente con la palabra divina, y por ella á nuestros corazones. (2.)",
+      "paginasPdf": [
+        10,
+        11
+      ]
+    },
+    {
+      "ref": "1.6",
+      "texto": "Todo el consejo de Dios, tocante á todas las cosas necesarias para su propia gloria y para la salvacion, fé y vida del hombre; es ó expresamente expuesto en las Escrituras ó se puede deducir de ellas por buena y necesaria consecuencia; y á esta revelacion de su voluntad, nada se puede, ni se debe, añadir nunca, ni por nuevas revelaciones del Espíritu, ni por las tradiciones de los hombres. (1) Sin embargo, confesamos que la iluminacion interna del Espíritu de Dios, es necesaria á fin de que se entiendan de una manera salvadora, las cosas reveladas en la palabra; (2) y que hay algunas circunstancias tocante al culto de Dios y al gobierno de la iglesia, comunes á las acciones y sociedades humanas, que deben arreglarse conforme á la luz de la naturaleza y la prudencia cristiana, guardándose siempre las reglas generales de la palabra. (3.)",
+      "paginasPdf": [
+        11
+      ]
+    },
+    {
+      "ref": "1.7",
+      "texto": "Las cosas reveladas en las Escrituras, considerándolas en su naturaleza, no son todas igualmente claras, ni se entienden igualmente por todos (1) sin embargo, las cosas que necesariamente tienen que saberse, creerse y guardarse para conseguir la salvacion, son propuestas y declaradas en uno ú otro lugar de las Escrituras, tan claramente, que no solo los eruditos, sino aun los que no lo son, pueden alcanzar un conocimiento suficiente de ellas, por el debido uso de los medios ordinarios. (2.)",
+      "paginasPdf": [
+        12
+      ],
+      "dudas": "«por todos (1) sin embargo» sin puntuación en el impreso."
+    },
+    {
+      "ref": "1.8",
+      "texto": "El antiguo Testamento es auténtico en el Hebreo, que era el idioma natal del pueblo de Dios antiguamente; y el nuevo Testamento, lo es en el Griego, que en el tiempo cuando fué escrito, era la lengua mas conocida entre las naciones: porque en aquellas lenguas son inspirados directamente por Dios, y guardados puros en todos los siglos por su cuidado y providencia singulares. (1) De manera que la iglesia tiene que apelar finalmente á los originales en esos idiomas en toda controversia. (2) Pero puesto que estos idiomas originales no se conocen por todo el pueblo de Dios, (quien tiene el derecho de poseer las Escrituras y gran interes en ellas, las cuales segun el mandamiento, debe leer y escudriñar en el temor de Dios;) (3) se sigue que la Biblia debe traducirse en la lengua vulgar de todas las naciones á que pueda venir; (4) para que morando abundantemente la palabra de Dios en todos, puedan adorarle de una manera aceptable, (5) y por la paciencia y consuelo de las Escrituras tengan esperanza. (6.)",
+      "paginasPdf": [
+        13
+      ],
+      "dudas": "«Griego. que» y «mandamiento. debe»: el signo parece punto (quizá coma con la cola gastada). «antiguamente;» podría ser «:»."
+    },
+    {
+      "ref": "1.9",
+      "texto": "La misma Escritura es la regla infalible para interpretarse á sí misma; y por tanto, cuando hay una cuestion respecto del sentido verdadero y pleno de cualquier pasaje; cuyo significado no es multíplice, sino uno solo, se puede buscar y establecer segun otros textos que hablan con mas claridad.",
+      "paginasPdf": [
+        14
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "1.10",
+      "texto": "El Espíritu Santo, que habla en las Escrituras, el Juez Supremo, por quien toda controversia religiosa tiene que decidirse y por quien tambien todos los decretos de los concilios, las opiniones de los escritores antiguos, y las doctrinas de los hombres y de los espíritus particulares tienen que determinarse, y en su fallo ó sentencia podemos descanzar confiadamente.",
+      "paginasPdf": [
+        14
+      ],
+      "dudas": "Sin llamadas numeradas. Falta «es» antes de «el Juez Supremo» (así en el impreso). «descanzar» (sic)."
+    },
+    {
+      "ref": "2.1",
+      "titulo": "Dios y la Trinidad",
+      "texto": "No hay mas que un Dios, (1) el único viviente y verdadero (2) quien es infinito en su Sér y perfecciones, (3) un Espíritu (4) purísimo, é invisible, (5) sin cuerpo, miembros, (6) ó pasiones; (7) inmutable, (8) inmenso (9) eterno, (10) incomprensible, (11) todopoderoso, (12) el mas sabio, (13) Santísimo, (14) el mas libre, (15) el mas absoluto, (16) obrando todas las cosas para su propia gloria y segun el consejo de su propia voluntad, (17) que es inmutable y justísima; tambien Dios es infinitamente cariñoso, (18) benigno, y misericordioso, de largo ánimo, abundante en bondad y verdad; perdonando iniquidad, trasgresion y pecado, (19) el galardonador de los que le buscan con diligencia, (20) y sobretodo, muy justo y temible en sus juicios, (21) odiando todo pecado, (22) y quien de ninguna manera tendrá por inocente al culpable. (23).",
+      "paginasPdf": [
+        15
+      ],
+      "dudas": "«invisible. (5)»: el signo parece punto. Título impreso en versalitas: «DIOS Y LA TRINIDAD»."
+    },
+    {
+      "ref": "2.2",
+      "texto": "Dios posee en sí mismo y por sí mismo, toda vida [1] gloria,(2) bondad,(3) y bienaventuranza (4) y es suficiente para todo, en sí mismo y respecto de sí mismo; no teniendo necesidad de ninguna criatura que él ha hecho, (5) ni derivando ninguna gloria de ellas. (6) Sino que solamente manifiesta su propia gloria en ellas, por ellas, hácia ellas, y sobre ellas. El es la sola fuente de todo, de quien, por quien, y para quien, son todas las cosas; (7) tiene el mas soberano dominio sobre ellas, haciendo para ellas, por ellas, ó para con ellas toda su voluntad. [8] A su acatamiento todas las cosas están abiertas y manifiestas. [9] Su conocimiento es infinito, infalible é independiente de toda criatura. (10) de modo que para él no hay ninguna cosa contingente ó dudosa. (11) Es Santísimo en todos su consejos, en todas sus obras, y en todos sus mandatos [12] A El son debidos todo el culto, adoracion, servicio y obediencia que tenga á bien exigir de los ángeles, de los hombres y de toda criatura. [13].",
+      "paginasPdf": [
+        18
+      ],
+      "dudas": "Las llamadas alternan paréntesis y corchetes en el impreso: [1], [8], [9], [12], [13]. «para quien. son» y «criatura. (10) de modo»: el signo parece punto. «todos su consejos» (sic)."
+    },
+    {
+      "ref": "2.3",
+      "texto": "En la unidad de la Deidad hay tres personas en una sustancia, un poder y eternidad, Dios Padre, Dios Hijo, y Dios Espíritu Santo, [1] El Padre no es de nadie, ni es engendrado ni procedente; El Hijo es engendrado del Padre, (2) El Espíritu Santo procede eternalmente del Padre y del Hijo. (3).",
+      "paginasPdf": [
+        19
+      ],
+      "dudas": "Llamada [1] con corchetes."
+    },
+    {
+      "ref": "3.1",
+      "titulo": "Los Decretos Eternos de Dios",
+      "texto": "Dios desde la eternidad ordenó libre é inalterablemente todo lo que sucede. (1) Sin embargo, lo hizo de tal manera, que Dios no es ni el autor del pecado; (2) ni ofrece ninguna violencia al libre albedrío de sus criaturas inteligentes, ni quita la libertad ni contingencia de los medios ó causas secundarias, sino mas bien las establece. (3).",
+      "paginasPdf": [
+        20
+      ],
+      "dudas": "El número romano se imprime «I» sin punto. Título en versalitas: «LOS DECRETOS ETERNOS DE DIOS.»"
+    },
+    {
+      "ref": "3.2",
+      "texto": "Aunque Dios sabe todo lo que puede suceder, en toda clase de condicion ó contingencia que se puede suponer: (I.) sin embargo, nada decretó porque lo preveia como por venir, ó como cosa que sucederia en ciertas condiciones dadas. (2).",
+      "paginasPdf": [
+        21
+      ],
+      "dudas": "La primera llamada se imprime «(I.)» (romano) en vez de «(1)». «sin embargo. nada»: el signo parece punto."
+    },
+    {
+      "ref": "3.3",
+      "texto": "Algunos hombres y ángeles, (1) son predestinados á la vida eterna, y otros preordinados á muerte eterna, (2) por el decreto de Dios, para la manifestacion de su gloria.",
+      "paginasPdf": [
+        22
+      ]
+    },
+    {
+      "ref": "3.4",
+      "texto": "Estos hombres y ángeles, así predestinados y preordinados, están designados particular é inalterablemente; y su número es tan cierto y definido, que ni se puede aumentar ni disminuir.",
+      "paginasPdf": [
+        22
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "3.5",
+      "texto": "Dios de su pura y libre gracia y amor, sin la prevision de la fé ó de las buenas obras, ó de la perseverancia en ellas, ó de cualquiera otra cosa en la criatura como condicion ó causa motivándole á ello (1), ha escogido en Cristo (2), ántes que fuesen echados los cimientos de la tierra, y conforme á su propósito eterno é inmutable, y el consejo y beneplacencia secretos de su voluntad, á los del género humano que están predestinados á la vida eterna y para gloria eterna, y lo ha hecho todo para alabanza de su gracia gloriosa (3).",
+      "paginasPdf": [
+        23
+      ]
+    },
+    {
+      "ref": "3.6",
+      "texto": "Puesto que Dios ha designado á los elegidos para la gloria, ha tambien preordinado todos los medios para eso, por el eterno y libre propósito de su voluntad [1]. Por lo mismo los que son elegidos, siendo caidos en Adan, son redimidos por Cristo (2). Son llamados eficazmente á la fé en Cristo; por la operacion del Espíritu en debido tiempo; son justificados, adoptados, santificados (3), y guardados por su poder para la salvacion, por medio de la fé (4). Ni hay otros ningunos que sean redimidos por Cristo, llamados eficazmente, justificados, adoptados, santificados y salvados, sino los elegidos (5).",
+      "paginasPdf": [
+        23,
+        24
+      ],
+      "dudas": "Llamada [1] con corchetes."
+    },
+    {
+      "ref": "3.7",
+      "texto": "Respecto á los demás del género humano, le ha placido á Dios, segun el consejo inescrutable de su propia voluntad, por la cual otorga su misericordia ó deja de hacerlo como quiere, para la gloria de su poder soberano sobre sus criaturas; pasarles por alto y ordenarles á deshonra y á ira á causa de su pecado, para alabanza de su justicia gloriosa.",
+      "paginasPdf": [
+        25
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "3.8",
+      "texto": "La doctrina de este alto misterio de la predestinacion, debe tratarse con especial prudencia y cuidado (1), para que los hombres impuestos de la certidumbre de su vocacion eficaz, se aseguren de su eleccion eterna (2), atendiendo á la voluntad de Dios revelada en su palabra, y cediendo la obediencia. De esta manera esta doctrina proporcionará motivos de alabanza, reverencia y admiracion de Dios (3); y tambien de humildad, diligencia y abundante consuelo á todos los que sinceramente obedecen al Evangelio (4).",
+      "paginasPdf": [
+        25
+      ]
+    },
+    {
+      "ref": "4.1",
+      "titulo": "La Creacion",
+      "texto": "Plugo á Dios Padre, Hijo y Espíritu Santo [1], para la manifestacion de la gloria de su poder, sabiduría y bondad (2), eternos, crear ó hacer de nada, en el principio, el mundo, y todas las cosas que en él están, sean visibles ó invisibles, en seis dias, y era todo muy bueno (3)",
+      "paginasPdf": [
+        26
+      ],
+      "dudas": "Sin punto final en el impreso. Llamada [1] con corchetes. Título en versalitas: «LA CREACION.»"
+    },
+    {
+      "ref": "4.2",
+      "texto": "Despues que hubo Dios creado todas las demás criaturas, creó al hombre, varon y hembra (1), con alma (2), racional é inmortal, dotado de conocimiento, justicia y verdadera santidad, segun su propia imágen (3), teniendo la ley de Dios escrita en su corazon (4), y el poder de cumplir con ella (5), sin embargo con la posibilidad de trasgredirla, siendo dejado á su libre albedrío que era mudable (6). Además de esta ley escrita en su corazon, recibió el mandato de no comer del árbel de la ciencia del bien y del mal; el cual, miéntras lo guardaba era feliz gozando de comunion con Dios (7), y tenia dominio sobre las criaturas (8).",
+      "paginasPdf": [
+        27
+      ],
+      "dudas": "«árbel» (sic). «inmortal, dotado»: el signo podría ser punto."
+    },
+    {
+      "ref": "5.1",
+      "titulo": "La Providencia",
+      "texto": "Dios, el gran creador de todas las cosas, sostiene (1), dirije, gobierna y dispone de todas las criaturas, acciones y cosas (2), desde la mas grande hasta la mas pequeña (3), por su mas sabia y santa providencia (4). conforme á su preciencia infalible (5), y el libre é inmutable consejo de su propia voluntad (6), para alabanza de la gloria de su sabiduría, poder, justicia, bondad y misericordia (7).",
+      "paginasPdf": [
+        28
+      ],
+      "dudas": "«Dios. el gran creador» y «providencia (4). conforme»: el signo parece punto (quizá coma gastada). «dirije», «preciencia» (sic)."
+    },
+    {
+      "ref": "5.2",
+      "texto": "Aunque con respecto de la preciencia y decreto de Dios, quien es la causa primera, todas las cosas suceden inmutable é infaliblemente (1); sin embargo, por la misma providencia, las ordena de modo que acaecen conforme á la naturaleza de las causas secundarias, sea necesaria, ó libre, esto es, contingentemente (2).",
+      "paginasPdf": [
+        29
+      ]
+    },
+    {
+      "ref": "5.3",
+      "texto": "Dios, en su providencia ordinaria, emplea los medios (1), sin embargo es libre para obrar sin ellos (2), superior á ellos (3), y opuesto á ellos segun su placer (4).",
+      "paginasPdf": [
+        30
+      ]
+    },
+    {
+      "ref": "5.4",
+      "texto": "El Poder todopoderoso, la sabiduría inscrutable y la bondad infinita de Dios, se manifiestan en su providencia de tal manera, que esta se extiende aun hasta la primera caida del hombre, y á todos los otros pecados de los ángeles y de los hombres (1), y eso no por un mero permiso, sino limitándoles (2), de una manera sapientísima y poderosísima, y ordenándoles y gobernándoles de otras maneras en una dispensacion multiforme, para sus propios fines santos (3); no obstante, esto sucede de tal manera que la culpabilidad del pecado procede únicamente de la criatura, y no de Dios; quien es santísimo y justísimo, y por lo mismo ni es, ni puede ser, el autor ó aprobador del pecado (4).",
+      "paginasPdf": [
+        31
+      ]
+    },
+    {
+      "ref": "5.5",
+      "texto": "El todo sabio, justo y benigno Dios á menudo deja por algun tiempo á sus hijos en las tentaciones multiformes; y expuestos á la corrupcion de sus propios corazones á fin de corregirles por sus pecados anteriores ó para descubrirles la fuerza oculta de la corrupcion y engaño de sus corazones, con el objeto de humillarlos; (1); y para infundir en ellos una dependencia mas íntima y constante de El, como su apoyo; y para hacerles mas solícitos con respecto de todas las ocasiones futuras del pecado y para otros fines justos y santos (2.)",
+      "paginasPdf": [
+        32
+      ],
+      "dudas": "«humillarlos; (1);» con doble punto y coma, así en el impreso."
+    },
+    {
+      "ref": "5.6",
+      "texto": "Respecto á aquellos hombres malvados é inpíos, á quienes Dios como Juez justo, haya cegado y endurecido á causa de sus pecados anteriorios (1), no solo les retira su gracia, por la cual podian haber alumbrado sus entendimientos, y recibido en sus corazones su influjo salvador (2); sino tambien algunas veces les retira los dones que ya poseian (3,) y les deja expuestos á objetos que por la corrupcion humana, pueden ser ocasiones de pecado (4); y á la vez les entrega á sus cuncupiscencias, á las tentaciones del mundo, y al poder de Satanás (5), de donde resulta que se endurecen, aun bajo los mismos medios que Dios emplea para enternecer á los demas (6).",
+      "paginasPdf": [
+        33,
+        34
+      ],
+      "dudas": "«inpíos», «anteriorios», «cuncupiscencias» (sic). «(3,)» así. «humana. pueden»: el signo parece punto."
+    },
+    {
+      "ref": "5.7",
+      "texto": "De la misma manera que la providencia de Dios se extiende á todas las criaturas en general, así tambien, de un modo especial, cuida á su iglesia, y dispone todas las cosas para el bien de ella.",
+      "paginasPdf": [
+        35
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "6.1",
+      "titulo": "La caida del hombre; El pecado y su castigo.",
+      "texto": "Nuestros primeros padres, seducidos por la sutileza y tentacion de Satanás, pecaron comiendo del árbol prohibido (1), y plugo á Dios segun su santo y sábio propósito, permitir (*) este pecado de ellos, habiéndose propuesto ordenarlo para su propia gloria (2).",
+      "paginasPdf": [
+        35,
+        36
+      ],
+      "dudas": "«permitir (*)» va en cursiva y remite a una nota del traductor en letra chica bajo la sección («(*) Nota. La voz “permitir” usada teológicamente quiere decir…», cita del Dic. de la Academia); la nota no se transcribió por ir con los textos de prueba."
+    },
+    {
+      "ref": "6.2",
+      "texto": "Por este pecado cayeron de su justicia original y perdieron comunion con Dios (1), y así vinieron á ser muertos en el pecado [2], y corrompidos en todas las facultades y partes del alma y del cuerpo (3).",
+      "paginasPdf": [
+        36
+      ],
+      "dudas": "Tras «(1)» se ve un punto seguido de «y» minúscula; puede ser una coma con la cola borrada. Llamada [2] con corchetes, así impresa."
+    },
+    {
+      "ref": "6.3",
+      "texto": "Puesto que ellos fueron la raíz de la raza humana, este pecado le fué imputado á esta (1), y la misma muerte en el pecado y la naturaleza corrompida pasaron á toda la posteridad de aquellos; es decir, á sus descendientes por la generacion ordinaria (2).",
+      "paginasPdf": [
+        37
+      ]
+    },
+    {
+      "ref": "6.4",
+      "texto": "De esta corrupcion original por la cual quedamos muy indispuestos, inhabilitados y opuestos al bien (1); y muy inclinados hacia el mal (2); proceden todas las trasgresiones actuales (3).",
+      "paginasPdf": [
+        38
+      ]
+    },
+    {
+      "ref": "6.5",
+      "texto": "Esta corrupcion de la naturaleza existe durante esta vida, aun en aquellos que sean regenerados (1); y aunque sea perdonada y amortiguada por medio de la fé en Cristo, sin embargo, ella, y todos los efectos de ella, son verdadera y propiamente pecado (2).",
+      "paginasPdf": [
+        38
+      ]
+    },
+    {
+      "ref": "6.6",
+      "texto": "Todo pecado, sea original ó actual, puestó que es una trasgresion de la justa ley de Dios y contrario á ella por su misma naturaleza, (1) atrae culpabilidad sobre el pecador (2) por lo cual está entregado á la ira de Dios [3], y á la maldicion de la ley (4), y así sujeto á la muerte (5), con todas las miserias espirituales (6), temporales [7] y eternas. (8).",
+      "paginasPdf": [
+        39
+      ],
+      "dudas": "«puestó» con tilde, así impreso. Llamadas [3] y [7] con corchetes."
+    },
+    {
+      "ref": "7.1",
+      "titulo": "El Concierto de Dios con el hombre.",
+      "texto": "La distancia que media entre Dios y la criatura es tal, que aunque las criaturas racionales deben obediencia á El como á su Creador, sin embargo, jamás podrán tener alguna fruicion de El como su felicidad y galardon, sino solamente por alguna condescendencia voluntaria por parte de Dios, la cual plugo expresar por medio de un concierto.",
+      "paginasPdf": [
+        40
+      ],
+      "dudas": "La sección no lleva llamadas numeradas; los textos de prueba van debajo sin número."
+    },
+    {
+      "ref": "7.2",
+      "texto": "El primer concierto hecho con el hombre, fué el de las obras (1), segun el cual se prometió la vida á Adam, y en este á toda su posteridad (2), bajo condicion de perfecta obediencia (3).",
+      "paginasPdf": [
+        41
+      ],
+      "dudas": "«las obras» casi sin espacio en la impresión («lasobras»)."
+    },
+    {
+      "ref": "7.3",
+      "texto": "Habiendo caido el hombre y héchose incapaz de la vida segun aquel concierto, le plugo á Dios hacer con él otro, que es el segundo (1), comunmente llamado el concierto de la gracia; segun el cual Dios ofrece libremente vida y salvacion por Jesu-Cristo, á los pecadores, exigiéndoles fé en él para que sean salvos [2] y prometiendo dar su Espíritu Santo á todos aquellos que están ordenados á la vida, á fin de hacerles capaces de creer y disponerles á ello. (3)",
+      "paginasPdf": [
+        41
+      ],
+      "dudas": "«la gracia» en cursiva. La sección termina en «(3)» sin punto final."
+    },
+    {
+      "ref": "7.4",
+      "texto": "Este concierto de la gracia se presenta con frecuencia en las Escrituras, con el nombre de testamento, teniendo en mira la muerte de Jesu--Cristo el testador, y la herencia sempiterna, con todas las cosas que á esta pertenecen y por él están legadas.",
+      "paginasPdf": [
+        42
+      ],
+      "dudas": "Sin llamadas numeradas. «Jesu--Cristo» con guion doble, así impreso."
+    },
+    {
+      "ref": "7.5",
+      "texto": "Este concierto se administra de un modo bajo la Ley, y de otro bajo el Evangelio. (1). Bajo la Ley se admistraba, por promesas, profecías, sacrificios, la circuncision, el cordero pascual, y por otros tipos y ordenanzas dados al pueblo judáico, todos señalando desde ántes á Cristo quien habia de venir (2); siendo suficientes y eficaces para los de aquel tiempo, por la operacion del Espíritu, instruyendo y edificando á los escogidos en la fé del Mesías prometido (3), por quien tenemos plena remision de los pecados, y la salvacion eterna, Esta dispensacion se llama “El Antiguo Testamento” (4).",
+      "paginasPdf": [
+        43
+      ],
+      "dudas": "«admistraba» (sic, por «administraba»). Coma antes de «Esta dispensacion», así impresa."
+    },
+    {
+      "ref": "7.6",
+      "texto": "Bajo el Evangelio, en el cual se presenta Jesu-Cristo, la sustancia, (1) las ordenanzas por las cuales se dispensa este concierto son la predicacion de la palabra, y la administracion de los sacramentos del Bautismo y de la Cena del Señor [2]; las cuales, aunque son pocas en número, y administradas con mas sencillez, y ménos gloria exterior que bajo la Ley, sin embargo, la verdad salvadora se presenta por medio de ellas á todas las naciones, sean judáicas ó gentílicas (3); con mas plenitud, evidencia y eficacia espiritual (4). Esta dispensacion se llama: “EL NUEVO TESTAMENTO.” (5). Luego no hay dos conciertos de gracia que en esencia se diferencian, sino uno mismo bajo las dos dispensaciones (6).",
+      "paginasPdf": [
+        44
+      ],
+      "dudas": "«Jesu-Cristo» partido al final de renglón en el guion propio del nombre; se conservó el guion."
+    },
+    {
+      "ref": "8.1",
+      "titulo": "Cristo el Mediador.",
+      "texto": "Plugo á Dios en su propósito eterno, escoger y ordenar al Señor Jesus, su Unigénito Hijo, para que fuese el medianero entre Dios y el hombre (1); y El es, Profeta (2), Sacerdote (3), y Rey (4); el Salvador y cabeza de su Iglesia (5) heredero de todas las cosas (6) y Juez del mundo (7). A quién desde la eternidad, Dios le dió un pueblo á fin de que le fuése por simiente (8) y que por El fuese en debido tiempo redimido, llamado, justificado, santificado, y glorificado. (9).",
+      "paginasPdf": [
+        46
+      ],
+      "dudas": "Título impreso todo en versalitas («CRISTO EL MEDIADOR.»)."
+    },
+    {
+      "ref": "8.2",
+      "texto": "El Hijo de Dios, la segunda persona de la Trinidad, siendo el mismo eterno Dios, igual y de una misma sustancia con el Padre, habiendo llegado la plenitud del tiempo, tomó sobre sí la naturaleza del hombre (1), con todas sus debilidades comunes y propiedades esenciales, mas sin pecado (2): y fué concebido por el poder del Espíritu Santo, en el vientre de la Vírgen María, participando de la sustancia de esta (3), de modo que dos naturalezas enteras, perfectas y distintas, á saber: la divina y la humana, se unieron inseparablemente en una persona, sin haber sufrido conversion, composicion, ó confusion entre sí (4): Esta persona, que es Cristo el Unico Medianero entre Dios y el hombre, es igual á Dios, y verdaderamente Dios y hombre. (5).",
+      "paginasPdf": [
+        47,
+        48
+      ],
+      "dudas": "El número de sección está impreso «11.» (cifras arábigas en lugar de «II.»). Entre «ó» y «confusion» hay una marca suelta (¿punto alto o mancha?); se omitió."
+    },
+    {
+      "ref": "8.3",
+      "texto": "El Señor Jesus en su naturaleza humana, unida de esta manera á la divina, fué santificada y ungido con el Espíritu Santo, sin medida (1); poseyendo todos los tesoros de sabiduría y conocimiento (2), y en El plugo al Padre que moráse toda plenitud (3) á fin de que, siendo inocente, inmaculado, y lleno de gracia y de verdad (4), fuese completamente preparado para ejecutar los oficios de medianero y fiador (5), cuyos oficios no tomó sobre sí mismo sino que fué llamado á ellos por el Padre (6); quien entregó toda autoridad y juicio en su mano, y le autorizó que ejecutase los mencionados oficios. (7).",
+      "paginasPdf": [
+        49
+      ],
+      "dudas": "«(4). fuese»: se ve punto; puede ser coma de cola borrada. «santificada y ungido», así impreso."
+    },
+    {
+      "ref": "8.4",
+      "texto": "El Señor Jesus de muy buena voluntud se encargó de desempeñar estos oficios, y á este fin (1), fué hecho bajo la ley (2), y la cumplió perfectamente (3); padeciendo los mas crueles tormentos y sufrimientos en su alma (4), y en su cuerpo (5); fué crucificado y murió (6); fué sepultado, y permaneció bajo el poder de la muerte, por un tiempo aunque sin ver corrupcion (7). En el tercer dia, resucitó de entre los muertos (8), con el mismo cuerpo que tenia cuando sufrió (9), en el cual tambien ascendió á los cielos, y allí está sentado á la diestra de su Padre (10), haciendo intercesion (11); y volverá para juzgar á los hombres y á los ángeles en el fin del mundo. (12).",
+      "paginasPdf": [
+        49,
+        50
+      ],
+      "dudas": "«voluntud» (sic, por «voluntad»)."
+    },
+    {
+      "ref": "8.5",
+      "texto": "El Señor Jesus plenamente ha satisfecho la justicia de su Padre (1), con su perfecta obediencia y el sacrificio de sí mismo, que ofreció una vez por todas á Dios por el Eterno Espíritu; y obtuvo para todos aquellos á quienes el Padre le habia dado, no solamente la reconciliacion, sino tambien una herencia sempiterna en el reino del cielo (2).",
+      "paginasPdf": [
+        51
+      ],
+      "dudas": "«sí mismo. que»: se ve punto; puede ser coma de cola borrada."
+    },
+    {
+      "ref": "8.6",
+      "texto": "Aunque la obra de la redencion no se efectuó sino hasta la encarnacion, sin embargo, la voluntad, la eficacia, y los beneficios de ella, se comunicaban á los escogidos en todos los siglos sucesivamente, desde el principio del mundo, hasta entónces, en y por las promesas, tipos y sacrificios; por los cuales Cristo fué revelado y designado como la simiente de la mujer que quebrantaria la cabeza de la serpiente; y como el Cordero muerto desde el principio del mundo, siendo el mismo ayer, y hoy, y para siempre.",
+      "paginasPdf": [
+        52
+      ],
+      "dudas": "Sin llamadas numeradas. Entre «cuales» y «Cristo» hay un puntito a media altura, probablemente mancha; se omitió."
+    },
+    {
+      "ref": "8.7",
+      "texto": "Cristo, en su oficio de mediador obra conforme á sus dos naturalezas: haciendo por medió de estas lo que sea propio respectivamente á cada una de ellas (1), pero á causa de la unidad de la persona de Jesu-Cristo, lo que es propio á la una naturaleza, algunas veces se atribuye en las Escrituras, á la persona designada por la otra naturaleza. (2).",
+      "paginasPdf": [
+        53
+      ],
+      "dudas": "«medió» con tilde, así impreso. Tras «naturalezas» se lee dos puntos (podría ser punto y coma gastado)."
+    },
+    {
+      "ref": "8.8",
+      "texto": "Cristo, verdadera y eficazmente aplica y comunica la redencion, á todos aquellos por quienes la consiguió (1); haciendo intercesion por ellos (2), y revelándoles por la palabra, los misterios de la salvacion (3); persuadiéndoles eficazmente por su Espíritu, á creer y obedecer, y gobernando sus corazones por su palabra y Espíritu (4), venciendo todos sus enemigos por su gran poder y sabiduría, del modo mas consecuente con su maravillosa é inescrutable dispensacion. (5).",
+      "paginasPdf": [
+        53
+      ]
+    },
+    {
+      "ref": "9.1",
+      "titulo": "El libre albedrio.",
+      "texto": "Dios ha dotado la voluntad del hombre de una libertad natural de tal manera, que ni es forzada, ni determinada hacia el bien, ni hacia el mal, por ninguna necesidad absoluta de naturaleza.",
+      "paginasPdf": [
+        54,
+        55
+      ],
+      "dudas": "Sin llamadas numeradas. Título impreso en versalitas, «albedrio» sin tilde (en 9.5 el texto sí dice «albedrío»)."
+    },
+    {
+      "ref": "9.2",
+      "texto": "El hombre en el estado de inocencia, poseía libertad y poder para querer y hacer lo que es bueno y agradable á Dios (1); pero de tal manera que le era posible perderlos. (2).",
+      "paginasPdf": [
+        55
+      ]
+    },
+    {
+      "ref": "9.3",
+      "texto": "El hombre por haberse caido en el estado de pecado, ha perdido completamente todo poder de voluntad tocante á cualquier bien espiritual que acompaña á la salvacion (1); de manera que por ser carnal y completamente opuesto á aquel bien (2), y muerto en el pecado (3), no puede ni convertirse, ni prepararse para ello, por sus propias fuerzas. (4).",
+      "paginasPdf": [
+        55
+      ]
+    },
+    {
+      "ref": "9.4",
+      "texto": "Cuando Dios convierte á un pecador, poniéndole en el estado de gracia, le liberta de la servidumbre al pecado (1), y por su sola gracia, le hace capaz de querer y hacer libremente lo que es espiritualmente bueno (2); sin embargo, de tal manera, que por razon de los restos de corrupcion que se hallan en él, no quiere ni perfecta, ni únicamente, lo que es bueno, sino que tambien en mas ó ménos grado lo bue es malo. (3).",
+      "paginasPdf": [
+        56
+      ],
+      "dudas": "«lo bue es malo» (sic: errata de imprenta, «q» invertida por «que»). Hay puntos sueltos de mancha en las líneas («de.la», «gracia, le.», «ni .perfecta», «malo. : (3)»), omitidos."
+    },
+    {
+      "ref": "9.5",
+      "texto": "El albedrío del hombre no llegará á ser perfecta é inmutablemente libre para querer y hacer solo el bien, sino hasta entrar en el estado de la gloria",
+      "paginasPdf": [
+        57
+      ],
+      "dudas": "Sin llamadas numeradas y sin punto final visible tras «gloria»."
+    },
+    {
+      "ref": "10.1",
+      "titulo": "El llamamiento eficaz.",
+      "texto": "A todos aquellos á quienes Dios ha predestinado para vida, y á ellos solamente, tiene á bien en su tiempo señalado y oportuno llamarlos eficazmente, (1), por su palabra y Espíritu (2), de aquel estado de pecado, y muerte en el cual están por naturaleza, á la gracia y salvacion de Jesu Cristo (3); alumbrando sus mentes de una manera espiritual y salvadora, para que ⟦?entiendan⟧ las cosas de Dios (4); quitando de ellos el corazon de piedra, y dándoles uno de carne (5); renovando sus voluntades, y por su infinito poder, determinándoles á lo que es bueno (6); y eficazmente atrayéndoles á Jesu Cristo (7); sin embargo, de tal manera, que acuden á El muy libremente, siendo hechos voluntarios por su gracia. (8).",
+      "paginasPdf": [
+        57,
+        58
+      ],
+      "dudas": "El número de sección está impreso «1.» (cifra arábiga en lugar de «I.»). Tipos rotos o gastados en «mentes», «entiendan», «cosas», «piedra», «dándoles»; lectura por las letras visibles. «Jesu Cristo» sin guion, así impreso (dos veces)."
+    },
+    {
+      "ref": "10.2",
+      "texto": "Este llamamiento eficaz es puramente de la libre y especial gracia de Dios, y no de ninguna cosa prevista en el hombre (1), quien es completamente pasivo en el caso hasta que sea vivificado y renovado por el Espíritu Santo (2), siendo de esta manera, hecho capaz para responder á este llamamiento, y de abrazar la gracia ofrecida y trasmitida por él. (3).",
+      "paginasPdf": [
+        59
+      ]
+    },
+    {
+      "ref": "10.3",
+      "texto": "Los párvulos muriendo en la infancia, son regenerados y salvados en Cristo, por el Espíritu (1), quien obra cuando, donde, y como quiere (2). Así tambien sucede con todas las personas elegidas que sean incapaces de ser llamadas por el ministerio de la palabra. (3).",
+      "paginasPdf": [
+        60
+      ]
+    },
+    {
+      "ref": "10.4",
+      "texto": "Otras personas no elegidas, aunque sean llamadas por el ministerio de la palabra [1], y tengan ó exprimenten algunas de las operaciones ordinarias del Espíritu [2], sin embargo, nunca vienen verdaderamente, á Cristo y por lo mismo no pueden ser salvas (3); mucho ménos pueden salvarse los hombres que no confiesen la religion cristiana, ni por deligentes que sean para ajustar sus vidas á las enseñanzas de la naturaleza y á la ley de aquella religion que confiesen se salvarán (4); pues el decir y sostener que lo pueden hacer obrando así, es muy pernicioso y detestable. (5).",
+      "paginasPdf": [
+        60,
+        61
+      ],
+      "dudas": "«exprimenten» y «deligentes» (sic). «sin embargo. nunca»: se ve punto; puede ser coma de cola borrada. Llamadas [1] y [2] con corchetes."
+    },
+    {
+      "ref": "11.1",
+      "titulo": "La Justificacion",
+      "texto": "A aquellos á quienes Dios llama eficazmente, tambien justifica libremente (1); no por infundir la justicia en ellos, sino por perdonarles sus pecados, y reputando y aceptando sus personas como justas; no á causa de algo que se haya hecho en ellos, ó por ellos, sino solamente por Jesu-Cristo; no imputando á ellos, como si fuera su justicia propia ni la fé misma, ni el acto de creer, ni ninguna otra obediencia evangélica; sino imputándoles la obediencia y satisfaccion de Cristo (2:) y ellos de su parte por la fé le reciben y descansan en El, y en su justicia, cuya fé no la tienen de sí mismos, porque es don de Dios. (3.)",
+      "paginasPdf": [
+        61,
+        62
+      ]
+    },
+    {
+      "ref": "11.2",
+      "texto": "La fé que así recibe á Cristo, y descansa en El y en su justicia, es el único instrumento ó medio de obtener la justificacion (1); sin embargo, no es la única gracia que se halla en la persona justificada, sino que siempre va acompañada de todas las demas gracias salvadoras, y no es una fé muerta, sino una que obra por el amor. (2).",
+      "paginasPdf": [
+        63
+      ]
+    },
+    {
+      "ref": "11.3",
+      "texto": "Cristo, por su obediencia y muerte, pagó completatamente la deuda de todos los que se justificaron así, é hizo una propia, verdadera y plena satisfaccion á la justicia de su Padre, en favor de ellos (1). Sin embargo, puesto que el Padre le dió por ellos (2), y su obediencia y satisfaccion fueron aceptadas en lugar de las de ellos ó como sustituto de las de ellos (3), y esto libremente, y no á causa de ninguna cosa en ellos; su justificacion es solamente de soberana gracia (4), para que la exacta justicia, y la rica gracia de Dios, puedan ser glorificadas en la justificacion de los pecadores. (5).",
+      "paginasPdf": [
+        64
+      ],
+      "dudas": "«completatamente» así impreso (completa-/tamente), errata del original conservada."
+    },
+    {
+      "ref": "11.4",
+      "texto": "Dios desde la eternidad decretó la justificacion de todos los elegidos (1); y Cristo en la plenitud de los tiempos, murió por los pecados de ellos, y resucitó por su justificacion (2); sin embargo, no son justificados, sino hasta que el Espíritu Santo en debido tiempo, les hace realmente participar de Cristo. (3).",
+      "paginasPdf": [
+        65
+      ]
+    },
+    {
+      "ref": "11.5",
+      "texto": "Dios continúa perdonando los pecados de los que son justificados (1); y aunque jamas pueden caer del estado de la justificacion (2), sin embargo, por sus pecados pueden incurrir en el desagrado paternal de Dios, por lo mismo no podrán volver á gozar de la luz de su rostro, hasta que se humillen, confiesen sus pecados, pidan su perdon, y renueven su fé y arrepentimiento. (3);",
+      "paginasPdf": [
+        66
+      ],
+      "dudas": "«justificacion» con tipos dañados en la imagen («ju.tificacion»); la lectura es segura. Termina en «(3);» con punto y coma, así impreso."
+    },
+    {
+      "ref": "11.6",
+      "texto": "La justificacion de los creyentes, bajo el Antiguo Testamento, fué en todos estos respectos la misma, con la justificacion de los creyentes bajo el Nuevo Testamento.",
+      "paginasPdf": [
+        67
+      ],
+      "dudas": "Sin llamadas: el texto de prueba (Gál. 3:9,13,14; Rom. 4:22-24) va sin número."
+    },
+    {
+      "ref": "12.1",
+      "titulo": "La Adopcion",
+      "texto": "Dios en su Unigénito Hijo Jesu-Cristo, y por El, se compromete á hacer á todos los que son justificados participantes de la gracia de la adopcion (1); por la cual estan recibidos en el número, y gozan de las libertades y de los privilegios de los hijos de Dios (2); tienen su nombre escrito en ellos (3), y reciben el Espíritu de la adopcion (4); y tienen entrada con confianza al trono de la gracia, (5), y son compelidos á clamar: Abba, Padre (6); son compadecidos (7), protegidos (8), cuidados (9), y corregidos por El como su Padre [10], sin embargo, no son rechazados [11), sino sellados hasta el dia de la redencion (12), y heredan las promesas (13;) como los herederos de la salvacion eterna. (I4).",
+      "paginasPdf": [
+        68
+      ],
+      "dudas": "Así impreso: «[10]» y «[11)» con corchete; «(13;)»; «(8).» con punto. La última llamada se ve como «(I4)» (el 1 parece I mayúscula); transcrita «(14)»."
+    },
+    {
+      "ref": "13.1",
+      "titulo": "La Santificacion",
+      "texto": "Los que son llamados eficazmente y regenerados, teniendo un corazon nuevo, y un nuevo espíritu creado en ellos, son santificados mas y mas, en cuerpo y espíritu, en virtud de la muerte y resurreccion de Cristo (1), por la morada de su palabra y Espíritu en ellos (2); el dominio del cuerpo de pecado se destruye (3), y las varias concupiscencias de él se mortifican y se debilitan mas y mas (4), y todas las gracias salvadoras de contínuo se hacen mas fuertes y vivas (5), ayudando en la práctica de la verdadera santidad, sin la cual nadie verá al Señor (6).",
+      "paginasPdf": [
+        69,
+        70
+      ]
+    },
+    {
+      "ref": "13.2",
+      "texto": "Esta santificacion se extiende á todo el hombre (1), sin embargo, es imperfecta en esta vida; pues quedan todavía algunos restos de la corrupcion en toda parte del mismo hombre (2), de donde resulta una lucha contínua é irresistible, la carne codiciando contra el espíritu, y este contra la carne. (3).",
+      "paginasPdf": [
+        70
+      ]
+    },
+    {
+      "ref": "13.3",
+      "texto": "En esa guerra, no obstante que la corrupcion restante prevalezca por algun tiempo (1), sin embargo, por el constante auxilio del Espíritu santificador de Cristo, la naturaleza que ha sido regenerada al fin vence (2), y así los santos crecen en la gracia (3), perfeccionando la santidad en el temor de Dios. (4).",
+      "paginasPdf": [
+        71
+      ]
+    },
+    {
+      "ref": "14.1",
+      "titulo": "La fe que salva",
+      "texto": "La gracia de la fé por la cual los elegidos son puestos en capacidad de creer para la salvacion de sus almas (1), es obra del Espíritu de Cristo en sus corazones (2); y se efectúa ordinariamente por el ministerio de la palabra (3); por el cual tambien con la administracion de los sacramentos, y la oracion, se acrecienta y se fortalece. (4)",
+      "paginasPdf": [
+        72
+      ],
+      "dudas": "El número de la sección está impreso «1» (cifra árabe, sin punto) en lugar de «I.». Título en versalitas: «La fe que salva» (sin tilde en el título)."
+    },
+    {
+      "ref": "14.2",
+      "texto": "Por esta fé, el cristiano cree que todo lo que se revela en las Santas Escrituras es verdad, porque la autoridad de Dios mismo, habla en ellas (1); y la fé obra de diversas maneras segun el carácter de cada pasaje en particular produciendo obediencia á los mandamientos (2), infundiendo temor ante las amenazas (3), y dando confianza en las promesas de Dios para esta vida, y para la venidera (4). Pero los actos principales de la fé salvadora son el aceptar y el recibir á Cristo y descanzando en El, para la justificacion; santificacion y la vida eterna, en virtud del concierto de la gracia. [5].",
+      "paginasPdf": [
+        72,
+        73
+      ],
+      "dudas": "«mandamientos», «amenazas» y «promesas» van en cursiva en el impreso. «descanzando» con z, así impreso. Tras «justificacion» parece punto y coma (podría ser coma). Llamada final «[5]» con corchetes."
+    },
+    {
+      "ref": "14.3",
+      "texto": "Esta fé tiene diferentes grados, es débil y fuerte [1], obra de diversas maneras, ya atacada, acometida ó debilitada, pero al fin sale victoriosa (2), creciendo en muchos, hasta llegar á una plena seguridad por Cristo, (3), quien es el autor y consumador de ella. (4).",
+      "paginasPdf": [
+        73
+      ],
+      "dudas": "Tras «(2)» el signo es dudoso (parece coma rota o punto); transcrito como coma por el minúscula siguiente. «[1]» con corchetes; «(3)» y «(4)» en cursiva."
+    },
+    {
+      "ref": "15.1",
+      "titulo": "El arrepentimiento para la vida",
+      "texto": "La doctrina del arrepentimiento para la vida (que es una gracia salvadora) (1), debe ser predicada con tanto empeño por todos los ministros del Evangelio, como lo es la doctrina de la fé en Cristo. (2).",
+      "paginasPdf": [
+        74,
+        75
+      ]
+    },
+    {
+      "ref": "15.2",
+      "texto": "Por el arrepentimiento los pecadores movidos por una conviccion y por un sentimiento no solamente de lo pernicioso de sus pecados sino tambien de lo vil y lo odioso que son por ser contrarios á la naturaleza santa y á la justa ley de Dios, y conociendo la misericordia de Dios en Cristo para con los que se arrepienten, tienen tanto odio y pesar por sus pecados que convirtiéndose de ellos, vienen á Dios (1), proponiéndose con todas sus fuerzas caminar con El, en la senda de sus mandamientos. (2).",
+      "paginasPdf": [
+        75
+      ],
+      "dudas": "Las comas tras «(1)» y «El» están mal impresas (parecen puntos)."
+    },
+    {
+      "ref": "15.3",
+      "texto": "Aunque no se debe confiar en el arrepentimiento como si fuera en sí mismo una satisfaccion por el pecado, ó un motivo porque sea perdonado (1), puesto que el perdon es un acto de la libre gracia de Dios en Cristo (2); sin embargo, es de tanta necesidad para todos los pecadores, que sin él nadie puede alcanzar el perdon. (3).",
+      "paginasPdf": [
+        76
+      ]
+    },
+    {
+      "ref": "15.4",
+      "texto": "De manera que no hay pecado por pequeño que sea, que no merece la condenacion (1); asimismo no hay pecado por grande que parezca, que puede condenar á los que verdaderamente se arrepienten. (2).",
+      "paginasPdf": [
+        77
+      ]
+    },
+    {
+      "ref": "15.5",
+      "texto": "Los hombres no deben quedar satisfechos con un arrepentimiento superficial de sus pecados, mas el deber de cada uno, es procurar arrepentirse de todos y de cada uno de ellos.",
+      "paginasPdf": [
+        77
+      ],
+      "dudas": "Sin llamadas: los textos de prueba (Sal. 19:13; Lúc. 19:8; 1 Tim. 1:13,15) van sin número."
+    },
+    {
+      "ref": "15.6",
+      "texto": "Así como todos los hombres tienen la obligacion de confesar sus pecados en secreto á Dios pidiéndole perdon de ellos (1), (lo cual haciendo y dejando sus pecados, hallarán misericordia) (2), tambien el que escandaliza á su hermano, ó á la iglesia de Cristo, debe de estar pronto á declarar su arrepentimiento á aquellos á quienes haya ofendido, por una confesion pública ó privada; y con pesar por su pecado (3); entónces estos deben reconciliarse para con él y recibirle con amor. (4).",
+      "paginasPdf": [
+        78
+      ]
+    },
+    {
+      "ref": "16.1",
+      "titulo": "Las buenas obras",
+      "texto": "Las buenas obras son solamente las que Dios ha ordenado en su santa palabra (1), y no las que, sin ninguna autoridad para ello, se hayan inventado por el celo ciego de los hombres ó so pretexto de una buena intencion. (2).",
+      "paginasPdf": [
+        79
+      ],
+      "dudas": "El número de la sección está impreso «(1)» (entre paréntesis, cursiva) en lugar de «I.». Llamadas «(1)» y «(2)» en cursiva."
+    },
+    {
+      "ref": "16.2",
+      "texto": "Estas buenas obras; hechas en obediencia á los mandamientos de Dios, son los frutos y las evidencias de una viva y verdadera fé (1), y por ellas los creyentes manifiestan su gratitud (2), acrecientan su confianza (3), edifican á sus hermanos (4), adornan su profesion del Evangelio (5); hacen callar á los adversarios (6), y glorifican á Dios (7), cuya obra son, creados en Cristo Jesus para las buenas obras (8), para que tengan por fruto la santificacion y por fin la vida eterna. [9.]",
+      "paginasPdf": [
+        80
+      ],
+      "dudas": "Llamadas en cursiva salvo «(5)»; la última impresa «[9.]» con corchetes y punto dentro. «obras;» con punto y coma, así impreso."
+    },
+    {
+      "ref": "16.3",
+      "texto": "El poder que tienen los creyentes para hacer las buenas obras, no es de ninguna manera de ellos mismos, sino del Espíritu de Cristo (1): y para que tengan este poder, se necesita ademas de las gracias que ya hayan recibido, un influjo positivo y eficaz del Espíritu Santo que obrará en ellos el querer y el hacer conforme á la voluntad de aquel (2); sin embargo, no por esto deben mostrarse negligentes como si no tuviesen la obligacion de cumplir con el deber, sino que deben de estar movidos á ello por un impulso especial del Espíritu; y por lo mismo deben ser diligentes para despertar la gracia de Dios que está en ellos. (3).",
+      "paginasPdf": [
+        81
+      ]
+    },
+    {
+      "ref": "16.4",
+      "texto": "Los que alcanzan el mas alto grado de obediencia que en esta vida es posible, estan todavía muy léjos de poder hacer obras de supererogacion, ó mas de lo que Dios les exige, pues la verdad es que les falta mucho para cumplir con los deberes á que estan obligados.",
+      "paginasPdf": [
+        82,
+        83
+      ],
+      "dudas": "Sin llamadas: los textos de prueba (Lúc. 17:10; Job 9:2-3; Gál. 5:17) van sin número."
+    },
+    {
+      "ref": "16.5",
+      "texto": "No nos es posible hacernos por nuestras mejores obras merecedores delante de Dios, ni del perdon del pecado, ni de la vida eterna, por motivo de la desproporcion que hay entre ellas y la gloria celestial; y la distancia infinita que media entre nosotros y Dios, á quien ni podemos ser provechosos por dichas obras, ni pagarle la deuda de nuestros pecados anteriores (1); mas cuando hayamos hecho todo lo que podemos, solo hemos cumplido con nuestro deber, y no somos mas que siervos inútiles (2): ademas, las obras buenas que hagamos, lo son solamente porque proceden del Espíritu Santo (3); y puesto que son obras nuestras necesariamente serán contaminadas y mescladas con mucha debilidad é imperfeccion, y por lo mismo no pueden satisfacer las justas demandas de la ley de Dios. (4).",
+      "paginasPdf": [
+        83
+      ],
+      "dudas": "«mescladas» con s, así impreso."
+    },
+    {
+      "ref": "16.6",
+      "texto": "Sin embargo de esto, puesto que las personas de los creyentes son hechas aceptas en Cristo, sus buenas obras se aceptan tambien en El (1), no como si fueran sin culpa é irreprensibles á la vista de Dios (2), sino porque El, mirándoles en su Hijo, tiene á bien aceptar y bendecir lo que sea sincero en ellas, aunque esté acompañado de muchas imperfecciones y debilidades. [3].",
+      "paginasPdf": [
+        84
+      ]
+    },
+    {
+      "ref": "16.7",
+      "texto": "Obras hechas por los hombres no regenerados, aunque en sí mismas pueden ser cosas que Dios les prescribe, y de utilidad para ellos y para otros (1); sin embargo, no procediendo de un corazon purificado por la fé (2): ni siendo ejecutadas comforme á la palabra de Dios, (3). ni con el justo propósito de glorificar á Dios (4), son por lo mismo pecaminosas, y no pueden agradar á Dios, ni hacer digno al hombre de recibir la gracia de Dios (5), con todo esto los hombres se hacen mas pecaminosos y ofenden á Dios si tienen en poco las buenas obras. (6).",
+      "paginasPdf": [
+        85
+      ],
+      "dudas": "«comforme» con m y «(3). ni» con punto, así impresos."
+    },
+    {
+      "ref": "17.1",
+      "titulo": "La perseverancia de los Santos",
+      "texto": "Aquellos á quienes Dios ha hecho aceptos en el amado, y ha llamado eficazmente, y santificado por su Espíritu, no pueden caerse ni total ni finalmente del estado de gracia; sino que indudablemente perseverarán en él hasta el fin, y se salvarán eternamente.",
+      "paginasPdf": [
+        87
+      ],
+      "dudas": "Sin llamadas numeradas: los textos de prueba van debajo sin número."
+    },
+    {
+      "ref": "17.2",
+      "texto": "Esta perseverancia de los santos, no depende de su propio libre abedrío, sino de la inmutabilidad del decreto de la eleccion, que procede del soberano é inalterable amor de Dios Padre (1); de la eficacia del merecimiento é intercesion de Jesu-Cristo (2;) de la morada del Espíritu, y de la simiente de Dios que está en ellos (3); y del concierto de la gracia (4): pues por todos estos hechos se hace segura é infalible la perseverancia de los santos (5).",
+      "paginasPdf": [
+        88
+      ],
+      "dudas": "«abedrío» y «(2;)» así impresos."
+    },
+    {
+      "ref": "17.3",
+      "texto": "No obstante de esto, los creyentes pueden caer en graves pecados, por las tentaciones de Satanás y del mundo, por la influencia de los restos de la corrupcion en ellos, y el descuido de los medios necesarios para conservarse en el estado de gracia (1); y por algun tiempo pueden continuar en pecado (2), por lo cual incurrirán en el desagrado de Dios (3), y entristecerán á su Espíritu Santo (4) y llegarán á destituirse de algunos de sus consuelos y gracias (5); y endurecerán sus corazones (6); y dibilitarán sus conciencias (7); ofenderán y escandalizarán á otros (8), y atraerán sobre sí mismos los juicios temporales de Dios. (9).",
+      "paginasPdf": [
+        89,
+        90
+      ],
+      "dudas": "«dibilitarán» así impreso."
+    },
+    {
+      "ref": "18.1",
+      "titulo": "Nuestra seguridad de la gracia y salvacion",
+      "texto": "Aunque los hipócritas, y otros hombres no regenerados se engañen con falsas esperanzas y una presuncion carnal con la idea de que estan en favor con Dios, y en el estado de salvacion (1), cuya esperanza perecerá (2); sin embargo, todos los que creen verdaderamente en el Señor Jesus, y le aman sinceramente, esforzándose á andar concienzudamente delante de El, pueden tener en esta vida, la seguridad de que estan en estado de gracia, (3), y pueden regocijarse en la esperanza de la gloria celestial, cuya esperanza jamas les avergonzará. (4).",
+      "paginasPdf": [
+        91
+      ],
+      "dudas": "La sección está numerada «1.» (arábigo) en el impreso, no «I.»."
+    },
+    {
+      "ref": "18.2",
+      "texto": "Esta seguridad no es una mera persuacion dudosa ó probable, fundada en una esperanza falsa (1), sino es una certidumbre infalible de la fé basada en la verdad de las promesas divinas (2), en la evidencia interior de aquellas gracias á que se refieren estas promesas (3), en el testimonio del Espíritn de adopcion, dando testimonio á nuestros espíritus que somos los hijos de Dios (4). Y este Espíritu es la prenda de la herencia, por el cual somos sellados para el dia de la redencion. (5).",
+      "paginasPdf": [
+        92
+      ],
+      "dudas": "«Espíritn» (errata de imprenta, u invertida) y «persuacion» así impresos."
+    },
+    {
+      "ref": "18.3",
+      "texto": "Aunque esta seguridad, no pertenece á la esencia de la fé de tal manera que impida el que un creyente verdadero espere mucho tiempo y luche con muchas dificultades ántes de participar de ella (1), sin embargo el creyente puesto por el Espíritu en capacidad de saber las cosas que le son libremente dadas por Dios, puede alcanzarla por el propio uso de los medios ordinarios sin necesidad de una rerevelacion extraordinaria (2). Por esta razon es el deber de todos emplear toda diligencia para asegurar su llamamiento y eleccion (3); á fin de que por esto su corazon se ensanche con la paz y gozo del Espíritu Santo, con amor y gratitud hácia Dios, y con fuerza y alegría en los deberes de la obediencia, que son los propios frutos de esta seguridad (4). Así vemos que esta doctrina está muy léjos de inclinar los honbres á relajarse en el cumplimiento de sus deberes (5).",
+      "paginasPdf": [
+        93
+      ],
+      "dudas": "«rerevelacion» (impreso «re-/revelacion», ditografía) y «honbres» así impresos."
+    },
+    {
+      "ref": "18.4",
+      "texto": "La seguridad que tienen los verdaderos creyentes de ser salvos puede debilitarse, disminuirse y retirarse de diversas maneras; como por negligencia en su conservacion; por caerse en algun pecado especial, que hiere la conciencia y entristece al Espíritu Santo; por alguna repentina ó fuerte tentacion; por retirarles Dios la luz de su rostro, dejando á los que le temen andar en tinieblas y sin ninguna luz (1); sin embargo, nunca están completamente destituidos de aquella simiente de Dios y vida de fé, aquel amor por Cristo y por los hermanos, aquella sinceridad de corazon y aquel reconocimiento del deber, por los cuales esta seguridad en debido tiempo se puede revivificar por la operacion del Espíritu (2), y por las cuales, en el interin están conservados de completa desesperacion. (3).",
+      "paginasPdf": [
+        95
+      ],
+      "dudas": "«por las cuales. en el interin»: punto impreso donde se esperaría coma. «su rostro» con la u mal impresa."
+    },
+    {
+      "ref": "19.1",
+      "titulo": "La Ley de Dios",
+      "texto": "Dios dió á Adan una ley, el concierto de las obras, por la cual le obligó á él, y á toda su posteridad á la obediencia personal, completa, exacta y perpetua; prometiéndole en el cumplimiento de ella la vida, y amenazándole con la muerte al infringirla; y le dotó con el poder y la disposicion para guardarla.",
+      "paginasPdf": [
+        96
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "19.2",
+      "texto": "Despues de la caida de Adan esta ley continuaba siendo una regla perfecta de justicia; y como tal fué dada por Dios en el monte Sinaí, en los diez mandamientos, y escrita en dos tablas. (1) Los cuatro primeros mandamientos, contienen nuestro deber hácia Dios, y los demas seis nuestro deber hácia el hombre. (2).",
+      "paginasPdf": [
+        97
+      ]
+    },
+    {
+      "ref": "19.3",
+      "texto": "Ademas de esta ley, comunmente llamada la moral, plugo á Dios dar al pueblo de Israel, que era la iglesia en su menoridad, leyes ceremoniales, que contienen varias ordenanzas típicas; ora de culto, simbolizando á Cristo, sus gracias, hechos, sufrimientos y beneficios (1); ora proclamando diversas instrucciones sobre los deberes morales (2). Todas estas leyes ceremoniales están abrogadas ahora bajo la dispensacion del evangelio. (3).",
+      "paginasPdf": [
+        98
+      ],
+      "dudas": "La coma tras «ley» está impresa baja y desplazada."
+    },
+    {
+      "ref": "19.4",
+      "texto": "A los Israelitas tambien, como un cuerpo político, dió algunas leyes judiciales, las cuales dejaron de ser vigentes cuando cesó el gobierno teocrático de ese pueblo, así es que ahora no obligan á otros pueblos, sino solamente segun lo exije la equidad general de ellas.",
+      "paginasPdf": [
+        99
+      ],
+      "dudas": "Sin llamadas numeradas (los textos de prueba empiezan «(Véase Exodo, capítulos 21 y 22 completos)»)."
+    },
+    {
+      "ref": "19.5",
+      "texto": "Todos los hombres, tanto los justificados como los demas, estan siempre obligados á obedecer la ley moral (1); y esta no solamente por la naturaleza de la ley misma, sino tambien por la autoridad de Dios el Creador quien la dió (2). Cristo en el Evangelio no la ha abrogado de ninguna manera sino que robustece mucho sus obligaciones. (3).",
+      "paginasPdf": [
+        99
+      ]
+    },
+    {
+      "ref": "19.6",
+      "texto": "Aunque los verdaderos creyentes no estén bajo la ley como un concierto de obras, para ser justificados ó condenados por ella (1); sin embargo, es de grande utilidad, tanto para ellos como para otros; puesto que como una regla de vida les dirige, y les obliga á andar de conformidad con ella (2); y les revela lo pecaminoso de sus corazones, y vidas (3): de manera que cuando se examinan á sí mismos por ella, pueden llegar á una conviccion mas íntima de sus pecados, y tienen que humillarse mas por ellos, y odiarlos mas (4); tambien alcanzarán así un conocimiento mejor de la necesidad que tienen de Cristo, y de los méritos de su perfecta obediencia. (5). Tambien la ley moral es útil para refrenar en los regenerados sus corrupciones, porque prohibe el pecado (6); y sus amenazas sirven para mostrar lo que sus pecados aun merecen y cuales son las aflicciones que deben esperar en esta vida á causa del pecado aunque sean libertados de la maldicion de la ley, denunciada en ella. (7). Sus promesas, de la misma manera, les manifiestan que Dios aprueba la obediencia, y cuales bendiciones pueden esperar al cumplirla (8); aunque estas no les son debidas por la ley considerada como un concierto de obras (9); de manera que sucede que cuando un hombre hace lo bueno, y deja de hacer lo malo, porque la ley manda aquello y prohibe esto. no es una evidencia de que está bajo la ley, y no bajo la gracia. (10),",
+      "paginasPdf": [
+        100,
+        101
+      ],
+      "dudas": "«prohibe esto. no es»: punto impreso seguido de minúscula. Termina en «(10),» con coma. Los paréntesis de (9) y (10) están en cursiva."
+    },
+    {
+      "ref": "19.7",
+      "texto": "Los ya mencionados usos de la ley no son opuestos á la gracia del Evangelio, sino que concuerdan con él de una manera muy admirable [1]: porque el Espíritu de Cristo sojuzga á sí mismo la voluntad del hombre y la hace dispuesto á hacer con toda voluntad y alegría, lo que la voluntad de Dios revelada en la ley le exige. [2].",
+      "paginasPdf": [
+        103
+      ],
+      "dudas": "Las llamadas van entre corchetes [1], [2] en el impreso. «la hace dispuesto» así impreso."
+    },
+    {
+      "ref": "20.1",
+      "titulo": "La libertad Cristiana y la de la conciencia",
+      "texto": "La libertad que Cristo ha conseguido para los creyentes bajo el Evangelio, consiste en el hecho de ser libres de la culpabilidad del pecado, de la ira condenatoria de Dios, y de la maldicion de la ley moral (1), tambien consiste en ser libres del mal del mundo actual, de la servidumbre de Satanás y del dominio del pecado (2), del mal que haya en las aflicciones, del aguijon de la muerte, de la victoria del sepulcro, y de la condenacion eterna (3); consiste ademas en el libre acceso á Dios (4), y en prestar obediencia á El, no por un temor servil, sino por un amor filial, y de muy buena voluntad (5). De todo esto gozaban tambien los creyentes bajo la ley antigua (6), pero bajo el evangelio, la libertad de los cristianos es mas amplia, porque son libres del yugo de la ley ceremonial (7): y tienen mas confianza de tener acceso al trono de la gracia (8), y reciben mas abundantes comunicaciones del libre Espíritu de Dios, de que gozaban ordinariamente los creyentes bajo la ley (9).",
+      "paginasPdf": [
+        104
+      ],
+      "dudas": "La sección está numerada «1.» (arábigo) en el impreso. Tras «(1)» el signo parece coma, mal impreso."
+    },
+    {
+      "ref": "20.2",
+      "texto": "Solo Dios es el Señor de la conciencia (1), y la exime de las doctrinas y los mandamientos de los hombres que de alguna manera sean opuestos á su palabra, y de todo lo que sin sancion de esta, se pretende de imponer á los hombres, como reglas de fé ó de culto (2); de manera que los que creen aquellas doctrinas humanas, ó de conciencia obedecen semejantes mandamientos, traicionan la verdadera libertad (3); y los que exigen una fé implícita, y una obediencia absoluta y ciega, destruyen la razon y la libertad de conciencia. (4).",
+      "paginasPdf": [
+        106
+      ]
+    },
+    {
+      "ref": "20.3",
+      "texto": "Los que cometen ó practican cualquier pecado ó abrigan en su corazon cualquiera concupiscencia, so pretexto de la libertad cristiana, destruyen el fin de esta libertad, porque esta es para que, siendo libres de las manos de nuestros enemigos, sirvamos al Señor sin temor, en santidad y justicia delante de El, todos los dias de nuestra vida.",
+      "paginasPdf": [
+        107
+      ],
+      "dudas": "Sin llamadas numeradas (los textos de prueba van sin número)."
+    },
+    {
+      "ref": "20.4",
+      "texto": "Los que so pretexto de la libertad cristiana, se oponen á cualquier poder legítimo, ó aun al justo uso de él, sea civil ó eclesiástico, resisten la ordenanza de Dios, (1), porque los poderes que Dios ha ordenado, y la libertad que Cristo ha conseguido, no fueron designados por Dios para destruirse los unos á los otros, sino para sostenerse y conservarse mutuamente. Los que publican opiniones, ó sostienen prácticas que son contrarias á la luz de la naturaleza, ó á los principios cristianos, sean los que tocan á la fé, culto ó conversacion ó los que son opuestos á la piedad; ó en fin, tienen opiniones ó prácticas, que en su propia naturaleza, ó en la manera de publicarse ó sostenerse, son destructoras á la paz y órden externos que Cristo ha establecido en la iglesia (2), todos estos pueden ser con justicia llamados á dar cuenta de sí mismos, y ser corregidos por las censuras de la iglesia. (3).",
+      "paginasPdf": [
+        108
+      ],
+      "dudas": "«eclesiástico. resisten» y «Dios. (1),»: puntos así impresos."
+    },
+    {
+      "ref": "21.1",
+      "titulo": "El culto religioso y el dia de Domingo",
+      "texto": "La luz de la naturaleza nos enseña que hay un Dios, quien tiene Señorío y soberanía sobre todo; que es bueno, y hace bien para con todos; y por lo mismo ha de ser temido, amado, adorado, invocado, creido y servido de todo corazon, y de toda el alma, y de todas las fuerzas (1). Pero el modo aceptable de adorar al verdadero Dios, es instituido por El mismo, y limitado de tal manera por su voluntad revelada, que no debe ser adorado segun las imaginaciones, é invenciones de los hombres, ó segun las sugestiones de Satanás, bajo ninguna representacion visible ni segun ningun otro modo que no sea prescrito en las Santas Escrituras. (2).",
+      "paginasPdf": [
+        109
+      ],
+      "dudas": "La sección está numerada «1.» (arábigo) en el impreso. El encabezado «CAPITULO XXI.» sí está impreso en esta página (pdf 109, pág. impresa 107); el OCR no lo leyó. «toda el alma» así impreso."
+    },
+    {
+      "ref": "21.2",
+      "texto": "El culto religioso debe rendirse á Dios Padre, Hijo y Espíritu Santo; y á El, solo (1), no á los ángeles, ni á los santos, ni á ninguna otra criatura (2): ni desde la caida, debe rendirse culto á Dios, sino mediante Jesu-Cristo, y no por la mediacion de otro sino por la de El solo. (3).",
+      "paginasPdf": [
+        110
+      ],
+      "dudas": "El número impreso es «II,» (con coma). Tras «Jesu-Cristo,» hay un punto suelto, probablemente mancha."
+    },
+    {
+      "ref": "21.3",
+      "texto": "La oracion se exige á todos los hombres por Dios [1], como una parte especial del culto religioso (2); y para que sea aceptable, debe hacerse en el nombre del Hijo (3), ayudado por su Espíritu (4), segun su voluntad, (5), con entendimiento, reverencia, humildad, fervor, fé, amor, y perseverancia (6): y si es por palabra, en idioma vulgar. (7).",
+      "paginasPdf": [
+        111
+      ],
+      "dudas": "El número impreso es «III,» (con coma). La primera llamada va entre corchetes «[1]»."
+    },
+    {
+      "ref": "21.4",
+      "texto": "La oracion debe ofrecerse por cosas permitidas ó legítimas (1), y por todas clases de los hombres que viven ó vivirán (2); pero no por los muertos (3), ni por aquellos que hayan cometido el pecado de muerte. (4).",
+      "paginasPdf": [
+        112
+      ]
+    },
+    {
+      "ref": "21.5",
+      "texto": "La lectura de las Escrituras con temor reverencial hácia Dios (1); la sana predicacion de su palabra (2), y el escucharla en obediencia á Dios, con entendimiento, fé y reverencia (3); cantar salmos é himnos con gracia en el corazon (4); y tambien la debida administracion y digna recepcion de los sacramentos instituidos por Cristo; son todos partes del culto religioso de Dios (5); en adicion de los juramentos religiosos (6), votos, (7) solemnes ayunos (8), y acciones de gracias en ocasiones especiales (9): que en sus oportunos y respectivos tiempos deben usarse de una manera santa y religiosa. (10).",
+      "paginasPdf": [
+        113
+      ],
+      "dudas": "«votos, (7) solemnes» así impreso (la llamada 7 tras la coma)."
+    },
+    {
+      "ref": "21.6",
+      "texto": "Ahora bajo el evangelio ni la oracion, ni ninguna otra parte del culto religioso se limita á algun lugar especial en el cual se ofrece ó hácia el cual se dirige, ni tampoco se hace mas aceptable á Dios por semejante práctica (1); sino que Dios debe ser adorado en todas partes (2), en Espíritu y en verdad (3); como por ejemplo diariamente (4), en las familias (5), en lo secreto por cada uno separadamente (6) y cuando Dios así lo ordena por su palabra y providencia de una manera mas solemne en las asambleas públicas, las cuales congregaciones no deben ser descuidadas, ni dejadas voluntariamente. (7).",
+      "paginasPdf": [
+        114
+      ],
+      "dudas": "«á algun» impreso casi pegado («áalgun»)."
+    },
+    {
+      "ref": "21.7",
+      "texto": "Conforme á la ley de la naturaleza, es razonable que una debida proporcion de tiempo fuese apartada para el culto de Dios; pero conforme á su palabra, por un mandamiento positivo, moral y perpetuo que es vigente en todos los siglos, Dios ha señalado un dia en particular de entre los siete de la semana, que se ha de guardar como un reposo santo para El, (1); el cual reposo fué el último dia de la semana desde el principio del mundo hasta la resurreccion de Cristo, y desde entónces se cambió al primer dia de la semana (2), que se llama en las Escrituras el dia del Señor ó dominical (3), y este ha de continuar hasta el fin del mundo, como el reposo cristiano. (4).",
+      "paginasPdf": [
+        116
+      ]
+    },
+    {
+      "ref": "21.8",
+      "texto": "Este reposo se guarda santo para el Señor, cuando los hombres, debidamente preparados sus corazones y dispuestos con anticipacion sus negocios ordinarios, no solamente guardan en ese dia un santo descanso de todas sus propias obras, palabras y pensamientos, que tocan á sus empleos, y placeres mundanales, (1); sino que tambien emplean todo el tiempo en los ejercicios de culto público ó privado, y en los deberes de necesidad y de misericordia. (2).",
+      "paginasPdf": [
+        117
+      ]
+    },
+    {
+      "ref": "22.1",
+      "titulo": "Los Juramentos y votos legitimos.",
+      "texto": "Un juramento legítimo es un acto de culto religioso (1) por el cual la persona, habido una ocasion justa, jura solemnemente, llamando á Dios por testigo de lo que dice ó promete; y que le juzgue segun la verdad ó falsedad de lo que jura. (2).",
+      "paginasPdf": [
+        118
+      ],
+      "dudas": "«un» sale dañado en la impresión («u:a»). «habido» así impreso (por «habiendo»)."
+    },
+    {
+      "ref": "22.2",
+      "texto": "Los hombres deben jurar solo por el nombre de Dios, y hacerlo con todo temor y reverencia (1); luego el que jura vana ó temerariamente por aquel nombre glorioso y temible, ó jura por cualquiera otra cosa, peca y hace cosa abominable á los ojos de Dios. (2). Puesto que, en negocios de peso y de importancia, un juramento está permitido por la palabra de Dios, tanto bajo el Nuevo como bajo el Antiguo Testamento (3); un juramento legal tomado por la autoridad legítima, debe hacerse en semejantes negocios. (4)",
+      "paginasPdf": [
+        118
+      ]
+    },
+    {
+      "ref": "22.3",
+      "texto": "Todo aquel que hace un juramento debe considerar debidamente la gravedad de un acto tan solemne, y no afirmar nada con él, sino solamente la verdad. (1) Ni debe ninguno por juramento obligarse á nada, sino solamente á lo que es bueno y justo, siendo él convencido de que así lo es, y de que él puede hacerlo, y tambien está resuelto para ello. (2) Sin embargo, es un pecado rehusarse de hacer un juramento tocante á una cosa que es buena y justa, si la autoridad legal se lo exige. (3).",
+      "paginasPdf": [
+        119
+      ]
+    },
+    {
+      "ref": "22.4",
+      "texto": "Un juramento debe hacerse en el sentido claro y comun de las palabras sin disimulo ni reservacion mental. (1) No puede obligar á nadie á pecar; mas en todo lo que no sea pecaminoso, un juramento es obligatorio cuando una vez se haya jurado, y debe cumplirse aunque sea en daño del que juró (2): ni debe violarse aunque sea hecho con herejes ó incrédulos. (3)",
+      "paginasPdf": [
+        120
+      ]
+    },
+    {
+      "ref": "22.5",
+      "texto": "Un voto es de una naturaleza semejante á la de un juramento promisorio, y debe hacerse con igual cuidado religioso, y cumplirse con igual fidelidad.",
+      "paginasPdf": [
+        121
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "22.6",
+      "texto": "Un voto no debe hacerse á ninguna criatura, sino solo á Dios (1): y para que sea acepto, debe ser voluntario, de fé y conciencia del deber, con gratitud á causa de la gracia ó merced recibida; ó para obtener lo que necesitamos; por lo cual nos obligamos mas estrictamente al cumplimiento de los deberes necesarios, como tambien á hacer otras cosas que pueden ayudar en el cumplimiento del deber y de ninguna manera sirven de estorbo para ello. (2).",
+      "paginasPdf": [
+        121
+      ]
+    },
+    {
+      "ref": "22.7",
+      "texto": "Nadie tiene derecho de hacer voto con respecto de cosas prohibidas en la palabra de Dios, ni de ninguna cosa que impida algun deber ni nada que no esté á su alcance, ó para el cumplimiento de que no tenga ninguna promesa ni ayuda divina. (1) En estos respectos los votos que hacen los papistas y monásticos, del celibato perpetuo, de pobreza y de obediencia, son tan léjos de ser grados de una perfeccion superior, que al contrario, son redes supersticiosas y pecaminosas, en las cuales ningun cristiano debe dejarse caer. (2)",
+      "paginasPdf": [
+        122
+      ]
+    },
+    {
+      "ref": "23.1",
+      "titulo": "El Magistrado civil.",
+      "texto": "Dios, el Señor y Rey Supremo de todo el mundo, ha ordenado que los Magistrados civiles, sujetos á El, estuviesen sobre el pueblo para la propia gloria de Dios, y el bien público, para cuyo fin les ha armado con el poder de la espada, para defender y alentar á los buenos, y para castigar á los malhechores.",
+      "paginasPdf": [
+        123
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "23.2",
+      "texto": "Es lícito á los cristianos aceptar y desempeñar el oficio de Magistrado, cuando son llamados á ello (1); en la ejecucion de lo cual, deben especialmente mantener la piedad, justicia y paz, segun las sanas leyes de cada cuerpo político (2); así mismo para este fin, les es lícito actualmente, bajo el Nuevo Concierto hacer guerra, habiendo ocasiones justas y necesarias para ello. (3).",
+      "paginasPdf": [
+        123
+      ]
+    },
+    {
+      "ref": "23.3",
+      "texto": "Los magistrados civiles no deben tomar para sí, ni la administracion de la palabra y de los sacramentos (1); ni el poder de las llaves del reino del cielo (2); ni entrometerse en lo mas mínimo en las cosas de fé (3). Sin embargo, como padres pacificadores, es el deber de los magistrados civiles proteger la iglesia de nuestro comun Señor, sin dar la preferencia á ninguna denominacion de cristianos sobre los demas, sino obrando de tal manera, que todas las personas eclesiásticas gocen de plena y perfecta libertad al desempeñar todas las partes de sus sagrados oficios sin sufrir violencia ni incurrir en peligro. (4) Y puesto que Jesu-Cristo ha establecido un gobierno y disciplina en su iglesia, ninguna ley de cuerpo político alguno debe impedir, ó limitar los debidos ejercicios de la religion conforme á su propia confesion y creencias entre los miembros voluntarios de cualquiera denominacion de cristianos. (5) Es el deber del magistrado civil, dar garantías para la seguridad de la persona y del buen nombre de todo su pueblo, de una manera tan eficaz que ninguno sea permitido, ni sopretexto de religion, ni de la incredulidad, ofrecer ninguna indignidad, violencia, abuso, ó ultraje á otra persona cualquiera; y debe hacer prevenciones necesarias para que toda reunion religiosa y eclesiástica se verifique sin molestra ni disturbio. (6).",
+      "paginasPdf": [
+        124,
+        125
+      ],
+      "dudas": "Texto americano de 1788 (no el de 1647). Así impresos: «pueblo. de» y «abuso. ó» (punto donde se esperaría coma), «sopretexto», «molestra». «Jesu-Cristo» con guion largo en el original."
+    },
+    {
+      "ref": "23.4",
+      "texto": "Es el deber del pueblo orar por los magistrados (1), honrar sus personas (2), pagarles tributos y otros derechos (3), obedecer sus mandatos legales, y sujetarse á su autoridad á causa de la conciencia. (4) La incredulidad ó la diferencia en religion; no quita la autoridad justa y legal del magistrado, ni liberta al pueblo de su debida obediencia á él (5): y de esto las personas eclesiásticas no están eximidas (6); mucho ménos tiene el papa poder ó jurisdiccion alguna sobre los magistrados civiles en sus propios dominios, ó sobre alguno de su pueblo; y ménos todavia tiene poder de quitarles sus dominios ó vidas, si les juzga ser herejes, ó bajo otro pretexto cualquiera. (7).",
+      "paginasPdf": [
+        126
+      ]
+    },
+    {
+      "ref": "24.1",
+      "titulo": "El Matrimonio y el Divorcio.",
+      "texto": "El casamiento debe ser entre un hombre y una mujer; no es lícito que un hombre tenga al mismo tiempo mas que una esposa, ni una mujer mas que un marido.",
+      "paginasPdf": [
+        127
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "24.2",
+      "texto": "El matrimonio fué ordenado para la ayuda mútua de esposo y esposa, (1,) para aumentar la raza humana por generacion legítima, y la iglesia con una simiente santa (2;) y para evitar la lascivia (3.)",
+      "paginasPdf": [
+        127
+      ],
+      "dudas": "Llamadas así impresas, con la puntuación dentro del paréntesis: «(1,)», «(2;)», «(3.)»."
+    },
+    {
+      "ref": "24.3",
+      "texto": "Personas de todas clases, que son capaces de dar su consentimiento con juicio; pueden casarse lícitamente (1,) sin embargo, es el deber de los cristianos casarse solamente en el Señor; (1) Y por lo mismo, los que profesan la religion evangélica no deben casarse con los incrédulos, papistas, ú otros idólatras; ni deben los que son piadosos unirse inicuamente, casándose con los que son notoriamente malos en sus vidas, ó que sostienen confesadas herejias. (3.)",
+      "paginasPdf": [
+        128
+      ],
+      "dudas": "La segunda llamada está impresa «(1)» (los textos de prueba la ponen como (2)); se conserva como impresa. «embargo. es» con punto, así impreso."
+    },
+    {
+      "ref": "24.4",
+      "texto": "El matrimonio no debe contraerse dentro de los grados de consanguinidad ó parentezco prohibidos en la palabra (1:) ni pueden semejantes casamientos incestuosos hacerse legales por ninguna ley de los hombres, ni por el consentimiento de las partes, para que puedan vivir juntas como marido y esposa. (2) Los grados de consanguinidad ó parentezco prohibidos al hombre, muerto este lo son tambien para su viuda, é igual caso sucede respecto á la mujer. (3.)",
+      "paginasPdf": [
+        129
+      ]
+    },
+    {
+      "ref": "24.5",
+      "texto": "El adulterio ó la fornicacion, cometidos despues del contrato del matrimonio, siendo descubierto ántes del casamiento, dan justa ocasion á la parte inocente para disolver aquel contrato. (I) Cuando hay adulterio despues de verificarse el matrimonio, es lícito á la parte inocente divorciarse de la otra, (2) y despues del divorcio puede casarse con otra de la misma manera, como si la parte que ofendió estuviese muerta. (3.)",
+      "paginasPdf": [
+        129
+      ],
+      "dudas": "La primera llamada está impresa con la letra «(I)», no con el dígito «(1)»."
+    },
+    {
+      "ref": "24.6",
+      "texto": "Aunque la corrupcion del hombre haga que busque argumentos para separar indebidamente á los que Dios ha unido en matrimonio; sin embargo, solo el adulterio, ó la desercion porfiada, que no puede remediarse ni por el magistrado civil, ni por la iglesia, es causa suficiente para disolver el matrimonio (1:) en este caso el modo de proceder que debe observarse ha de ser público y con órden; y las personas interesadas en ello, no deben en su propia causa dejarse á su voluntad y juicio propios. (2.)",
+      "paginasPdf": [
+        130
+      ]
+    },
+    {
+      "ref": "25.1",
+      "titulo": "La Iglesia.",
+      "texto": "La iglesia católica ó universal, que es invisible, se compone de todos los elegidos que han sido, ó son, ó serán reunidos en uno y sometidos á Cristo la cabeza de la Iglesia; y esta es la esposa, la plenitud de El quien llena todas las cosas en todos.",
+      "paginasPdf": [
+        131
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "25.2",
+      "texto": "La iglesia visible que tambien es católica ó universal bajo el Evangelio, esto es que no está limitada á una nacion como lo estaba bajo la Ley, consiste de todos aquellos que en todas partes del mundo profesan la religion verdadera [1], juntamente con sus hijos [2]; y es el reino del Señor Jesu-Cristo [3]; la casa y familia de Dios (4); fuera de la cual no hay posibilidad ordinaria de la salvacion (5).",
+      "paginasPdf": [
+        131
+      ],
+      "dudas": "Llamadas mezcladas así impresas: [1] [2] [3] con corchetes y (4) (5) con paréntesis."
+    },
+    {
+      "ref": "25.3",
+      "texto": "A esta iglesia católica visible, Cristo ha dado el ministerio, los oráculos y las ordenanzas de Dios; para juntar y perfeccionar á los santos, en la vida presente, hasta el fin del mundo, haciéndoles suficientes para este fin, segun su promesa, por su presencia y Espíritu.",
+      "paginasPdf": [
+        132,
+        133
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "25.4",
+      "texto": "Esta iglesia católica ha sido mas visible en algunos tiempos que en otros (1); y las iglesias particulares que son miembros de ella, son mas ó menos puras, segun las doctrinas del evangelio se enseñan y se reciben, se administran las ordenanzas y se celebran con mas ó menos pureza en ellas el culto público.",
+      "paginasPdf": [
+        133
+      ],
+      "dudas": "En el texto solo se imprime la llamada (1); los textos de prueba traen [1] y [2] (falta la llamada (2) al final del párrafo)."
+    },
+    {
+      "ref": "25.5",
+      "texto": "Las mas puras iglesias en el mundo están expuestas á errar en doctrina y práctica (1); y algunas se han degenerado de tal manera, que ya no son iglesias de Cristo, sino sinagogas de Satanás (2) sin embargo, siempre habrá una iglesia en la tierra, para adorar á Dios conforme á su voluntad. (3).",
+      "paginasPdf": [
+        134
+      ]
+    },
+    {
+      "ref": "25.6",
+      "texto": "No hay otra cabeza de la iglesia sino el Señor Jesu-Cristo (1). Ni puede el papa de Roma ser la cabeza de ella en ningun sentido; pues es aquel anti-cristo, aquel inícuo, é hijo de perdicion, que se ensalza en la iglesia contra Cristo, y contra todo lo que se llama Dios (2).",
+      "paginasPdf": [
+        135
+      ],
+      "dudas": "«Jesu–Cristo» y «anti–cristo» con guion largo en el original (el primero partido a fin de renglón tras el guion)."
+    },
+    {
+      "ref": "26.1",
+      "titulo": "La comunion de los Santos.",
+      "texto": "Todos los santos que son unidos á Jesu-Cristo su cabeza, por su Espíritu y por la fé, participan con él de sus gracias, sufrimientos, muerte, resurreccion y gloria (1); y siendo unidos los unos con los otros en amor, tienen comunion los unos en los dones y gracias de los otros (2), y están obligados á cumplir con todos los deberes, públicos y privados que conducen á su mútuo bien espiritual y temporal. (3)",
+      "paginasPdf": [
+        135,
+        136
+      ]
+    },
+    {
+      "ref": "26.2",
+      "texto": "Los santos por su propia profesion están obligados á mantener los unos con los otros una comunion santa en el culto de Dios, y á emplear todos los otros medios espirituales que promueven su edificacion mútua (1); y tambien á socorrerse los unos á los otros en cosas temporales segun sus varias necesidades y oportunidades. Esta comunion debe extenderse segun Dios suministra la oportunidad, á todos los que en todas partes, invocan el nombre del Señor Jesus. (2)",
+      "paginasPdf": [
+        136
+      ]
+    },
+    {
+      "ref": "26.3",
+      "texto": "Esta comunion que los santos tienen con Cristo, no les hace de ninguna manera participantes de la sustancia de la deidad, ó que sean hechos iguales con Cristo en ningun respecto; y el afirmar esto, sería impiedad y blasfemia (1). Ni tampoco quita ni destruye la comunion que tienen los santos los unos con los otros, el título ó propiedad que cada uno tiene en sus bienes y posesiones. (2).",
+      "paginasPdf": [
+        137
+      ],
+      "dudas": "«título» con la «l» rota en la impresión."
+    },
+    {
+      "ref": "27.1",
+      "titulo": "Los Sacramentos.",
+      "texto": "Las sacramentos son santos signos y sellos del pacto de la gracia (1), instituidos directamente por Dios (2), para simbolizar á Cristo y sus beneficios, y para confirmar nuestro interes en él (3): y tambien para hacer una distincion visible entre los que pertenecen á la iglesia, y los que son del mundo (4); y para obligar á aquellos solemnemente segun su palabra, al servicio de Dios en Cristo. (5).",
+      "paginasPdf": [
+        138
+      ],
+      "dudas": "«Las sacramentos» así impreso (errata por «Los»)."
+    },
+    {
+      "ref": "27.2",
+      "texto": "En todo sacramento hay conexion espiritual, ó una union sacramental entre el signo y la cosa significada, de donde resulta que los nombres y los efectos del uno se atribuyen á la otra.",
+      "paginasPdf": [
+        139
+      ],
+      "dudas": "«espiritual. ó» con punto, así impreso. Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "27.3",
+      "texto": "La gracia que se comunica en los sacramentos, ó por ellos dignamente empleados, no se dá por ningun poder que está en ellos, ni depende la eficacia de un sacramento de la piedad ó intencion de aquel que lo administra (1), sino de la operacion del Espíritu (2), y de las palabras de institucion, que contienen, juntamente con el precepto que autoriza el uso del sacramento, una promesa de bendicion para los que lo reciban dignamente. (3)",
+      "paginasPdf": [
+        139
+      ]
+    },
+    {
+      "ref": "27.4",
+      "texto": "No hay sino dos sacramentos ordenados en el Evangelio por nuestro Señor Jesu-Cristo, á saber, el bautismo y la Cena del Señor; ni el uno, ni el otro de los cuales debe administrarse, sino por un ministro de la palabra legalmente ordenado.",
+      "paginasPdf": [
+        140
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "27.5",
+      "texto": "Los sacramentos del antiguo Testamento, en cuanto á las cosas espirituales significadas y manifestadas por ellos, son en sustancia los mismos del Nuevo.",
+      "paginasPdf": [
+        140
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "28.1",
+      "titulo": "El Bautismo.",
+      "texto": "El bautismo es un sacramento del Nuevo Testamento, instituido por Jesu-Cristo (1). no solo para admitir la persona bautizada en la iglesia visible (2), sino tambien para que sea para ella un signo y sello del concierto de la gracia (3), del hecho que es ingerida en Cristo (4), de su regeneracion (5), de la remision de sus pecados (6), y de su sumision á Dios por Jesu-Cristo, á fin de andar en novedad de vida (7). Segun el mismo mandato de Jesu-Cristo, este sacramento debe continuarse en su iglesia hasta el fin del mundo (8).",
+      "paginasPdf": [
+        141
+      ],
+      "dudas": "«(1). no solo» con punto y minúscula, así impreso."
+    },
+    {
+      "ref": "28.2",
+      "texto": "El elemento exterior que se emplea en este sacramento es el agua, con la cual la parte que lo recibe se bautiza en el nombre del Padre, y del Hijo, y del Espíritu Santo, por un ministro del evangelio debidamente autorizado.",
+      "paginasPdf": [
+        142
+      ],
+      "dudas": "Sin llamadas impresas; los textos de prueba van debajo sin números."
+    },
+    {
+      "ref": "28.3",
+      "texto": "La inmersion de la persona en el agua no es necesaria; sino que se administra rectamente el bautismo por la aspersion ó por la efusion del agua sobre la persona.",
+      "paginasPdf": [
+        142
+      ],
+      "dudas": "Sin llamadas impresas. Entre los textos de prueba (letra chica, págs. PDF 143-144) hay un comentario del editor en versalitas («¿Cual fue el modo de este bautismo del espiritu?...») y una «NOTA» sobre la inmersion; no se transcriben por no ser texto de la confesión."
+    },
+    {
+      "ref": "28.4",
+      "texto": "No solo los que personalmente profesan su fé en Cristo y su obediencia á El deben ser bautizados (1), sino tambien deben serlo los párvulos cuyos padres son, á lo menos uno de ellos, creyentes (2).",
+      "paginasPdf": [
+        144
+      ]
+    },
+    {
+      "ref": "28.5",
+      "texto": "Aunque el menosprecio ó descuido de esta ordenanza sea un grave pecado (1), sin embargo, la gracia y la salvacion, no son tan inseparablemente unidas con ella, que seria imposible ser regenerado ó salvo sin ella (2) y por otra parte, no resulta que todos los que sean bautizados, necesariamente son regenerados (3).",
+      "paginasPdf": [
+        145,
+        146
+      ]
+    },
+    {
+      "ref": "28.6",
+      "texto": "La eficacia del bautismo no se limita al momento mismo en que se administra (1); sin embargo, por el propio uso de esta ordenanza; la gracia prometida no solamente se ofrece, sino realmente es en debido tiempo demostrada y dada por el Espíritu Santo, á aquellos (sean adultos ó párvulos) á quienes pertenece aquella gracia, segun el consejo de la propia voluntad de Dios, (2).",
+      "paginasPdf": [
+        146
+      ]
+    },
+    {
+      "ref": "28.7",
+      "texto": "El sacramento del bautismo no debe administrarse á la misma persona mas de una vez.",
+      "paginasPdf": [
+        147
+      ],
+      "dudas": "Sin llamadas impresas. Tras el texto de prueba hay una «NOTA» del editor en letra chica (no se transcribe)."
+    },
+    {
+      "ref": "29.1",
+      "titulo": "La Cena del Señor",
+      "texto": "Nuestro Señor Jesus, la noche que fué entregado instituyó el sacramento de su cuerpo y sangre, llamado la Cena del Señor, para que fuese observado en su iglesia, hasta el fin del mundo; para ser un recuerdo perpetuo del sacrificio de sí mismo por su muerte, para sellar á los verdaderos creyentes los beneficios de ella, para su alimentacion espiritual y crecimiento en El, y para hacerles mas devotos en el cumplimiento de todos sus deberes para con El; y para que fuese un lazo y una prenda de su comunion con El y de la de los unos con los otros, como miembros de su cuerpo místico.",
+      "paginasPdf": [
+        147
+      ],
+      "dudas": "Sin llamadas a textos de prueba en esta sección (el texto de prueba de abajo, 1ª Cor. 11: 23-26, va sin número). «muerte» parece llevar una mancha sobre la u («müerte»); se transcribe «muerte»."
+    },
+    {
+      "ref": "29.2",
+      "texto": "En este sacramento, Cristo no está ofrecido á su Padre, ni se hace ningun sacrificio verdadero para remision de pecados ni de los vivos y ni de los muertos (1), sino solamente un recuerdo de aquella vez cuando se ofreció á sí mismo, por sí mismo en la Cruz, una oblacion espiritual de todo loor posible á Dios, alabándole por el sacrificio de su Hijo que fué una sola vez para siempre (2); de manera que el sacrificio papal de la misa (como lo llaman) es abominable á los ojos de Dios y un ultraje al solo y único sacrificio de Cristo, la única propiciacion para todos los elegidos. (3).",
+      "paginasPdf": [
+        148
+      ],
+      "dudas": "Termina así impreso: «elegidos. (3).»"
+    },
+    {
+      "ref": "29.3",
+      "texto": "El Señor Jesus ha determinado con respecto á esta ordenanza, que sus ministros declarasen las palabras de institucion al pueblo, que orasen y bendijesen los elementos del pan y del vino, y que los apartasen así de los usos ordinarios á los servicios sagrados, y que tomasen y rompiesen el pan, y que tomasen el cáliz, y que, (comulgando ellos mismos tambien), diesen ambos á los comulgantes (1) que estén presentes en aquel tiempo en la Congregacion (2).",
+      "paginasPdf": [
+        149
+      ]
+    },
+    {
+      "ref": "29.4",
+      "texto": "Las misas privadas, ó la recepcion de este sacramento por un sacerdote, ó por cualquiera otra persona cuando esté sola (1); como tambien la negacion del cáliz al pueblo (2); la adoracion de los elementos, el elevarlos, ó llevarlos en procesion ó de otra manera cualquiera para recibir adoracion, y la conservacion de ellos para supuestos usos religiosos, son tódas costumbres y prácticas contrarias á la naturaleza de este sacramento, y á la institucion de Cristo (3).",
+      "paginasPdf": [
+        150
+      ],
+      "dudas": "«tódas» con tilde tal como está impreso."
+    },
+    {
+      "ref": "29.5",
+      "texto": "Los elementos exteriores de este sacramento, debidamente apartados para los usos ordenados por Cristo, sostienen relaciones tales con él crucificado, que algunas veces se llaman verdadera, pero sacramentalmente, por los nombres de las cosas que representan, á saber, el cuerpo y la sangre de Cristo (1); pero con todo, permanecen todavía en sustancia y naturaleza, verdadera y solamente, pan y vino, tales como fueron ántes (2)",
+      "paginasPdf": [
+        150
+      ],
+      "dudas": "«con todo. permanecen»: el signo se ve como punto (probablemente una coma mal entintada). Sin punto final tras «(2)», tal como está impreso."
+    },
+    {
+      "ref": "29.6",
+      "texto": "Aquella doctrina llamada comunmente trasustanciacion que sostiene que hay un cambio de la sustancia del pan y del vino, en la sustancia del cuerpo y de la sangre de Crito, por la consagracion de un sacerdote, ó por cualquier otro modo, por ser no solamente contra la Escritura, sino aun contra el sentido y razon comunes: destruye la naturaleza del sacramento; y ha sido y es, la causa de muchas supersticiones y groseras idolatrías.",
+      "paginasPdf": [
+        151
+      ],
+      "dudas": "«Crito» (sic, por «Cristo»; impreso «Cri-/to»). Sin llamadas numeradas a textos de prueba."
+    },
+    {
+      "ref": "29.7",
+      "texto": "Los que dignamente reciben este sacramento, y participan de sus elementos (1), al mismo tiempo participan y se alimentan por la fé real y verdaderamente, pero no carnal ni corporal, sino espiritualmente, de Cristo crucificado, y de todos los beneficios de su muerte; de manera que el cuerpo y sangre de Cristo no están ni corporal ni carnalmente, ó en, con ó bajo el pan y el vino; sin embargo, son tan real, pero espiritualmente presentes á la fé de los creyentes, en aquella ordenanza, como lo son los elementos mismos, á los sentidos corporales (2).",
+      "paginasPdf": [
+        151,
+        152
+      ]
+    },
+    {
+      "ref": "29.8",
+      "texto": "Aunque los ignorantes y malvados reciban los elementos materiales en este sacramento, sin embargo, no reciben la cosa significada por ellos; sino acercándose indignamente á ellos se hacen culpables del cuerpo y sangre del Señor, para condenacion. Luego todas las personas ignorantes é impías, puesto que no son capaces de gozar de comunion con El, por lo mismo son indignas de participar de la mesa del Señor, y no pueden participar de estos sagrados misterios (1), ni admitirse á ellos (2) entre tanto que así lo son y permanecen, sin gran pecado contra Cristo.",
+      "paginasPdf": [
+        152
+      ]
+    },
+    {
+      "ref": "30.1",
+      "titulo": "Las Censuras Eclesiasticas",
+      "texto": "El Señor Jesus, como Rey y Cabeza de su iglesia, ha establecido en ella un gobierno regido por oficiales eclesiásticos distintos del magistrado civil.",
+      "paginasPdf": [
+        153
+      ],
+      "dudas": "Título impreso en versalitas sin tilde: «Las Censuras Eclesiasticas». Sin llamadas numeradas."
+    },
+    {
+      "ref": "30.2",
+      "texto": "A estos oficiales, son entregadas las llaves del reino de los cielos, en virtud de lo cual, tienen poder para retener y remitir pecados, para cerrar aquel reino contra los impenitentes, por la palabra y por las censuras; y para abrirlo á los pecadores arrepentidos, por el ministerio del evangelio, y por la remocion de las censuras, segun exigen las circunstancias.",
+      "paginasPdf": [
+        154
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "30.3",
+      "texto": "Las censuras eclesiásticas son necesarias para corregir y hacer volver sobre sus pasos á los hermanos que ofenden; para impedir que otros cometan semejantes ofensas; para reivindicar el honor de Cristo, y la santa profesion del evangelio; y para evitar la ira de Dios, que justamente podria venir sobre la iglesia, si ella permitiera que su concierto y sus sellos fuesen profanados, por delincuentes notorios y obstinados.",
+      "paginasPdf": [
+        154
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "30.4",
+      "texto": "Para mejor lograr estos fines, los oficiales de la iglesia deben hacer uso, primero de la amonestacion, y en seguida de la suspension del culpable del sacramento de la cena del Señor por algun tiempo, y despues de la excomunion de la iglesia, segun la naturaleza del delito de la persona.",
+      "paginasPdf": [
+        155
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "31.1",
+      "titulo": "Los Sínodos y Concilios",
+      "texto": "Para mejor gobernar y edificar la iglesia, debe haber asambleas como las que comunmente se llaman sínodos ó concilios (1): y es deber de los pastores y de otros oficiales de las iglesias particulares, en virtud de sus oficios, y del poder que Cristo les ha dado para la edificacion y no para la destruccion de la iglesia, convocar estas asambleas (2); y reunirse con tanta frecuencia como juzguen conveniente para el bien de la iglesia (3).",
+      "paginasPdf": [
+        155
+      ],
+      "dudas": "«de la iglesia» (la segunda vez) se ve «ia» por tipo dañado de la l; se transcribe «la». Encabezado «CAPITULO XXXI» impreso sin punto final."
+    },
+    {
+      "ref": "31.2",
+      "texto": "Pertenece á los sínodos y á los concilios el decidir ministerialmente cuestiones con respecto de la fé, el resolver casos de conciencia, el asentar reglas é instrucciones para el mejor gobierno en el culto público, y la disciplina de la iglesia de Dios, el oir y el determinar autoritativamente quejas respecto de los casos de mala administracion y sus decretos y decisiones cuando concuerden con la palabra de Dios, deben recibirse con reverencia y sumision, no solo por ser conformes á esta palabra, sino tambien porque la autoridad de dichos sínodos y concilios viene de Dios, pues así lo ordena en su palabra.",
+      "paginasPdf": [
+        156
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "31.3",
+      "texto": "Todos los sínodos ó concilios despues de los tiempos de los apóstoles, sean generales ó particulares, están expuestos á errar, y muchos de ellos han errado; por esto sus decisiones no deben tenerse como reglas de fé ó de práctica, sino como una ayuda en todo lo que pertenece á estos.",
+      "paginasPdf": [
+        157
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "31.4",
+      "texto": "Los sínodos y los concilios no deben ocuparse sino en lo que sea puramente eclesiástico; y no deben entrometerse en las cosas políticas que conciernen al gobierno civil, sino solamente por vía de peticiones respetuosas en casos extraordinarios; ó por vía de consejos para satisfacer la conciencia; si á eso son excitados por el magistrado civil.",
+      "paginasPdf": [
+        157
+      ],
+      "dudas": "Sin llamadas numeradas. Es la última sección del cap. XXXI (4 secciones, texto americano)."
+    },
+    {
+      "ref": "32.1",
+      "titulo": "El Estado del Hombre despues de la Muerte y la resurreccion de los muertos",
+      "texto": "Los cuerpos de los hombres, despues de la muerte, se tornan al polvo y ven corrupcion (1); pero sus almas (que ni mueren ni duermen) siendo inmortales se vuelven inmediatamente á Dios que las dió (2). En la muerte las almas de los justos, hechas perfectas en santidad, se reciben en los mas altos cielos, donde miran el rostro de Dios en luz y gloria, esperando la completa redencion de sus cuerpos (3): y las almas de los malos son echadas en el infierno, donde permanecen en tormentos y espesas tinieblas, reservadas para el juicio del gran dia (4). Además de estos dos lugares para las almas separadas de sus cuerpos, las Escrituras no reconocen ninguno.",
+      "paginasPdf": [
+        158
+      ],
+      "dudas": "«gloria. esperando»: el signo se ve como punto (probablemente coma). Título en versalitas en dos renglones; la segunda línea («y la resurreccion de los muertos») no distingue mayúsculas."
+    },
+    {
+      "ref": "32.2",
+      "texto": "En el dia final, los que se encuentren vivos en la tierra no morirán, sino que serán trasformados (1); y todos los muertos serán resucitados con los mismos cuerpos, y no con otros, aunque teniendo distintas cualidades, los cuales serán reunidos con sus almas para siempre (2).",
+      "paginasPdf": [
+        159
+      ]
+    },
+    {
+      "ref": "32.3",
+      "texto": "Los cuerpos de los injustos, serán resucitados á deshonra por el poder de Cristo; y por el Espíritu de El los cuerpos de los justos á honra, y serán trasformados en semejanza de su cuerpo glorioso.",
+      "paginasPdf": [
+        159
+      ],
+      "dudas": "Sin llamadas numeradas."
+    },
+    {
+      "ref": "33.1",
+      "titulo": "El Juicio final",
+      "texto": "Dios ha señalado un dia, en el cual juzgará al mundo en justicia por Jesu-Cristo (1), á quien todo poder y juicio han sido entregados por el Padre (2). En aquel dia, serán juzgados los ángeles apóstatas (3); Y todas las personas que han vivido sobre la tierra comparecerán ante el tribunal de Cristo, para dar cuenta de sus pensamientos, palabras y hechos; y para recibir conforme á lo que han hecho en el cuerpo. sea bueno ó malo (4).",
+      "paginasPdf": [
+        160
+      ],
+      "dudas": "«cuerpo. sea bueno»: el signo se ve como punto (probablemente coma). Título en versalitas: «El Juicio final»."
+    },
+    {
+      "ref": "33.2",
+      "texto": "Dios ha ordenado y señalado este dia, á fin de manifestar la gloria de su misericordia en la salvacion eterna de los elegidos (1); y la de su justicia en la condenacion de los réprobos que son malvados y desobedientes (2). Porque entónces entrarán los justos en la vida eterna, y recibirán plenitud de gozo y bendicion en la presencia del Señor (3): pero los malos, que no conocen á Dios, y no obedecen al evangelio de Jesu-Cristo, serán echados en tormentos eternos, y castigados de perdicion procedente de la presencia del Señor, y de la gloria de su poder (4).",
+      "paginasPdf": [
+        161
+      ]
+    },
+    {
+      "ref": "33.3",
+      "texto": "Como Cristo quiso que fuésemos persuadidos de que habrá un dia de Juicio, para impedir á los hombres que pecasen, y para dar mas grande consuelo á los buenos en su adversidad (1): así tambien quiso que ese dia fuese ignorado de los hombres, á fin de que renuncien toda seguridad carnal y estén siempre velando, pues no saben á que hora vendrá el Señor; y para que siempre estén dispuestos á decir: Ven, Señor Jesus, ven pronto (2).",
+      "paginasPdf": [
+        162
+      ],
+      "dudas": "«á que hora» sin tilde en «que», tal como está impreso. Fin de la Confesión (PDF 163, p. impresa 161: solo textos de prueba; PDF 164 en blanco; Catecismo Menor empieza en PDF 165)."
+    }
+  ],
+  "catecismo": [
+    {
+      "ref": "Q1",
+      "pregunta": "¿Cuál es el fin principal del hombre?",
+      "respuesta": "El fin principal del hombre es el de glorificar á Dios, y gozar de El para siempre.",
+      "paginasPdf": [
+        165
+      ]
+    },
+    {
+      "ref": "Q2",
+      "pregunta": "¿Qué regla ha dado Dios para enseñarnos como hemos de glorificarle y gozar de El?",
+      "respuesta": "La palabra de Dios que se contiene en las Escrituras del Antiguo y del Nuevo Testamento, es la única regla que ha dado Dios para enseñarnos como hemos de glorificarle y gozar de El.",
+      "paginasPdf": [
+        165
+      ]
+    },
+    {
+      "ref": "Q3",
+      "pregunta": "¿Qué es lo que principalmente enseñan las Escrituras?",
+      "respuesta": "Lo que principalmente enseñan las Escrituras es lo que el hombre ha de creer respecto á Dios, y los deberes que Dios impone al hombre.",
+      "paginasPdf": [
+        166
+      ]
+    },
+    {
+      "ref": "Q4",
+      "pregunta": "¿Qué es Dios?",
+      "respuesta": "Dios es un Espíritu, infinito, eterno é inmutable en su sér, sabiduria, poder, santidad, bondad, justicia y verdad.",
+      "paginasPdf": [
+        166
+      ]
+    },
+    {
+      "ref": "Q5",
+      "pregunta": "¿Hay mas de un Dios?",
+      "respuesta": "No hay sino uno solo, el Dios vivo y verdadero.",
+      "paginasPdf": [
+        167
+      ]
+    },
+    {
+      "ref": "Q6",
+      "pregunta": "¿Cuántas son las personas que hay en la Divinidad?",
+      "respuesta": "Hay tres personas en la Divinidad; el Padre, el Hijo y el Espíritu Santo; y estas tres personas son un solo Dios, las mismas en sustancia, iguales en poder y en gloria.",
+      "paginasPdf": [
+        167
+      ]
+    },
+    {
+      "ref": "Q7",
+      "pregunta": "¿Qué son los decretos de Dios?",
+      "respuesta": "Los decretos de Dios son su propósito eterno, segun el consejo de su propia voluntad, en virtud del cual ha preordenado; para su propia gloria, todo lo que sucede.",
+      "paginasPdf": [
+        167
+      ]
+    },
+    {
+      "ref": "Q8",
+      "pregunta": "¿Cómo ejecuta Dios sus decretos?",
+      "respuesta": "Dios ejecuta sus decretos en las obras de creacion y de providencia.",
+      "paginasPdf": [
+        168
+      ]
+    },
+    {
+      "ref": "Q9",
+      "pregunta": "¿Qué es la obra de creacion?",
+      "respuesta": "La obra de creacion consiste en el haber hecho Dios todas las cosas de la nada, por su poderosa palabra, en el espacio de seis dias, y todas muy buenas.",
+      "paginasPdf": [
+        168
+      ]
+    },
+    {
+      "ref": "Q10",
+      "pregunta": "¿Cómo creó Dios al hombre?",
+      "respuesta": "Dios creó al hombre, varon y hembra, segun su propia imágen, en ciencia, justicia y santidad, con dominio sobre las creaturas.",
+      "paginasPdf": [
+        168
+      ]
+    },
+    {
+      "ref": "Q11",
+      "pregunta": "¿Qué son las obras de providencia de Dios?",
+      "respuesta": "Las obras de providencia de Dios son aquellas con que santa, sabia y poderosamente, preserva y gobierna á todas sus creaturas y todas las acciones de estas.",
+      "paginasPdf": [
+        169
+      ]
+    },
+    {
+      "ref": "Q12",
+      "pregunta": "¿Qué acto particular de providencia ejecutó Dios respecto del hombre en el estado en que este fué creado?",
+      "respuesta": "Cuando Dios hubo creado al hombre, hizo con él una alianza de vida bajo condicion de perfecta obediencia: vedándole comer del árbol de la ciencia del bien y del mal, so pena de muerte.",
+      "paginasPdf": [
+        169
+      ]
+    },
+    {
+      "ref": "Q13",
+      "pregunta": "¿Permanecieron nuestros primeros padres en el estado en que fueron creados?",
+      "respuesta": "Nuestros primeros padres, dejados á su libre albedrío, cayeron del estado en que fueron creados, pecando contra Dios.",
+      "paginasPdf": [
+        169
+      ]
+    },
+    {
+      "ref": "Q14",
+      "pregunta": "¿Qué cosa es el pecado?",
+      "respuesta": "El pecado es la falta de conformidad con la ley de Dios ó la trasgresion de ella.",
+      "paginasPdf": [
+        170
+      ]
+    },
+    {
+      "ref": "Q15",
+      "pregunta": "¿Qué fué el pecado por cuya causa nuestros primeros padres cayeron del estado en que fueron creados?",
+      "respuesta": "El pecado por cuya causa nuestros primeros padres cayeron del estado en que fueron creados, fué el comer del fruto prohibido.",
+      "paginasPdf": [
+        170
+      ]
+    },
+    {
+      "ref": "Q16",
+      "pregunta": "¿Cayó todo el género humano en la primera trasgresion?",
+      "respuesta": "Habiéndose hecho la alianza con Adam, no para él solo, sino tambien para su posteridad, todo el género humano descendiendo de él, segun la generacion ordinaria, pecó en él y cayó con él en su primera trasgresion.",
+      "paginasPdf": [
+        171
+      ]
+    },
+    {
+      "ref": "Q17",
+      "pregunta": "¿A qué estado redujo la caida al hombre?",
+      "respuesta": "La caida redujo al hombre á un estado de pecado y de miseria.",
+      "paginasPdf": [
+        172
+      ]
+    },
+    {
+      "ref": "Q18",
+      "pregunta": "¿En qué consiste lo pecaminoso del estado en que cayó el hombre?",
+      "respuesta": "Lo pecaminoso del estado en que cayó el hombre consiste en la culpabilidad del primer pecado de Adam, la falta de justicia original y la depravacion de toda su naturaleza (llamada comunmente pecado original), con todas las trasgresiones actuales que de ella dimanan.",
+      "paginasPdf": [
+        172
+      ]
+    },
+    {
+      "ref": "Q19",
+      "pregunta": "¿En qué consiste la miseria del estado en que cayó el hombre?",
+      "respuesta": "Todo el género humano perdió, por su caida, la comunion con Dios, está bajo su ira y maldicion, y expuesto á todas las miserias de esta vida actual, á la muerte misma, y á las penas del infierno para siempre.",
+      "paginasPdf": [
+        172
+      ]
+    },
+    {
+      "ref": "Q20",
+      "pregunta": "¿Dejó Dios á todo el género humano á perecer en su estado de pecado y de miseria?",
+      "respuesta": "Habiendo Dios, de su propia y soberana voluntad, elegido, desde el principio, á los que han de gozar de la vida eterna, entró en una alianza de gracia, para libertarles de su estado de pecado y de miseria, é introducirles en un estado de salud, por medio de un Redentor.",
+      "paginasPdf": [
+        173
+      ],
+      "dudas": "«é introducirles»: el acento sobre la e se ve muy tenue; podría ser «e»."
+    },
+    {
+      "ref": "Q21",
+      "pregunta": "¿Quién es el Redentor de los elegidos de Dios?",
+      "respuesta": "El único Redentor de los elegidos de Dios es el Señor Jesu-Cristo, quien, siendo el hijo eterno de Dios, se hizo hombre; y así era, y permanece para siempre, Dios y hombre, en dos naturalezas distintas y una sola persona.",
+      "paginasPdf": [
+        174
+      ]
+    },
+    {
+      "ref": "Q22",
+      "pregunta": "¿De qué modo se hizo Cristo hombre, siendo como era Hijo de Dios?",
+      "respuesta": "Cristo, el Hijo de Dios, se hizo hombre, tomándose un cuerpo verdadero y una alma racional; siendo concebido por obra del Espíritu Santo, en el vientre de la Vírgen María, de la cual nació, mas sin pecado.",
+      "paginasPdf": [
+        174
+      ]
+    },
+    {
+      "ref": "Q23",
+      "pregunta": "¿Qué oficios ejecuta Cristo como Redentor nuestro?",
+      "respuesta": "Cristo, como Redentor nuestro, ejecuta los oficios de Profeta, de Sacerdote y de Rey, tanto en su estado de humillacion como en el de exaltacion.",
+      "paginasPdf": [
+        175
+      ]
+    },
+    {
+      "ref": "Q24",
+      "pregunta": "¿Cómo ejecuta Cristo el oficio de Profeta?",
+      "respuesta": "Cristo ejecuta el oficio de Profeta, revelándonos, por su palabra y Espíritu, la volontad de Dios para nuestra salvacion.",
+      "paginasPdf": [
+        175
+      ],
+      "dudas": "«volontad» está así impreso (errata del original por «voluntad»); se conserva."
+    },
+    {
+      "ref": "Q25",
+      "pregunta": "¿Cómo ejecuta Cristo el oficio de Sacerdote?",
+      "respuesta": "Cristo ejecuta el oficio de Sacerdote, en haberse ofrecido á sí mismo, una sola vez, en sacrificio para satisfacer las demandas de la justicia divina y reconciliarnos con Dios; y en interceder continuamente por nosotros.",
+      "paginasPdf": [
+        176
+      ]
+    },
+    {
+      "ref": "Q26",
+      "pregunta": "¿Cómo ejecuta Cristo el oficio de Rey?",
+      "respuesta": "Cristo ejecuta el oficio de Rey, sujetándonos á sí mismo, rigiendo y defendiéndonos, y restringiendo y venciendo á todos sus enemigos y los nuestros.",
+      "paginasPdf": [
+        176
+      ]
+    },
+    {
+      "ref": "Q27",
+      "pregunta": "¿En qué consistió la humillacion de Cristo?",
+      "respuesta": "La humillacion de Cristo consistió en haber nacido, y esto, en una baja condicion, sujeto á la ley, sufriendo las miserias de esta vida, la ira de Dios y la muerte maldita de la cruz: en haber sido sepultado y en haber permanecido bajo el dominio de la muerte por algun tiempo.",
+      "paginasPdf": [
+        177
+      ]
+    },
+    {
+      "ref": "Q28",
+      "pregunta": "¿En qué consiste la exaltacion de Cristo?",
+      "respuesta": "La exaltacion de Cristo consiste en haber resucitado de entre los muertos al tercer dia, en haber ascendido al cielo, en estar sentado á la diestra de Dios Padre, y en venir, el último dia, para juzgar al mundo.",
+      "paginasPdf": [
+        177
+      ],
+      "dudas": "Impresion tenue en esta pregunta; lectura verificada con ampliacion."
+    },
+    {
+      "ref": "Q29",
+      "pregunta": "¿Cómo somos hechos partícipes de la redencion comprada por Cristo?",
+      "respuesta": "Somos hechos partícipes de la redencion comprada por Cristo, por la aplicacion eficaz que de ella nos hace el Espíritu Santo.",
+      "paginasPdf": [
+        178
+      ]
+    },
+    {
+      "ref": "Q30",
+      "pregunta": "¿Cómo nos aplica el Espíritu Santo la redencion comprada por Cristo?",
+      "respuesta": "El Espíritu nos aplica la redencion comprada por Cristo, obrando fé en nosotros, y uniéndonos así á Cristo por nuestro llamamiento eficaz.",
+      "paginasPdf": [
+        178
+      ]
+    },
+    {
+      "ref": "Q31",
+      "pregunta": "¿Qué es llamamiento eficaz?",
+      "respuesta": "Llamamiento eficaz es la obra del Espíritu de Dios, por la cual, convenciéndonos de nuestro pecado y de nuestra miseria, ilustrando nuestras mentes con el conocimiento de Cristo, y cambiando nuestras voluntades, nos persuade á abrazar á Cristo, que nos ha sido ofrecido gratuitamente en el Evangelio, y nos pone en capacidad de hacerlo.",
+      "paginasPdf": [
+        179
+      ],
+      "dudas": "En la pregunta, las letras «ll» de «llamamiento» salieron borrosas en la impresion; la lectura es segura por el contexto."
+    },
+    {
+      "ref": "Q32",
+      "pregunta": "¿De qué beneficios participan en esta vida los que son eficazmente llamados?",
+      "respuesta": "Los que son eficazmente llamados participan en esta vida de la justificacion, de la adopcion, de la santificacion, y de los varios beneficios que en esta vida acompañan á estas, ó se derivan de ellas.",
+      "paginasPdf": [
+        179
+      ]
+    },
+    {
+      "ref": "Q33",
+      "pregunta": "¿Qué es la justificacion?",
+      "respuesta": "La justificacion es un acto de la libre gracia de Dios, por el cual El perdona todos nuestros pecados y nos acepta como justos: mas esto, solamente en virtud de la justicia de Cristo, la cual nos es imputada, y que recibimos por la fé únicamente.",
+      "paginasPdf": [
+        180
+      ]
+    },
+    {
+      "ref": "Q34",
+      "pregunta": "¿Qué es la adopcion?",
+      "respuesta": "La adopcion es un acto de la libre gracia de Dios, por el cual somos recibidos en el número, y tenemos derecho á todos los privilegios, de los hijos de Dios.",
+      "paginasPdf": [
+        180
+      ]
+    },
+    {
+      "ref": "Q35",
+      "pregunta": "¿Qué es la santificacion?",
+      "respuesta": "La santificacion es la obra de la libre gracia de Dios por la cual somos completamente restablecidos á la imágen de Dios, y puestos en capacidad de morir mas y mas al pecado y de vivir piamente.",
+      "paginasPdf": [
+        181
+      ]
+    },
+    {
+      "ref": "Q36",
+      "pregunta": "¿Qué son los beneficios que en esta vida acompañan á la justificacion, la adopcion y la santificacion, ó que se derivan de ellas?",
+      "respuesta": "Los beneficios que, en esta vida, acompañan á la justificacion, la adopcion y la santificacion, ó que se derivan de ellas, son: la seguridad del amor de Dios, la tranquilidad de conciencia, el gozo en el Espíritu Santo, el crecimiento en gracia y la perseverancia en ella hasta el fin.",
+      "paginasPdf": [
+        181
+      ]
+    },
+    {
+      "ref": "Q37",
+      "pregunta": "¿Qué beneficios reciben de Cristo los creyentes, despues de la muerte?",
+      "respuesta": "Las almas de los creyentes son hechas, despues de la muerte, perfectas en santidad y pasan inmediatamente á la gloria; y sus cuerpos, estando todavía unidos á Cristo, reposan en sus tumbas hasta la resurreccion.",
+      "paginasPdf": [
+        182
+      ]
+    },
+    {
+      "ref": "Q38",
+      "pregunta": "¿Qué beneficios reciben de Cristo los creyentes, despues de la resurreccion?",
+      "respuesta": "Los creyentes, levantándose en gloria en la resurreccion, serán públicamente reconocidos y absueltos en el dia del Juicio, y entrarán en una perfecta bienaventuranza, en el pleno goce de Dios, por toda la eternidad.",
+      "paginasPdf": [
+        182
+      ],
+      "dudas": "«pleno»: hay una marca sobre la e que parece mancha del papel, no acento."
+    },
+    {
+      "ref": "Q39",
+      "pregunta": "¿Qué es el deber que Dios exige al hombre?",
+      "respuesta": "El deber que Dios exige al hombre, es la obediencia á su voluntad revelada.",
+      "paginasPdf": [
+        183
+      ]
+    },
+    {
+      "ref": "Q40",
+      "pregunta": "¿Qué fué la primera regla que Dios reveló al hombre como guia de obediencia?",
+      "respuesta": "La primera regla que Dios reveló al hombre como guia de obediencia, fué la ley moral,",
+      "paginasPdf": [
+        183
+      ],
+      "dudas": "La respuesta termina en coma en el impreso (no en punto). «ley moral» va en cursiva."
+    },
+    {
+      "ref": "Q41",
+      "pregunta": "¿En qué se halla comprendida sumariamente la ley moral?",
+      "respuesta": "La ley moral se halla comprendida sumariamente en los diez mandamientos.",
+      "paginasPdf": [
+        184
+      ]
+    },
+    {
+      "ref": "Q42",
+      "pregunta": "¿Qué es el resúmen de los diez mandamientos?",
+      "respuesta": "El resúmen de los diez mandamientos es: Amar al Señor nuestro Dios de todo nuestro corazon, de toda nuestra alma, de todas nuestras fuerzas y de todo nuestro entendimiento; y á nuestro prójimo como á nosotros mismos.",
+      "paginasPdf": [
+        184
+      ]
+    },
+    {
+      "ref": "Q43",
+      "pregunta": "¿Qué es el prefacio de los diez mandamientos?",
+      "respuesta": "El prefacio de los diez mandamientos es \"Yo soy el Señor tu Dios, que te saqué de la tierra de Egipto, de la casa de la servidumbre.\"",
+      "paginasPdf": [
+        184
+      ],
+      "dudas": "La cita entre comillas va en cursiva en el impreso; comillas dobles rectas como en el original."
+    },
+    {
+      "ref": "Q44",
+      "pregunta": "¿Qué nos enseña el prefacio de los diez mandamientos?",
+      "respuesta": "El prefacio de los diez mandamientos nos enseña, que siendo Dios el Señor y nuestro Dios y Redentor, estamos, por tanto, obligados á guardar todos sus mandamientos.",
+      "paginasPdf": [
+        184,
+        185
+      ]
+    },
+    {
+      "ref": "Q45",
+      "pregunta": "¿Cuál es el primer mandamiento?",
+      "respuesta": "El primer mandamiento es \"No tendrás dioses agenos delante de mí.\"",
+      "paginasPdf": [
+        185
+      ]
+    },
+    {
+      "ref": "Q46",
+      "pregunta": "¿Qué se ordena en este mandamiento?",
+      "respuesta": "El primer mandamiento nos ordena que conozcamos y confesemos á Dios como á nuestro único y verdadero Dios, y que, en consecuencia, le adoremos y glorifiquemos.",
+      "paginasPdf": [
+        185
+      ]
+    },
+    {
+      "ref": "Q47",
+      "pregunta": "¿Qué se prohibe en este mandamiento?",
+      "respuesta": "Este mandamiento nos prohibe que neguemos á Dios, ó que dejemos de adorarle y glorificarle como el verdadero Dios y el nuestro; ó que rindamos á ningun otro ser la adoracion y gloria que á El solo son debidas.",
+      "paginasPdf": [
+        186
+      ]
+    },
+    {
+      "ref": "Q48",
+      "pregunta": "¿Qué cosa especial se nos enseña con estas palabras, \"delante de mí\", en el primer mandamiento?",
+      "respuesta": "En estas palabras, \"delante de mí\", contenidas en este mandamiento, se nos enseña que Dios, que todo lo ve, se percibe del pecado de rendir culto á otro cualquiera, y se ofende de ello.",
+      "paginasPdf": [
+        186
+      ]
+    },
+    {
+      "ref": "Q49",
+      "pregunta": "¿Cuál es el segundo mandamiento?",
+      "respuesta": "El segundo mandamiento es: \"No harás para tí imágen ni semejanza alguna de lo que hay arriba en el cielo, ni de lo que hay abajo en la tierra, ni de las cosas que estan en las aguas debajo de la tierra. No te inclinarás delante de ellas ni las servirás: porque yo el Señor tu Dios soy un Dios zeloso, que visito la iniquidad de los padres sobre los hijos, hasta la tercera y la cuarta generacion de los que me aborrecen, y que hago misericordia á millares de los que me man, y guardan mis mandamientos.\"",
+      "paginasPdf": [
+        186,
+        187
+      ],
+      "dudas": "«los que me man»: así impreso; falta la «a» de «aman» al inicio del renglón (tipo que no imprimió o errata). Se conserva «man»."
+    },
+    {
+      "ref": "Q50",
+      "pregunta": "¿Qué se ordena en el segundo mandamiento?",
+      "respuesta": "En el segundo mandamiento se ordena que recibamos, observemos y guardemos, puros y completos, todos los actos de culto y todas las leyes que Dios ha establecido en su palabra.",
+      "paginasPdf": [
+        187
+      ]
+    },
+    {
+      "ref": "Q51",
+      "pregunta": "¿Qué se prohibe en el segundo mandamiento?",
+      "respuesta": "El segundo mandamiento prohibe que rindamos culto á Dios por medio de imágenes ó por cualquier otro medio que no esté autorizado por su palabra.",
+      "paginasPdf": [
+        187
+      ]
+    },
+    {
+      "ref": "Q52",
+      "pregunta": "¿Qué son las razones determinantes del segundo mandamiento?",
+      "respuesta": "Las razones determinantes del segundo mandamiento son; la soberanía y dominio de Dios sobre nosotros, y el zelo que El tiene para su propio culto.",
+      "paginasPdf": [
+        188
+      ],
+      "dudas": "«son;» con punto y coma tal como está impreso."
+    },
+    {
+      "ref": "Q53",
+      "pregunta": "¿Cuál es el tercer mandamiento?",
+      "respuesta": "El tercer mandamiento es: \"No tomarás en vano el nombre del Señor tu Dios: porque el Señor no dará por inocente al que tomare en vano su nombre.\"",
+      "paginasPdf": [
+        188
+      ],
+      "dudas": "Comillas impresas como ‘‘ ’’ (tipográficas), normalizadas a comillas rectas."
+    },
+    {
+      "ref": "Q54",
+      "pregunta": "¿Qué se exige en el tercer mandamiento?",
+      "respuesta": "El tercer mandamiento exige el usar santa y reverentemente de los nombres, los títulos, los atributos, las ordenanzas, la palabra y las obras de Dios.",
+      "paginasPdf": [
+        188
+      ]
+    },
+    {
+      "ref": "Q55",
+      "pregunta": "¿Qué se prohibe en el tercer mandamiento?",
+      "respuesta": "El tercer mandamiento prohibe toda profanacion ó abuso de cualquier cosa por la cual Dios se da á conocer.",
+      "paginasPdf": [
+        189
+      ]
+    },
+    {
+      "ref": "Q56",
+      "pregunta": "¿Qué es la razon determinante del tercer mandamiento?",
+      "respuesta": "La razon determinante del tercer mandamiento es: que por mas que eviten los infractores de este mandamiento el castigo humano, el Señor nuestrò Dios no les dejará escapar de su justo juicio.",
+      "paginasPdf": [
+        189
+      ],
+      "dudas": "«nuestrò» con acento grave, errata tipográfica conservada."
+    },
+    {
+      "ref": "Q57",
+      "pregunta": "¿Cuál es el cuarto mandamiento?",
+      "respuesta": "El cuarto mandamiento es: \"Acuérdate del dia de descanso para santificarlo. Seis dias trabajarás y harás toda tu obra; mas el séptimo dia será dia de descanso al Señor tu Dios: no harás en él obra ninguna; tú, ni tu hijo, ni tu hija, ni tu siervo, ni tu sierva, ni tu bestia, ni el extrangero que está dentro de tus puertas: porque en seis dias hizo el Señor el cielo y la tierra, el mar y todo lo que en ellos hay, y el séptimo dia reposó: por tanto bendijo el Señor al dia de descanso y lo santificó.\"",
+      "paginasPdf": [
+        189
+      ],
+      "dudas": "La «e» inicial de «extrangero» sale borrosa."
+    },
+    {
+      "ref": "Q58",
+      "pregunta": "¿Qué se exige en el cuarto mandamiento?",
+      "respuesta": "El cuarto mandamiento exige á nosotros que consagremos á Dios todo el tiempo que El ha señalado en su palabra, y especialmente un dia entero en cada siete, como un descanso santificado á El.",
+      "paginasPdf": [
+        190
+      ]
+    },
+    {
+      "ref": "Q59",
+      "pregunta": "¿Cuál dia de los siete ha señalado Dios para ser el descanso semanal?",
+      "respuesta": "Desde la creacion del mundo hasta la resureccion de Cristo, Dios señaló al séptimo dia de la semana para ser el descanso semanal; mas desde entónces ha señalado al primer dia de la semana; el cual ha de continuar hasta el fin del mundo y es el Descanso Cristiano.",
+      "paginasPdf": [
+        190
+      ],
+      "dudas": "«resureccion» con una sola r, tal como está impreso."
+    },
+    {
+      "ref": "Q60",
+      "pregunta": "¿Cómo ha de santificarse el dia Domingo?",
+      "respuesta": "Hemos de santificar al dia Domingo absteniéndonos santamente en todo este dia, aun de aquellos empleos y recreaciones mundanales que son lícitos en los demas dias; y ocupando todo el tiempo en los ejercicios públicos y privados del culto de Dios, salvo aquella parte que se emplee en hacer obras de necesidad ó de misericordia.",
+      "paginasPdf": [
+        191
+      ]
+    },
+    {
+      "ref": "Q61",
+      "pregunta": "¿Qué se prohibe en el cuarto mandamiento?",
+      "respuesta": "El cuarto mandamiento prohibe la omision ó el cumplimiento negligente de los deberes exigidos; la profanacion del dia por la ociosidad, ó por hacer lo que es en sí pecaminoso ó por innecesarios pensamientos, palabras ú obras respecto á nuestres empleos ó recreaciones mundanas.",
+      "paginasPdf": [
+        192
+      ],
+      "dudas": "«nuestres» (por «nuestros»), errata impresa conservada."
+    },
+    {
+      "ref": "Q62",
+      "pregunta": "¿Qué son las razones determinantes del cuarto mandamiento?",
+      "respuesta": "Las razones determinantes del cuarto mandamiento son: el habernos concedido Dios seis dias de la semana para nuestras propias ocupaciones; el haber reservado para sí mismo una propiedad especial en el séptimo; el haber bendecido al dia de descanso y, finalmente, su propio ejemplo.",
+      "paginasPdf": [
+        192,
+        193
+      ]
+    },
+    {
+      "ref": "Q63",
+      "pregunta": "¿Cuál es el quinto mandamiento?",
+      "respuesta": "El quinto mandamiento es: \"Honra á tu padre y á tu madre, para que tus dias se alarguen sobre la tierra que te dá el Señor tu Dios\".",
+      "paginasPdf": [
+        193
+      ],
+      "dudas": "La comilla de cierre va antes del punto, como en el impreso."
+    },
+    {
+      "ref": "Q64",
+      "pregunta": "¿Qué se exige en el quinto mandamiento?",
+      "respuesta": "El quinto mandamiento exige que rindamos el debido honor y cumplamos con nuestras obligaciones, á toda persona en su respectivo puesto ó relacion, como superior, inferior ó igual.",
+      "paginasPdf": [
+        193
+      ],
+      "dudas": "El número impreso es «P. 64» sin punto."
+    },
+    {
+      "ref": "Q65",
+      "pregunta": "¿Qué se prohibe en el quinto mandamiento?",
+      "respuesta": "El quinto mandamiento prohibe que descuidemos y rebajemos el honor ó el servicio que corresponde á cada uno en el puesto ó relacion que ocupa.",
+      "paginasPdf": [
+        194
+      ]
+    },
+    {
+      "ref": "Q66",
+      "pregunta": "¿Qué es la razon determinante del quinto mandamiento?",
+      "respuesta": "La razon determinante del quinto mandamiento es la promesa de larga vida y de prosperidad (en cuanto sirva á la gloria de Dios, y á su propio bien) hecha á todos los que guarden este mandamiento.",
+      "paginasPdf": [
+        194
+      ]
+    },
+    {
+      "ref": "Q67",
+      "pregunta": "¿Cuál es el sexto mandamiento?",
+      "respuesta": "El sexto mandamiento es: \"No matarás.\"",
+      "paginasPdf": [
+        195
+      ]
+    },
+    {
+      "ref": "Q68",
+      "pregunta": "¿Qué se exige en el sexto mandamiento?",
+      "respuesta": "El sexto mandamiento exige que hagamos todos los esfuerzos legítimos para preservar nuestra propia vida y la de otros.",
+      "paginasPdf": [
+        195
+      ]
+    },
+    {
+      "ref": "Q69",
+      "pregunta": "¿Qué se prohibe en el sexto mandamiento?",
+      "respuesta": "El sexto mandamiento prohibe el destruir nuestra propia vida ó el tomar injustamente la de nuestro prójimo, como tambien todo lo que tiende á este resultado.",
+      "paginasPdf": [
+        195
+      ]
+    },
+    {
+      "ref": "Q70",
+      "pregunta": "¿Cuál es el séptimo mandamiento?",
+      "respuesta": "El séptimo mandamiento es: \"No cometerás adulterio.\"",
+      "paginasPdf": [
+        196
+      ]
+    },
+    {
+      "ref": "Q71",
+      "pregunta": "¿Qué se exige en el séptimo mandamiento?",
+      "respuesta": "El séptimo mandamiento exige que preservemos nuestra propia castidad y la de nuestros prójimos, en corazon, palabra y comportamiento.",
+      "paginasPdf": [
+        196
+      ]
+    },
+    {
+      "ref": "Q72",
+      "pregunta": "¿Qué se prohibe en el séptimo mandamiento?",
+      "respuesta": "El séptimo mandamiento prohibe todo pensamiento, palabra ó accion deshonesta.",
+      "paginasPdf": [
+        196
+      ]
+    },
+    {
+      "ref": "Q73",
+      "pregunta": "¿Cuál es el octavo mandamiento?",
+      "respuesta": "El octavo mandamiento es: \"No hurtarás.\"",
+      "paginasPdf": [
+        197
+      ]
+    },
+    {
+      "ref": "Q74",
+      "pregunta": "¿Qué se exige en el octavo mandamiento?",
+      "respuesta": "El octavo mandamiento exige que procuremos y promovamos por todo medio legítimo la prosperidad y bienestar de nosotros mismos y de nuestro prójimo.",
+      "paginasPdf": [
+        197
+      ]
+    },
+    {
+      "ref": "Q75",
+      "pregunta": "¿Qué se prohibe en el octavo mandamiento?",
+      "respuesta": "El octavo mandamiento prohibe todo lo que impide ó tiende á impedir injustamente, la prosperidad y bienestar nuestro, ó de nuestro prójimo,",
+      "paginasPdf": [
+        197
+      ],
+      "dudas": "La respuesta termina con coma en el impreso (no con punto)."
+    },
+    {
+      "ref": "Q76",
+      "pregunta": "¿Cuál es el nono mandamiento?",
+      "respuesta": "El nono mandamiento es: \"No hablarás contra tu prójimo falso testimonio.\"",
+      "paginasPdf": [
+        198
+      ]
+    },
+    {
+      "ref": "Q77",
+      "pregunta": "¿Qué se exige en el nono mandamiento?",
+      "respuesta": "El nono mandamiento exige que sostengamos y promovamos la verdad entre hombre y hombre, como tambien nuestro buen nombre y el de nuestro prójimo, especialmente en dar testimonio.",
+      "paginasPdf": [
+        198
+      ]
+    },
+    {
+      "ref": "Q78",
+      "pregunta": "¿Qué se prohibe en el nono mandamiento?",
+      "respuesta": "El nono mandamiento prohibe todo lo que perjudica á la verdad, ó daña á nuestro buen nombre ó al de nuestro prójimo.",
+      "paginasPdf": [
+        198
+      ]
+    },
+    {
+      "ref": "Q79",
+      "pregunta": "¿Cuál es el décimo mandamiento?",
+      "respuesta": "El décimo mandamiento es: \"No codiciarás la casa de tu prójimo; no codiciarás la muger de tu prójimo, ni su siervo, ni su sierva, ni su buey, ni su asno, ni cosa alguna que sea de tu prójimo.",
+      "paginasPdf": [
+        199
+      ],
+      "dudas": "El impreso abre comillas pero no las cierra al final de la respuesta."
+    },
+    {
+      "ref": "Q80",
+      "pregunta": "¿Qué se exige en el décimo mandamiento?",
+      "respuesta": "El décimo mandamiento exige que nos contentemos con nuestra propia condicion, y que tengamos siempre una justa y caritativa disposicion de ánimo respecto de nuestro prójimo y de todo lo que es suyo.",
+      "paginasPdf": [
+        199
+      ]
+    },
+    {
+      "ref": "Q81",
+      "pregunta": "¿Qué se prohibe en el décimo mandamiento?",
+      "respuesta": "El décimo mandamiento prohibe todo descontento de nuestra propia condicion; la envidia, ó pesar del bien de nuestro prójimo; y todo deseo ó aficion desordenada hácia las cosas que son suyas.",
+      "paginasPdf": [
+        199
+      ]
+    },
+    {
+      "ref": "Q82",
+      "pregunta": "¿Puede algun hombre guardar perfectamente los mandamientos de Dios?",
+      "respuesta": "Ningun mero hombre, desde la caida, puede en esta vida, guardar perfectamente los mandamientos de Dios, mas diariamente los quebranta en pensamiento, en palabra y en hecho.",
+      "paginasPdf": [
+        200
+      ]
+    },
+    {
+      "ref": "Q83",
+      "pregunta": "¿Son igualmente detestables todas las trasgresiones de la ley?",
+      "respuesta": "Algunas trasgresiones en sí, y por razon de circunstancias agravantes, son mas detestables que otras, á la vista de Dios.",
+      "paginasPdf": [
+        200
+      ]
+    },
+    {
+      "ref": "Q84",
+      "pregunta": "¿Qué es lo que todo pecado merece?",
+      "respuesta": "Todo pecado merece la ira y maldicion de Dios, tanto en esta vida como en la venidera.",
+      "paginasPdf": [
+        200,
+        201
+      ]
+    },
+    {
+      "ref": "Q85",
+      "pregunta": "¿Qué exige Dios á nosotros para que escapemos de la ira y maldicion que hemos merecido por el pecado?",
+      "respuesta": "Para que escapemos de la ira y maldicion de Dios, que hemos merecido por razon del pecado, Dios exige á nosotros, la fé en Jesu-Cristo, el arrepentimiento para vida, y el empleo diligente de todos los medios exteriores, por los cuales Cristo nos comunica los beneficios de la redencion.",
+      "paginasPdf": [
+        201
+      ],
+      "dudas": "Número impreso «P, 85.» (coma en lugar de punto)."
+    },
+    {
+      "ref": "Q86",
+      "pregunta": "¿Qué cosa es la fé en Jesu-Cristo?",
+      "respuesta": "La fé en Jesu-Cristo es una gracia salvadora, por la cual recibimos á Cristo como nos está ofrecido en el Evangelio, y confiamos solamente en El para la salud.",
+      "paginasPdf": [
+        201
+      ]
+    },
+    {
+      "ref": "Q87",
+      "pregunta": "¿Qué cosa es el arrepentimiento para vida?",
+      "respuesta": "El arrepentimiento para vida es una gracia salvadora, por la cual el pecador, teniendo un verdadero sentimiento de sus pecados, y conociendo la misericordia de Dios en Cristo, con dolor y odio de sus pecados se convierte de ellos á Dios, con plena determinacion de alcanzar una nueva obediencia.",
+      "paginasPdf": [
+        202
+      ]
+    },
+    {
+      "ref": "Q88",
+      "pregunta": "¿Qué son los medios exteriores y ordinarios por los cuales Cristo nos comunica los beneficios de la redencion?",
+      "respuesta": "Los medios exteriores y ordinarios por los cuales Cristo nos comunica los beneficios de la redencion son sus ordenanzas, y especialmente, la palabra, los sacramentos y la oracion; á todos los cuales hace El eficaces para la salvacion de los elegidos.",
+      "paginasPdf": [
+        202,
+        203
+      ]
+    },
+    {
+      "ref": "Q89",
+      "pregunta": "¿Cómo viene la palabra á ser eficaz para la salvacion?",
+      "respuesta": "El Espíritu de Dios hace que la lectura, y aun mas especialmente, la predicacion de la palabra, sean medios eficaces de convencer y de convertir á los pecadores, y de hacerlos crecer en santidad y consuelo, por la fé, para la salvacion.",
+      "paginasPdf": [
+        203
+      ]
+    },
+    {
+      "ref": "Q90",
+      "pregunta": "¿Cómo ha de ser leida y escuchada la palabra para que se haga eficaz á la salud?",
+      "respuesta": "A fin de que la palabra se haga eficaz para nuestra salud, hemos de prestarle atencion con diligencia, preparacion de espíritu y oracion; hemos de recibirla con fé y amor, atesorarla en el corazon y practicarla en la vida.",
+      "paginasPdf": [
+        204
+      ],
+      "dudas": "Manchas de impresión alrededor de «amor,»; no parece llevar acento."
+    },
+    {
+      "ref": "Q91",
+      "pregunta": "¿Cómo se hacen los sacramentos medios eficaces de salvacion?",
+      "respuesta": "Los sacramentos vienen á ser medios eficaces de salvacion, no porque haya alguna virtud en ellos, ó en aquel que los administra; sino solamente por la bendicion de Cristo, y la operacion de su Espíritu en aquellos que los reciben con fé.",
+      "paginasPdf": [
+        204,
+        205
+      ]
+    },
+    {
+      "ref": "Q92",
+      "pregunta": "¿Qué cosa es un sacramento?",
+      "respuesta": "Un sacramento es una práctica sagrada instituida por Cristo; la cual, por medio de signos sensibles, representa á Cristo y á los beneficios de la nueva alianza, y los confirma y aplica á los creyentes.",
+      "paginasPdf": [
+        205
+      ]
+    },
+    {
+      "ref": "Q93",
+      "pregunta": "¿Cuáles son los sacramentos del Nuevo Testamento?",
+      "respuesta": "Los sacramentos del Nuevo Testamento son: \"El Bautismo y la Cena del Señor.\"",
+      "paginasPdf": [
+        205
+      ]
+    },
+    {
+      "ref": "Q94",
+      "pregunta": "¿Qué cosa es el Bautismo?",
+      "respuesta": "El Bautismo es un sacramento, en el cual, el lavamiento con agua, en nombre del Padre, del Hijo, y del Espíritu Santo, significa y sella nuestra union con Cristo, nuestra participacion en los beneficios de la alianza de gracia y nuestro comprometimiento de ser del Señor.",
+      "paginasPdf": [
+        206
+      ]
+    },
+    {
+      "ref": "Q95",
+      "pregunta": "¿A quiénes ha de administrarse el Bautismo?",
+      "respuesta": "El Bautismo no debe administrarse á los que están fuera de la iglesia visible hasta que no profesen su fé en Cristo y su obediencia á él; mas, los párvulos de los que son miembros de la iglesia visible han de ser bautizados.",
+      "paginasPdf": [
+        206
+      ]
+    },
+    {
+      "ref": "Q96",
+      "pregunta": "¿Qué se entiende por la \"La Cena del Señor\"?",
+      "respuesta": "La Cena del Señor es un sacramento, por el cual, dando y recibiendo pan y vino, segun la ordenanza de Cristo, se simboliza su muerte; y aquellos que dignamente lo reciben son hechos, no de una manera corporal y carnal, sino por la fé, partícipes de su cuerpo y sangre, como tambien de todos los beneficios consiguientes; lo cual conduce á su nutrimento espiritual y á su crecimiento en la gracia.",
+      "paginasPdf": [
+        207
+      ],
+      "dudas": "«por la \"La Cena del Señor\"» (artículo duplicado) tal como está impreso."
+    },
+    {
+      "ref": "Q97",
+      "pregunta": "¿Qué se requiere para recibir dignamente la Cena del Señor?",
+      "respuesta": "Para que los participantes reciban dignamente la Cena del Señor, es necesario que hagan un exámen, del conocimiento que tienen para distinguir al cuerpo del Señor: de su fé para alimentarse en él; de su arrepentimiento, amor y nueva obediencia, para que no sea, que recibiendo indiginamente el sacramento, coman y beban su propia condenacon.",
+      "paginasPdf": [
+        207
+      ],
+      "dudas": "Erratas impresas conservadas: «indiginamente» y «condenacon» (verificadas con ampliación)."
+    },
+    {
+      "ref": "Q98",
+      "pregunta": "¿Qué se entiende por Oracion?",
+      "respuesta": "La oracion es un acto por el cual manifestamos á Dios, en nombre de Cristo, nuestros deseos de obtener aquello que sea conforme á su voluntad, confesando al mismo tiempo nuestros pecados y reconociendo con gratitud sus beneficios.",
+      "paginasPdf": [
+        208
+      ],
+      "dudas": "Tras «Cristo» el impreso muestra punto (probablemente coma rota); se conserva el punto."
+    },
+    {
+      "ref": "Q99",
+      "pregunta": "¿Qué regla nos ha dado Dios para dirigirnos en la oracion?",
+      "respuesta": "Toda la palabra de Dios es útil para dirigirnos en la oracion; pero la regla especial es aquella oracion que Cristo enseñó á sus discípulos y que comunmente se llama \"La Oracion del Señor\".",
+      "paginasPdf": [
+        208
+      ]
+    },
+    {
+      "ref": "Q100",
+      "pregunta": "¿Qué nos enseña el prefacio de la oracion del Señor?",
+      "respuesta": "El prefacio de la oracion del Señor; que es, \"Padre nuestro, que estás en los cielos\"; nos enseña á acercarnos con santa reverencia y toda confianza á Dios. como á un padre que puede y quiere socorrernos; y tambien á orar con otros y por otros.",
+      "paginasPdf": [
+        209
+      ],
+      "dudas": "Tras «Dios» el impreso muestra punto (probablemente coma rota); se conserva el punto."
+    },
+    {
+      "ref": "Q101",
+      "pregunta": "¿Qué rogamos en la primera peticion?",
+      "respuesta": "En la primera peticion, que es, \"Santificado sea tu nombre,\" rogamos que Dios ayude á nosotros y á los demas hombres á gloriticarle en todo aquello por lo cual se hace conocer; y tambien que él disponga todas las cosas para su propia gloria.",
+      "paginasPdf": [
+        209
+      ],
+      "dudas": "Hay una marca sobre la «d» de «demas» que parece mancha, no tilde."
+    },
+    {
+      "ref": "Q102",
+      "pregunta": "¿Qué rogamos en la segunda peticion?",
+      "respuesta": "En la segunda peticion, que es, \"Venga tu reino,\" rogamos la destruccion del reino de Satanás; el progreso del reino de gracia; que nosotros y los demas hombres seamos introducidos y conservados en este; y que venga pronto el reino de gloria.",
+      "paginasPdf": [
+        210
+      ]
+    },
+    {
+      "ref": "Q103",
+      "pregunta": "¿Qué rogamos en la tercera peticion?",
+      "respuesta": "En la tercera peticion, que es, \"Hágase tu voluntad, así en la tierra como en el cielo\", rogamos que Dios, por su gracia, nos dé facultad y buena disposicion para conocer, obedecer, y someternos en todo, á su santa voluntad, así como lo hacen los ángeles en el cielo.",
+      "paginasPdf": [
+        210
+      ]
+    },
+    {
+      "ref": "Q104",
+      "pregunta": "¿Qué rogamos en la cuarta peticion?",
+      "respuesta": "En la cuarta peticion, que es, \"El pan nuestro de cada dia, dánosle hoy\", rogamos á Dios, el dador de todo lo bueno, que nos dé una porcion suficiente de las cosas temporales, y que con ellas nos conceda el goce de su bendicion.",
+      "paginasPdf": [
+        210,
+        211
+      ],
+      "dudas": "Página 211 muy manchada: el signo tras «bueno» podría ser punto y coma; se leyó coma."
+    },
+    {
+      "ref": "Q105",
+      "pregunta": "¿Qué rogamos en la quinta peticion?",
+      "respuesta": "En la quinta peticion, que es, \"Perdónanos nuestras deudas, así como nosotros perdonamos á nuestros deudores\", rogamos que Dios, por amor de Cristo, perdone gratuitamente todos nuestros pecados: y somos estimulados á pedir esto, porque, con su gracia nos hallamos en disposicion de perdonar sinceramente á otros.",
+      "paginasPdf": [
+        211
+      ],
+      "dudas": "Página muy manchada: el signo tras «porque» podría ser punto y coma; se leyó coma. Número impreso «P, 105,»."
+    },
+    {
+      "ref": "Q106",
+      "pregunta": "¿Qué rogamos en la sexta peticion?",
+      "respuesta": "En la sexta peticion, que es, \"No nos dejes caer en tentacion, mas líbranos de mal\", rogamos que Dios nos guarde de ser tentados á pecar, ó nos sostenga y nos libre cuando seamos tentados.",
+      "paginasPdf": [
+        211
+      ]
+    },
+    {
+      "ref": "Q107",
+      "pregunta": "¿Qué nos enseña la conclusion de la Oracion del Señor?",
+      "respuesta": "La conclusion de la oracion del Señor, que es, \"Porque tuyo es el reino y el poder y la gloria por siempre jamas. Amen\", nos enseña á derivar solamente de Dios los incentivos quo nos mueven á orar; y tambien á alabarle en nuestras oraciones, atribuyéndole á él solo el dominio, el poder y la gloria. Y en testimonio de nuestro deseo y seguridad de ser oidos, decimos, \"Amen\".",
+      "paginasPdf": [
+        212
+      ],
+      "dudas": "«quo» (por «que»), errata impresa conservada. El catecismo termina aquí (pág. impresa 210); sigue solo el texto de prueba y un filete."
+    }
+  ]
+}
