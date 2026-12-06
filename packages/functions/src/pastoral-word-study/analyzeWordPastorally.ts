@@ -10,20 +10,20 @@ import {
 } from './curatedLexicon';
 import { MODEL_FAST } from '../llm/modelCatalog';
 import { leerLexicoDeLaPalabra } from './lexico/leerLexico';
-import { armarAnalisis, buildPrompt, SYSTEM_PROMPT, type AnalysisOutput, type CrossRef, type Curado, type Language } from './promptDelAnalisis';
+import { armarAnalisis, buildPrompt, idDeCache, SYSTEM_PROMPT, type AnalysisOutput, type CrossRef, type Curado, type Language } from './promptDelAnalisis';
 
 /**
  * Pastoral Fidelity Phase 1.5 — callable that produces a pastoral
  * analysis for one word from the passage.
  *
  * Flow:
- *   1. Build deterministic cache key (language, lemma, passageHash, curatedVersion).
- *   2. Read `pastoralWordAnalyses/{id}`; on hit, return cached analysis.
- *   3. Lexicon: the curated gloss (if any) and, since 5d, the Abbott-Smith
- *      or BDB entry of the word located in its verse (D17); never blocks.
- *   4. Pull cross-refs from `bibleCrossReferences` (callable helper).
- *   5. Run Gemini Flash with the pastoral analysis prompt.
- *   6. Persist + return.
+ *   1. Lexicon (since 5d): the Abbott-Smith or BDB entry of the word located
+ *      in its verse (D17), in parallel with the cross-refs; never blocks.
+ *   2. Build deterministic cache key (language, lemma, passageHash, version,
+ *      and the lexicon keys found) and read `pastoralWordAnalyses/{id}`.
+ *   3. Curated gloss: by the text lemma first, then the assistant's.
+ *   4. Run Gemini Flash with the pastoral analysis prompt.
+ *   5. Persist (unless the lexicon read failed: a retry may find it) + return.
  *
  * Cache writes use admin Firestore so client rules can stay read-only.
  *
@@ -38,12 +38,6 @@ import { armarAnalisis, buildPrompt, SYSTEM_PROMPT, type AnalysisOutput, type Cr
  */
 const VERSION_DE_LEXICOS = 'lex1';
 const versionDeCache = () => `${CURATED_LEXICON_VERSION}+${VERSION_DE_LEXICOS}`;
-
-function buildCacheId(args: { language: Language; lemma: string; passageHash: string; curatedVersion: string }): string {
-    return [args.language, args.lemma, args.passageHash, args.curatedVersion]
-        .map((s) => s.replace(/__+/g, '_'))
-        .join('__');
-}
 
 async function fetchCrossRefs(book: string, chapter: number, verse: number): Promise<CrossRef[]> {
     try {
@@ -103,28 +97,30 @@ export const analyzeWordPastorally = onCall(
 
         const curatedVersion = CURATED_LEXICON_VERSION;
         const cacheVersion = versionDeCache();
-        const cacheId = buildCacheId({ language, lemma, passageHash, curatedVersion: cacheVersion });
+
+        // 1. Léxico (D17) y cross-refs, en paralelo; ninguno bloquea.
+        const [{ lectura: lexico, fallo: falloDelLexico }, crossRefs] = await Promise.all([
+            leerLexicoDeLaPalabra({ verseRef, word, lemma, language }),
+            verseBook && Number.isFinite(verseChapter) && Number.isFinite(verseNumber)
+                ? fetchCrossRefs(verseBook, verseChapter, verseNumber)
+                : Promise.resolve<CrossRef[]>([]),
+        ]);
+
+        // 2. Caché: la clave lleva las claves del léxico ubicado, así un pedido
+        // con otro versículo no sirve ni pisa el análisis de otra palabra.
+        const cacheId = idDeCache({ language, lemma, passageHash, version: cacheVersion, claves: lexico?.claves });
         const db = admin.firestore();
         const cacheRef = db.collection('pastoralWordAnalyses').doc(cacheId);
-
-        // 1. Cache probe
         const cached = await cacheRef.get();
         if (cached.exists) {
             const data = cached.data();
             return { analysis: data?.analysis, cacheHit: true, cacheId };
         }
 
-        // 2. Léxico (D17) y cross-refs, en paralelo; ninguno bloquea.
-        const [lexico, crossRefs] = await Promise.all([
-            leerLexicoDeLaPalabra({ verseRef, word, lemma, language }),
-            verseBook && Number.isFinite(verseChapter) && Number.isFinite(verseNumber)
-                ? fetchCrossRefs(verseBook, verseChapter, verseNumber)
-                : Promise.resolve<CrossRef[]>([]),
-        ]);
-        // El curado, por el lema del asistente o, si no está, por el del texto («Κύριος» → κύριος).
+        // El curado, primero por el lema del texto («Κύριος» → κύριος) y, si no, por el del asistente.
         const lemaDelTexto = lexico ? (language === 'greek' ? lexico.claves[0] : lexico.lema) : undefined;
-        const curado: Curado | null = lookupCuratedEntry(lemma, language)
-            ?? (lemaDelTexto ? lookupCuratedEntry(lemaDelTexto, language) : null);
+        const curado: Curado | null = (lemaDelTexto ? lookupCuratedEntry(lemaDelTexto, language) : null)
+            ?? lookupCuratedEntry(lemma, language);
 
         // 3. Gemini call
         // Vía el port: el adapter mide el consumo (tokens → USD) que antes se
@@ -148,7 +144,9 @@ export const analyzeWordPastorally = onCall(
             throw new HttpsError('internal', err instanceof Error ? err.message : 'Analyze failed');
         }
 
-        // 4. Persist cache (best-effort)
+        // 4. Persist cache (best-effort). Si el léxico falló (red, plazo), no
+        // se guarda: el próximo pedido lo vuelve a intentar.
+        if (falloDelLexico) return { analysis, cacheHit: false, cacheId };
         try {
             await cacheRef.set({
                 language,

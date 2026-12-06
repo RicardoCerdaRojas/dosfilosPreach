@@ -15,8 +15,8 @@ export interface LexiconPart { readonly n?: string; readonly nivel: number; read
 export interface LexiconArticle { readonly id: string; readonly lema: string; readonly estado: 'completa' | 'esquema'; readonly partes: readonly LexiconPart[] }
 export interface LexiconShard { readonly claves: Readonly<Record<string, string>>; readonly entradas: Readonly<Record<string, LexiconArticle>> }
 
-/** Una palabra de un capítulo de `language-data/v1/{gr,he}/LIBRO/CAP.json`. */
-export interface PalabraDelCapitulo { readonly r: string; readonly t: string; readonly l: string }
+/** Una palabra de un capítulo de `language-data/v1/{gr,he}/LIBRO/CAP.json` (`pos` solo en griego). */
+export interface PalabraDelCapitulo { readonly r: string; readonly t: string; readonly l: string; readonly pos?: string }
 
 const sinMarcas = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -65,16 +65,32 @@ export function carpetaDelLibro(libro: string, idioma: 'gr' | 'he'): string | nu
     return CARPETA_HEBREA[libro] ? null : libro;
 }
 
+const FINALES: Readonly<Record<string, string>> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+const sinFinales = (s: string) => s.replace(/ς/g, 'σ').replace(/[ךםןףץ]/g, (c) => FINALES[c]!);
+
 /**
- * La forma para comparar: sin acentos, vocales ni cantilación, sin
- * puntuación ni maqaf, en minúscula, con la sigma y las finales hebreas
- * normalizadas («ψευδοδιδάσκαλοι,» = «ψευδοδιδασκαλοι»; «עַמֵּךְ» = «עמכ»).
+ * La forma exacta: con acentos y vocales, sin cantilación (U+0591–05AF),
+ * meteg, maqaf, paseq ni sof pasuq, sin puntuación, en minúscula, con la
+ * sigma y las finales hebreas normalizadas. Distingue ἓν de ἐν y פֶּרֶץ de
+ * פָּרַץ, que la forma base confunde.
+ */
+export function formaExacta(s: string): string {
+    return sinFinales(
+        s.normalize('NFD')
+            .replace(/[֑-ֽ֯־׀׃]/g, '')
+            .replace(/[^\p{L}\p{M}]/gu, '')
+            .normalize('NFC')
+            .toLowerCase(),
+    );
+}
+
+/**
+ * La forma base: además sin acentos, espíritus ni vocales. Atrapa lo que el
+ * asistente escribe distinto (θεὸς/θεός, sin dagesh), pero confunde
+ * palabras parecidas: por eso va después de la exacta y con desempate.
  */
 export function formaBase(s: string): string {
-    return sinMarcas(s)
-        .replace(/[^\p{L}]/gu, '')
-        .replace(/ς/g, 'σ')
-        .replace(/[ךםןףץ]/g, (c) => ({ ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' })[c]!);
+    return sinFinales(sinMarcas(s).replace(/[^\p{L}]/gu, ''));
 }
 
 const versoDe = (p: PalabraDelCapitulo) => Number(p.r.split('!')[0]);
@@ -90,15 +106,19 @@ export interface Ubicacion {
     readonly palabras: readonly PalabraDelCapitulo[];
 }
 
+/** Las piezas de lo que eligió el asistente: «Ἰησοῦν Χριστὸν», «וַֽיְהִי־אוֹר». */
+export const piezasDe = (palabra: string) => palabra.split(/[\s־]+/).filter((x) => formaBase(x));
+
 /**
  * Ubica la palabra que eligió el asistente entre las del capítulo:
- *   1. por la forma, en los versículos citados (cada palabra si son varias:
- *      «Ἰησοῦν Χριστὸν»);
+ *   1. por la forma, en los versículos citados: primero la exacta; si no, la
+ *      base. Si quedan candidatas con lemas distintos, gana la que coincide
+ *      con el lema del asistente (ἓν «uno» frente a ἐν «en»);
  *   2. por el lema, en esos versículos (el asistente escribió λυθήσονται y el
  *      texto dice λυθήσεται: el lema λύω coincide). `lemaDe` da el lema de
  *      una palabra del capítulo (en hebreo sale del BDB, por eso se pasa);
  *   3. por la forma, en todo el capítulo (versículo mal citado, salmos con
- *      otra numeración).
+ *      otra numeración, o cita sin versículo: «Juan 3»).
  * Si nada coincide, null: sin léxico, nunca a ciegas.
  */
 export async function ubicarPalabra(args: {
@@ -108,30 +128,54 @@ export async function ubicarPalabra(args: {
     lemaDelAsistente: string;
     lemaDe: (p: PalabraDelCapitulo) => Promise<string | null>;
 }): Promise<Ubicacion | null> {
-    const piezas = args.palabra.split(/\s+/).map(formaBase).filter(Boolean);
-    const enVersos = args.palabras.filter((p) => args.versiculos.includes(versoDe(p)));
-    const porForma = (lista: readonly PalabraDelCapitulo[]) => {
+    const piezas = piezasDe(args.palabra);
+    const lema = formaBase(args.lemaDelAsistente);
+    const coincideElLema = async (p: PalabraDelCapitulo) => {
+        const suyo = await args.lemaDe(p);
+        return !!suyo && !!lema && formaBase(suyo) === lema;
+    };
+    const elegir = async (candidatas: readonly PalabraDelCapitulo[]) => {
+        if (new Set(candidatas.map((c) => c.l)).size > 1) {
+            for (const c of candidatas) if (await coincideElLema(c)) return c;
+        }
+        return candidatas[0];
+    };
+    const porForma = async (lista: readonly PalabraDelCapitulo[]) => {
         const halladas: PalabraDelCapitulo[] = [];
         for (const pieza of piezas) {
-            const p = lista.find((x) => formaBase(x.t) === pieza);
+            const exactas = lista.filter((x) => formaExacta(x.t) === formaExacta(pieza));
+            const candidatas = exactas.length ? exactas : lista.filter((x) => formaBase(x.t) === formaBase(pieza));
+            const p = candidatas.length ? await elegir(candidatas) : undefined;
             if (p && !halladas.includes(p)) halladas.push(p);
         }
         return halladas;
     };
 
-    const directas = porForma(enVersos);
+    const enVersos = args.palabras.filter((p) => args.versiculos.includes(versoDe(p)));
+    const directas = await porForma(enVersos);
     if (directas.length) return { por: 'forma', palabras: directas };
 
-    const lema = formaBase(args.lemaDelAsistente);
     if (lema) {
         for (const p of enVersos) {
-            const suyo = await args.lemaDe(p);
-            if (suyo && formaBase(suyo) === lema) return { por: 'lema', palabras: [p] };
+            if (await coincideElLema(p)) return { por: 'lema', palabras: [p] };
         }
     }
 
-    const enCapitulo = porForma(args.palabras);
+    const enCapitulo = await porForma(args.palabras);
     return enCapitulo.length ? { por: 'capitulo', palabras: enCapitulo } : null;
+}
+
+/**
+ * Si el asistente eligió varias palabras («ὁ λόγος», «ἐν Χριστῷ»), sin el
+ * artículo, las conjunciones ni las preposiciones griegas (si queda alguna),
+ * y primero la que coincide con su lema: esa da el lema y el enlace al LSJ.
+ */
+export function palabrasQueCuentan(palabras: readonly PalabraDelCapitulo[], lemaDelAsistente: string): PalabraDelCapitulo[] {
+    if (palabras.length < 2) return [...palabras];
+    const llenas = palabras.filter((p) => !/^(RA|C-|P-)/.test(p.pos ?? ''));
+    const lista = llenas.length ? llenas : [...palabras];
+    const lema = formaBase(lemaDelAsistente);
+    return [...lista.filter((p) => formaBase(p.l) === lema), ...lista.filter((p) => formaBase(p.l) !== lema)];
 }
 
 /** Cuánto de la entrada lee el asistente (D18): encabezado y primeros sentidos. */

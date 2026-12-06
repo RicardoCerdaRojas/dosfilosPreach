@@ -45,6 +45,24 @@ for (const entry of RAW.entries) {
     INDEX.set(`${entry.language}:${entry.lemma}`, entry);
 }
 
+/**
+ * Respaldo (fase 5d): el lema sin acentos, vocales ni mayúsculas, para
+ * «Κύριος» o un lema en NFD. Si dos entradas quedan con la misma clave
+ * normalizada, la clave no sirve (null): mejor sin curado que con el de otra
+ * palabra.
+ */
+export const lemaNormalizado = (lemma: string) =>
+    lemma.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ς/g, 'σ');
+export function indiceNormalizado<E extends { language: string; lemma: string }>(entradas: readonly E[]): Map<string, E | null> {
+    const indice = new Map<string, E | null>();
+    for (const entry of entradas) {
+        const clave = `${entry.language}:${lemaNormalizado(entry.lemma)}`;
+        indice.set(clave, indice.has(clave) ? null : entry);
+    }
+    return indice;
+}
+const INDEX_NORMALIZADO = indiceNormalizado(RAW.entries);
+
 export interface CuratedLookupResult {
     primaryGloss: string;
     semanticRange: string[];
@@ -57,7 +75,8 @@ export function lookupCuratedEntry(
     lemma: string,
     language: 'greek' | 'hebrew',
 ): CuratedLookupResult | null {
-    const entry = INDEX.get(`${language}:${lemma}`);
+    const entry = INDEX.get(`${language}:${lemma.normalize('NFC')}`)
+        ?? INDEX_NORMALIZADO.get(`${language}:${lemaNormalizado(lemma)}`);
     if (!entry) return null;
     return {
         primaryGloss: entry.primaryGloss,

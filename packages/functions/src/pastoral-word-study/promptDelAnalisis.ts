@@ -51,13 +51,13 @@ REGLAS DURAS:
 - "resonances": elige 2-3 de las cross-references provistas que se relacionen temáticamente con el lema. Genera un "howRelated" pastoral en español (1-2 frases) — NO copies texto del engine.
 - "theologicalWeight": 2-3 frases sobre POR QUÉ esta palabra carga peso en este verso. Pastoral, no académico.
 - "gloss.primary": prefiere la glosa curada cuando esté provista; si no, destílala de la entrada del léxico; si tampoco hay, del contexto.
-- "gloss.semanticRange": 3-5 sentidos en español, ordenados por relevancia al verso. Si hay entrada del léxico, los sentidos salen de ella.
+- "gloss.semanticRange": 3-5 sentidos en español, ordenados por relevancia al verso. Si hay entrada del léxico, los sentidos salen de ella; la glosa curada solo orienta cuál pesa más en el verso.
 
 ENTRADA DEL LÉXICO (cuando viene):
 - Está en inglés: tradúcela al español con tus palabras; no copies el inglés.
 - No le atribuyas al léxico nada que la entrada no diga.
 - Si su rótulo dice ESQUEMA DE SENTIDOS, esa entrada no trae citas: no le atribuyas pasajes ni citas.
-- Si no viene entrada, no menciones ningún léxico.
+- Si no viene entrada del léxico, no menciones ningún léxico ni diccionario.
 
 NO enseñes griego/hebreo. NO expliques cómo memorizar la forma. El pastor está cerrando su estudio para predicar, no estudiando para un examen.
 `;
@@ -73,6 +73,8 @@ export function buildPrompt(args: {
     crossRefs: CrossRef[];
 }): string {
     const langLabel = args.language === 'greek' ? 'griego' : 'hebreo';
+    // Con léxico, el lema es el del texto (el del asistente puede venir mal: «Κύριος», λυθήσονται).
+    const lema = args.lexico?.lema ?? args.lemma;
     const crossRefBlock = args.crossRefs.length === 0
         ? '(sin cross-references disponibles)'
         : args.crossRefs
@@ -83,15 +85,15 @@ export function buildPrompt(args: {
 - Glosa primaria: ${args.curado.primaryGloss || '(no provista)'}
 - Rango semántico: ${args.curado.semanticRange.join('; ') || '(no provisto)'}
 ${args.curado.theologicalNote ? `- Nota teológica curada: ${args.curado.theologicalNote}\n` : ''}`
-        : 'Glosa curada: (esta palabra no está en el léxico curado)\n';
+        : 'Glosa curada: (esta palabra no tiene glosa curada)\n';
     const lexicoBlock = args.lexico
-        ? `Entrada del léxico (en inglés; lema del texto: ${args.lexico.lema}):\n${args.lexico.texto}\n`
+        ? `Entrada del léxico (en inglés):\n${args.lexico.texto}\n`
         : 'Entrada del léxico: (no hay entrada para esta palabra; no menciones ningún léxico)\n';
 
     return `Pasaje: ${args.passage}
 Verso donde aparece la palabra: ${args.verseRef}
 Palabra original (${langLabel}): ${args.word}
-Lema: ${args.lemma}
+Lema: ${lema}
 
 ${curadoBlock}
 ${lexicoBlock}
@@ -103,7 +105,7 @@ Produce un análisis pastoral estructurado. Schema de salida JSON:
   "word": {
     "original": "${args.word}",
     "transliteration": "...",
-    "lemma": "${args.lemma}"
+    "lemma": "${lema}"
   },
   "gloss": {
     "primary": "...",
@@ -148,7 +150,8 @@ export function armarAnalisis(raw: string, ctx: {
         word: {
             original: String(wordObj.original ?? ctx.word),
             transliteration: String(wordObj.transliteration ?? curado?.transliteration ?? ctx.transliteration ?? ''),
-            lemma: String(wordObj.lemma ?? ctx.lemma),
+            // El lema del texto, si se leyó el léxico: el panel muestra su entrada debajo.
+            lemma: lexico?.lema ?? String(wordObj.lemma ?? ctx.lemma),
         },
         gloss: {
             primary: String(glossObj.primary ?? curado?.primaryGloss ?? ''),
@@ -166,4 +169,17 @@ export function armarAnalisis(raw: string, ctx: {
         ...(lexico ? { lexicon: { fuente: lexico.fuente, idioma: lexico.idioma, claves: lexico.claves, lema: lexico.lema, estado: lexico.estado } } : {}),
         language: ctx.language,
     };
+}
+
+/**
+ * El id del análisis en la caché compartida `pastoralWordAnalyses/` (D21):
+ * idioma, lema del asistente, pasaje y versión (curado + léxicos). Desde 5d
+ * lleva también las claves del léxico ubicado: la entrada depende de la
+ * palabra y el versículo que manda el cliente, y un pedido con otro versículo
+ * no debe servir ni pisar el análisis de otro.
+ */
+export function idDeCache(args: { language: Language; lemma: string; passageHash: string; version: string; claves?: readonly string[] }): string {
+    const partes = [args.language, args.lemma, args.passageHash, args.version];
+    if (args.claves?.length) partes.push(args.claves.join('.'));
+    return partes.map((s) => s.replace(/__+/g, '_').replace(/\//g, '-')).join('__');
 }

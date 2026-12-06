@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { armarAnalisis, buildPrompt, SYSTEM_PROMPT } from '../promptDelAnalisis';
+import { armarAnalisis, buildPrompt, idDeCache, SYSTEM_PROMPT } from '../promptDelAnalisis';
 import type { LecturaDelLexico } from '../lexico/leerLexico';
 
 const lexico: LecturaDelLexico = {
@@ -22,8 +22,16 @@ const respuesta = JSON.stringify({
 describe('prompt del análisis pastoral (5d, D18)', () => {
     it('lleva la entrada del léxico con su rótulo y el lema del texto', () => {
         const prompt = buildPrompt({ ...base, curado: null, lexico });
-        expect(prompt).toContain('Entrada del léxico (en inglés; lema del texto: עַם):\n[BDB (1906) — ESQUEMA DE SENTIDOS');
-        expect(prompt).toContain('Glosa curada: (esta palabra no está en el léxico curado)');
+        expect(prompt).toContain('Entrada del léxico (en inglés):\n[BDB (1906) — ESQUEMA DE SENTIDOS');
+        expect(prompt).toContain('Glosa curada: (esta palabra no tiene glosa curada)');
+        expect(prompt).toContain('Lema: עַם');
+    });
+
+    it('el lema del prompt es el del texto cuando hay léxico, aunque el asistente lo escriba mal', () => {
+        const prompt = buildPrompt({ ...base, lemma: 'Κύριος', curado: null, lexico: { ...lexico, lema: 'κύριος' } });
+        expect(prompt).toContain('Lema: κύριος');
+        expect(prompt).toContain('"lemma": "κύριος"');
+        expect(prompt).not.toContain('Κύριος');
     });
 
     it('sin léxico lo dice y pide no mencionar ninguno', () => {
@@ -65,9 +73,34 @@ describe('armarAnalisis (5d, D20): la fuente la pone el servidor, no el asistent
         expect('lexicon' in a).toBe(false);
     });
 
-    it('la clave de caché sube de versión (D21): los análisis sin léxico no se reusan', () => {
+    it('el lema del análisis es el del texto cuando hay léxico', () => {
+        const conOtroLema = JSON.stringify({ ...JSON.parse(respuesta), word: { original: 'עַמֵּךְ', lemma: 'עמם' } });
+        expect(armarAnalisis(conOtroLema, { word: base.word, lemma: 'עמם', transliteration: '', language: 'hebrew', curado: null, lexico }).word.lemma).toBe('עַם');
+        // Sin léxico, el del asistente.
+        expect(armarAnalisis(conOtroLema, { word: base.word, lemma: 'עמם', transliteration: '', language: 'hebrew', curado: null, lexico: null }).word.lemma).toBe('עמם');
+    });
+});
+
+describe('idDeCache (5d, D21)', () => {
+    const args = { language: 'greek' as const, lemma: 'λόγος', passageHash: 'abc', version: '1.0.0+lex1' };
+
+    it('sin léxico: el formato de siempre, con la versión nueva', () => {
+        expect(idDeCache(args)).toBe('greek__λόγος__abc__1.0.0+lex1');
+    });
+
+    it('con léxico: lleva las claves ubicadas (otro versículo, otra palabra, otro análisis)', () => {
+        expect(idDeCache({ ...args, claves: ['λόγος'] })).toBe('greek__λόγος__abc__1.0.0+lex1__λόγος');
+        expect(idDeCache({ ...args, claves: ['Ἰησοῦς', 'Χριστός'] })).not.toBe(idDeCache({ ...args, claves: ['Ἰησοῦς'] }));
+    });
+
+    it('ni «__» ni «/» del cliente rompen el id de Firestore', () => {
+        expect(idDeCache({ ...args, lemma: 'a__b/c' })).toBe('greek__a_b-c__abc__1.0.0+lex1');
+    });
+
+    it('la callable usa idDeCache con las claves y la versión lex1, y no guarda si el léxico falló', () => {
         const fuente = readFileSync(resolve(__dirname, '../analyzeWordPastorally.ts'), 'utf8');
-        expect(fuente).toMatch(/buildCacheId\(\{ language, lemma, passageHash, curatedVersion: cacheVersion \}\)/);
         expect(fuente).toMatch(/const VERSION_DE_LEXICOS = 'lex1'/);
+        expect(fuente).toMatch(/idDeCache\(\{ language, lemma, passageHash, version: cacheVersion, claves: lexico\?\.claves \}\)/);
+        expect(fuente).toMatch(/if \(falloDelLexico\) return/);
     });
 });

@@ -16,6 +16,7 @@ import {
     lexiconPartText,
     oshbStrongKeys,
     textoDeEntrada,
+    piezasDe,
     ubicarPalabra,
     type LexiconArticle,
     type PalabraDelCapitulo,
@@ -25,7 +26,7 @@ const DATOS = resolve(__dirname, '../../../../web/public/language-data/v1');
 
 describe('lexicoDelTexto — paridad con el dominio', () => {
     it('las copias dan lo mismo que @dosfilos/domain', () => {
-        for (const l of ['ἀγάπη', 'Ἰησοῦς', 'ῥύομαι', 'κύριος', 'ἐμβριμάομαι', 'ἀγάπη'.normalize('NFD')]) {
+        for (const l of ['ἀγάπη', 'Ἰησοῦς', 'ῥύομαι', 'κύριος', 'Κύριος', 'Ἀβραάμ', 'ΘΕΟΣ', 'ἐμβριμάομαι', 'ἀγάπη'.normalize('NFD')]) {
             expect(greekLexiconShard(l), l).toBe(greekDominio(l));
         }
         for (const s of ['1254a', '6440', '12', 'l', 'particulas']) expect(hebrewLexiconShard(s), s).toBe(hebrewDominio(s));
@@ -79,6 +80,17 @@ describe('ubicarPalabra', () => {
     it('si tampoco, por la forma en todo el capítulo (versículo mal citado)', async () => {
         expect(await ubicarPalabra({ palabras, versiculos: [11], palabra: 'ἀγάπη', lemaDelAsistente: 'nada', lemaDe }))
             .toEqual({ por: 'capitulo', palabras: [palabras[0]] });
+    });
+
+    it('formas que solo la base iguala, con lemas distintos: gana la del lema del asistente', async () => {
+        // El asistente escribió «εν» sin acento: la base iguala ἐν y ἓν.
+        const dos = [p('13!1', 'ἐν', 'ἐν'), p('13!2', 'ἓν', 'εἷς')];
+        expect((await ubicarPalabra({ palabras: dos, versiculos: [13], palabra: 'εν', lemaDelAsistente: 'εἷς', lemaDe }))?.palabras).toEqual([dos[1]]);
+        expect((await ubicarPalabra({ palabras: dos, versiculos: [13], palabra: 'εν', lemaDelAsistente: 'ἐν', lemaDe }))?.palabras).toEqual([dos[0]]);
+    });
+
+    it('el maqaf separa piezas: «כָּל־הָעָם» son dos palabras', () => {
+        expect(piezasDe('כָּל־הָעָם')).toHaveLength(2);
     });
 
     it('sin coincidencia, null: no se adivina por el lema del asistente fuera del versículo', async () => {
