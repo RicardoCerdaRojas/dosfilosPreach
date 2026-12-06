@@ -56,3 +56,14 @@ describe('linkBibleReferences', () => {
         expect(destinos(linkBibleReferences('Salmo 1:1-3; 1:6:2'))).toEqual(['Salmo 1:1-3']);
     });
 });
+
+describe('linkBibleReferences — títulos HTML del púlpito (D4)', () => {
+    it('dentro de un `<h2>` el enlace va como `<a>`; fuera, como markdown', () => {
+        const md = '<h2 data-section-slug="lectura">Lectura: Esdras 4:6-7</h2>\n\nDaniel 6:4 dice.';
+        expect(linkBibleReferences(md)).toBe('<h2 data-section-slug="lectura">Lectura: <a href="#bible-Esdras%204%3A6-7">Esdras 4:6-7</a></h2>\n\n[Daniel 6:4](#bible-Daniel%206%3A4) dice.');
+    });
+
+    it('una línea de texto con «<h» no se toca', () => {
+        expect(linkBibleReferences('Ver <hr> y Juan 3:16')).toBe('Ver <hr> y [Juan 3:16](#bible-Juan%203%3A16)');
+    });
+});

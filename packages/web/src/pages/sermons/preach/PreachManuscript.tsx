@@ -108,11 +108,15 @@ const Manuscrito = forwardRef<HTMLDivElement, Props>(({ title, bibleReferences, 
             },
             blockquote: ({ node, ...props }: any) => <blockquote {...props} className="my-6 rounded-r border-l-4 border-primary/40 bg-muted/20 py-3 pl-4 pr-4 not-italic" />,
             // La sección viene en el texto (`sermonContentWithMarks`), no de contar encabezados.
+            // Los títulos crecen con la letra que elige el pastor y nunca pasan
+            // al título del sermón (máx. 48px): movimiento 1,25em hasta 44px (D5).
+            h1: ({ node, ...props }: any) => <h2 {...props} className="mb-4 mt-8 text-[length:min(1.25em,44px)] font-bold" />,
             h2: ({ node, ...props }: any) => {
                 const slug = props['data-section-slug'] as string | undefined;
-                return <h2 {...props} {...(slug ? { id: `preach-section-${slug}` } : {})} className="mb-4 mt-8 scroll-mt-24 text-2xl font-bold" />;
+                return <h2 {...props} {...(slug ? { id: `preach-section-${slug}` } : {})} className="mb-4 mt-8 scroll-mt-24 text-[length:min(1.25em,44px)] font-bold" />;
             },
-            h3: ({ node, ...props }: any) => <h3 {...props} className="mb-3 mt-6 text-xl font-semibold" />,
+            h3: ({ node, ...props }: any) => <h3 {...props} className="mb-3 mt-6 text-[length:min(1.1em,40px)] font-semibold" />,
+            h4: ({ node, ...props }: any) => <h4 {...props} className="mb-2 mt-5 text-[length:1em] font-semibold" />,
         }),
         [t, onRemoveMark, onOpenReference],
     );
