@@ -1,104 +1,243 @@
 /**
- * El bosquejo de un movimiento (C7 de la fase Púlpito premium).
+ * El bosquejo de un movimiento (C7 de la fase Púlpito premium; rehecho el
+ * 2026-12-07 tras la prueba del fundador en el iPad).
  *
  * Muchos pastores preparan en manuscrito y predican desde el bosquejo: el
- * manuscrito les da seguridad y el bosquejo les deja mirar a la gente. Hasta
- * acá el atril sólo mostraba el manuscrito. El bosquejo se DERIVA del mismo
- * texto, sin pedirle nada al pastor:
+ * manuscrito les da seguridad y el bosquejo les deja mirar a la gente. El
+ * bosquejo se DERIVA del mismo texto, sin pedirle nada al pastor, leyendo la
+ * estructura con que se escribe un sermón expositivo:
  *
- * - `###` → subtítulo (Ilustración, Palabras clave, Implicaciones…).
- * - Viñetas y numeradas → punto, completas: ya son la unidad de idea.
- * - Párrafos → sus frases en **negrita**, que es como el pastor marca lo que
- *   no puede olvidar; si no tiene ninguna, la primera oración, como pie.
- * - Citas (`>`) → su primera línea, como recordatorio de qué se lee.
+ * - `### Lectura: Esdras 4:21, 24` → una línea con la cita; los versículos
+ *   (`**21** Ahora, pues…`) no se repiten. Antes salían «21», «24» sueltos.
+ * - Un párrafo entero en negrita y cursiva → la IDEA del punto (lo más grande).
+ *   En la sección «Proposición», su primer párrafo, sea como sea.
+ * - Un párrafo entero en negrita, o que empieza en negrita (`**X**.`,
+ *   `**X:** texto`) → subpunto numerado.
+ * - Una cita en negrita (`***"…"***`) → cita breve, bajo su subpunto. Otra
+ *   frase en negrita de tres palabras o más → idea sin número.
+ * - `> **…**` → la frase para recordar.
+ * - Ilustración, Palabras clave, Cita de autoridad, Referencias cruzadas →
+ *   una línea cada una; Implicaciones → viñetas; Transición → no va.
+ * - La prosa sin negrita no va. Una sección que EMPIEZA en prosa (Dónde vamos,
+ *   Llamado final) muestra su primera oración, para no quedar en un rótulo.
  */
-import { decodeMarkdownText } from './sermonReading';
+import {
+    clip,
+    firstSentence,
+    OUTLINE_CITATION_MAX,
+    parseSections,
+    stripInline,
+    stripVerseMarks,
+    VERSE_LINE,
+    type Block,
+    type Section,
+} from './preachOutlineText';
+
+export { OUTLINE_CITATION_MAX, OUTLINE_CUE_MAX } from './preachOutlineText';
 
 export type OutlineItem =
     | { kind: 'heading'; text: string }
+    | { kind: 'reading'; label: string; text: string }
+    | { kind: 'thesis'; text: string }
+    | { kind: 'idea'; text: string; ordinal?: string }
     | { kind: 'point'; text: string; ordinal?: string }
-    | { kind: 'emphasis'; text: string }
-    | { kind: 'cue'; text: string }
-    | { kind: 'quote'; text: string };
+    | { kind: 'citation'; text: string }
+    | { kind: 'keyline'; text: string }
+    | { kind: 'support'; label: string; text: string }
+    | { kind: 'cue'; text: string };
 
-/** Largo máximo de un pie: es para reconocer el párrafo, no para leerlo. */
-export const OUTLINE_CUE_MAX = 140;
+/** Menos palabras que esto en negrita, dentro de un párrafo, es énfasis. */
+const IDEA_MIN_WORDS = 3;
+const words = (text: string) => text.split(' ').filter(Boolean).length;
 
-const stripInline = (text: string) =>
-    decodeMarkdownText(text)
-        .replace(/<br\s*\/?>/gi, ' ')
-        // El bosquejo es texto plano: el formato del editor no se lee (INLINE_FORMAT_RULE).
-        .replace(/<\/?(?:u|b|strong|i|em)>/gi, '')
-        .replace(/\*\*\*(.+?)\*\*\*/g, '$1')
-        .replace(/\*\*(.+?)\*\*/g, '$1')
-        .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1$2')
-        .replace(/_(.+?)_/g, '$1')
-        // Lo que queda de marcas a medias (`***a***`, `***a** b*`, `****a****`)
-        // es un asterisco pegado a una palabra: en texto plano no significa
-        // nada, y en el iPad salía al comienzo del renglón (2026-12-07).
-        .replace(/(^|\s)\*+|\*+(?=\s|$)/g, '$1')
-        .replace(/\s+/g, ' ')
-        .trim();
+export type OutlineSectionKind = 'reading' | 'illustration' | 'keywords' | 'authority' | 'crossrefs' | 'implications' | 'transition' | 'body';
 
-function firstSentence(text: string): string {
-    const plain = stripInline(text);
-    const m = /^(.+?[.!?…»”"])(\s|$)/.exec(plain);
-    const sentence = (m ? m[1]! : plain).trim();
-    return sentence.length > OUTLINE_CUE_MAX ? `${sentence.slice(0, OUTLINE_CUE_MAX - 1).trimEnd()}…` : sentence;
+/** Qué clase de sección es, por su subtítulo (en español o en inglés). */
+export function outlineSectionKind(heading: string | null): OutlineSectionKind {
+    const h = stripInline(heading ?? '').toLowerCase();
+    if (/^(lectura|reading)\b/.test(h)) return 'reading';
+    if (/^(ilustraci[oó]n|illustration)\b/.test(h)) return 'illustration';
+    if (/^(palabras? clave|key ?words?)\b/.test(h)) return 'keywords';
+    if (/^(cita de autoridad|authority)\b/.test(h)) return 'authority';
+    if (/^(referencias? cruzadas?|cross[- ]?references?)\b/.test(h)) return 'crossrefs';
+    if (/^(implicaci[oó]n|implicaciones|aplicaci[oó]n|aplicaciones|implications?|applications?)\b/.test(h)) return 'implications';
+    if (/^(transici[oó]n|transition)\b/.test(h)) return 'transition';
+    return 'body';
+}
+
+/** «Ilustración: El semáforo en rojo» → ['Ilustración', 'El semáforo en rojo']. */
+function splitLabel(heading: string): [string, string] {
+    const plain = stripInline(heading);
+    const i = plain.indexOf(':');
+    return i < 0 ? [plain, ''] : [plain.slice(0, i).trim(), plain.slice(i + 1).trim()];
+}
+
+const QUOTE_OPENERS = /^["“«'‘]/;
+/** Un párrafo ENTERO en negrita y cursiva, sin otra marca de negrita adentro. */
+const WHOLE_THESIS = /^\*\*\*((?:(?!\*\*)[\s\S])+?)\*\*\*[.!?]?$/;
+/** Un párrafo ENTERO en negrita: `**Primero** y ***segundo***` no lo es. */
+const WHOLE_BOLD = /^\*\*(?!\*)((?:(?!\*\*)[\s\S])+?)\*\*[.!?]?$/;
+/** El párrafo empieza en negrita: `**X** …`, `**X**. …`, `**X:** …`, `***X.*** …`. */
+const LEAD = /^(\*\*\*?)(?!\*)([^*]+?)\1([.,;:!?]?)\s+(?=\S)/;
+/** Las referencias que no van entre paréntesis: «Filipenses 2:13 — …». */
+const LEADING_REF = /^((?:[1-3]\s?)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\.?\s\d+(?::\d+(?:[-–]\d+)?)?)/;
+/** El rótulo genérico de cada implicación: no dice nada nuevo. */
+const GENERIC_LABEL = /^\*\*(?:implicaci[oó]n|aplicaci[oó]n|implication|application)[^*:]{0,20}:\*\*\s*/i;
+/** La proposición es la idea central del sermón: va completa y grande. */
+const PROPOSITION = /^(proposici[oó]n|tesis|idea central|proposition|big idea)\b/i;
+
+const citation = (text: string): OutlineItem => ({ kind: 'citation', text: clip(text, OUTLINE_CITATION_MAX) });
+const paras = (s: Section) => s.blocks.flatMap((b) => (b.type === 'para' || b.type === 'quote' ? [b.raw] : []));
+const listItems = (s: Section) => s.blocks.flatMap((b) => (b.type === 'list' ? b.items.map((i) => i.raw) : []));
+
+function supportSection(kind: OutlineSectionKind, s: Section): OutlineItem[] {
+    const [label, rest] = splitLabel(s.heading ?? '');
+    switch (kind) {
+        case 'reading': {
+            // Sólo la cita va en la línea; lo que siga (si el manuscrito no
+            // abre otra sección para la exposición) se lee como cuerpo.
+            let text = rest;
+            let blocks = s.blocks;
+            const first = blocks[0];
+            if (!text && first?.type === 'para' && !VERSE_LINE.test(first.raw.trim()) && stripInline(first.raw).length <= 40) {
+                text = stripInline(first.raw);
+                blocks = blocks.slice(1);
+            }
+            return [{ kind: 'reading', label, text }, ...bodySection({ heading: null, blocks }, false)];
+        }
+        case 'illustration': {
+            const para = s.blocks.find((b): b is Extract<Block, { type: 'para' }> => b.type === 'para');
+            const text = rest || (para ? firstSentence(para.raw) : '');
+            return text ? [{ kind: 'support', label, text }] : [];
+        }
+        case 'keywords': {
+            const sources = listItems(s).length ? listItems(s) : paras(s);
+            return sources.map((raw): OutlineItem => {
+                const [word, original] = stripInline(raw).split(/\s+—\s+/);
+                return { kind: 'support', label, text: original ? `${word} · ${original}` : clip(word!, OUTLINE_CITATION_MAX) };
+            });
+        }
+        case 'authority': {
+            // Una sola línea: la atribución, aunque venga en otro párrafo.
+            const plain = [...paras(s), ...listItems(s)].map(stripInline).join(' ');
+            if (!plain) return [];
+            const cut = plain.lastIndexOf('— ');
+            return [{ kind: 'support', label, text: clip(cut >= 0 ? plain.slice(cut + 2) : plain, OUTLINE_CITATION_MAX) }];
+        }
+        case 'crossrefs': {
+            const refs = [...listItems(s), ...paras(s)].flatMap((raw) => {
+                const plain = stripInline(raw);
+                const m = /\(([^()]+)\)\s*\.?$/.exec(plain) ?? LEADING_REF.exec(plain);
+                return m ? [m[1]!] : [];
+            });
+            return refs.length ? [{ kind: 'support', label, text: refs.join(' · ') }] : [];
+        }
+        case 'implications': {
+            const sources = listItems(s).length ? listItems(s) : paras(s);
+            const points = sources
+                .map((raw) => firstSentence(raw.replace(GENERIC_LABEL, '')))
+                .filter(Boolean)
+                .map((text): OutlineItem => ({ kind: 'point', text }));
+            return points.length ? [{ kind: 'heading', text: stripInline(s.heading ?? '') }, ...points] : [];
+        }
+        default:
+            // La transición no va.
+            return [];
+    }
+}
+
+function bodySection(s: Section, withCue = true): OutlineItem[] {
+    const items: OutlineItem[] = [];
+    let ordinal = 0;
+    const idea = (text: string) => items.push({ kind: 'idea', text, ordinal: String(++ordinal) });
+    let pendingThesis = PROPOSITION.test(stripInline(s.heading ?? ''));
+    let cue: string | null = null;
+
+    s.blocks.forEach((b, index) => {
+        if (b.type === 'list') {
+            for (const item of b.items) {
+                const text = stripInline(item.raw);
+                if (text) items.push(item.ordinal ? { kind: 'point', text, ordinal: item.ordinal } : { kind: 'point', text });
+            }
+            return;
+        }
+        if (b.type === 'quote') {
+            const raw = stripVerseMarks(b.raw.trim());
+            const text = stripInline(raw);
+            if (!text) return;
+            const keyline = (WHOLE_THESIS.test(raw) || WHOLE_BOLD.test(raw)) && !QUOTE_OPENERS.test(text);
+            items.push(keyline ? { kind: 'keyline', text } : citation(text));
+            return;
+        }
+        const raw = b.raw.trim();
+        if (VERSE_LINE.test(raw)) return;
+        if (pendingThesis) {
+            pendingThesis = false;
+            items.push({ kind: 'thesis', text: stripInline(raw) });
+            return;
+        }
+        const whole = WHOLE_THESIS.exec(raw) ?? WHOLE_BOLD.exec(raw);
+        if (whole) {
+            const text = stripInline(whole[1]!);
+            if (QUOTE_OPENERS.test(text)) items.push(citation(text));
+            else if (WHOLE_THESIS.test(raw)) items.push({ kind: 'thesis', text });
+            // «**Puntos del sermón:**» rotula lo que sigue: no es una idea.
+            else if (text.endsWith(':')) items.push({ kind: 'heading', text: text.slice(0, -1).trim() });
+            else idea(text);
+            return;
+        }
+
+        let rest = raw;
+        /** Lo que ya se ve de este párrafo: la negrita que lo repite no va. */
+        let shown = '';
+        const lead = LEAD.exec(raw);
+        const label = lead ? stripInline(lead[2]!) : '';
+        const punct = lead?.[3] ?? '';
+        const sep = label.endsWith(':') ? ':' : /[:,;]/.test(punct) ? punct : '';
+        if (lead && QUOTE_OPENERS.test(label)) {
+            items.push(citation(label));
+            rest = raw.slice(lead[0].length);
+        } else if (lead && sep) {
+            // «**Primero:** estudiar la Palabra.» → el rótulo con su texto.
+            const base = label.replace(/:$/, '');
+            rest = raw.slice(lead[0].length);
+            if (PROPOSITION.test(base)) {
+                shown = stripInline(rest);
+                items.push({ kind: 'thesis', text: shown });
+            } else {
+                shown = `${base}${sep} ${firstSentence(rest)}`;
+                idea(shown);
+            }
+        } else if (lead && (words(label) >= 2 || /[.!?]$/.test(label + punct))) {
+            idea(label);
+            rest = raw.slice(lead[0].length);
+        } else if (index === 0 && withCue) {
+            cue = raw;
+            shown = firstSentence(raw);
+        }
+        for (const m of rest.matchAll(/\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*/g)) {
+            const text = stripInline(m[1] ?? m[2]!);
+            // Una palabra o dos en negrita es énfasis, entre comillas o no.
+            if (words(text) < IDEA_MIN_WORDS || shown.includes(text)) continue;
+            items.push(QUOTE_OPENERS.test(text) ? citation(text) : { kind: 'idea', text });
+        }
+    });
+
+    if (cue !== null) items.unshift({ kind: 'cue', text: firstSentence(cue) });
+    return items;
 }
 
 export function buildOutline(body: string): OutlineItem[] {
     const items: OutlineItem[] = [];
-    // El salto estándar (`\` al final del renglón) no se lee: el bosquejo
-    // mostraba la barra suelta (revisión adversarial de LINE_BREAK_RULE).
-    const lines = (body ?? '').replace(/\r\n/g, '\n').replace(/(?<!\\)\\(?=\n)/g, '').split('\n');
-    let paragraph: string[] = [];
-
-    const flushParagraph = () => {
-        const text = paragraph.join(' ').trim();
-        paragraph = [];
-        if (!text) return;
-        const bold = [...text.matchAll(/\*\*(.+?)\*\*/g)].map((m) => stripInline(m[1]!)).filter(Boolean);
-        if (bold.length) bold.forEach((b) => items.push({ kind: 'emphasis', text: b }));
-        else items.push({ kind: 'cue', text: firstSentence(text) });
-    };
-
-    for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) {
-            flushParagraph();
+    for (const s of parseSections(body)) {
+        const kind = outlineSectionKind(s.heading);
+        if (kind !== 'body') {
+            items.push(...supportSection(kind, s));
             continue;
         }
-        const heading = /^#{3,6}\s+(.+)$/.exec(line);
-        if (heading) {
-            flushParagraph();
-            items.push({ kind: 'heading', text: stripInline(heading[1]!) });
-            continue;
-        }
-        const bullet = /^[-*+]\s+(.+)$/.exec(line);
-        const ordered = /^(\d+)[.)]\s+(.+)$/.exec(line);
-        if (bullet || ordered) {
-            flushParagraph();
-            items.push(
-                ordered
-                    ? { kind: 'point', text: stripInline(ordered[2]!), ordinal: ordered[1] }
-                    : { kind: 'point', text: stripInline(bullet![1]!) },
-            );
-            continue;
-        }
-        const quote = /^>\s?(.*)$/.exec(line);
-        if (quote) {
-            flushParagraph();
-            const text = stripInline(quote[1]!);
-            const last = items[items.length - 1];
-            // Una cita de varias líneas es UN recordatorio.
-            if (text && !(last && last.kind === 'quote')) {
-                items.push({ kind: 'quote', text: text.length > OUTLINE_CUE_MAX ? `${text.slice(0, OUTLINE_CUE_MAX - 1).trimEnd()}…` : text });
-            }
-            continue;
-        }
-        paragraph.push(line);
+        const content = bodySection(s);
+        if (s.heading !== null && content.length) items.push({ kind: 'heading', text: stripInline(s.heading) });
+        items.push(...content);
     }
-    flushParagraph();
     return items;
 }

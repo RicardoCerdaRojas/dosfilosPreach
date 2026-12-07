@@ -52,7 +52,48 @@ Dios habla, así que vive consciente de su dirección. Nuestra vida debe ser un 
 * Ora pidiendo entendimiento y obediencia.
 * Escucha la predicación fiel de su Palabra.
 
-La principal manera en que Dios nos dirige hoy es a través de su Palabra. Por lo tanto, es vital que nos sumerjamos en la lectura y el estudio de la Biblia [1].`;
+La principal manera en que Dios nos dirige hoy es a través de su Palabra. Por lo tanto, es vital que nos sumerjamos en la lectura y el estudio de la Biblia [1].
+
+## I. Dios no suelta al que huye
+
+### Lectura: Jonás 1:3
+
+**3** Y Jonás se levantó para huir de la presencia de Jehová a Tarsis.
+
+### Exposición
+
+***Dios no suelta al profeta que quiere soltarse de Él.***
+
+**Jonás huye a Tarsis.** Dice el texto que ***"se levantó para huir de la presencia de Jehová"***, hacia el lado opuesto de Nínive.
+
+Este párrafo de prosa explica el contexto y no va al bosquejo.
+
+**Dios manda una tormenta.** La tormenta no es castigo ciego: es **gracia** que persigue.
+
+> **Huir de Dios siempre cuesta más que obedecerle.**
+
+### Palabras clave
+
+- **"huir"** — בָּרַח (*baraj*) — escapar, salir corriendo.
+
+### Cita de autoridad
+
+> "El que huye de Dios huye de su propia vida." — Juan Calvino, *Comentario a Jonás*, sobre 1:3 (traducción propia).
+
+### Referencias cruzadas
+
+- No hay dónde esconderse de Dios (Salmo 139:7).
+
+### Ilustración: El niño que se escondió en el ropero
+
+### Implicaciones
+
+1. **Implicación:** Dios te sigue aunque te alejes. Y lo hace por amor.
+2. Volver siempre es posible.
+
+### Transición
+
+Pero la tormenta no fue lo último.`;
 
 export const PREVIEW_SERMON: Sermon = {
     id: PREVIEW_SERMON_ID,

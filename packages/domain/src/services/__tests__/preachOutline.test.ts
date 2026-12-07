@@ -1,75 +1,339 @@
 import { describe, expect, it } from 'vitest';
-import { buildOutline } from '../preachOutline';
+import { buildOutline, outlineSectionKind, OUTLINE_CITATION_MAX, OUTLINE_CUE_MAX } from '../preachOutline';
 
-const movimiento = [
-    '> **Jonás 4:5-8** — 5 Y salió Jonás de la ciudad, y acampó hacia el oriente de la ciudad, y se hizo allí una enramada.',
-    '> 6 Y preparó Jehová Dios una calabacera.',
+/** Un movimiento sintético, con la forma de un sermón expositivo real. */
+const PUNTO = [
+    '### Lectura: Jonás 4:5, 6',
     '',
-    'El desprecio por Nínive revela algo. **Ama la planta, no al Dios que la preparó.** Y eso nos confronta.',
+    '**5** Y salió Jonás de la ciudad, y acampó hacia el oriente.',
     '',
-    'Jonás sale de Nínive y se sienta a esperar. Su salida muestra que no le importa la ciudad.',
+    '**6** Y preparó Jehová Dios una planta.',
     '',
-    '### Ilustración',
-    '* El rey Luis XVI escribió «Rien» el 14 de julio.',
-    '1. Primero, *mirar* lo que Dios prepara.',
-    '2. Segundo, la gracia.',
+    '### Exposición',
+    '',
+    '***Dios cuida al profeta que no quiere cuidar a nadie.***',
+    '',
+    '**Jonás espera el castigo.** Se fue al oriente y dice el texto que ***"se sentó debajo de ella a la sombra"***, mirando la ciudad.',
+    '',
+    'Este párrafo es sólo prosa, sin negrita, y no va al bosquejo.',
+    '',
+    '**Dios prepara una planta.** La planta es pura **gracia** para un profeta enojado.',
+    '',
+    '> **La sombra que Dios da no es para esperar la ruina de otros.**',
+    '',
+    '### Palabras clave',
+    '',
+    '- **"preparó"** — מָנָה (*maná*) — designar, asignar.',
+    '',
+    '### Cita de autoridad',
+    '',
+    '> "Dios quiso enseñar a Jonás con una planta." — Juan Calvino, *Comentario a Jonás*, sobre 4:10 (traducción propia).',
+    '',
+    '### Referencias cruzadas',
+    '',
+    '- La paciencia de Dios con el que se enoja (Salmo 103:8).',
+    '- El amor es sufrido (1 Corintios 13:4).',
+    '',
+    '### Ilustración: La planta del balcón',
+    '',
+    'Una vecina regaba una planta que no era suya.',
+    '',
+    '### Implicaciones',
+    '',
+    '1. **Implicación:** Dios te cuida aunque estés enojado. Y lo hace con paciencia.',
+    '2. Tu sombra es para compartirla.',
+    '',
+    '### Transición',
+    '',
+    'Pero la planta se secó.',
 ].join('\n');
 
-describe('bosquejo de un movimiento (C7)', () => {
-    const outline = buildOutline(movimiento);
+describe('bosquejo de un movimiento expositivo', () => {
+    const outline = buildOutline(PUNTO);
+    const texts = outline.map((i) => ('text' in i ? i.text : ''));
 
-    it('la cita queda como un recordatorio de una línea, sin el markdown', () => {
-        expect(outline[0]).toMatchObject({ kind: 'quote' });
-        expect(outline[0]!.text.startsWith('Jonás 4:5-8 —')).toBe(true);
-        expect(outline.filter((i) => i.kind === 'quote')).toHaveLength(1);
+    it('la lectura es UNA línea con la cita; los números de versículo no quedan sueltos', () => {
+        expect(outline[0]).toEqual({ kind: 'reading', label: 'Lectura', text: 'Jonás 4:5, 6' });
+        expect(texts).not.toContain('5');
+        expect(texts).not.toContain('6');
+        expect(texts.join(' ')).not.toContain('acampó');
     });
 
-    it('de un párrafo con negrita queda la negrita; sin negrita, la primera oración', () => {
-        expect(outline).toContainEqual({ kind: 'emphasis', text: 'Ama la planta, no al Dios que la preparó.' });
-        expect(outline).toContainEqual({ kind: 'cue', text: 'Jonás sale de Nínive y se sienta a esperar.' });
+    it('el párrafo en negrita y cursiva es la idea del punto', () => {
+        expect(outline).toContainEqual({ kind: 'thesis', text: 'Dios cuida al profeta que no quiere cuidar a nadie.' });
     });
 
-    it('subtítulos y viñetas completas, con su número y sin asteriscos', () => {
-        expect(outline).toContainEqual({ kind: 'heading', text: 'Ilustración' });
-        expect(outline).toContainEqual({ kind: 'point', text: 'El rey Luis XVI escribió «Rien» el 14 de julio.' });
-        expect(outline).toContainEqual({ kind: 'point', text: 'Primero, mirar lo que Dios prepara.', ordinal: '1' });
+    it('los párrafos que empiezan en negrita son subpuntos numerados, con su cita breve debajo', () => {
+        const i1 = outline.findIndex((i) => i.kind === 'idea' && i.ordinal === '1');
+        expect(outline[i1]).toEqual({ kind: 'idea', text: 'Jonás espera el castigo.', ordinal: '1' });
+        expect(outline[i1 + 1]).toEqual({ kind: 'citation', text: '"se sentó debajo de ella a la sombra"' });
+        expect(outline).toContainEqual({ kind: 'idea', text: 'Dios prepara una planta.', ordinal: '2' });
     });
 
-    it('un párrafo larguísimo sin punto se recorta', () => {
+    it('la prosa y el énfasis de una palabra no van', () => {
+        expect(texts).not.toContain('gracia');
+        expect(texts.join(' ')).not.toContain('sólo prosa');
+    });
+
+    it('la frase para recordar', () => {
+        expect(outline).toContainEqual({ kind: 'keyline', text: 'La sombra que Dios da no es para esperar la ruina de otros.' });
+    });
+
+    it('las secciones de apoyo son una línea cada una', () => {
+        expect(outline.filter((i) => i.kind === 'support')).toEqual([
+            { kind: 'support', label: 'Palabras clave', text: '"preparó" · מָנָה (maná)' },
+            { kind: 'support', label: 'Cita de autoridad', text: 'Juan Calvino, Comentario a Jonás, sobre 4:10 (traducción propia).' },
+            { kind: 'support', label: 'Referencias cruzadas', text: 'Salmo 103:8 · 1 Corintios 13:4' },
+            { kind: 'support', label: 'Ilustración', text: 'La planta del balcón' },
+        ]);
+    });
+
+    it('implicaciones: su primera oración, sin el rótulo repetido; la transición no va', () => {
+        expect(outline.slice(-3)).toEqual([
+            { kind: 'heading', text: 'Implicaciones' },
+            { kind: 'point', text: 'Dios te cuida aunque estés enojado.' },
+            { kind: 'point', text: 'Tu sombra es para compartirla.' },
+        ]);
+        expect(texts.join(' ')).not.toContain('se secó');
+    });
+
+    it('el orden completo', () => {
+        expect(outline.map((i) => i.kind)).toEqual([
+            'reading',
+            'heading',
+            'thesis',
+            'idea',
+            'citation',
+            'idea',
+            'keyline',
+            'support',
+            'support',
+            'support',
+            'support',
+            'heading',
+            'point',
+            'point',
+        ]);
+    });
+});
+
+const INTRO = [
+    '### Ilustración de apertura',
+    '',
+    'Un hombre esperó toda la tarde bajo un árbol. Nadie vino.',
+    '',
+    '### Dónde vamos',
+    '',
+    'Hoy vamos a ver cómo Dios trata a un profeta enojado. Y qué nos dice a nosotros.',
+    '',
+    '### Lectura del pasaje: **Jonás 4:1-11**',
+    '',
+    '### Proposición',
+    '',
+    'Dios ama a los que no merecen su amor, también a nosotros.',
+    '',
+    '**Puntos del sermón:**',
+    '',
+    '1. Dios pregunta.',
+    '2. Dios prepara.',
+    '',
+    '### Llamado final',
+    '',
+    'Hoy puedes volver a Dios. Como dice el texto, ***"¿no tendré yo piedad?"***',
+].join('\n');
+
+describe('bosquejo de la introducción y el cierre', () => {
+    const outline = buildOutline(INTRO);
+
+    it('la ilustración sin título da su primera oración', () => {
+        expect(outline[0]).toEqual({ kind: 'support', label: 'Ilustración de apertura', text: 'Un hombre esperó toda la tarde bajo un árbol.' });
+    });
+
+    it('una sección sólo de prosa muestra su primera oración', () => {
+        expect(outline).toContainEqual({ kind: 'cue', text: 'Hoy vamos a ver cómo Dios trata a un profeta enojado.' });
+    });
+
+    it('la lectura sin versículos', () => {
+        expect(outline).toContainEqual({ kind: 'reading', label: 'Lectura del pasaje', text: 'Jonás 4:1-11' });
+    });
+
+    it('la proposición va completa; «Puntos del sermón:» rotula la lista', () => {
+        expect(outline).toContainEqual({ kind: 'thesis', text: 'Dios ama a los que no merecen su amor, también a nosotros.' });
+        const h = outline.findIndex((i) => i.kind === 'heading' && i.text === 'Puntos del sermón');
+        expect(h).toBeGreaterThan(-1);
+        expect(outline[h + 1]).toEqual({ kind: 'point', text: 'Dios pregunta.', ordinal: '1' });
+    });
+
+    it('el llamado final: su primera oración y la cita', () => {
+        expect(outline.slice(-3)).toEqual([
+            { kind: 'heading', text: 'Llamado final' },
+            { kind: 'cue', text: 'Hoy puedes volver a Dios.' },
+            { kind: 'citation', text: '"¿no tendré yo piedad?"' },
+        ]);
+    });
+});
+
+describe('bosquejo: casos sueltos', () => {
+    it('negrita de tres palabras dentro de un párrafo es una idea sin número; viñetas completas', () => {
+        const items = buildOutline('Dice algo. Luego **Ama la planta, no al Dios** y sigue.\n\n- *Mirar* lo que Dios prepara.');
+        expect(items).toEqual([
+            { kind: 'cue', text: 'Dice algo.' },
+            { kind: 'idea', text: 'Ama la planta, no al Dios' },
+            { kind: 'point', text: 'Mirar lo que Dios prepara.' },
+        ]);
+    });
+
+    it('un párrafo larguísimo sin punto se recorta en un espacio', () => {
         const [cue] = buildOutline('palabra '.repeat(80));
-        expect(cue!.text.length).toBeLessThanOrEqual(140);
-        expect(cue!.text.endsWith('…')).toBe(true);
+        expect(cue!.kind).toBe('cue');
+        const text = (cue as { text: string }).text;
+        expect(text.length).toBeLessThanOrEqual(OUTLINE_CUE_MAX);
+        expect(text.endsWith('palabra…')).toBe(true);
+    });
+
+    it('una cita (`>`) de varias líneas es UNA cita breve', () => {
+        const items = buildOutline('> **Jonás 4:5-8** — 5 Y salió Jonás de la ciudad, y acampó hacia el oriente de la ciudad.\n> 6 Y preparó Jehová Dios una calabacera.');
+        expect(items).toHaveLength(1);
+        expect(items[0]!.kind).toBe('citation');
+        const text = (items[0] as { text: string }).text;
+        expect(text.startsWith('Jonás 4:5-8 —')).toBe(true);
+        expect(text.length).toBeLessThanOrEqual(OUTLINE_CITATION_MAX);
+    });
+
+    it('versículos dentro de una sección cualquiera: ni sus números ni un rótulo vacío', () => {
+        const items = buildOutline('### El texto\n\n**21** Ahora, pues, den orden.\n\n**24** Entonces cesó la obra.\n\n### Contexto\n\n- Primero');
+        expect(items).toEqual([
+            { kind: 'heading', text: 'Contexto' },
+            { kind: 'point', text: 'Primero' },
+        ]);
+    });
+
+    it('los subtítulos se reconocen también en inglés', () => {
+        expect(outlineSectionKind('Reading: Jonah 4')).toBe('reading');
+        expect(outlineSectionKind('Key words')).toBe('keywords');
+        expect(outlineSectionKind('Cross-references')).toBe('crossrefs');
+        expect(outlineSectionKind('Transition')).toBe('transition');
+        expect(outlineSectionKind('**Implicaciones**')).toBe('implications');
+        expect(outlineSectionKind('El profeta enojado')).toBe('body');
     });
 });
 
 describe('bosquejo y saltos de línea (LINE_BREAK_RULE)', () => {
     it('REGRESIÓN: el salto estándar del editor no deja una barra suelta en el bosquejo', () => {
         const items = buildOutline('A nivel institucional\\\nHace muchos años observé algo.\n\n1. Primero.\\\n   Debemos resistir.\n\n> Uno\\\n> Dos');
-        expect(items.map((i) => i.text).join(' | ')).not.toContain('\\');
+        expect(items.map((i) => ('text' in i ? i.text : '')).join(' | ')).not.toContain('\\');
     });
 });
-
 
 describe('bosquejo y negrita con cursiva', () => {
     it('REGRESIÓN (iPad 2026-12-07): `***…***` no deja un asterisco suelto', () => {
         const items = buildOutline('Daniel 6:4 dice que ***"buscaban ocasión para acusar a Daniel"***. Y siguió.');
-        expect(items).toEqual([{ kind: 'emphasis', text: '"buscaban ocasión para acusar a Daniel"' }]);
+        // La cita ya se ve en el pie: no se repite debajo.
+        expect(items).toEqual([{ kind: 'cue', text: 'Daniel 6:4 dice que "buscaban ocasión para acusar a Daniel".' }]);
     });
 
-    it('marcas a medias tampoco dejan asteriscos (italic que abre una negrita, cuatro asteriscos)', () => {
-        expect(buildOutline('Dice ***a** b*. Y siguió.').map((i) => i.text)).toEqual(['a']);
-        expect(buildOutline('Dice ****fiel****. Y siguió.').map((i) => i.text)).toEqual(['fiel']);
+    it('marcas a medias no dejan asteriscos (cursiva que abre una negrita, cuatro asteriscos)', () => {
+        for (const raw of ['Dice ***a** b c d*. Y siguió.', 'Dice ****fiel de verdad siempre****. Y siguió.']) {
+            const all = buildOutline(raw).map((i) => ('text' in i ? i.text : '')).join(' ');
+            expect(all).not.toContain('*');
+        }
     });
 
     it('en subtítulos y viñetas, igual', () => {
-        expect(buildOutline('### ***Ilustración***\n\n- ***Primero***')).toEqual([
-            { kind: 'heading', text: 'Ilustración' },
+        expect(buildOutline('### ***Contexto***\n\n- ****Primero****')).toEqual([
+            { kind: 'heading', text: 'Contexto' },
             { kind: 'point', text: 'Primero' },
         ]);
     });
 
-    it('dos negritas en el párrafo, una de ellas con cursiva: dos renglones limpios', () => {
-        const items = buildOutline('**Primero** y luego ***segundo***.');
-        expect(items.map((i) => i.text)).toEqual(['Primero', 'segundo']);
+    it('dos negritas en el párrafo, una con cursiva: no es un párrafo entero en negrita', () => {
+        expect(buildOutline('**Primero** y luego ***segundo con tres palabras***.')).toEqual([
+            { kind: 'cue', text: 'Primero y luego segundo con tres palabras.' },
+        ]);
+    });
+});
+
+/** Revisión adversarial (2026-12-07): el formato de la skill `sermon-expositivo`. */
+describe('bosquejo: rótulos en negrita y secciones de la skill', () => {
+    const ideas = (md: string) => buildOutline(md).filter((i) => i.kind === 'idea');
+
+    it('el punto fuera de la negrita (`**X**.`) también es un subpunto numerado, aunque sea corto', () => {
+        const md = '### Exposición bíblica\n\nLa manera algo.\n\n**La comunicación divina**. Dios habló.\n\n**Jonás huye**. Dice el texto.\n\n***Primero.*** Luego.';
+        expect(ideas(md)).toEqual([
+            { kind: 'idea', text: 'La comunicación divina', ordinal: '1' },
+            { kind: 'idea', text: 'Jonás huye', ordinal: '2' },
+            { kind: 'idea', text: 'Primero.', ordinal: '3' },
+        ]);
+    });
+
+    it('un rótulo con dos puntos lleva su texto; una palabra sola en negrita no es subpunto', () => {
+        expect(ideas('Intro.\n\n**Primero:** estudiar la Palabra. Y orar.\n\n**Segundo**, obedecer.')).toEqual([
+            { kind: 'idea', text: 'Primero: estudiar la Palabra.', ordinal: '1' },
+            { kind: 'idea', text: 'Segundo, obedecer.', ordinal: '2' },
+        ]);
+        expect(ideas('**Hoy** vamos a ver algo.')).toEqual([]);
+    });
+
+    it('la proposición es la tesis: en negrita, con dos puntos o como rótulo dentro de otra sección', () => {
+        expect(buildOutline('### Proposición homilética\n\n**En Esdras 2 vemos cuatro marcas que debemos reflejar:**\n\n1. Una.')).toEqual([
+            { kind: 'heading', text: 'Proposición homilética' },
+            { kind: 'thesis', text: 'En Esdras 2 vemos cuatro marcas que debemos reflejar:' },
+            { kind: 'point', text: 'Una.', ordinal: '1' },
+        ]);
+        expect(buildOutline('Intro.\n\n**Proposición homilética:** En Esdras 2 vemos cuatro marcas.')).toContainEqual({
+            kind: 'thesis',
+            text: 'En Esdras 2 vemos cuatro marcas.',
+        });
+    });
+
+    it('bajo «Lectura» sin otra sección: la cita en su línea y la exposición sigue', () => {
+        expect(buildOutline('### Lectura: Jonás 1:3\n\n**3** Y Jonás se levantó.\n\nY Jonás huyó.\n\n***Dios no suelta al profeta.***\n\n**Jonás huye.** Dice el texto.')).toEqual([
+            { kind: 'reading', label: 'Lectura', text: 'Jonás 1:3' },
+            { kind: 'thesis', text: 'Dios no suelta al profeta.' },
+            { kind: 'idea', text: 'Jonás huye.', ordinal: '1' },
+        ]);
+        expect(buildOutline('### Lectura\n\nJonás 1:3\n\n**3** Y Jonás se levantó.')).toEqual([{ kind: 'reading', label: 'Lectura', text: 'Jonás 1:3' }]);
+        // El pasaje escrito sin números de versículo no se cuela como pie.
+        expect(buildOutline('### Lectura: Jonás 1:3\n\nY Jonás se levantó para huir.')).toEqual([{ kind: 'reading', label: 'Lectura', text: 'Jonás 1:3' }]);
+    });
+
+    it('una cita (`>`) entera en negrita es cita, no la frase para recordar; `#` también es subtítulo', () => {
+        expect(buildOutline('> **"Dios es amor y nos busca."**')).toEqual([{ kind: 'citation', text: '"Dios es amor y nos busca."' }]);
+        expect(buildOutline('# Contexto\n\n- Uno')).toEqual([
+            { kind: 'heading', text: 'Contexto' },
+            { kind: 'point', text: 'Uno' },
+        ]);
+    });
+
+    it('los números de versículo tampoco quedan dentro de una cita', () => {
+        expect(buildOutline('> **5** Y salió Jonás.\n> **6** Y preparó.')).toEqual([{ kind: 'citation', text: 'Y salió Jonás. Y preparó.' }]);
+    });
+
+    it('una comilla de cierre no termina la oración si no la precede un punto', () => {
+        expect(buildOutline('Dice "amén" y "Dios es amor" y fin. Otra.')).toEqual([{ kind: 'cue', text: 'Dice "amén" y "Dios es amor" y fin.' }]);
+        expect(buildOutline('Dijo: «Ven.» Y fue.')).toEqual([{ kind: 'cue', text: 'Dijo: «Ven.»' }]);
+    });
+
+    it('una cita entera en negrita es una cita, no la idea ni un subpunto', () => {
+        expect(buildOutline('***"Y se sentó debajo de ella a la sombra."***\n\n**"Y se levantó Jonás"** dice el texto.\n\n**Jonás huye.** Sigue.')).toEqual([
+            { kind: 'citation', text: '"Y se sentó debajo de ella a la sombra."' },
+            { kind: 'citation', text: '"Y se levantó Jonás"' },
+            { kind: 'idea', text: 'Jonás huye.', ordinal: '1' },
+        ]);
+    });
+
+    it('apoyo en otra forma: rótulos propios de implicación, referencias sin paréntesis, autoridad en dos párrafos', () => {
+        expect(buildOutline('### Implicaciones\n\n1. **Para la iglesia:** orar juntos.')).toContainEqual({ kind: 'point', text: 'Para la iglesia: orar juntos.' });
+        expect(buildOutline('### Referencias cruzadas\n\n- Filipenses 2:13 — "Dios produce el querer".')).toEqual([
+            { kind: 'support', label: 'Referencias cruzadas', text: 'Filipenses 2:13' },
+        ]);
+        expect(buildOutline('### Cita de autoridad\n\n> "Dios — el Señor — cuida."\n\n— Matthew Henry, Comentario.')).toEqual([
+            { kind: 'support', label: 'Cita de autoridad', text: 'Matthew Henry, Comentario.' },
+        ]);
+    });
+
+    it('texto plano: enlaces, marcadores de fuente y guiones bajos dentro de palabras', () => {
+        expect(buildOutline('Ver [el texto](https://x.y) de Dios_no_es nada [1]. Fin.')).toEqual([{ kind: 'cue', text: 'Ver el texto de Dios_no_es nada.' }]);
+        expect(buildOutline('3 * 4 es doce. Fin.')).toEqual([{ kind: 'cue', text: '3 * 4 es doce.' }]);
     });
 });
