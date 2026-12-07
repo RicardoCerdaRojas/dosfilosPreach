@@ -94,6 +94,46 @@ describe('pickCurrentPlan', () => {
     it('si sólo hay terminados, no hay plan que mostrar', () => {
         expect(pickCurrentPlan([{ s: 'finished' }], status)).toBeNull();
     });
+
+    describe('entre los que están por empezar, el de actividad más reciente', () => {
+        type P = { id: string; s: string; at: number };
+        const activity = (plan: P) => plan.at;
+
+        it('REGRESIÓN: no el primero que devuelve la base, sino el último tocado', () => {
+            const plans: P[] = [
+                { id: 'marzo', s: 'upcoming', at: 100 },
+                { id: 'recien-armado', s: 'upcoming', at: 300 },
+                { id: 'otro', s: 'upcoming', at: 200 },
+            ];
+            expect(pickCurrentPlan(plans, status, activity)?.id).toBe('recien-armado');
+        });
+
+        it('el activo sigue mandando aunque otro por empezar sea más reciente', () => {
+            const plans: P[] = [
+                { id: 'nuevo', s: 'upcoming', at: 900 },
+                { id: 'en-curso', s: 'active', at: 1 },
+            ];
+            expect(pickCurrentPlan(plans, status, activity)?.id).toBe('en-curso');
+        });
+
+        it('los terminados y vacíos no compiten aunque sean los más recientes', () => {
+            const plans: P[] = [
+                { id: 'cerrado', s: 'finished', at: 900 },
+                { id: 'vacio', s: 'empty', at: 800 },
+                { id: 'por-empezar', s: 'upcoming', at: 1 },
+            ];
+            expect(pickCurrentPlan(plans, status, activity)?.id).toBe('por-empezar');
+        });
+
+        it('en empate, el que vino primero; sin actividad, el orden recibido (como antes)', () => {
+            const plans: P[] = [
+                { id: 'a', s: 'upcoming', at: 5 },
+                { id: 'b', s: 'upcoming', at: 5 },
+            ];
+            expect(pickCurrentPlan(plans, status, activity)?.id).toBe('a');
+            expect(pickCurrentPlan([...plans].reverse(), status)?.id).toBe('b');
+        });
+    });
 });
 
 describe('lo que toca este domingo, por calendario', () => {

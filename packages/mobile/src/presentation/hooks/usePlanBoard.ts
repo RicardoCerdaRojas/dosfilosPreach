@@ -9,6 +9,7 @@ import {
 import type { PlanStatus } from '@dosfilos/domain';
 
 import { SermonSummary } from '@/domain/models/sermon.model';
+import { planActivity } from '@/core/utils/planDisplay';
 import { usePublishedSummaries } from '@/presentation/hooks/useSermons';
 import { useSeriesPlans, type PlannedSermonItem, type SeriesPlan } from '@/presentation/hooks/useSeriesPlans';
 
@@ -89,7 +90,10 @@ export function usePlanBoard() {
             refetchSermons();
         },
         plans: boards,
-        /** El plan que la app debe mostrar: el activo, o el que va a empezar. */
-        current: pickCurrentPlan(boards, (plan) => plan.status),
+        /**
+         * El plan que la app debe mostrar: el activo, o el que va a empezar;
+         * entre varios por empezar, el último que el pastor tocó.
+         */
+        current: pickCurrentPlan(boards, (plan) => plan.status, planActivity),
     };
 }

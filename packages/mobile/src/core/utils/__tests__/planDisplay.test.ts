@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
-import { planDateLabel, planDay, planItemTitle, seriesProgressCount } from '../planDisplay';
+import { orderPlansForList, planActivity, planDateLabel, planDay, planItemTitle, seriesProgressCount } from '../planDisplay';
 
 describe('el plan dicho igual en todas partes', () => {
     it('REGRESIÓN: la semana escrita con otro título se llama como el sermón escrito', () => {
@@ -22,6 +22,36 @@ describe('el plan dicho igual en todas partes', () => {
         expect(seriesProgressCount('jonas', publicados, null)).toEqual({ done: 2, total: 3 });
         expect(seriesProgressCount('jonas', publicados, { id: 'otra', preachedCount: 1, items: [1] })).toEqual({ done: 2, total: 3 });
         expect(seriesProgressCount('jonas', publicados, { id: 'jonas', preachedCount: 0, items: [] })).toEqual({ done: 2, total: 3 });
+    });
+});
+
+describe('qué plan va primero', () => {
+    const d = (iso: string) => new Date(iso);
+
+    it('la actividad es la última edición, o la creación si no hay edición', () => {
+        expect(planActivity({ updatedAt: d('2026-12-01'), createdAt: d('2026-11-01') })).toBe(d('2026-12-01').getTime());
+        expect(planActivity({ createdAt: d('2026-11-01') })).toBe(d('2026-11-01').getTime());
+        expect(planActivity({ updatedAt: d('2026-10-01'), createdAt: d('2026-11-01') })).toBe(d('2026-11-01').getTime());
+        expect(planActivity({})).toBe(0);
+    });
+
+    it('por estado; entre los que vienen, el último tocado arriba (el mismo que toma el inicio)', () => {
+        const plans = [
+            { id: 'cerrado', status: 'finished' as const, updatedAt: d('2026-12-05') },
+            { id: 'marzo', status: 'upcoming' as const, updatedAt: d('2026-10-01') },
+            { id: 'vacio', status: 'empty' as const },
+            { id: 'recien', status: 'upcoming' as const, updatedAt: d('2026-12-06') },
+            { id: 'curso', status: 'active' as const, updatedAt: d('2026-01-01') },
+        ];
+        expect(orderPlansForList(plans).map((p) => p.id)).toEqual(['curso', 'recien', 'marzo', 'vacio', 'cerrado']);
+    });
+
+    it('entre activos o terminados se respeta el orden recibido', () => {
+        const plans = [
+            { id: 'a', status: 'active' as const, updatedAt: d('2026-01-01') },
+            { id: 'b', status: 'active' as const, updatedAt: d('2026-12-01') },
+        ];
+        expect(orderPlansForList(plans).map((p) => p.id)).toEqual(['a', 'b']);
     });
 });
 

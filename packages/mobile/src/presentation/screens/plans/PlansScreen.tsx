@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppTheme, type AppTheme } from '@/core/theme/appTheme';
 import { STUDY_COLUMN, useLayout } from '@/core/theme/layout';
-import { planDateLabel, planItemTitle } from '@/core/utils/planDisplay';
+import { orderPlansForList, planDateLabel, planItemTitle } from '@/core/utils/planDisplay';
 import { usePlanBoard, type PlanBoard } from '@/presentation/hooks/usePlanBoard';
 import { Card, Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
 
@@ -39,14 +39,9 @@ export default function PlansScreen() {
     const { plans, current, isLoading, error, refetch } = usePlanBoard();
     const [openId, setOpenId] = useState<string | null>(null);
 
-    /**
-     * Los planes se ordenan por ESTADO, no por fecha: primero el que se está
-     * predicando, después el que viene, y los terminados al final. Un plan
-     * cerrado en marzo no tiene por qué encabezar la lista en agosto sólo
-     * porque se creó después.
-     */
-    const rank: Record<string, number> = { active: 0, upcoming: 1, empty: 2, finished: 3 };
-    const ordered = [...plans].sort((a, b) => rank[a.status] - rank[b.status]);
+    // Por ESTADO, no por fecha: un plan cerrado en marzo no tiene por qué
+    // encabezar la lista en agosto sólo porque se creó después.
+    const ordered = orderPlansForList(plans);
 
     // Abre en el plan en curso, que es el que se viene a mirar.
     const selectedId = openId ?? current?.id ?? ordered[0]?.id ?? null;

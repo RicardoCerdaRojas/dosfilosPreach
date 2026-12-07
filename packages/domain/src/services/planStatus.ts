@@ -124,14 +124,26 @@ export function nextByCalendar<T extends PlanItemState>(items: T[], now: Date = 
 /**
  * El plan que la app debe mostrar: el activo; si no hay, el que está por
  * empezar. Los terminados no compiten — su lugar es el archivo.
+ *
+ * ENTRE LOS QUE ESTÁN POR EMPEZAR, EL DE ACTIVIDAD MÁS RECIENTE. Antes ganaba
+ * el primero que devolvía la base, y la base los ordena por fecha de inicio:
+ * con dos planes armados, el inicio mostraba el que empieza en marzo y no el
+ * que el pastor acababa de armar (fundador, 2026-12-07). `activityOf` es esa
+ * actividad en milisegundos (la última edición o la creación); sin ella se
+ * respeta el orden recibido, como antes.
  */
 export function pickCurrentPlan<T>(
     plans: T[],
     statusOf: (plan: T) => PlanStatus,
+    activityOf?: (plan: T) => number,
 ): T | null {
-    return (
-        plans.find((plan) => statusOf(plan) === 'active') ??
-        plans.find((plan) => statusOf(plan) === 'upcoming') ??
-        null
-    );
+    const active = plans.find((plan) => statusOf(plan) === 'active');
+    if (active) return active;
+    let best: T | null = null;
+    for (const plan of plans) {
+        if (statusOf(plan) !== 'upcoming') continue;
+        // Estrictamente mayor: en empate gana el que vino primero.
+        if (best === null || (activityOf && activityOf(plan) > activityOf(best))) best = plan;
+    }
+    return best;
 }

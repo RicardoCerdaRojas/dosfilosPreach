@@ -20,6 +20,9 @@ export interface SeriesPlan {
     title: string;
     description: string;
     startDate?: Date;
+    /** La última edición y la creación: deciden entre planes por empezar. */
+    updatedAt?: Date;
+    createdAt?: Date;
     /** Sermones ya publicados de esta serie. */
     sermonIds: string[];
     items: PlannedSermonItem[];
@@ -69,6 +72,8 @@ export function useSeriesPlans() {
                     title: String(d.title ?? ''),
                     description: String(d.description ?? ''),
                     startDate: toDate(d.startDate),
+                    updatedAt: toDate(d.updatedAt),
+                    createdAt: toDate(d.createdAt),
                     sermonIds: Array.isArray(d.sermonIds) ? d.sermonIds : [],
                     items: planned
                         .map((p: any, index: number) => ({

@@ -1,4 +1,4 @@
-import { calendarDay } from '@dosfilos/domain';
+import { calendarDay, type PlanStatus } from '@dosfilos/domain';
 
 /**
  * Cómo se dice una semana del plan y cuánto va de una serie, igual en todas
@@ -30,6 +30,29 @@ export function seriesProgressCount(
         return { done: plan.preachedCount, total: plan.items.length };
     }
     return { done: sermons.filter((s) => s.timesPreached > 0).length, total: sermons.length };
+}
+
+/** La actividad de un plan, en milisegundos: su última edición, o su creación. */
+export function planActivity(plan: { updatedAt?: Date; createdAt?: Date }): number {
+    return Math.max(plan.updatedAt?.getTime() ?? 0, plan.createdAt?.getTime() ?? 0);
+}
+
+const STATUS_RANK: Record<PlanStatus, number> = { active: 0, upcoming: 1, empty: 2, finished: 3 };
+
+/**
+ * La lista de Planes: por ESTADO, no por fecha (primero el que se predica,
+ * después los que vienen, los terminados al final). Entre los que vienen, el
+ * de actividad más reciente arriba: es el mismo que el inicio toma como plan
+ * en curso (`pickCurrentPlan`), y las dos pantallas no se contradicen.
+ */
+export function orderPlansForList<T extends { status: PlanStatus; updatedAt?: Date; createdAt?: Date }>(
+    plans: readonly T[],
+): T[] {
+    return [...plans].sort((a, b) => {
+        const byStatus = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+        if (byStatus !== 0) return byStatus;
+        return a.status === 'upcoming' ? planActivity(b) - planActivity(a) : 0;
+    });
 }
 
 /**
