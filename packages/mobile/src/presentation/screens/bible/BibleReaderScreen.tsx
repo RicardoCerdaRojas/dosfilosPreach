@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { INK_WIDTH } from '@dosfilos/domain';
 import type { HighlightColor, MarkStyle } from '@dosfilos/domain';
@@ -28,6 +27,8 @@ import Animated, { useAnimatedRef, useAnimatedScrollHandler, useSharedValue } fr
 import { formatSelectionForSermon } from '@/presentation/components/bible/passageFormat';
 import { BiblePickerSheet } from '@/presentation/components/bible/BiblePickerSheet';
 import { BibleSearchSheet } from '@/presentation/components/bible/BibleSearchSheet';
+import { BibleReaderHeader } from '@/presentation/components/bible/BibleReaderHeader';
+import { ChapterStepper } from '@/presentation/components/bible/ChapterStepper';
 import { BibleSettingsSheet } from '@/presentation/components/bible/BibleSettingsSheet';
 import { BibleVersionFactory, bookIdInVersion } from '@/data/repositories/bible/BibleVersionFactory';
 import type { PassageTarget } from '@/core/utils/biblePassage';
@@ -195,7 +196,6 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
     const parallelVerses = parallelBookId
         ? (parallelRepo?.getChapterContent(parallelBookId, chapter) ?? [])
         : [];
-    const chapterCount = repo?.getChapterCount(bookId) ?? 1;
 
     /** Los versículos que toca la selección, con sus extremos de palabra. */
     const selectedRanges = () => {
@@ -302,101 +302,31 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
           : Math.min(availableWidth, measure ?? availableWidth);
     const totalWidth = parallelId ? availableWidth : columnWidth;
 
-    const goChapter = nav.goChapter;
-
     return (
         <View className="flex-1" style={{ backgroundColor: tokens.background }}>
             {/* Cabecera: libro y capítulo abren el selector; la versión es un
                 interruptor, no una pantalla previa. */}
-            <View
-                className="flex-row items-center px-5 pb-3"
-                onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
-                style={{
-                    paddingTop: insets.top + 8,
-                    borderBottomWidth: 1,
-                    borderBottomColor: tokens.border,
+            <BibleReaderHeader
+                tokens={tokens}
+                face={face}
+                topInset={insets.top}
+                title={t('bible:passage_chapter', { book: book?.name ?? '', chapter })}
+                backLabel={nav.backTo ? t('bible:passage_chapter', { book: nav.backTo.bookName, chapter: nav.backTo.chapter }) : null}
+                onBack={nav.back}
+                onPickPassage={() => setShowPicker(true)}
+                fullWidth={fullWidth}
+                onToggleFullWidth={() => setFullWidth(!fullWidth)}
+                parallel={!!parallelId}
+                onToggleParallel={() => setParallelId(parallelId ? null : versionId === 'rvr1960' ? 'asv' : 'rvr1960')}
+                onSearch={() => setShowSearch(true)}
+                onSettings={() => setShowSettings(true)}
+                penActive={ink.penActive}
+                onTogglePen={() => {
+                    ink.setPenActive(!ink.penActive);
+                    ink.setEraser(false);
                 }}
-            >
-                <TouchableOpacity
-                    onPress={() => setShowPicker(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:pick_passage')}
-                    className="flex-row items-center"
-                >
-                    <Text
-                        style={{ color: tokens.textPrimary }}
-                        className={`${FACE_CLASS[face].semibold} text-xl`}
-                    >
-                        {book?.name ?? ''} {chapter}
-                    </Text>
-                    <MaterialIcons name="expand-more" size={22} color={tokens.textSecondary} />
-                </TouchableOpacity>
-
-                <View className="flex-1" />
-
-                {/* Columna medida o página entera. La columna es lo correcto
-                    para leer; el ancho completo sirve para mirar de un vistazo,
-                    y en una tablet de 13″ la diferencia se nota. */}
-                <TouchableOpacity
-                    onPress={() => setFullWidth(!fullWidth)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:full_width')}
-                    className="mr-4"
-                >
-                    <MaterialIcons
-                        name={fullWidth ? 'format-align-justify' : 'format-align-center'}
-                        size={22}
-                        color={fullWidth ? tokens.accent : tokens.textSecondary}
-                    />
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => setParallelId(parallelId ? null : versionId === 'rvr1960' ? 'asv' : 'rvr1960')}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:parallel')}
-                    className="mr-4"
-                >
-                    <MaterialIcons
-                        name="view-column"
-                        size={22}
-                        color={parallelId ? tokens.accent : tokens.textSecondary}
-                    />
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => setShowSearch(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:search')}
-                    className="mr-4"
-                >
-                    <MaterialIcons name="search" size={22} color={tokens.textSecondary} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    onPress={() => setShowSettings(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:reader_settings')}
-                    className="mr-4"
-                >
-                    <MaterialIcons name="tune" size={22} color={tokens.textSecondary} />
-                </TouchableOpacity>
-
-                {/* Lápiz. La Biblia del pastor está escrita al margen: era lo
-                    único que el atril sabía hacer y el lector no. */}
-                <TouchableOpacity
-                    onPress={() => {
-                        ink.setPenActive(!ink.penActive);
-                        ink.setEraser(false);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('preach:pen')}
-                >
-                    <MaterialIcons
-                        name={ink.penActive ? 'draw' : 'edit'}
-                        size={22}
-                        color={ink.penActive ? tokens.accent : tokens.textSecondary}
-                    />
-                </TouchableOpacity>
-
-            </View>
+                onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+            />
 
             <Animated.ScrollView
                 ref={scrollRef}
@@ -498,27 +428,6 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                             </View>
                         ) : null}
                     </View>
-
-                    <View className="flex-row justify-between mt-10">
-                        <TouchableOpacity
-                            onPress={() => goChapter(-1)}
-                            disabled={chapter <= 1}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('bible:previous_chapter')}
-                            style={{ opacity: chapter <= 1 ? 0.3 : 1 }}
-                        >
-                            <MaterialIcons name="chevron-left" size={30} color={tokens.textSecondary} />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            onPress={() => goChapter(1)}
-                            disabled={chapter >= chapterCount}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('bible:next_chapter')}
-                            style={{ opacity: chapter >= chapterCount ? 0.3 : 1 }}
-                        >
-                            <MaterialIcons name="chevron-right" size={30} color={tokens.textSecondary} />
-                        </TouchableOpacity>
-                    </View>
                 </View>
             </Animated.ScrollView>
 
@@ -566,6 +475,20 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                 bottom={0}
             />
 
+            {/* Encima de la tinta, para que un trazo no las tape. Con el lápiz
+                las flechas viajan en la barra de la tinta. */}
+            {ink.penActive ? null : (
+                <ChapterStepper
+                    tokens={tokens}
+                    face={face}
+                    previous={nav.previousChapter}
+                    next={nav.nextChapter}
+                    onPrevious={() => nav.step(-1)}
+                    onNext={() => nav.step(1)}
+                    bottom={insets.bottom + 16}
+                />
+            )}
+
             {ink.penActive ? (
                 <InkToolbar
                     tokens={tokens}
@@ -579,10 +502,10 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                     // Cambiar de capítulo sin cerrar la tinta: los botones del
                     // final quedan debajo de la capa.
                     navigation={{
-                        onPrevious: () => goChapter(-1),
-                        onNext: () => goChapter(1),
-                        canPrevious: chapter > 1,
-                        canNext: chapter < chapterCount,
+                        onPrevious: () => nav.step(-1),
+                        onNext: () => nav.step(1),
+                        canPrevious: !!nav.previousChapter,
+                        canNext: !!nav.nextChapter,
                     }}
                     onDone={() => {
                         ink.setPenActive(false);
