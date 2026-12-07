@@ -1,3 +1,5 @@
+import { calendarDay } from '@dosfilos/domain';
+
 /**
  * Cómo se dice una semana del plan y cuánto va de una serie, igual en todas
  * las pantallas de la tablet (fundador, 2026-12-07: el inicio mostraba
@@ -28,4 +30,23 @@ export function seriesProgressCount(
         return { done: plan.preachedCount, total: plan.items.length };
     }
     return { done: sermons.filter((s) => s.timesPreached > 0).length, total: sermons.length };
+}
+
+/**
+ * El día de calendario de una fecha del plan, como fecha local a medianoche.
+ *
+ * El planificador guarda las fechas como medianoche UTC: leída en Chile, la
+ * semana del domingo 30 decía «29 nov» en Planes mientras el inicio decía
+ * «30 nov» (fundador, 2026-12-07). `calendarDay` es la regla del plan y la
+ * del inicio; esto la vuelve una fecha que se puede formatear.
+ */
+export function planDay(date: Date): Date {
+    const key = calendarDay(date);
+    return new Date(Math.floor(key / 10000), Math.floor((key % 10000) / 100) - 1, key % 100);
+}
+
+/** «30 nov»: el día de una semana del plan, igual en todas las pantallas. */
+export function planDateLabel(date: Date, language: string): string {
+    // Mes con nombre: «11/10» se lee al revés en inglés.
+    return planDay(date).toLocaleDateString(language, { day: 'numeric', month: 'short' });
 }

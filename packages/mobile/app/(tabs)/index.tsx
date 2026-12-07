@@ -20,7 +20,7 @@ import { useBibleMarks } from '@/presentation/hooks/useBibleMarks';
 import { BibleVersionFactory, readingPassageFor } from '@/data/repositories/bible/BibleVersionFactory';
 import { isReady, sundayReadiness, type ReadinessItem } from '@/core/utils/sundayReadiness';
 import { pickNextSermon, pinExpiry, sameSermon } from '@/core/utils/nextSermon';
-import { planItemTitle, seriesProgressCount } from '@/core/utils/planDisplay';
+import { planDateLabel, planDay, planItemTitle, seriesProgressCount } from '@/core/utils/planDisplay';
 import { SermonCard } from '@/presentation/components/SermonCard';
 import { UserAvatar } from '@/presentation/components/UserAvatar';
 import { Card, Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
@@ -798,15 +798,13 @@ function nextLabel(
 
 /** El día de una fecha del plan, dicho como lo diría el pastor. */
 function dayLabel(t: (key: string, options?: Record<string, unknown>) => string, language: string, now: number, date: Date): string {
-    // El mismo día de calendario que usa el plan (`calendarDay`): una fecha
-    // guardada sin hora se lee en UTC.
-    const key = calendarDay(date);
-    const day = new Date(Math.floor(key / 10000), Math.floor((key % 10000) / 100) - 1, key % 100);
+    // El mismo día de calendario que usa el plan y que muestra Planes: una
+    // fecha guardada sin hora se lee en UTC.
+    const day = planDay(date);
     const today = new Date(now);
     today.setHours(0, 0, 0, 0);
     const days = Math.round((day.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
-    // Mes con nombre: «11/10» se lee al revés en inglés.
-    const formatted = day.toLocaleDateString(language, { day: 'numeric', month: 'short' });
+    const formatted = planDateLabel(date, language);
     if (days === 0) return t('home:next_today', { date: formatted });
     if (days > 0 && days < 7 && day.getDay() === 0) return t('home:next_this_sunday', { date: formatted });
     if (days < 0) return t('home:next_past', { date: formatted });

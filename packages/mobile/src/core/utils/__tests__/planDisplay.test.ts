@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
-import { planItemTitle, seriesProgressCount } from '../planDisplay';
+import { planDateLabel, planDay, planItemTitle, seriesProgressCount } from '../planDisplay';
 
 describe('el plan dicho igual en todas partes', () => {
     it('REGRESIÓN: la semana escrita con otro título se llama como el sermón escrito', () => {
@@ -22,5 +22,39 @@ describe('el plan dicho igual en todas partes', () => {
         expect(seriesProgressCount('jonas', publicados, null)).toEqual({ done: 2, total: 3 });
         expect(seriesProgressCount('jonas', publicados, { id: 'otra', preachedCount: 1, items: [1] })).toEqual({ done: 2, total: 3 });
         expect(seriesProgressCount('jonas', publicados, { id: 'jonas', preachedCount: 0, items: [] })).toEqual({ done: 2, total: 3 });
+    });
+});
+
+describe('el día de una semana del plan, en Chile', () => {
+    const tzAntes = process.env.TZ;
+    beforeAll(() => {
+        process.env.TZ = 'America/Santiago';
+    });
+    afterAll(() => {
+        process.env.TZ = tzAntes;
+    });
+
+    it('la zona horaria de la prueba es de verdad la de Chile (sin esto la prueba no prueba nada)', () => {
+        // Medianoche UTC del 29, leída en hora local, es el sábado 28 a las 21:00.
+        expect(new Date('2026-11-29').getDate()).toBe(28);
+    });
+
+    it('REGRESIÓN: la semana guardada para el domingo 29 dice domingo 29, no sábado 28', () => {
+        const guardada = new Date('2026-11-29'); // como la guarda el planificador
+        const dia = planDay(guardada);
+        expect([dia.getFullYear(), dia.getMonth() + 1, dia.getDate(), dia.getDay()]).toEqual([2026, 11, 29, 0]);
+        expect(planDateLabel(guardada, 'es')).toMatch(/^29 /);
+        expect(planDateLabel(guardada, 'en')).toMatch(/29/);
+    });
+
+    it('una fecha CON hora vale su día local (el 30 a las 22:00 de Chile es el 1 en UTC)', () => {
+        const conHora = new Date(2026, 10, 30, 22, 0);
+        expect(conHora.getUTCDate()).toBe(1);
+        expect(planDay(conHora).getDate()).toBe(30);
+    });
+
+    it('planDay es la medianoche local de ese día', () => {
+        const dia = planDay(new Date('2026-12-07'));
+        expect([dia.getHours(), dia.getMinutes(), dia.getDate()]).toEqual([0, 0, 7]);
     });
 });

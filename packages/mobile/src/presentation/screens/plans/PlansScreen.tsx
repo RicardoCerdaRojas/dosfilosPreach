@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppTheme, type AppTheme } from '@/core/theme/appTheme';
 import { STUDY_COLUMN, useLayout } from '@/core/theme/layout';
-import { planItemTitle } from '@/core/utils/planDisplay';
+import { planDateLabel, planItemTitle } from '@/core/utils/planDisplay';
 import { usePlanBoard, type PlanBoard } from '@/presentation/hooks/usePlanBoard';
 import { Card, Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
 
@@ -292,11 +292,10 @@ function PlanDetail({ plan, standalone }: { plan: PlanBoard; standalone: boolean
                     plan.items.map((item) => {
                         const sermon = item.sermon;
                         const isNext = plan.next?.id === item.id;
+                        // El mismo día que el inicio: la fecha guardada sin
+                        // hora se lee en UTC (en Chile decía el sábado).
                         const date = item.scheduledDate
-                            ? item.scheduledDate.toLocaleDateString(i18n.language, {
-                                  month: 'short',
-                                  day: 'numeric',
-                              })
+                            ? planDateLabel(item.scheduledDate, i18n.language)
                             : null;
                         return (
                             <Card
