@@ -177,6 +177,8 @@ function RootLayoutNav() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="sermon/[id]" options={{ headerShown: false }} />
+          {/* Un plan como pantalla propia, con la tablet parada (lote 3). */}
+          <Stack.Screen name="plan/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="sermon/edit/[id]" options={{ headerShown: false, presentation: 'modal' }} />
           <Stack.Screen name="sermon/paste" options={{ headerShown: false, presentation: 'modal' }} />
           <Stack.Screen

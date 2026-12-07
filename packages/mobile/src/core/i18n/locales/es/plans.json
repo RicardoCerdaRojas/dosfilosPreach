@@ -26,5 +26,6 @@
     "pin_this_sunday": "Predicar este domingo",
     "pin_this_sunday_a11y": "Predicar la semana {{week}} este domingo",
     "pinned_toast": "Listo: es el sermón de este domingo en Inicio.",
-    "go_home": "Ver Inicio"
+    "go_home": "Ver Inicio",
+    "not_found": "Este plan ya no está"
 }

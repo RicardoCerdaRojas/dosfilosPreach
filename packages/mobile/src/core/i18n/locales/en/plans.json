@@ -26,5 +26,6 @@
     "pin_this_sunday": "Preach this Sunday",
     "pin_this_sunday_a11y": "Preach week {{week}} this Sunday",
     "pinned_toast": "Done: it's this Sunday's sermon on Home.",
-    "go_home": "Go to Home"
+    "go_home": "Go to Home",
+    "not_found": "This plan is no longer here"
 }

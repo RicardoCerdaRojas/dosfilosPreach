@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -30,6 +31,7 @@ export default function PlansScreen() {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     const { isSplit, gutter } = useLayout();
+    const router = useRouter();
 
     const { plans, current, isLoading, error, refetch } = usePlanBoard();
     const [openId, setOpenId] = useState<string | null>(null);
@@ -140,32 +142,23 @@ export default function PlansScreen() {
                         plan={plan}
                         theme={theme}
                         active={isSplit && plan.id === selectedId}
-                        onPress={() => setOpenId(plan.id)}
+                        // Parada, el plan se abre como pantalla propia; acostada,
+                        // en el panel de al lado.
+                        onPress={() => (isSplit ? setOpenId(plan.id) : router.push(`/plan/${plan.id}`))}
                     />
                 ))}
             </ScrollView>
         </View>
     );
 
-    const detail = selected ? <PlanDetail plan={selected} standalone={!isSplit} /> : null;
-
-    if (!isSplit) {
-        // En pantalla angosta el plan elegido va debajo de la lista: son pocos
-        // planes, y partir esto en dos pantallas agregaría un viaje por nada.
-        return (
-            <View className="flex-1" style={{ backgroundColor: theme.background }}>
-                <ScrollView>
-                    {list}
-                    {detail}
-                </ScrollView>
-            </View>
-        );
-    }
+    // Tablet parada o teléfono: sólo la lista. Antes el plan iba debajo, o
+    // apretado al lado en el iPad grande parado (fundador, 2026-12-07).
+    if (!isSplit) return list;
 
     return (
         <View className="flex-1 flex-row" style={{ backgroundColor: theme.background }}>
             {list}
-            <View className="flex-1">{detail}</View>
+            <View className="flex-1">{selected ? <PlanDetail plan={selected} standalone={false} /> : null}</View>
         </View>
     );
 }
