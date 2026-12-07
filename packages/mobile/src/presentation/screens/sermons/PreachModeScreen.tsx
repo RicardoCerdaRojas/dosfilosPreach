@@ -62,6 +62,7 @@ import { PreachReadingPage } from '@/presentation/components/preach/PreachReadin
 import { PreachOutline } from '@/presentation/components/preach/PreachOutline';
 import { VersePopup } from '@/presentation/components/preach/VersePopup';
 import { readingPassageFor, verseTextFor } from '@/data/repositories/bible/BibleVersionFactory';
+import { rehearsalSessionId } from '@/data/offline/preachSession';
 import { useConnectivityStore } from '@/presentation/state/connectivity.store';
 import { useUIStore } from '@/presentation/state/ui.store';
 import { createGestureGate, penPressAction, swipeDirection, tapZone } from './preachGestures';
@@ -325,7 +326,8 @@ export default function PreachModeScreen({
     // que el pastor fijó a mano respetado; dependen de la duración, que con
     // hora de término sale del propio reloj.
     const preachClock = usePreachClock({
-        sermonId: id,
+        // El ensayo guarda su sesión aparte (rehearsalSessionId).
+        sermonId: id && rehearsing ? rehearsalSessionId(id) : id,
         sectionSlugs: sections.map((sec) => sec.slug),
         // En la Lectura el tiempo es de la Lectura: antes se cargaba a la
         // introducción y su aviso de pasado sonaba antes de tiempo.

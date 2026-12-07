@@ -30,11 +30,16 @@ export function briefcaseTargets<T extends BriefcaseCandidate>(groups: {
     return out.slice(0, AUTO_BRIEFCASE_MAX);
 }
 
-/** Los que faltan en el maletín o cuya copia es más vieja que el sermón. */
-export function pendingSaves<T extends BriefcaseCandidate>(targets: readonly T[], savedAt: ReadonlyMap<string, string>): T[] {
+/**
+ * Los que faltan en el maletín o cuya copia es de una versión anterior. Se
+ * compara la versión del SERMÓN guardado con la del servidor, nunca con la
+ * hora del iPad: con el reloj adelantado, una corrección hecha después en la
+ * web parecía vieja y la copia no se renovaba (revisión adversarial).
+ */
+export function pendingSaves<T extends BriefcaseCandidate>(targets: readonly T[], savedVersion: ReadonlyMap<string, Date>): T[] {
     return targets.filter((s) => {
-        const saved = savedAt.get(s.id);
+        const saved = savedVersion.get(s.id);
         if (!saved) return true;
-        return !!s.updatedAt && s.updatedAt.getTime() > new Date(saved).getTime();
+        return !!s.updatedAt && s.updatedAt.getTime() > saved.getTime();
     });
 }

@@ -26,6 +26,12 @@ export const SESSION_MAX_AGE_MS = 4 * 60 * 60 * 1000;
 export const SESSION_PREFIX = 'preach-session:';
 const key = (sermonId: string) => `${SESSION_PREFIX}${sermonId}`;
 
+/**
+ * El ensayo se retoma aparte de la predicación: si no, un ensayo cortado
+ * dejaba su tiempo en la predicación de esa tarde (revisión adversarial).
+ */
+export const rehearsalSessionId = (sermonId: string) => `${sermonId}:ensayo`;
+
 /** Mientras el reloj corre, la sesión se guarda al menos cada tanto. */
 export const SESSION_SAVE_EVERY_MS = 30 * 1000;
 /**

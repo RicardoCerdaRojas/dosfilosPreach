@@ -26,7 +26,7 @@ export function ExitKindToggle({ kind, onChange, tokens }: Props) {
                 key={value}
                 onPress={() => onChange(value)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                accessibilityState={{ checked: selected }}
                 accessibilityLabel={label}
                 style={{
                     flex: 1,

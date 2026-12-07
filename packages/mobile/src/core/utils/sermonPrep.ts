@@ -47,7 +47,7 @@ export function sermonPrep(args: {
         preachDay: storedDay(args.scheduledDate ?? null),
         targetMinutes,
         chosen: args.fixedMinutes !== undefined,
-        movements: budgets.map((b) => ({ slug: b.slug, title: b.title, minutes: Math.max(1, Math.round(b.seconds / 60)) })),
+        movements: budgets.map((b) => ({ slug: b.slug, title: b.title, minutes: Math.round(b.seconds / 60) })),
         lastRehearsal: last ? { totalSeconds: last.totalSeconds, at: last.at } : null,
     };
 }

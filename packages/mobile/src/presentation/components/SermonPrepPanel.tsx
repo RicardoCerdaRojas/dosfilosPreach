@@ -37,7 +37,6 @@ export function SermonPrepPanel({ theme, prep }: Props) {
 
     return (
         <View
-            accessibilityLabel={t('sermons:prep_title')}
             style={{
                 marginTop: 20,
                 padding: 18,
@@ -47,6 +46,13 @@ export function SermonPrepPanel({ theme, prep }: Props) {
                 backgroundColor: theme.surface,
             }}
         >
+            <Text
+                accessibilityRole="header"
+                style={{ color: theme.textSecondary, fontSize: 13, letterSpacing: 0.6, marginBottom: 10 }}
+                className="font-lexend-semibold"
+            >
+                {t('sermons:prep_title').toUpperCase()}
+            </Text>
             {day ? line('event', t('sermons:prep_preach_day', { date: day })) : null}
             {line(
                 'schedule',

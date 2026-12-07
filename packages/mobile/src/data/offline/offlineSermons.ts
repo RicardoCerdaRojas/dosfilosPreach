@@ -166,6 +166,27 @@ export async function listBriefcase(uid: string): Promise<BriefcaseEntry[]> {
     return out;
 }
 
+/**
+ * La versión de cada copia guardada, solo de los ids pedidos (como mucho
+ * cinco): el guardado automático no necesita leer el maletín entero.
+ */
+export async function briefcaseVersions(uid: string, ids: readonly string[]): Promise<Map<string, Date>> {
+    const out = new Map<string, Date>();
+    if (!ids.length) return out;
+    const pairs = await AsyncStorage.multiGet(ids.map(briefcaseKey));
+    pairs.forEach(([, raw], i) => {
+        if (!raw) return;
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed.sermon?.userId !== uid) return;
+            out.set(ids[i]!, asDate(parsed.sermon.updatedAt) ?? new Date(0));
+        } catch {
+            // corrupta: como no tenerla
+        }
+    });
+    return out;
+}
+
 export async function readListSnapshot(uid: string): Promise<SermonSummary[] | null> {
     const raw = await AsyncStorage.getItem(listKey(uid));
     if (!raw) return null;
@@ -181,8 +202,17 @@ export async function writeListSnapshot(uid: string, summaries: SermonSummary[])
 }
 
 
+/**
+ * Cuántas veces se borró lo guardado (cerrar sesión). Una escritura que
+ * empezó antes y termina después NO escribe: devolvería el sermón del que
+ * salió (revisión adversarial de «Preparar sin olvidos»).
+ */
+let offlineEpoch = 0;
+export const currentOfflineEpoch = () => offlineEpoch;
+
 /** Al cerrar sesión: nada de lo guardado sobrevive al usuario que lo guardó. */
 export async function clearOfflineData(): Promise<void> {
+    offlineEpoch += 1;
     const keys = (await AsyncStorage.getAllKeys()).filter(
         (k) =>
             k.startsWith(BRIEFCASE_PREFIX) ||
@@ -207,6 +237,8 @@ export interface SermonLoadDeps {
     write: (entry: BriefcaseEntry) => Promise<void>;
     deadlineMs: number;
     now?: () => Date;
+    /** La respuesta llegó tarde y renovó la copia: hay red otra vez. */
+    onLateRenew?: () => void;
 }
 
 export interface SermonLoad {
@@ -226,13 +258,22 @@ export interface SermonLoad {
  * preparar una vez alcanza aunque después se corrija el texto en la web.
  */
 export async function loadSermon(id: string, deps: SermonLoadDeps): Promise<SermonLoad> {
+    const epoch = offlineEpoch;
     const entry = await deps.read(id).catch(() => null);
     // Sólo lo que llegó DEL SERVIDOR renueva la copia: la caché del SDK
     // no es más nueva que lo que se guardó.
     const renew = (result: LiveSermon) =>
-        result.sermon && entry && !result.fromCache
+        result.sermon && entry && !result.fromCache && offlineEpoch === epoch
             ? deps.write({ sermon: result.sermon, savedAt: (deps.now?.() ?? new Date()).toISOString() }).catch(() => undefined)
             : Promise.resolve();
+    // Tarde: solo si la copia sigue ahí (el pastor pudo quitarla entretanto)
+    // y nadie cerró sesión.
+    const renewLate = async (result: LiveSermon) => {
+        if (!result.sermon || result.fromCache) return;
+        if (!(await deps.read(id).catch(() => null)) || offlineEpoch !== epoch) return;
+        await renew(result);
+        deps.onLateRenew?.();
+    };
     const pending = deps.fetchLive(id);
     try {
         const result = await (entry ? withDeadline(pending, deps.deadlineMs) : pending);
@@ -247,7 +288,7 @@ export async function loadSermon(id: string, deps: SermonLoadDeps): Promise<Serm
         if (entry) {
             // Red lenta (lote «Preparar sin olvidos»): se abre ya con la copia y
             // la respuesta que llegue tarde la renueva para la próxima vez.
-            if (error instanceof DeadlineError) void pending.then(renew).catch(() => undefined);
+            if (error instanceof DeadlineError) void pending.then(renewLate).catch(() => undefined);
             return { sermon: entry.sermon, origin: 'briefcase', savedAt: entry.savedAt };
         }
         throw error;

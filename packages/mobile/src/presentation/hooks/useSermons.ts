@@ -177,6 +177,13 @@ export const useSermon = (id: string, options: { stable?: boolean } = {}) => {
                 },
                 write: writeBriefcase,
                 deadlineMs: SERMON_DEADLINE_MS,
+                // La respuesta tardía renovó la copia: hay red. El aviso de
+                // «sin conexión» se apaga y el detalle muestra la fecha nueva
+                // (el sermón en pantalla no se cambia bajo el pastor).
+                onLateRenew: () => {
+                    setOffline(false);
+                    void queryClient.invalidateQueries({ queryKey: ['briefcase', id] });
+                },
             });
             setOffline(origin !== 'live');
             // La copia pudo renovarse: el detalle muestra su fecha.

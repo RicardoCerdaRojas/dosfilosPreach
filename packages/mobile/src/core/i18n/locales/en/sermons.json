@@ -49,7 +49,7 @@
     "all_sermons": "All sermons",
     "rehearse": "Rehearse",
     "prep_title": "For Sunday",
-    "prep_preach_day": "Preached on {{date}}",
+    "prep_preach_day": "To be preached on {{date}}",
     "prep_duration_chosen": "Length: {{minutes}} min (chosen)",
     "prep_duration_from_text": "Length: {{minutes}} min (from the text)",
     "prep_last_rehearsal": "Last rehearsal: {{time}} · {{date}}",

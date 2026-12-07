@@ -464,6 +464,7 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                     onPress={() => router.push(`/preach/${sermon.id}?ensayo=1`)}
                     disabled={sections.length === 0}
                     accessibilityRole="button"
+                    accessibilityState={{ disabled: sections.length === 0 }}
                     className="flex-row items-center px-6 py-3.5 rounded-full mr-3 active:opacity-80"
                     style={{ borderWidth: 1, borderColor: theme.borderStrong, opacity: sections.length === 0 ? 0.4 : 1 }}
                 >
@@ -477,6 +478,7 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                     onPress={() => router.push(`/preach/${sermon.id}`)}
                     disabled={sections.length === 0}
                     accessibilityRole="button"
+                    accessibilityState={{ disabled: sections.length === 0 }}
                     className="flex-row items-center px-8 py-3.5 rounded-full active:opacity-85"
                     style={{
                         backgroundColor: theme.accent,

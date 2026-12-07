@@ -64,11 +64,12 @@ describe('PREPARAR SIN OLVIDOS: qué se guarda solo sin conexión', () => {
         expect(muchos).toHaveLength(AUTO_BRIEFCASE_MAX);
     });
 
-    it('falta en el maletín, o la copia es más vieja que el sermón', () => {
+    it('falta en el maletín, o la copia es de una versión anterior del sermón', () => {
+        // La versión del sermón GUARDADO, no la hora del iPad.
         const guardados = new Map([
-            ['viejo', '2026-12-01T10:00:00Z'],
-            ['al-dia', '2026-12-05T10:00:00Z'],
-            ['sin-fecha', '2026-12-01T10:00:00Z'],
+            ['viejo', new Date('2026-12-01T10:00:00Z')],
+            ['al-dia', new Date('2026-12-03T10:00:00Z')],
+            ['sin-fecha', new Date('2026-12-01T10:00:00Z')],
         ]);
         const pendientes = pendingSaves([s('nuevo'), s('viejo', '2026-12-03T10:00:00Z'), s('al-dia', '2026-12-03T10:00:00Z'), s('sin-fecha')], guardados);
         expect(pendientes.map((x) => x.id)).toEqual(['nuevo', 'viejo']);
