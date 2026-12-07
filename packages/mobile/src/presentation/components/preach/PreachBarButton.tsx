@@ -1,6 +1,8 @@
 import React from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+
+import type { ReadingModeTokens } from '@/core/theme/readingModes';
 
 /**
  * Un botón de la barra del atril: 44 × 44 pt de área táctil (lote «Domingo
@@ -45,5 +47,21 @@ export function PreachBarButton({ icon, label, onPress, onLongPress, color, size
         >
             <MaterialIcons name={icon} size={size} color={color} />
         </Pressable>
+    );
+}
+
+/** «Ensayo» en la barra: el pastor ve que esto no se registra como predicación. */
+export function RehearsalBadge({ tokens, label }: { tokens: ReadingModeTokens; label: string }) {
+    return (
+        <View
+            accessible
+            accessibilityLabel={label}
+            className="ml-2"
+            style={{ borderWidth: 1, borderColor: tokens.accent, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}
+        >
+            <Text style={{ color: tokens.accent, fontSize: 14 }} className="font-lexend-semibold">
+                {label}
+            </Text>
+        </View>
     );
 }

@@ -20,6 +20,9 @@ import { TABLET_EDITING } from '@/core/config/features';
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
 import { BibleConsultSheet } from '@/presentation/components/bible/BibleConsultSheet';
 import { Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
+import { SermonPrepPanel } from '@/presentation/components/SermonPrepPanel';
+import { useRehearsals } from '@/presentation/hooks/useRehearsals';
+import { sermonPrep } from '@/core/utils/sermonPrep';
 
 interface Props {
     sermonId: string;
@@ -56,6 +59,9 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
     const deliveryFace = useReaderSettingsStore((s) => s.deliveryFace);
     const fontSize = useReaderSettingsStore((s) => s.deliveryFontSize);
     const { data: briefcase } = useBriefcase(sermonId);
+    const { data: rehearsals } = useRehearsals(sermonId);
+    const targetBySermon = useReaderSettingsStore((s) => s.targetMinutesBySermon);
+    const budgetOverrides = useReaderSettingsStore((s) => s.budgetOverrides);
     const prepare = usePrepareBriefcase(sermonId);
     const removeSaved = useRemoveBriefcase(sermonId);
     const addLog = useAddPreachingLog(sermonId);
@@ -319,6 +325,22 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                         </TouchableOpacity>
                     </View>
 
+                    {/* Para el domingo (lote «Preparar sin olvidos»). */}
+                    {sections.length > 0 ? (
+                        <SermonPrepPanel
+                            theme={theme}
+                            prep={sermonPrep({
+                                sermonId: sermon.id,
+                                content: sermon.content,
+                                scheduledDate: sermon.scheduledDate,
+                                fixedMinutes: targetBySermon[sermon.id],
+                                budgetOverrides,
+                                rehearsals,
+                                openingTitle: t('preach:opening'),
+                            })}
+                        />
+                    ) : null}
+
                     {sections.length === 0 ? (
                         <EmptyState theme={theme} title={t('sermons:no_content')} />
                     ) : (
@@ -435,6 +457,21 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                         </Text>
                     </TouchableOpacity>
                 ) : null}
+
+                {/* Ensayar (lote «Preparar sin olvidos»): el mismo púlpito,
+                    pero al salir se guarda como ensayo y no como predicación. */}
+                <TouchableOpacity
+                    onPress={() => router.push(`/preach/${sermon.id}?ensayo=1`)}
+                    disabled={sections.length === 0}
+                    accessibilityRole="button"
+                    className="flex-row items-center px-6 py-3.5 rounded-full mr-3 active:opacity-80"
+                    style={{ borderWidth: 1, borderColor: theme.borderStrong, opacity: sections.length === 0 ? 0.4 : 1 }}
+                >
+                    <MaterialIcons name="timer" size={18} color={theme.textSecondary} />
+                    <Text style={{ color: theme.textPrimary, fontSize: 15 }} className="font-lexend-semibold ml-2">
+                        {t('sermons:rehearse')}
+                    </Text>
+                </TouchableOpacity>
 
                 <TouchableOpacity
                     onPress={() => router.push(`/preach/${sermon.id}`)}

@@ -46,20 +46,23 @@ export const useBriefcaseIds = () => {
     });
 };
 
+/** Baja el sermón entero y lo guarda en el maletín. */
+export async function saveToBriefcase(sermonId: string): Promise<BriefcaseEntry> {
+    const sermon = await sermons.getSermonById(sermonId);
+    if (!sermon) throw new Error('sermon-not-found');
+    // Las marcas se piden aunque no se guarden en la copia: el pedido
+    // fuerza a la caché del SDK a traerlas ahora, con red, en vez de
+    // el domingo sin ella.
+    await annotations.list(sermonId).catch(() => []);
+    const entry: BriefcaseEntry = { sermon, savedAt: new Date().toISOString() };
+    await writeBriefcase(entry);
+    return entry;
+}
+
 export const usePrepareBriefcase = (sermonId: string) => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (): Promise<BriefcaseEntry> => {
-            const sermon = await sermons.getSermonById(sermonId);
-            if (!sermon) throw new Error('sermon-not-found');
-            // Las marcas se piden aunque no se guarden en la copia: el pedido
-            // fuerza a la caché del SDK a traerlas ahora, con red, en vez de
-            // el domingo sin ella.
-            await annotations.list(sermonId).catch(() => []);
-            const entry: BriefcaseEntry = { sermon, savedAt: new Date().toISOString() };
-            await writeBriefcase(entry);
-            return entry;
-        },
+        mutationFn: () => saveToBriefcase(sermonId),
         onSuccess: (entry) => {
             queryClient.setQueryData(['briefcase', sermonId], entry);
             queryClient.invalidateQueries({ queryKey: ['briefcase', 'ids'] });

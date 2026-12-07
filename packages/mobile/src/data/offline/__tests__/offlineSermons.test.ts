@@ -109,6 +109,41 @@ describe('loadSermon — la red con plazo, el maletín de respaldo', () => {
         await expect(pendiente).resolves.toMatchObject({ origin: 'briefcase' });
     });
 
+    it('PREPARAR SIN OLVIDOS: red lenta: abre con la copia y la respuesta tardía la renueva', async () => {
+        jest.useFakeTimers();
+        let llegar!: (v: { sermon: typeof entry.sermon; fromCache: boolean }) => void;
+        const write = jest.fn(async () => undefined);
+        const pendiente = loadSermon('s1', {
+            fetchLive: () => new Promise((resolve) => (llegar = resolve)),
+            read: async () => entry,
+            write,
+            deadlineMs: 3000,
+        });
+        await jest.advanceTimersByTimeAsync(3000);
+        await expect(pendiente).resolves.toMatchObject({ origin: 'briefcase' });
+        expect(write).not.toHaveBeenCalled();
+        llegar({ sermon: { ...entry.sermon, title: 'Corregido en la web' }, fromCache: false });
+        await jest.advanceTimersByTimeAsync(0);
+        expect(write).toHaveBeenCalledWith(expect.objectContaining({ sermon: expect.objectContaining({ title: 'Corregido en la web' }) }));
+    });
+
+    it('red lenta: una respuesta tardía de la caché del SDK no renueva la copia', async () => {
+        jest.useFakeTimers();
+        let llegar!: (v: { sermon: typeof entry.sermon; fromCache: boolean }) => void;
+        const write = jest.fn(async () => undefined);
+        const pendiente = loadSermon('s1', {
+            fetchLive: () => new Promise((resolve) => (llegar = resolve)),
+            read: async () => entry,
+            write,
+            deadlineMs: 3000,
+        });
+        await jest.advanceTimersByTimeAsync(3000);
+        await pendiente;
+        llegar({ sermon: entry.sermon, fromCache: true });
+        await jest.advanceTimersByTimeAsync(0);
+        expect(write).not.toHaveBeenCalled();
+    });
+
     it('con red: el sermón vivo, y la copia del maletín se renueva', async () => {
         const escrito: BriefcaseEntry[] = [];
         const vivo = sermon({ title: 'Corregido en la web' });

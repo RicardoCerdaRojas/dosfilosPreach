@@ -3,6 +3,7 @@ import type { Sermon } from '@dosfilos/domain';
 
 import type { SermonSummary } from '@/domain/models/sermon.model';
 import { SESSION_PREFIX } from './preachSession';
+import { REHEARSAL_PREFIX } from './rehearsals';
 
 /**
  * El domingo sin red (A1 de la fase Púlpito premium).
@@ -25,7 +26,7 @@ export const briefcaseKey = (sermonId: string) => `${BRIEFCASE_PREFIX}${sermonId
 const listKey = (uid: string) => `${LIST_PREFIX}${uid}`;
 
 /** Con copia en el maletín, la red tiene este tiempo para contestar. */
-export const SERMON_DEADLINE_MS = 6000;
+export const SERMON_DEADLINE_MS = 3000;
 /** La lista pesa más (callable + series): un poco más de margen. */
 export const LIST_DEADLINE_MS = 9000;
 
@@ -183,7 +184,11 @@ export async function writeListSnapshot(uid: string, summaries: SermonSummary[])
 /** Al cerrar sesión: nada de lo guardado sobrevive al usuario que lo guardó. */
 export async function clearOfflineData(): Promise<void> {
     const keys = (await AsyncStorage.getAllKeys()).filter(
-        (k) => k.startsWith(BRIEFCASE_PREFIX) || k.startsWith(LIST_PREFIX) || k.startsWith(SESSION_PREFIX),
+        (k) =>
+            k.startsWith(BRIEFCASE_PREFIX) ||
+            k.startsWith(LIST_PREFIX) ||
+            k.startsWith(SESSION_PREFIX) ||
+            k.startsWith(REHEARSAL_PREFIX),
     );
     if (keys.length) await AsyncStorage.multiRemove(keys);
 }
@@ -222,24 +227,29 @@ export interface SermonLoad {
  */
 export async function loadSermon(id: string, deps: SermonLoadDeps): Promise<SermonLoad> {
     const entry = await deps.read(id).catch(() => null);
+    // Sólo lo que llegó DEL SERVIDOR renueva la copia: la caché del SDK
+    // no es más nueva que lo que se guardó.
+    const renew = (result: LiveSermon) =>
+        result.sermon && entry && !result.fromCache
+            ? deps.write({ sermon: result.sermon, savedAt: (deps.now?.() ?? new Date()).toISOString() }).catch(() => undefined)
+            : Promise.resolve();
+    const pending = deps.fetchLive(id);
     try {
-        const { sermon: live, fromCache } = await (entry
-            ? withDeadline(deps.fetchLive(id), deps.deadlineMs)
-            : deps.fetchLive(id));
-        // Sólo lo que llegó DEL SERVIDOR renueva la copia: la caché del SDK
-        // no es más nueva que lo que se guardó.
-        if (live && entry && !fromCache) {
-            await deps
-                .write({ sermon: live, savedAt: (deps.now?.() ?? new Date()).toISOString() })
-                .catch(() => undefined);
-        }
+        const result = await (entry ? withDeadline(pending, deps.deadlineMs) : pending);
+        const { sermon: live, fromCache } = result;
+        await renew(result);
         // No llegó el sermón pero está guardado: el servidor dice que ya no
         // existe (una copia que la unificación borró, antes de moverse) o la
         // caché del SDK no lo tiene. Se lee lo guardado.
         if (!live && entry) return { sermon: entry.sermon, origin: 'briefcase', savedAt: entry.savedAt };
         return { sermon: live, origin: fromCache ? 'cache' : 'live' };
     } catch (error) {
-        if (entry) return { sermon: entry.sermon, origin: 'briefcase', savedAt: entry.savedAt };
+        if (entry) {
+            // Red lenta (lote «Preparar sin olvidos»): se abre ya con la copia y
+            // la respuesta que llegue tarde la renueva para la próxima vez.
+            if (error instanceof DeadlineError) void pending.then(renew).catch(() => undefined);
+            return { sermon: entry.sermon, origin: 'briefcase', savedAt: entry.savedAt };
+        }
         throw error;
     }
 }

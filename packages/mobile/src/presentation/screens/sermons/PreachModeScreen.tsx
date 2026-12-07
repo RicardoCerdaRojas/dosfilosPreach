@@ -48,7 +48,7 @@ import { PreachExitSheet } from '@/presentation/components/preach/PreachExitShee
 import { FLIGHT_LINE_HEIGHT, PreachStatusBar } from '@/presentation/components/preach/PreachStatusBar';
 import { InkLayer } from '@/presentation/components/preach/InkLayer';
 import { InkToolbar } from '@/presentation/components/preach/InkToolbar';
-import { PreachBarButton } from '@/presentation/components/preach/PreachBarButton';
+import { PreachBarButton, RehearsalBadge } from '@/presentation/components/preach/PreachBarButton';
 import { PreachNotice, usePreachNotice } from '@/presentation/components/preach/PreachNotice';
 import { useInkNotes, type InkSection } from '@/presentation/hooks/useInkNotes';
 import { ContinuousSermon, type ContinuousSection } from '@/presentation/components/preach/ContinuousSermon';
@@ -105,7 +105,10 @@ export default function PreachModeScreen({
     sermonId,
     initialSectionIndex = 0,
 }: PreachModeScreenProps = {}) {
-    const params = useLocalSearchParams<{ id: string }>();
+    const params = useLocalSearchParams<{ id: string; ensayo?: string }>();
+    // «Ensayar» desde el detalle (lote «Preparar sin olvidos»): al salir, la
+    // hoja ya propone guardarlo como ensayo, no como predicación.
+    const rehearsing = params.ensayo === '1';
     const id = sermonId ?? params.id;
     const router = useRouter();
     const { t } = useTranslation();
@@ -1022,18 +1025,21 @@ export default function PreachModeScreen({
                     >
                         <PreachBarButton icon="close" label={t('preach:exit')} onPress={requestExit} color={tokens.textSecondary} />
 
-                        {/* Sin conexión: el sermón es la copia del maletín. Un
-                            ícono, no un cartel: en el atril sólo tiene que estar
-                            a la vista para quien lo busque. */}
-                        {offline ? (
-                            <View
-                                accessible
-                                accessibilityLabel={t('preach:offline_copy')}
-                                className="flex-row items-center ml-2 mr-auto"
-                            >
-                                <MaterialIcons name="cloud-off" size={18} color={tokens.textSecondary} />
-                            </View>
-                        ) : null}
+                        <View className="flex-row items-center mr-auto">
+                            {rehearsing ? <RehearsalBadge tokens={tokens} label={t('preach:rehearsal_badge')} /> : null}
+                            {/* Sin conexión: el sermón es la copia del maletín. Un
+                                ícono, no un cartel: en el atril sólo tiene que estar
+                                a la vista para quien lo busque. */}
+                            {offline ? (
+                                <View
+                                    accessible
+                                    accessibilityLabel={t('preach:offline_copy')}
+                                    className="flex-row items-center ml-3"
+                                >
+                                    <MaterialIcons name="cloud-off" size={18} color={tokens.textSecondary} />
+                                </View>
+                            ) : null}
+                        </View>
 
                         {/* Cada botón mide 44 × 44 pt (lote «Domingo seguro»). */}
                         <View className="flex-row items-center">
@@ -1657,6 +1663,7 @@ export default function PreachModeScreen({
                 sermonId={id ?? ''}
                 elapsedSeconds={elapsed}
                 onClose={() => setShowExit(false)}
+                initialKind={rehearsing ? 'rehearsal' : 'preaching'}
                 onLeave={() => {
                     setShowExit(false);
                     preachClock.finish();

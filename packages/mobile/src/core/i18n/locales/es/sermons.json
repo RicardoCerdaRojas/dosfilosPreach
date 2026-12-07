@@ -46,5 +46,12 @@
     "marked_preached": "Marcado como predicado.",
     "clear_search": "Borrar la búsqueda",
     "this_week": "Esta semana",
-    "all_sermons": "Todos los sermones"
+    "all_sermons": "Todos los sermones",
+    "rehearse": "Ensayar",
+    "prep_title": "Para el domingo",
+    "prep_preach_day": "Se predica el {{date}}",
+    "prep_duration_chosen": "Duración: {{minutes}} min (elegida)",
+    "prep_duration_from_text": "Duración: {{minutes}} min (según el texto)",
+    "prep_last_rehearsal": "Último ensayo: {{time}} · {{date}}",
+    "prep_minutes": "{{minutes}} min"
 }
