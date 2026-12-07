@@ -1,5 +1,6 @@
 import { parseBibleReferenceParts } from '@dosfilos/domain';
 import { IBibleVersionRepository } from '@/domain/bible/ports/IBibleVersionRepository';
+import type { PassageLookup } from '@/core/utils/biblePassage';
 import { RVR1960Repository } from './RVR1960Repository';
 import { ASVRepository } from './ASVRepository';
 
@@ -62,6 +63,20 @@ export function bookIdInVersion(fromVersionId: string, toVersionId: string, book
     const to = BibleVersionFactory.getByVersion(toVersionId);
     if (!from || !to) return null;
     return to.getBookIdForCanonical(from.getCanonicalBookId(bookId));
+}
+
+/**
+ * Lo que hace falta saber de una versión para abrir un pasaje en ella: su id
+ * para un libro canónico, cuántos capítulos y cuántos versículos. Lo usan el
+ * lector y el buscador, que validan el mismo pedido contra el mismo texto.
+ */
+export function passageLookup(versionId: string): PassageLookup {
+    const repo = BibleVersionFactory.getByVersion(versionId);
+    return {
+        bookIdFor: (canonical) => repo.getBookIdForCanonical(canonical),
+        chapterCount: (bookId) => repo.getChapterCount(bookId),
+        verseCount: (bookId, chapter) => repo.getChapterContent(bookId, chapter)?.length ?? 0,
+    };
 }
 
 /**

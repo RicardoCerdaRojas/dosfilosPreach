@@ -24,6 +24,22 @@ describe('resolveBibleBook — las abreviaturas que faltaban en una copia', () =
     it('un libro inexistente no resuelve', () => {
         expect(resolveBibleBook('Melquisedec')).toBeNull();
     });
+
+    it('el espacio tras el número no cambia el libro: «1 Co», «1Sam»', () => {
+        // Se escribe como se escribe: la tabla tenía «1Co» y «1 Sam», y
+        // «1 Co 13» —la forma más común en un boletín— no se entendía.
+        expect(resolveBibleBook('1 Co')?.id).toBe('1co');
+        expect(resolveBibleBook('1Sam')?.id).toBe('1sm');
+        expect(resolveBibleBook('2 Ts')?.id).toBe('2ts');
+        expect(parseBibleReferenceParts('1 Co 13')).toMatchObject({ bookId: '1co', chapter: 13, verseStart: 0 });
+    });
+
+    it('lo exacto sigue ganando sobre lo compacto', () => {
+        // La segunda pasada no debe robarle a la primera: «1 Juan» es la clave
+        // acentuada y es la que se muestra.
+        expect(resolveBibleBook('1 Juan')?.key).toBe('1 Juan');
+        expect(resolveBibleBook('1juan')?.key).toBe('1Juan');
+    });
 });
 
 describe('parseBibleReferenceParts — el número suelto se lee según el libro', () => {

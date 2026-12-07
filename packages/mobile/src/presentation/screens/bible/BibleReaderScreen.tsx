@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { INK_WIDTH } from '@dosfilos/domain';
 import type { HighlightColor, MarkStyle } from '@dosfilos/domain';
@@ -28,8 +27,14 @@ import Animated, { useAnimatedRef, useAnimatedScrollHandler, useSharedValue } fr
 import { formatSelectionForSermon } from '@/presentation/components/bible/passageFormat';
 import { BiblePickerSheet } from '@/presentation/components/bible/BiblePickerSheet';
 import { BibleSearchSheet } from '@/presentation/components/bible/BibleSearchSheet';
+import { BibleReaderHeader } from '@/presentation/components/bible/BibleReaderHeader';
+import { ChapterStepper } from '@/presentation/components/bible/ChapterStepper';
 import { BibleSettingsSheet } from '@/presentation/components/bible/BibleSettingsSheet';
 import { BibleVersionFactory, bookIdInVersion } from '@/data/repositories/bible/BibleVersionFactory';
+import type { PassageTarget } from '@/core/utils/biblePassage';
+import type { PassageRouteRequest } from '@/core/utils/biblePassageRoute';
+import { useBibleNavigation } from '@/presentation/hooks/useBibleNavigation';
+import { chapterKey, useVerseScroll } from '@/presentation/hooks/useVerseScroll';
 
 /**
  * El lector — la PUERTA 1 de la Biblia: cuando el pastor va a leer.
@@ -48,7 +53,7 @@ const COLUMN_GAP = 28;
 /** Etiqueta propia: no apaga la que mantiene el atril encendido. */
 const KEEP_AWAKE_TAG = 'bible-reader';
 
-export default function BibleReaderScreen() {
+export default function BibleReaderScreen({ request = null }: { request?: PassageRouteRequest | null }) {
     const router = useRouter();
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
@@ -69,10 +74,6 @@ export default function BibleReaderScreen() {
     const setLastRead = useReaderSettingsStore((s) => s.setLastRead);
     const [versionId, setVersionId] = useState(lastRead?.versionId ?? 'rvr1960');
     const [parallelId, setParallelId] = useState<string | null>(null);
-    // `jn` es Jonás EN ESTE juego de datos (Juan es `jo`). El id se escribe
-    // acá y no se adivina: los ids del dato no son los del dominio.
-    const [bookId, setBookId] = useState(lastRead?.bookId ?? 'jn');
-    const [chapter, setChapter] = useState(lastRead?.chapter ?? 1);
     const [selection, setSelection] = useState<WordSelection | null>(null);
     const [popoverY, setPopoverY] = useState(0);
     const [showPopover, setShowPopover] = useState(false);
@@ -101,6 +102,62 @@ export default function BibleReaderScreen() {
     const fullWidth = useReaderSettingsStore((s) => s.fullWidth);
     const setFullWidth = useReaderSettingsStore((s) => s.setFullWidth);
 
+    // Cuánto bajó el capítulo. La tinta vive en coordenadas del TEXTO (las de
+    // pantalla más esto): antes quedaba fija mientras el capítulo se movía.
+    const scrollY = useSharedValue(0);
+    const onScroll = useAnimatedScrollHandler((e) => {
+        scrollY.value = e.contentOffset.y;
+    });
+    const scrollRef = useAnimatedRef<Animated.ScrollView>();
+    // Otro capítulo empieza ARRIBA. Antes conservaba la altura del anterior,
+    // y al volver a la tinta parecía devolver al lugar de las últimas notas.
+    // Se sube ANTES de cambiar de capítulo: si se subía después, los
+    // versículos nuevos podían medirse con el desplazamiento viejo y la tinta
+    // quedar anclada corrida (revisión adversarial). El efecto queda de red.
+    const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
+    // Retoma donde quedó. `jn` es Jonás EN ESTE juego de datos (Juan es `jo`):
+    // el id se escribe y no se adivina.
+    const nav = useBibleNavigation(
+        versionId,
+        { bookId: lastRead?.bookId ?? 'jn', chapter: lastRead?.chapter ?? 1 },
+        () => {
+            toTop();
+            setSelection(null);
+        },
+    );
+    const { bookId, chapter } = nav;
+    const {
+        attachContentTop,
+        remember: rememberVerseTop,
+        reveal: revealVerse,
+        readingVerse,
+    } = useVerseScroll(
+        (y, animated) => scrollRef.current?.scrollTo({ y, animated }),
+        scrollY,
+        tokens.animations,
+        chapterKey(bookId, chapter),
+    );
+    /** Abre un pasaje y lo lleva a la vista. */
+    const openTarget = (target: PassageTarget) => {
+        nav.openTarget(target, readingVerse());
+        if (target.verse !== undefined) revealVerse(chapterKey(target.bookId, target.chapter), target.verse);
+    };
+    /** «Atrás», al versículo que se leía al salir. */
+    const goBack = () => {
+        const place = nav.back();
+        if (place?.verse !== undefined) revealVerse(chapterKey(place.bookId, place.chapter), place.verse);
+    };
+    // Un pasaje pedido desde otra pantalla (Inicio, una marca, el sermón).
+    // Se distingue por su marca `at`: el mismo pasaje pedido dos veces son
+    // dos pedidos, y el segundo también tiene que llevar allá.
+    const requestKey = request ? `${request.book}|${request.chapter}|${request.verse}|${request.endVerse}|${request.at}` : '';
+    useEffect(() => {
+        if (!request) return;
+        const target = nav.openRequest(request, readingVerse());
+        if (target?.verse !== undefined) revealVerse(chapterKey(target.bookId, target.chapter), target.verse);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [requestKey]);
+
     /**
      * Firma del layout: al cambiar, los versículos se vuelven a medir.
      *
@@ -112,13 +169,6 @@ export default function BibleReaderScreen() {
     const ink = useBibleInk(bookId, chapter, inkLayoutKey);
     const inkVisible = useReaderSettingsStore((s) => s.inkVisible);
     const setInkVisible = useReaderSettingsStore((s) => s.setInkVisible);
-    // Cuánto bajó el capítulo. La tinta vive en coordenadas del TEXTO (las de
-    // pantalla más esto): antes quedaba fija mientras el capítulo se movía.
-    const scrollY = useSharedValue(0);
-    const onScroll = useAnimatedScrollHandler((e) => {
-        scrollY.value = e.contentOffset.y;
-    });
-    const scrollRef = useAnimatedRef<Animated.ScrollView>();
     const contentHeight = useRef(0);
     const viewportHeight = useRef(0);
     /**
@@ -132,12 +182,6 @@ export default function BibleReaderScreen() {
         // La capa sigue desde lo que quedó de verdad, no desde más allá del final.
         return target;
     };
-    // Otro capítulo empieza ARRIBA. Antes conservaba la altura del anterior,
-    // y al volver a la tinta parecía devolver al lugar de las últimas notas.
-    // Se sube ANTES de cambiar de capítulo: si se subía después, los
-    // versículos nuevos podían medirse con el desplazamiento viejo y la tinta
-    // quedar anclada corrida (revisión adversarial). El efecto queda de red.
-    const toTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
     useEffect(() => {
         scrollRef.current?.scrollTo({ y: 0, animated: false });
     }, [bookId, chapter, scrollRef]);
@@ -163,7 +207,6 @@ export default function BibleReaderScreen() {
     const parallelVerses = parallelBookId
         ? (parallelRepo?.getChapterContent(parallelBookId, chapter) ?? [])
         : [];
-    const chapterCount = repo?.getChapterCount(bookId) ?? 1;
 
     /** Los versículos que toca la selección, con sus extremos de palabra. */
     const selectedRanges = () => {
@@ -251,7 +294,7 @@ export default function BibleReaderScreen() {
     const changeVersion = (nextVersionId: string) => {
         const translated = bookIdInVersion(versionId, nextVersionId, bookId);
         setVersionId(nextVersionId);
-        if (translated) setBookId(translated);
+        if (translated) nav.setBookId(translated);
         if (parallelId === nextVersionId) setParallelId(null);
     };
 
@@ -270,108 +313,39 @@ export default function BibleReaderScreen() {
           : Math.min(availableWidth, measure ?? availableWidth);
     const totalWidth = parallelId ? availableWidth : columnWidth;
 
-    const goChapter = (delta: number) => {
-        const next = chapter + delta;
-        if (next >= 1 && next <= chapterCount) {
-            toTop();
-            setChapter(next);
-            setSelection(null);
-        }
-    };
-
     return (
         <View className="flex-1" style={{ backgroundColor: tokens.background }}>
             {/* Cabecera: libro y capítulo abren el selector; la versión es un
                 interruptor, no una pantalla previa. */}
-            <View
-                className="flex-row items-center px-5 pb-3"
-                onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
-                style={{
-                    paddingTop: insets.top + 8,
-                    borderBottomWidth: 1,
-                    borderBottomColor: tokens.border,
+            <BibleReaderHeader
+                tokens={tokens}
+                face={face}
+                topInset={insets.top}
+                title={t('bible:passage_chapter', { book: book?.name ?? '', chapter })}
+                backLabel={
+                    nav.backTo
+                        ? t(nav.backTo.verse !== undefined ? 'bible:passage_verse' : 'bible:passage_chapter', {
+                              book: nav.backTo.bookName,
+                              chapter: nav.backTo.chapter,
+                              verse: nav.backTo.verse,
+                          })
+                        : null
+                }
+                onBack={goBack}
+                onPickPassage={() => setShowPicker(true)}
+                fullWidth={fullWidth}
+                onToggleFullWidth={() => setFullWidth(!fullWidth)}
+                parallel={!!parallelId}
+                onToggleParallel={() => setParallelId(parallelId ? null : versionId === 'rvr1960' ? 'asv' : 'rvr1960')}
+                onSearch={() => setShowSearch(true)}
+                onSettings={() => setShowSettings(true)}
+                penActive={ink.penActive}
+                onTogglePen={() => {
+                    ink.setPenActive(!ink.penActive);
+                    ink.setEraser(false);
                 }}
-            >
-                <TouchableOpacity
-                    onPress={() => setShowPicker(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:pick_passage')}
-                    className="flex-row items-center"
-                >
-                    <Text
-                        style={{ color: tokens.textPrimary }}
-                        className={`${FACE_CLASS[face].semibold} text-xl`}
-                    >
-                        {book?.name ?? ''} {chapter}
-                    </Text>
-                    <MaterialIcons name="expand-more" size={22} color={tokens.textSecondary} />
-                </TouchableOpacity>
-
-                <View className="flex-1" />
-
-                {/* Columna medida o página entera. La columna es lo correcto
-                    para leer; el ancho completo sirve para mirar de un vistazo,
-                    y en una tablet de 13″ la diferencia se nota. */}
-                <TouchableOpacity
-                    onPress={() => setFullWidth(!fullWidth)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:full_width')}
-                    className="mr-4"
-                >
-                    <MaterialIcons
-                        name={fullWidth ? 'format-align-justify' : 'format-align-center'}
-                        size={22}
-                        color={fullWidth ? tokens.accent : tokens.textSecondary}
-                    />
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => setParallelId(parallelId ? null : versionId === 'rvr1960' ? 'asv' : 'rvr1960')}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:parallel')}
-                    className="mr-4"
-                >
-                    <MaterialIcons
-                        name="view-column"
-                        size={22}
-                        color={parallelId ? tokens.accent : tokens.textSecondary}
-                    />
-                </TouchableOpacity>
-                <TouchableOpacity
-                    onPress={() => setShowSearch(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:search')}
-                    className="mr-4"
-                >
-                    <MaterialIcons name="search" size={22} color={tokens.textSecondary} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    onPress={() => setShowSettings(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:reader_settings')}
-                    className="mr-4"
-                >
-                    <MaterialIcons name="tune" size={22} color={tokens.textSecondary} />
-                </TouchableOpacity>
-
-                {/* Lápiz. La Biblia del pastor está escrita al margen: era lo
-                    único que el atril sabía hacer y el lector no. */}
-                <TouchableOpacity
-                    onPress={() => {
-                        ink.setPenActive(!ink.penActive);
-                        ink.setEraser(false);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('preach:pen')}
-                >
-                    <MaterialIcons
-                        name={ink.penActive ? 'draw' : 'edit'}
-                        size={22}
-                        color={ink.penActive ? tokens.accent : tokens.textSecondary}
-                    />
-                </TouchableOpacity>
-
-            </View>
+                onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+            />
 
             <Animated.ScrollView
                 ref={scrollRef}
@@ -389,6 +363,9 @@ export default function BibleReaderScreen() {
                 contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 120 }}
             >
                 {probe}
+                {/* Marca del principio del contenido: contra ella se mide a qué
+                    altura cae un versículo al saltar a una cita. */}
+                <View ref={attachContentTop} />
                 <View style={{ alignSelf: 'center', width: totalWidth }}>
                     {/* La dirección va por ESTILO y no por `className`: ya nos
                         pasó en el rail que una clase condicional junto a un
@@ -418,15 +395,22 @@ export default function BibleReaderScreen() {
                                 lineSpacing={lineSpacing}
                                 showVerseNumbers={verseNumbers}
                                 selection={selection}
-                                onSelectionChange={setSelection}
+                                focus={nav.focus}
+                                onSelectionChange={(range) => {
+                                    // El destacado del pasaje dura hasta el
+                                    // próximo toque: ya cumplió, ya se lo vio.
+                                    setSelection(range);
+                                    nav.clearFocus();
+                                }}
                                 onSelectionEnd={(range, atY) => {
                                     setSelection(range);
                                     setPopoverY(atY);
                                     setShowPopover(true);
                                 }}
-                                onVerseLayout={(verse, rect) =>
-                                    ink.rememberVerse(verse, { ...rect, y: rect.y + scrollY.value })
-                                }
+                                onVerseLayout={(verse, rect) => {
+                                    ink.rememberVerse(verse, { ...rect, y: rect.y + scrollY.value });
+                                    rememberVerseTop(chapterKey(bookId, chapter), verse, rect.y);
+                                }}
                                 layoutKey={inkLayoutKey}
                             />
                         </View>
@@ -462,27 +446,6 @@ export default function BibleReaderScreen() {
                                 />
                             </View>
                         ) : null}
-                    </View>
-
-                    <View className="flex-row justify-between mt-10">
-                        <TouchableOpacity
-                            onPress={() => goChapter(-1)}
-                            disabled={chapter <= 1}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('bible:previous_chapter')}
-                            style={{ opacity: chapter <= 1 ? 0.3 : 1 }}
-                        >
-                            <MaterialIcons name="chevron-left" size={30} color={tokens.textSecondary} />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            onPress={() => goChapter(1)}
-                            disabled={chapter >= chapterCount}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('bible:next_chapter')}
-                            style={{ opacity: chapter >= chapterCount ? 0.3 : 1 }}
-                        >
-                            <MaterialIcons name="chevron-right" size={30} color={tokens.textSecondary} />
-                        </TouchableOpacity>
                     </View>
                 </View>
             </Animated.ScrollView>
@@ -531,6 +494,20 @@ export default function BibleReaderScreen() {
                 bottom={0}
             />
 
+            {/* Encima de la tinta, para que un trazo no las tape. Con el lápiz
+                las flechas viajan en la barra de la tinta. */}
+            {ink.penActive ? null : (
+                <ChapterStepper
+                    tokens={tokens}
+                    face={face}
+                    previous={nav.previousChapter}
+                    next={nav.nextChapter}
+                    onPrevious={() => nav.step(-1)}
+                    onNext={() => nav.step(1)}
+                    bottom={insets.bottom + 16}
+                />
+            )}
+
             {ink.penActive ? (
                 <InkToolbar
                     tokens={tokens}
@@ -544,10 +521,10 @@ export default function BibleReaderScreen() {
                     // Cambiar de capítulo sin cerrar la tinta: los botones del
                     // final quedan debajo de la capa.
                     navigation={{
-                        onPrevious: () => goChapter(-1),
-                        onNext: () => goChapter(1),
-                        canPrevious: chapter > 1,
-                        canNext: chapter < chapterCount,
+                        onPrevious: () => nav.step(-1),
+                        onNext: () => nav.step(1),
+                        canPrevious: !!nav.previousChapter,
+                        canNext: !!nav.nextChapter,
                     }}
                     onDone={() => {
                         ink.setPenActive(false);
@@ -593,12 +570,14 @@ export default function BibleReaderScreen() {
                 chapter={chapter}
                 versionId={versionId}
                 onPick={(nextBook, nextChapter) => {
-                    toTop();
-                    setBookId(nextBook);
-                    setChapter(nextChapter);
-                    setSelection(null);
+                    openTarget({ bookId: nextBook, chapter: nextChapter });
                     setShowPicker(false);
                 }}
+                onPickVerse={(nextBook, nextChapter, verse) => {
+                    openTarget({ bookId: nextBook, chapter: nextChapter, verse });
+                    setShowPicker(false);
+                }}
+                verseCount={(id, ch) => nav.lookup.verseCount(id, ch)}
                 onPickVersion={changeVersion}
                 onClose={() => setShowPicker(false)}
             />
@@ -610,21 +589,12 @@ export default function BibleReaderScreen() {
                 versionId={versionId}
                 currentBookId={bookId}
                 currentBookName={book?.name ?? ''}
-                onOpen={(nextBook, nextChapter, nextVerse) => {
-                    toTop();
-                    setBookId(nextBook);
-                    setChapter(nextChapter);
-                    // El versículo encontrado queda SELECCIONADO: abrir el
-                    // capítulo y dejar que el pastor lo busque de nuevo con la
-                    // vista es devolverle el trabajo que acababa de hacer.
-                    setSelection({
-                        startVerse: nextVerse,
-                        startWord: 0,
-                        endVerse: nextVerse,
-                        // Sin contar las palabras: cualquier índice del
-                        // versículo cae dentro, que es justo lo que se quiere.
-                        endWord: Number.MAX_SAFE_INTEGER,
-                    });
+                onOpen={(target) => {
+                    // El versículo encontrado queda DESTACADO y a la vista:
+                    // abrir el capítulo y dejar que el pastor lo busque de
+                    // nuevo con la vista es devolverle el trabajo que acababa
+                    // de hacer.
+                    openTarget(target);
                     setShowSearch(false);
                 }}
                 onClose={() => setShowSearch(false)}

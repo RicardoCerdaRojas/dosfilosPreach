@@ -20,6 +20,9 @@ import { type PlanBoard } from '@/presentation/hooks/usePlanBoard';
 import { useBriefcase, usePrepareBriefcase } from '@/presentation/hooks/useSermonBriefcase';
 import { OfflineNotice } from '@/presentation/components/OfflineNotice';
 import { useBibleMarks } from '@/presentation/hooks/useBibleMarks';
+import { useOpenPassage } from '@/presentation/hooks/useOpenPassage';
+import { passageFromMark } from '@/core/utils/biblePassage';
+import { PassageLinks } from '@/presentation/components/bible/PassageLinks';
 import { BibleVersionFactory, readingPassageFor } from '@/data/repositories/bible/BibleVersionFactory';
 import { isReady, sundayReadiness, type ReadinessItem } from '@/core/utils/sundayReadiness';
 import { sameSermon } from '@/core/utils/nextSermon';
@@ -321,14 +324,9 @@ function NextSermon({
                 </View>
             </View>
 
-            {sermon.bibleReferences.length > 0 ? (
-                <Text
-                    style={{ color: theme.accent, fontSize: 13, letterSpacing: 0.6, marginTop: 16 }}
-                    className="font-lexend-semibold"
-                >
-                    {sermon.bibleReferences.join(' · ').toUpperCase()}
-                </Text>
-            ) : null}
+            {/* Cada cita abre la Biblia en el pasaje: el sábado se relee el
+                texto antes de subir, y no debería hacer falta buscarlo. */}
+            <PassageLinks references={sermon.bibleReferences} style={{ marginTop: 16 }} />
 
             <Text
                 style={{ color: theme.textPrimary, fontSize: 26, lineHeight: 33, marginTop: 4 }}
@@ -579,6 +577,7 @@ function RecentMarks() {
     const router = useRouter();
     const { t } = useTranslation();
     const { data: marks } = useBibleMarks();
+    const openPassage = useOpenPassage();
 
     const repo = BibleVersionFactory.getByVersion('rvr1960');
     const latest = [...(marks?.values() ?? [])]
@@ -602,14 +601,27 @@ function RecentMarks() {
             ) : (
                 latest.map((mark) => {
                     const book = repo?.getBooks().find((b) => b.id === mark.bookId);
+                    const label = t('bible:passage_verse', {
+                        book: book?.name ?? mark.bookId,
+                        chapter: mark.chapter,
+                        verse: mark.verse,
+                    });
+                    // Cada marca lleva a SU versículo, no a la Biblia en general:
+                    // es lo que se subrayó el martes y se quiere reencontrar.
                     return (
-                        <Text
+                        <TouchableOpacity
                             key={mark.id}
-                            style={{ color: theme.textPrimary, fontSize: 15, marginBottom: 4 }}
-                            className="font-lexend"
+                            onPress={() => openPassage(passageFromMark(mark))}
+                            accessibilityRole="link"
+                            accessibilityLabel={t('bible:open_in_bible', { passage: label })}
+                            className="flex-row items-center"
+                            style={{ minHeight: 44 }}
                         >
-                            {book?.name ?? mark.bookId} {mark.chapter}:{mark.verse}
-                        </Text>
+                            <Text style={{ color: theme.textPrimary, fontSize: 15, flex: 1 }} className="font-lexend">
+                                {label}
+                            </Text>
+                            <MaterialIcons name="chevron-right" size={18} color={theme.textMuted} />
+                        </TouchableOpacity>
                     );
                 })
             )}
@@ -689,11 +701,7 @@ function UnwrittenNext({ item, plan, now, onChange }: { item: PlanBoard['items']
                 </SectionLabel>
                 <ChangeNextButton onPress={onChange} />
             </View>
-            {item.passage ? (
-                <Text style={{ color: theme.accent, fontSize: 13, letterSpacing: 0.6, marginTop: 10 }} className="font-lexend-semibold">
-                    {item.passage.toUpperCase()}
-                </Text>
-            ) : null}
+            {item.passage ? <PassageLinks references={[item.passage]} style={{ marginTop: 10 }} /> : null}
             <Text style={{ color: theme.textPrimary, fontSize: 24, lineHeight: 31, marginTop: 4 }} className="font-lexend-bold" numberOfLines={3}>
                 {item.title}
             </Text>
