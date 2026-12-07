@@ -79,13 +79,24 @@ describe('bosquejo de un movimiento expositivo', () => {
         expect(outline).toContainEqual({ kind: 'keyline', text: 'La sombra que Dios da no es para esperar la ruina de otros.' });
     });
 
-    it('las secciones de apoyo son una línea cada una', () => {
-        expect(outline.filter((i) => i.kind === 'support')).toEqual([
+    it('las secciones de apoyo: una línea; la autoridad y las referencias, con lo que se lee', () => {
+        expect(outline.filter((i) => i.kind === 'support' || (i.kind === 'point' && i.label))).toEqual([
             { kind: 'support', label: 'Palabras clave', text: '"preparó" · מָנָה (maná)' },
-            { kind: 'support', label: 'Cita de autoridad', text: 'Juan Calvino, Comentario a Jonás, sobre 4:10 (traducción propia).' },
-            { kind: 'support', label: 'Referencias cruzadas', text: 'Salmo 103:8 · 1 Corintios 13:4' },
+            { kind: 'support', label: 'Cita de autoridad', text: 'Juan Calvino' },
+            { kind: 'point', label: 'Salmo 103:8', text: 'La paciencia de Dios con el que se enoja' },
+            { kind: 'point', label: '1 Corintios 13:4', text: 'El amor es sufrido' },
             { kind: 'support', label: 'Ilustración', text: 'La planta del balcón' },
         ]);
+    });
+
+    it('REGRESIÓN (iPad, 2026-12-07): la cita de autoridad se ve entera, no sólo el autor', () => {
+        const at = outline.findIndex((i) => i.kind === 'support' && i.label === 'Cita de autoridad');
+        expect(outline[at + 1]).toEqual({ kind: 'verbatim', text: 'Dios quiso enseñar a Jonás con una planta.' });
+    });
+
+    it('REGRESIÓN (iPad, 2026-12-07): las referencias llevan su versículo, bajo su rótulo', () => {
+        const at = outline.findIndex((i) => i.kind === 'heading' && i.text === 'Referencias cruzadas');
+        expect(outline[at + 1]).toEqual({ kind: 'point', label: 'Salmo 103:8', text: 'La paciencia de Dios con el que se enoja' });
     });
 
     it('implicaciones: su primera oración, sin el rótulo repetido; la transición no va', () => {
@@ -108,7 +119,10 @@ describe('bosquejo de un movimiento expositivo', () => {
             'keyline',
             'support',
             'support',
-            'support',
+            'verbatim',
+            'heading',
+            'point',
+            'point',
             'support',
             'heading',
             'point',
@@ -324,12 +338,93 @@ describe('bosquejo: rótulos en negrita y secciones de la skill', () => {
 
     it('apoyo en otra forma: rótulos propios de implicación, referencias sin paréntesis, autoridad en dos párrafos', () => {
         expect(buildOutline('### Implicaciones\n\n1. **Para la iglesia:** orar juntos.')).toContainEqual({ kind: 'point', text: 'Para la iglesia: orar juntos.' });
-        expect(buildOutline('### Referencias cruzadas\n\n- Filipenses 2:13 — "Dios produce el querer".')).toEqual([
-            { kind: 'support', label: 'Referencias cruzadas', text: 'Filipenses 2:13' },
+        expect(buildOutline('### Referencias cruzadas\n\n- **Filipenses 2:13** — "Dios produce el querer".')).toEqual([
+            { kind: 'heading', text: 'Referencias cruzadas' },
+            { kind: 'point', label: 'Filipenses 2:13', text: 'Dios produce el querer.' },
         ]);
         expect(buildOutline('### Cita de autoridad\n\n> "Dios — el Señor — cuida."\n\n— Matthew Henry, Comentario.')).toEqual([
-            { kind: 'support', label: 'Cita de autoridad', text: 'Matthew Henry, Comentario.' },
+            { kind: 'support', label: 'Cita de autoridad', text: 'Matthew Henry' },
+            { kind: 'verbatim', text: 'Dios — el Señor — cuida.' },
         ]);
+    });
+
+    it('referencias como las escribe la skill: línea que presenta, versículo en viñeta', () => {
+        const md = [
+            '### Referencias cruzadas',
+            '',
+            'Lo que dice el profeta:',
+            '',
+            '- "Y despertó Jehová el espíritu de Zorobabel." (Hageo 1:14)',
+            '',
+            'El paralelo en el Nuevo Testamento:',
+            '',
+            '> **13** porque Dios es el que en vosotros produce así el querer como el hacer. (Filipenses 2:13)',
+            '',
+            '- Un versículo sin cita, igual se lee.',
+        ].join('\n');
+        expect(buildOutline(md)).toEqual([
+            { kind: 'heading', text: 'Referencias cruzadas' },
+            { kind: 'point', label: 'Hageo 1:14', text: 'Y despertó Jehová el espíritu de Zorobabel.' },
+            { kind: 'point', label: 'Filipenses 2:13', text: 'porque Dios es el que en vosotros produce así el querer como el hacer.' },
+            { kind: 'point', text: 'Un versículo sin cita, igual se lee.' },
+        ]);
+    });
+
+    it('revisión adversarial: referencias con versión, cita en `>` sin cita propia, rangos y no-citas', () => {
+        const refs = (md: string) => buildOutline(`### Referencias cruzadas\n\n${md}`).slice(1);
+        // «(RVR1960)» no es la cita: gana la del comienzo.
+        expect(refs('- **Filipenses 2:13** — "Porque Dios es el que produce." (RVR1960)')).toEqual([
+            { kind: 'point', label: 'Filipenses 2:13', text: 'Porque Dios es el que produce.' },
+        ]);
+        // La cita tras una raya, en una cita `>`.
+        expect(refs('Pablo lo dice así:\n\n> "Porque Dios produce el querer." — Filipenses 2:13')).toEqual([
+            { kind: 'point', label: 'Filipenses 2:13', text: 'Porque Dios produce el querer.' },
+        ]);
+        // La línea que presenta nombra la cita y el versículo no la lleva.
+        expect(refs('Como dice el salmista (Salmo 23:1):\n\n> "Jehová es mi pastor; nada me faltará."')).toEqual([
+            { kind: 'point', label: 'Salmo 23:1', text: 'Jehová es mi pastor; nada me faltará.' },
+        ]);
+        expect(refs('- **1 Juan 4:19, 21** — "Nosotros le amamos."')[0]).toEqual({ kind: 'point', label: '1 Juan 4:19, 21', text: 'Nosotros le amamos.' });
+        expect(refs('- Génesis 1:1-2:3 — la creación.')[0]).toMatchObject({ label: 'Génesis 1:1-2:3' });
+        expect(refs('- San Juan 3:16 — De tal manera amó Dios.')[0]).toMatchObject({ label: 'San Juan 3:16' });
+        // Un número suelto no es una cita.
+        expect(refs('- Dios 3 veces lo llamó.')[0]).toEqual({ kind: 'point', text: 'Dios 3 veces lo llamó.' });
+        expect(refs('- Dios cuida a los suyos (ver también el Salmo 23).')[0]).toEqual({
+            kind: 'point',
+            text: 'Dios cuida a los suyos (ver también el Salmo 23).',
+        });
+    });
+
+    it('revisión adversarial: autoridad con raya dentro, sin espacio, o dos citas', () => {
+        const auth = (md: string) => buildOutline(`### Cita de autoridad\n\n${md}`);
+        expect(auth('> "La gracia — dice Pablo — no es licencia."')).toEqual([
+            { kind: 'support', label: 'Cita de autoridad', text: 'La gracia — dice Pablo — no es licencia.' },
+        ]);
+        expect(auth('> "Cristo es todo."—Spurgeon')).toEqual([
+            { kind: 'support', label: 'Cita de autoridad', text: 'Spurgeon' },
+            { kind: 'verbatim', text: 'Cristo es todo.' },
+        ]);
+        expect(auth('> "Primera cita." — Calvino, Institución\n\n> "Segunda cita." – Agustín, Confesiones')).toEqual([
+            { kind: 'support', label: 'Cita de autoridad', text: 'Calvino' },
+            { kind: 'verbatim', text: 'Primera cita.' },
+            { kind: 'support', label: 'Cita de autoridad', text: 'Agustín' },
+            { kind: 'verbatim', text: 'Segunda cita.' },
+        ]);
+        // Sin comillas, la última raya es la atribución.
+        expect(auth('Dios no abandona a los suyos — Matthew Henry')).toEqual([
+            { kind: 'support', label: 'Cita de autoridad', text: 'Matthew Henry' },
+            { kind: 'verbatim', text: 'Dios no abandona a los suyos' },
+        ]);
+    });
+
+    it('la cita de autoridad sin atribución va entera en su línea; la larga se recorta', () => {
+        expect(buildOutline('### Cita de autoridad\n\n> "Dios cuida."')).toEqual([{ kind: 'support', label: 'Cita de autoridad', text: 'Dios cuida.' }]);
+        // Una cita de dos renglones se lee entera, sin «…».
+        const quote = 'La gracia de Dios no espera a que el hombre se vuelva; sale a buscarlo al camino, a la nave y al vientre del pez, y allí lo alcanza.';
+        expect(buildOutline(`### Cita de autoridad\n\n> "${quote}" — Autor`)[1]).toEqual({ kind: 'verbatim', text: quote });
+        const long = buildOutline(`### Cita de autoridad\n\n> "${'palabra '.repeat(60)}" — Autor`);
+        expect((long[1] as { text: string }).text.length).toBeLessThanOrEqual(280);
+        expect((long[1] as { text: string }).text.endsWith('…')).toBe(true);
     });
 
     it('texto plano: enlaces, marcadores de fuente y guiones bajos dentro de palabras', () => {
