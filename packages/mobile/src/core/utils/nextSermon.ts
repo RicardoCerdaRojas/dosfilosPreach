@@ -17,7 +17,7 @@
  * 4. Sin plan: el más viejo sin predicar, sin contar lo que el plan dejó
  *    atrás; si ya se predicaron todos, el más reciente.
  */
-import { localDayFrom, storedDay } from '@dosfilos/domain';
+import { calendarDay, localDayFrom, storedDay } from '@dosfilos/domain';
 
 export interface NextCandidate {
     id: string;
@@ -48,6 +48,14 @@ export interface PinnedNext {
 export function pinExpiry(now: Date): number {
     const daysToSunday = (7 - now.getDay()) % 7;
     return new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToSunday, 23, 59, 59, 999).getTime();
+}
+
+/**
+ * Elegir a mano un sermón para este domingo: lo hace «Cambiar» en el inicio y
+ * «Predicar este domingo» en Planes. Una sola forma de armar la elección.
+ */
+export function pinFor(sermon: { id: string; timesPreached: number }, at: Date): PinnedNext {
+    return { sermonId: sermon.id, preachedAtPin: sermon.timesPreached, pinnedAt: at.getTime(), until: pinExpiry(at) };
 }
 
 /** Dos documentos del mismo sermón: el mismo, una versión, o la copia publicada de un borrador. */
@@ -109,4 +117,57 @@ export function pickNextSermon<T extends NextCandidate>(
     const byAge = [...candidates].sort((a, b) => (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0));
     const sermon = byAge.find((s) => s.timesPreached === 0) ?? byAge[byAge.length - 1];
     return sermon ? { kind: 'sermon', sermon, pinned: false } : null;
+}
+
+/** Una semana del plan, con lo que importa para elegir qué se predica. */
+export interface BoardWeek<T> {
+    id: string;
+    scheduledDate?: Date;
+    sermon?: T;
+}
+
+/**
+ * Lo que ofrece el inicio, a partir de los publicados y del plan en curso.
+ * Vivía dentro de la pantalla de inicio; Planes necesita la MISMA respuesta
+ * para marcar la semana de este domingo, y dos cálculos terminan dando dos
+ * respuestas.
+ */
+export function nextFromBoard<T extends NextCandidate, W extends BoardWeek<T>>(
+    recent: readonly T[],
+    plan: { items: readonly W[]; next: W | null } | null,
+    pin: PinnedNext | null,
+    now: number,
+): { choice: NextChoice<T>; plannedWeek: W | undefined } {
+    const items = plan?.items ?? [];
+    // Los del plan también: su copia puede no ser la que muestra la lista
+    // agrupada, y lo elegido desde el plan tiene que encontrarse.
+    const planSermons = items.flatMap((item) => (item.sermon ? [item.sermon] : []));
+    const candidates = [...recent, ...planSermons.filter((p) => !recent.some((r) => r.id === p.id))];
+    const today = calendarDay(new Date(now));
+    const planPast = items
+        .filter((item) => item.sermon && item.scheduledDate && calendarDay(item.scheduledDate) < today)
+        .flatMap((item) => (item.sermon ? [item.sermon] : []));
+    const choice = pickNextSermon(candidates, plan?.next ? { sermon: plan.next.sermon } : null, pin, now, planPast);
+    const next = choice?.kind === 'sermon' ? choice.sermon : undefined;
+    const plannedWeek = next ? items.find((item) => item.sermon && sameSermon(item.sermon, next)) : undefined;
+    return { choice, plannedWeek };
+}
+
+/**
+ * La semana de un plan que el inicio está ofreciendo, si es de este plan.
+ * `unwrittenWeekId`: la semana sin escribir que ofrece el inicio, sólo si este
+ * es el plan en curso (los ids de semana se repiten entre planes).
+ */
+export function offeredWeekIn<T extends NextCandidate>(
+    items: readonly BoardWeek<T>[],
+    choice: NextChoice<T>,
+    unwrittenWeekId: string | null,
+): string | null {
+    if (choice?.kind === 'sermon') {
+        return items.find((item) => item.sermon && sameSermon(item.sermon, choice.sermon))?.id ?? null;
+    }
+    if (choice?.kind === 'unwritten' && unwrittenWeekId) {
+        return items.some((item) => item.id === unwrittenWeekId) ? unwrittenWeekId : null;
+    }
+    return null;
 }

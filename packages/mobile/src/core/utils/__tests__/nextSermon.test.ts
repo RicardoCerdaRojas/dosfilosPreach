@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { pickNextSermon, pinExpiry, sameSermon } from '../nextSermon';
+import { nextFromBoard, offeredWeekIn, pickNextSermon, pinExpiry, pinFor, sameSermon } from '../nextSermon';
 
 const s = (id: string, day: number, timesPreached = 0, extra: object = {}) => ({
     id,
@@ -111,5 +111,67 @@ describe('la fecha de predicación (T1, tablet al día)', () => {
         expect(sermonOf(pickNextSermon([...SERMONS, hoyPredicado], null, null, SUNDAY.getTime()))).toBe('dos');
         const viejo = s('viejo', 2, 1, { scheduledDate: fecha(4), lastPreachedAt: new Date(2025, 2, 9, 12) });
         expect(sermonOf(pickNextSermon([...SERMONS, viejo], null, null, SUNDAY.getTime()))).toBe('viejo');
+    });
+});
+
+describe('lo que ofrece el inicio, visto desde el plan', () => {
+    // Plan sin fechas de tres semanas: la 1 ya escrita y predicada sin registrar.
+    const semana1 = { id: 'w1', sermon: s('jonas-1', 2) };
+    const semana2 = { id: 'w2', sermon: s('jonas-2', 3) };
+    const semana3 = { id: 'w3' };
+    const plan = { items: [semana1, semana2, semana3], next: semana1 as { id: string; sermon?: ReturnType<typeof s> } };
+
+    it('elegir a mano arma la misma elección que «Cambiar» (vence el domingo, recuerda las predicaciones)', () => {
+        expect(pinFor({ id: 'x', timesPreached: 2 }, THURSDAY)).toEqual({
+            sermonId: 'x',
+            preachedAtPin: 2,
+            pinnedAt: THURSDAY.getTime(),
+            until: pinExpiry(THURSDAY),
+        });
+    });
+
+    it('sin elección, lo que sigue en el plan, y se sabe qué semana es', () => {
+        const { choice, plannedWeek } = nextFromBoard(SERMONS, plan, null, SUNDAY.getTime());
+        expect(sermonOf(choice)).toBe('jonas-1');
+        expect(plannedWeek?.id).toBe('w1');
+        expect(offeredWeekIn(plan.items, choice, null)).toBe('w1');
+    });
+
+    it('«Predicar este domingo» en la semana 2 la vuelve lo que ofrece el inicio, aunque el plan diga la 1', () => {
+        const pin = pinFor(semana2.sermon, SUNDAY);
+        const { choice, plannedWeek } = nextFromBoard(SERMONS, plan, pin, SUNDAY.getTime());
+        expect(sermonOf(choice)).toBe('jonas-2');
+        expect(choice?.kind === 'sermon' && choice.pinned).toBe(true);
+        expect(plannedWeek?.id).toBe('w2');
+        expect(offeredWeekIn(plan.items, choice, null)).toBe('w2');
+    });
+
+    it('lo elegido sale del plan aunque no esté en la lista agrupada (copia del plan)', () => {
+        const pin = pinFor(semana2.sermon, SUNDAY);
+        expect(sermonOf(nextFromBoard([], plan, pin, SUNDAY.getTime()).choice)).toBe('jonas-2');
+    });
+
+    it('la semana sin escribir sólo se marca en el plan en curso (los ids se repiten entre planes)', () => {
+        const sinEscribir = { items: [semana3], next: semana3 };
+        const { choice } = nextFromBoard([], sinEscribir, null, SUNDAY.getTime());
+        expect(choice?.kind).toBe('unwritten');
+        expect(offeredWeekIn(sinEscribir.items, choice, 'w3')).toBe('w3');
+        expect(offeredWeekIn(sinEscribir.items, choice, null)).toBeNull();
+        expect(offeredWeekIn([semana1], choice, 'w3')).toBeNull();
+    });
+
+    it('un sermón fuera del plan no marca ninguna semana', () => {
+        const pin = pinFor(SERMONS[3], SUNDAY);
+        const { choice, plannedWeek } = nextFromBoard(SERMONS, plan, pin, SUNDAY.getTime());
+        expect(sermonOf(choice)).toBe('cinco');
+        expect(plannedWeek).toBeUndefined();
+        expect(offeredWeekIn(plan.items, choice, null)).toBeNull();
+    });
+
+    it('las semanas con fecha que ya pasó no vuelven como «lo que viene» fuera del plan', () => {
+        const pasada = { id: 'p', scheduledDate: new Date('2026-09-27'), sermon: s('pasado', 1) };
+        const conPasada = { items: [pasada], next: null };
+        const { choice } = nextFromBoard([s('pasado', 1), s('suelto', 20)], conPasada, null, SUNDAY.getTime());
+        expect(sermonOf(choice)).toBe('suelto');
     });
 });

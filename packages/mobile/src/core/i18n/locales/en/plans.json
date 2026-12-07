@@ -14,8 +14,17 @@
     "status_upcoming": "Not started",
     "status_finished": "Finished",
     "status_empty": "No sermons",
-    "next_up": "Up next",
+    "marker_today": "Today",
+    "marker_this_sunday": "This Sunday",
+    "marker_next": "Up next",
     "sermons_unavailable": "Your sermons couldn't be loaded: each week's status may be out of date.",
     "start_on_computer": "Written in Preach on your computer",
-    "finish_on_computer": "Finished in Preach on your computer"
+    "finish_on_computer": "Finished in Preach on your computer",
+    "open_pulpit_a11y": "Open week {{week}} in the pulpit",
+    "mark_preached": "I preached it",
+    "mark_preached_a11y": "Mark week {{week}} as preached",
+    "pin_this_sunday": "Preach this Sunday",
+    "pin_this_sunday_a11y": "Preach week {{week}} this Sunday",
+    "pinned_toast": "Done: it's this Sunday's sermon on Home.",
+    "go_home": "Go to Home"
 }

@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { calendarDay, defaultTargetMinutes, estimateSpokenMinutes, targetMinuteOptions } from '@dosfilos/domain';
+import { defaultTargetMinutes, estimateSpokenMinutes, targetMinuteOptions } from '@dosfilos/domain';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAppTheme, type AppTheme } from '@/core/theme/appTheme';
@@ -12,14 +12,15 @@ import { useLayout } from '@/core/theme/layout';
 import { SermonSummary } from '@/domain/models/sermon.model';
 import { useAuthStore } from '@/presentation/state/auth.store';
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
-import { usePublishedSermons, useSermon } from '@/presentation/hooks/useSermons';
-import { usePlanBoard, type PlanBoard } from '@/presentation/hooks/usePlanBoard';
+import { useSermon } from '@/presentation/hooks/useSermons';
+import { useNextSermon } from '@/presentation/hooks/useNextSermon';
+import { type PlanBoard } from '@/presentation/hooks/usePlanBoard';
 import { useBriefcase, usePrepareBriefcase } from '@/presentation/hooks/useSermonBriefcase';
 import { OfflineNotice } from '@/presentation/components/OfflineNotice';
 import { useBibleMarks } from '@/presentation/hooks/useBibleMarks';
 import { BibleVersionFactory, readingPassageFor } from '@/data/repositories/bible/BibleVersionFactory';
 import { isReady, sundayReadiness, type ReadinessItem } from '@/core/utils/sundayReadiness';
-import { pickNextSermon, pinExpiry, sameSermon } from '@/core/utils/nextSermon';
+import { sameSermon } from '@/core/utils/nextSermon';
 import { planDateLabel, planDay, planItemTitle, seriesProgressCount } from '@/core/utils/planDisplay';
 import { SermonCard } from '@/presentation/components/SermonCard';
 import { UserAvatar } from '@/presentation/components/UserAvatar';
@@ -50,45 +51,18 @@ export default function HomeScreen() {
     const { gutter, isTablet } = useLayout();
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
-    const { data: groups, isLoading, error, refetch } = usePublishedSermons();
-    const { current: plan } = usePlanBoard();
-
-    const all = (groups ?? []).flatMap((g) => g.sermons);
-    const recent = [...all].sort(
-        (a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0),
-    );
-
     /**
-     * QUÉ SERMÓN OFRECE EL TABLERO, EN ESTE ORDEN:
+     * QUÉ SERMÓN OFRECE EL TABLERO: lo elegido a mano; lo que tiene fecha
+     * esta semana; lo que sigue en el plan en curso; fuera de un plan, el más
+     * viejo sin predicar (`useNextSermon`, la misma respuesta que usa Planes).
      *
-     * 1. EL QUE SIGUE EN EL PLAN ACTIVO. Si el pastor está recorriendo una
-     *    serie, lo próximo es la semana que toca — no hay nada que adivinar.
-     * 2. EL MÁS VIEJO SIN PREDICAR. Fuera de un plan, el que espera hace más
-     *    tiempo es el que sigue.
-     * 3. El más reciente, si ya se predicaron todos: mejor ofrecer algo que
-     *    dejar la tarjeta vacía.
-     *
-     * El criterio anterior era "el más reciente sin predicar", y estaba mal en
+     * El criterio de antes era "el más reciente sin predicar", y estaba mal en
      * el caso más común: quien escribe cuatro sermones de una serie en una
      * tarde publica el cuarto al final, y el que predica el domingo es el
-     * primero. El tablero le ofrecía el final de la serie.
+     * primero.
      */
-    // Lo elegido a mano manda; si no, el plan por calendario (fase «Atril:
-    // tinta y lectura»: el inicio ofrecía la semana 2 a quien iba por la 5).
-    const pinnedNext = useReaderSettingsStore((s) => s.pinnedNext);
-    const setPinnedNext = useReaderSettingsStore((s) => s.setPinnedNext);
-    const now = useNow();
-    // Los del plan también: su copia puede no ser la que muestra la lista
-    // agrupada, y lo elegido desde el plan tiene que encontrarse.
-    const planSermons = (plan?.items ?? []).flatMap((item) => (item.sermon ? [item.sermon] : []));
-    const candidates = [...recent, ...planSermons.filter((p) => !recent.some((r) => r.id === p.id))];
-    const today = calendarDay(new Date(now));
-    const planPast = (plan?.items ?? [])
-        .filter((item) => item.sermon && item.scheduledDate && calendarDay(item.scheduledDate) < today)
-        .flatMap((item) => (item.sermon ? [item.sermon] : []));
-    const choice = pickNextSermon(candidates, plan?.next ? { sermon: plan.next.sermon } : null, pinnedNext, now, planPast);
-    const next = choice?.kind === 'sermon' ? choice.sermon : undefined;
-    const plannedItem = next ? plan?.items.find((item) => item.sermon && sameSermon(item.sermon, next)) : undefined;
+    const { groups, isLoading, error, refetch, plan, recent, choice, next, pinned, plannedWeek: plannedItem, now, pin, followPlan } =
+        useNextSermon();
     const [choosing, setChoosing] = useState(false);
     const rest = recent.filter((s) => !next || !sameSermon(s, next)).slice(0, 4);
 
@@ -136,7 +110,7 @@ export default function HomeScreen() {
                         sermon={next}
                         scheduledDate={plannedItem?.scheduledDate ?? next.scheduledDate}
                         week={plannedItem?.week}
-                        pinned={choice?.kind === 'sermon' && choice.pinned}
+                        pinned={pinned}
                         now={now}
                         onChange={() => setChoosing(true)}
                     />
@@ -226,19 +200,13 @@ export default function HomeScreen() {
                 plan={plan}
                 recent={recent}
                 currentId={next?.id}
-                pinned={choice?.kind === 'sermon' && choice.pinned}
+                pinned={pinned}
                 onPick={(sermon) => {
-                    const at = new Date();
-                    setPinnedNext({
-                        sermonId: sermon.id,
-                        preachedAtPin: sermon.timesPreached,
-                        pinnedAt: at.getTime(),
-                        until: pinExpiry(at),
-                    });
+                    pin(sermon);
                     setChoosing(false);
                 }}
                 onFollowPlan={() => {
-                    setPinnedNext(null);
+                    followPlan();
                     setChoosing(false);
                 }}
                 onClose={() => setChoosing(false)}
@@ -809,18 +777,6 @@ function dayLabel(t: (key: string, options?: Record<string, unknown>) => string,
     if (days > 0 && days < 7 && day.getDay() === 0) return t('home:next_this_sunday', { date: formatted });
     if (days < 0) return t('home:next_past', { date: formatted });
     return t('home:next_on', { date: formatted });
-}
-
-/** La hora de ahora, renovada al volver a la app: el inicio puede quedar abierto días. */
-function useNow(): number {
-    const [now, setNow] = useState(() => Date.now());
-    useEffect(() => {
-        const sub = AppState.addEventListener('change', (state) => {
-            if (state === 'active') setNow(Date.now());
-        });
-        return () => sub.remove();
-    }, []);
-    return now;
 }
 
 /** «Cambiar»: con área de toque de 44 pt, no el tamaño del texto. */
