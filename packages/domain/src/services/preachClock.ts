@@ -79,23 +79,63 @@ export function spentSeconds(clock: PreachClock, now: number): Record<string, nu
     return Object.fromEntries(Object.entries(charged).map(([slug, ms]) => [slug, Math.round(ms / 1000)]));
 }
 
-/**
- * Avisos que tocan ahora y no se dieron todavía. Hoy uno: al 80 % del
- * objetivo, un pulso háptico — se siente en la mano y nadie más lo oye.
- */
+/** Al 80 % del objetivo. */
 export const EIGHTY_PERCENT_CUE = 'eighty';
 /** Faltan cinco minutos (C7). Sólo si el sermón dura más de diez. */
 export const FIVE_MINUTES_CUE = 'five-left';
+/** Se acabó el tiempo del sermón (2026-12-07: antes no había aviso al llegar). */
+export const TIME_UP_CUE = 'time-up';
 /** Un movimiento se pasó de su presupuesto (C7): uno por movimiento. */
 export const overrunCue = (slug: string) => `overrun:${slug}`;
+/** A un movimiento le queda poco (2026-12-07): uno por movimiento. */
+export const nearCue = (slug: string) => `near:${slug}`;
 
 /**
- * Avisos que tocan ahora y no se dieron todavía. Todos se sienten en la mano
- * y nadie más los oye (pulso háptico):
- * - al 80 % del objetivo;
- * - a los 5 minutos del final, si el sermón dura más de 10 (C7);
- * - cuando el movimiento que se está leyendo se pasa de su presupuesto, una
- *   vez por movimiento (C7).
+ * Cómo va el tiempo, en tres estados que la pantalla pinta igual en todos
+ * lados (el número, su fondo y el aviso): bien, cerca del límite, pasado.
+ */
+export type TimeLevel = 'ok' | 'near' | 'over';
+
+/**
+ * El sermón: cerca al 80 % o a 5 minutos del final (si dura más de diez);
+ * pasado al llegar al objetivo.
+ */
+export function sermonLevel(elapsedSeconds: number, targetSeconds: number): TimeLevel {
+    if (targetSeconds <= 0) return 'ok';
+    if (elapsedSeconds >= targetSeconds) return 'over';
+    if (elapsedSeconds >= targetSeconds * 0.8) return 'near';
+    if (targetSeconds > 600 && targetSeconds - elapsedSeconds <= 300) return 'near';
+    return 'ok';
+}
+
+/**
+ * Lo que se avisa antes del final de un movimiento: un quinto de su tiempo,
+ * al menos medio minuto. Un movimiento de menos de un minuto y medio no avisa
+ * antes: el aviso llegaría casi al entrar.
+ */
+export const SECTION_NEAR_MIN_BUDGET = 90;
+export function sectionNearSeconds(budgetSeconds: number): number {
+    return Math.max(30, Math.round(budgetSeconds * 0.2));
+}
+
+/** Un movimiento, por el tiempo que se le dedicó (no por el horario). */
+export function sectionLevel(spentSeconds: number, budgetSeconds: number): TimeLevel {
+    if (budgetSeconds <= 0) return 'ok';
+    if (spentSeconds > budgetSeconds) return 'over';
+    if (budgetSeconds >= SECTION_NEAR_MIN_BUDGET && budgetSeconds - spentSeconds <= sectionNearSeconds(budgetSeconds)) {
+        return 'near';
+    }
+    return 'ok';
+}
+
+/**
+ * Avisos que tocan ahora y no se dieron todavía:
+ * - el sermón al 80 %, a los 5 minutos del final (si dura más de 10) y al
+ *   llegar al objetivo;
+ * - el movimiento que se está leyendo cerca de su límite y pasado, una vez
+ *   cada uno por movimiento.
+ * Los mismos umbrales que `sermonLevel` y `sectionLevel`: el aviso y el
+ * color del número no se contradicen.
  */
 export function dueCues(
     clock: PreachClock,
@@ -106,19 +146,38 @@ export function dueCues(
     const due: string[] = [];
     const fired = new Set(clock.cuesFired);
     const elapsed = elapsedMs(clock, now) / 1000;
-    if (targetSeconds > 0 && elapsed >= targetSeconds * 0.8 && !fired.has(EIGHTY_PERCENT_CUE)) {
-        due.push(EIGHTY_PERCENT_CUE);
-    }
-    if (targetSeconds > 600 && targetSeconds - elapsed <= 300 && !fired.has(FIVE_MINUTES_CUE)) {
-        due.push(FIVE_MINUTES_CUE);
-    }
+    const push = (cue: string) => {
+        if (!fired.has(cue)) due.push(cue);
+    };
+    if (targetSeconds > 0 && elapsed >= targetSeconds * 0.8) push(EIGHTY_PERCENT_CUE);
+    if (targetSeconds > 600 && targetSeconds - elapsed <= 300) push(FIVE_MINUTES_CUE);
+    if (targetSeconds > 0 && elapsed >= targetSeconds) push(TIME_UP_CUE);
     if (clock.running && clock.slug) {
         const budget = budgets.find((b) => b.slug === clock.slug);
         const spent = spentSeconds(clock, now)[clock.slug] ?? 0;
-        const cue = overrunCue(clock.slug);
-        if (budget && spent > budget.seconds && !fired.has(cue)) due.push(cue);
+        const level = budget ? sectionLevel(spent, budget.seconds) : 'ok';
+        if (level === 'over') push(overrunCue(clock.slug));
+        // Pasado sin haber avisado «cerca» (se entró tarde): sólo el de pasado.
+        else if (level === 'near') push(nearCue(clock.slug));
     }
     return due;
+}
+
+/**
+ * Los avisos del SERMÓN cuya condición dejó de cumplirse vuelven a armarse.
+ * Si el pastor corre la hora de término o alarga la duración después de «se
+ * acabó el tiempo», el aviso tiene que volver a darse cuando llegue la nueva
+ * hora (revisión adversarial, 2026-12-07). Los de movimiento no: su tiempo
+ * no retrocede.
+ */
+export function rearmSermonCues(clock: PreachClock, now: number, targetSeconds: number): PreachClock {
+    const elapsed = elapsedMs(clock, now) / 1000;
+    const stale = new Set<string>();
+    if (!(targetSeconds > 0 && elapsed >= targetSeconds * 0.8)) stale.add(EIGHTY_PERCENT_CUE);
+    if (!(targetSeconds > 600 && targetSeconds - elapsed <= 300)) stale.add(FIVE_MINUTES_CUE);
+    if (!(targetSeconds > 0 && elapsed >= targetSeconds)) stale.add(TIME_UP_CUE);
+    const kept = clock.cuesFired.filter((cue) => !stale.has(cue));
+    return kept.length === clock.cuesFired.length ? clock : { ...clock, cuesFired: kept };
 }
 
 /**

@@ -115,7 +115,7 @@
     "pen_locked_hint": "Mientras predicas, mantenlo presionado para activarlo",
     "cue_eighty": "Llevas el 80 % del tiempo",
     "cue_five_left": "Quedan 5 minutos",
-    "cue_movement_over": "Este movimiento pasó su tiempo",
+    "cue_movement_over": "Esta sección pasó su tiempo",
     "exit_kind_question": "¿Fue una predicación o un ensayo?",
     "exit_kind_preaching": "Predicación",
     "exit_kind_rehearsal": "Ensayo",
@@ -135,5 +135,16 @@
     "show_controls": "Mostrar los controles",
     "outline_on_hint": "Bosquejo: subtítulos, puntos y frases en negrita. Toca «Bosquejo» otra vez para volver al manuscrito.",
     "outline_toggle_hint": "Cambia entre el manuscrito completo y el bosquejo.",
-    "blackout_hint": "Pantalla negra; tócala para volver."
+    "blackout_hint": "Pantalla negra; tócala para volver.",
+    "cue_time_up": "Se acabó el tiempo del sermón",
+    "cue_movement_near": "Esta sección está por terminar su tiempo",
+    "clock_sermon": "Sermón",
+    "clock_section": "Sección",
+    "clock_sermon_a11y": "Sermón: quedan {{time}}",
+    "clock_sermon_over_a11y": "Sermón: pasado por {{time}}",
+    "clock_section_a11y": "Sección: quedan {{time}}",
+    "clock_section_over_a11y": "Sección: pasada por {{time}}",
+    "clock_reading_a11y": "Lectura: {{time}}",
+    "drift_behind": "atrasado {{time}}",
+    "drift_ahead": "adelantado {{time}}"
 }

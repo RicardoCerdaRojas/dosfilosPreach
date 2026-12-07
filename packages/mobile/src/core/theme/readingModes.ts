@@ -53,6 +53,12 @@ export interface ReadingModeTokens {
     /** Animaciones permitidas en este modo. */
     animations: boolean;
     /**
+     * El aviso de tiempo parpadea (2026-12-07). No es adorno: es lo que se ve
+     * de reojo. Va también en Atril, que no anima nada más; no en tinta
+     * electrónica, donde cada parpadeo es un refresco de toda la pantalla.
+     */
+    alertBlink: boolean;
+    /**
      * Cada cuántos segundos cambia el tiempo que muestran los instrumentos
      * (C3). En tinta electrónica, 60: un reloj que avanza por segundo es un
      * refresco de pantalla por segundo, con su parpadeo y su gasto de batería.
@@ -82,6 +88,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         timerWarn: '#b45309',
         timerOver: '#b91c1c',
         animations: true,
+        alertBlink: true,
         clockStep: 1,
         keepAwakeAlways: false,
         statusBarStyle: 'dark',
@@ -102,6 +109,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         timerWarn: '#ac4f09',
         timerOver: '#b91c1c',
         animations: true,
+        alertBlink: true,
         clockStep: 1,
         keepAwakeAlways: false,
         statusBarStyle: 'dark',
@@ -121,6 +129,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         timerWarn: '#fbbf24',
         timerOver: '#f87171',
         animations: true,
+        alertBlink: true,
         clockStep: 1,
         keepAwakeAlways: false,
         statusBarStyle: 'light',
@@ -145,6 +154,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         timerWarn: '#facc15',
         timerOver: '#ef4444',
         animations: false,
+        alertBlink: true,
         clockStep: 1,
         keepAwakeAlways: true,
         statusBarStyle: 'light',
@@ -164,6 +174,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         timerWarn: '#000000',
         timerOver: '#000000',
         animations: false,
+        alertBlink: false,
         clockStep: 60,
         keepAwakeAlways: false,
         statusBarStyle: 'dark',

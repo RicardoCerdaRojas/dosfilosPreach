@@ -85,6 +85,31 @@ describe('bosquejo en el atril', () => {
         expect(estilo('Exposición').color).toBe(READING_MODES.claro.accent);
     });
 
+    it('REGRESIÓN (iPad, 2026-12-07): la cita de autoridad y las referencias se ven con su texto', () => {
+        const r = render(
+            [
+                '### Cita de autoridad',
+                '',
+                '> "El que huye de Dios huye de su propia vida." — Juan Calvino, *Comentario a Jonás*.',
+                '',
+                '### Referencias cruzadas',
+                '',
+                '- No hay dónde esconderse de Dios (Salmo 139:7).',
+            ].join('\n'),
+        );
+        const vistos = r.root.findAllByType(Text).map((n) => plano(n));
+        expect(vistos).toEqual(
+            expect.arrayContaining([
+                'Cita de autoridad · Juan Calvino',
+                'El que huye de Dios huye de su propia vida.',
+                'Salmo 139:7 · No hay dónde esconderse de Dios',
+            ]),
+        );
+        // La cita se lee tal cual: en el color del texto, no atenuada.
+        const cita = r.root.findAllByType(Text).find((n) => n.props.children === 'El que huye de Dios huye de su propia vida.')!;
+        expect(cita.props.style.color).toBe(READING_MODES.claro.textPrimary);
+    });
+
     it('un toque sobre el texto pasa página, como en el manuscrito', () => {
         const onTapAt = jest.fn();
         const r = render('**Una idea completa.**', onTapAt);

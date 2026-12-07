@@ -16,8 +16,12 @@
  * - Una cita en negrita (`***"…"***`) → cita breve, bajo su subpunto. Otra
  *   frase en negrita de tres palabras o más → idea sin número.
  * - `> **…**` → la frase para recordar.
- * - Ilustración, Palabras clave, Cita de autoridad, Referencias cruzadas →
- *   una línea cada una; Implicaciones → viñetas; Transición → no va.
+ * - Ilustración y Palabras clave → una línea cada una.
+ * - Cita de autoridad → el autor y, debajo, la cita entera; Referencias
+ *   cruzadas → cada referencia con su versículo. Se leen tal cual desde el
+ *   púlpito: con sólo el autor o sólo la referencia el pastor volvía al
+ *   manuscrito (prueba del fundador, 2026-12-07).
+ * - Implicaciones → viñetas; Transición → no va.
  * - La prosa sin negrita no va. Una sección que EMPIEZA en prosa (Dónde vamos,
  *   Llamado final) muestra su primera oración, para no quedar en un rótulo.
  */
@@ -25,9 +29,14 @@ import {
     clip,
     firstSentence,
     OUTLINE_CITATION_MAX,
+    OUTLINE_VERBATIM_MAX,
     parseSections,
     stripInline,
     stripVerseMarks,
+    authorName,
+    refIn,
+    splitAuthorities,
+    splitReference,
     VERSE_LINE,
     type Block,
     type Section,
@@ -40,8 +49,10 @@ export type OutlineItem =
     | { kind: 'reading'; label: string; text: string }
     | { kind: 'thesis'; text: string }
     | { kind: 'idea'; text: string; ordinal?: string }
-    | { kind: 'point'; text: string; ordinal?: string }
+    | { kind: 'point'; text: string; ordinal?: string; label?: string }
     | { kind: 'citation'; text: string }
+    /** Lo que se lee TAL CUAL (la cita de autoridad): legible, no atenuado. */
+    | { kind: 'verbatim'; text: string }
     | { kind: 'keyline'; text: string }
     | { kind: 'support'; label: string; text: string }
     | { kind: 'cue'; text: string };
@@ -79,8 +90,6 @@ const WHOLE_THESIS = /^\*\*\*((?:(?!\*\*)[\s\S])+?)\*\*\*[.!?]?$/;
 const WHOLE_BOLD = /^\*\*(?!\*)((?:(?!\*\*)[\s\S])+?)\*\*[.!?]?$/;
 /** El párrafo empieza en negrita: `**X** …`, `**X**. …`, `**X:** …`, `***X.*** …`. */
 const LEAD = /^(\*\*\*?)(?!\*)([^*]+?)\1([.,;:!?]?)\s+(?=\S)/;
-/** Las referencias que no van entre paréntesis: «Filipenses 2:13 — …». */
-const LEADING_REF = /^((?:[1-3]\s?)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\.?\s\d+(?::\d+(?:[-–]\d+)?)?)/;
 /** El rótulo genérico de cada implicación: no dice nada nuevo. */
 const GENERIC_LABEL = /^\*\*(?:implicaci[oó]n|aplicaci[oó]n|implication|application)[^*:]{0,20}:\*\*\s*/i;
 /** La proposición es la idea central del sermón: va completa y grande. */
@@ -118,19 +127,43 @@ function supportSection(kind: OutlineSectionKind, s: Section): OutlineItem[] {
             });
         }
         case 'authority': {
-            // Una sola línea: la atribución, aunque venga en otro párrafo.
-            const plain = [...paras(s), ...listItems(s)].map(stripInline).join(' ');
-            if (!plain) return [];
-            const cut = plain.lastIndexOf('— ');
-            return [{ kind: 'support', label, text: clip(cut >= 0 ? plain.slice(cut + 2) : plain, OUTLINE_CITATION_MAX) }];
+            // Cada cita con su autor en la línea y la cita entera debajo,
+            // aunque la atribución venga en otro párrafo.
+            const blocks = s.blocks.flatMap((b) => (b.type === 'list' ? b.items.map((i) => i.raw) : [b.raw])).map(stripInline);
+            return splitAuthorities(blocks).flatMap(({ quote, author }): OutlineItem[] =>
+                author
+                    ? [
+                          { kind: 'support', label, text: clip(authorName(author), OUTLINE_CITATION_MAX) },
+                          { kind: 'verbatim', text: clip(quote, OUTLINE_VERBATIM_MAX) },
+                      ]
+                    : [{ kind: 'support', label, text: clip(quote, OUTLINE_VERBATIM_MAX) }],
+            );
         }
         case 'crossrefs': {
-            const refs = [...listItems(s), ...paras(s)].flatMap((raw) => {
-                const plain = stripInline(raw);
-                const m = /\(([^()]+)\)\s*\.?$/.exec(plain) ?? LEADING_REF.exec(plain);
-                return m ? [m[1]!] : [];
-            });
-            return refs.length ? [{ kind: 'support', label, text: refs.join(' · ') }] : [];
+            // Cada referencia con su versículo, en su renglón y en el orden
+            // del texto (el hilo es el orden). La línea que presenta un
+            // versículo («Lo que dice el profeta:») no va, pero si nombra la
+            // cita («Como dice el salmista (Salmo 23:1):») se la presta al
+            // versículo que sigue.
+            let pendingRef: string | null = null;
+            const lines = s.blocks
+                .flatMap((b) => (b.type === 'list' ? b.items.map((i) => i.raw) : [b.raw]))
+                .flatMap((raw): OutlineItem[] => {
+                    const plain = stripInline(stripVerseMarks(raw));
+                    if (/:$/.test(plain)) {
+                        pendingRef = refIn(plain);
+                        return [];
+                    }
+                    const { ref, verse } = splitReference(plain);
+                    const cite = ref ?? pendingRef;
+                    pendingRef = null;
+                    const text = clip(verse, OUTLINE_VERBATIM_MAX);
+                    if (!text) return cite ? [{ kind: 'point', text: cite }] : [];
+                    // En viñeta, como las implicaciones: con una línea de apoyo
+                    // («Ilustración · …») a continuación parecía otra referencia.
+                    return [cite ? { kind: 'point', label: cite, text } : { kind: 'point', text }];
+                });
+            return lines.length ? [{ kind: 'heading', text: label }, ...lines] : [];
         }
         case 'implications': {
             const sources = listItems(s).length ? listItems(s) : paras(s);

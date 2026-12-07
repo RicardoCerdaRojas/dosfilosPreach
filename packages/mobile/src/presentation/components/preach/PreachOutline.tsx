@@ -110,7 +110,15 @@ export function PreachOutline({ items, tokens, fontSize, face, onTapAt }: Props)
                                     style={{ color: tokens.textPrimary, fontSize: size, lineHeight: size * 1.3, flex: 1 }}
                                     className={isIdea ? semibold : regular}
                                 >
-                                    {item.text}
+                                    {/* Una referencia cruzada: la cita en negrita y su versículo. */}
+                                    {item.kind === 'point' && item.label ? (
+                                        <>
+                                            <Text className={semibold}>{item.label}</Text>
+                                            {` · ${item.text}`}
+                                        </>
+                                    ) : (
+                                        item.text
+                                    )}
                                 </Text>
                             </View>
                         );
@@ -135,6 +143,32 @@ export function PreachOutline({ items, tokens, fontSize, face, onTapAt }: Props)
                                 {item.text}
                             </Text>
                         );
+                    case 'verbatim': {
+                        // La cita de autoridad se lee tal cual: legible, alineada
+                        // con el texto y con un filete, no chica y atenuada.
+                        const size = fontSize * 0.78;
+                        return (
+                            <Text
+                                key={key}
+                                onPress={tap}
+                                suppressHighlighting
+                                style={{
+                                    color: tokens.textPrimary,
+                                    fontSize: size,
+                                    lineHeight: size * 1.35,
+                                    marginLeft: markerWidth,
+                                    paddingLeft: 12,
+                                    borderLeftWidth: 2,
+                                    borderLeftColor: tokens.border,
+                                    marginTop: top ?? -gap * 0.2,
+                                    marginBottom: gap * 0.8,
+                                }}
+                                className={regular}
+                            >
+                                {item.text}
+                            </Text>
+                        );
+                    }
                     case 'reading':
                     case 'support':
                         return (

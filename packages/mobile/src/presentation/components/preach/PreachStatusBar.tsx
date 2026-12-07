@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { expectedElapsed, totalBudget } from '@dosfilos/domain';
+import { expectedElapsed, sermonLevel, totalBudget } from '@dosfilos/domain';
 import type { MovementBudget } from '@dosfilos/domain';
 
 import { useTranslation } from 'react-i18next';
@@ -8,10 +8,23 @@ import { useTranslation } from 'react-i18next';
 import { ReadingModeTokens } from '@/core/theme/readingModes';
 import { formatWallTime } from '@/core/utils/wallTime';
 
+import { PreachTimeFigure } from './PreachTimeFigure';
+
 interface Props {
     tokens: ReadingModeTokens;
     budgets: MovementBudget[];
     elapsedSeconds: number;
+    /**
+     * La duración del sermón: lo que queda se cuenta contra ella, igual que
+     * los avisos (antes contra la suma de los presupuestos, que con los pisos
+     * de medio minuto podía ser otra cosa).
+     */
+    targetSeconds: number;
+    /**
+     * En la página de Lectura: no es un movimiento, así que se nombra
+     * «Lectura» y no hay desfase (el plan no le asigna tiempo).
+     */
+    onReading?: boolean;
     readingIndex: number;
     pageIndex: number;
     pageCount: number;
@@ -41,14 +54,10 @@ export const FLIGHT_LINE_HEIGHT = { full: 44, slim: 12 } as const;
 const MAIN_PT = 20;
 const SIDE_PT = 16;
 
-/** mm:ss, con signo cuando el número es un desfase. */
-function clock(seconds: number, signed = false): string {
+/** mm:ss, sin signo: el signo lo pone quien sabe qué significa. */
+function clock(seconds: number): string {
     const value = Math.abs(Math.round(seconds));
-    const mm = Math.floor(value / 60);
-    const ss = value % 60;
-    const body = `${mm}:${String(ss).padStart(2, '0')}`;
-    if (!signed) return body;
-    return `${seconds < 0 ? '−' : '+'}${body}`;
+    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
 }
 
 /**
@@ -61,10 +70,12 @@ function clock(seconds: number, signed = false): string {
  *
  * QUÉ MUESTRA, Y POR QUÉ ESOS TRES NÚMEROS:
  *
- * 1. LO QUE QUEDA DEL TOTAL. Es la restricción dura del culto: nadie se pasa
- *    "del movimiento", se pasa de la hora. En rojo cuando ya se pasó.
+ * 1. LO QUE QUEDA DEL SERMÓN, rotulado. Es la restricción dura del culto:
+ *    nadie se pasa "del movimiento", se pasa de la hora. Cerca del final, en
+ *    un fondo ámbar; pasado, en rojo y con «+» (PreachTimeFigure).
  * 2. EL DESFASE contra el plan en este punto del texto. Es el único número
- *    ACCIONABLE: "+2:10" significa recortar; "−1:30", que hay aire. Sale de
+ *    ACCIONABLE: «atrasado 2:10» significa recortar; «adelantado 1:30», que
+ *    hay aire. Con palabras: un «+» suelto no se entendía. Sale de
  *    comparar el reloj con lo que el presupuesto esperaba a esta altura.
  * 3. DÓNDE VA: movimiento y página.
  *
@@ -75,6 +86,8 @@ export function PreachStatusBar({
     tokens,
     budgets,
     elapsedSeconds,
+    targetSeconds,
+    onReading = false,
     readingIndex,
     pageIndex,
     pageCount,
@@ -85,15 +98,17 @@ export function PreachStatusBar({
 }: Props) {
     const { t } = useTranslation();
     const total = totalBudget(budgets);
-    const remaining = total - elapsedSeconds;
-    const over = remaining < 0;
+    const remaining = targetSeconds - elapsedSeconds;
+    const level = sermonLevel(elapsedSeconds, targetSeconds);
+    // Al llegar justo a la hora ya es «pasado»: «+0:00» en rojo, no «0:00».
+    const over = level === 'over';
 
     const expected = expectedElapsed(budgets, readingIndex, pageIndex, pageCount);
     const drift = elapsedSeconds - expected;
     // Medio minuto no es ir tarde: es hablar. El aviso empieza donde el
     // predicador podría hacer algo al respecto.
-    const behind = drift > 30;
-    const ahead = drift < -30;
+    const behind = !onReading && drift > 30;
+    const ahead = !onReading && drift < -30;
 
     const timeRatio = total > 0 ? Math.min(1, Math.max(0, elapsedSeconds / total)) : 0;
     const textRatio = total > 0 ? Math.min(1, Math.max(0, expected / total)) : 0;
@@ -110,17 +125,28 @@ export function PreachStatusBar({
         >
             {numbers ? (
             <View className="flex-row items-baseline">
+                {/* Qué número es: sin rótulo, «12:30» arriba y «2:10» abajo
+                    no se distinguían (ensayo del fundador, 2026-12-07). */}
                 <Text
                     allowFontScaling={false}
-                    style={{
-                        color: over ? tokens.timerOver : tokens.textPrimary,
-                        fontSize: MAIN_PT,
-                        fontVariant: ['tabular-nums'],
-                    }}
-                    className="font-lexend-semibold"
+                    // VoiceOver lo dice con la cifra («Sermón: quedan 12:30»).
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                    style={{ color: tokens.textSecondary, fontSize: SIDE_PT, marginRight: 6 }}
+                    className="font-lexend"
                 >
-                    {over ? `−${clock(remaining)}` : clock(remaining)}
+                    {t('preach:clock_sermon')}
                 </Text>
+                <PreachTimeFigure
+                    text={over ? `+${clock(remaining)}` : clock(remaining)}
+                    level={level}
+                    tokens={tokens}
+                    fontSize={MAIN_PT}
+                    okColor={tokens.textPrimary}
+                    blinkKey="sermon"
+                    fixedSize
+                    accessibilityLabel={t(over ? 'preach:clock_sermon_over_a11y' : 'preach:clock_sermon_a11y', { time: clock(remaining) })}
+                />
 
                 {endAt !== null ? (
                     <Text
@@ -143,7 +169,7 @@ export function PreachStatusBar({
                         }}
                         className="font-lexend-semibold"
                     >
-                        {clock(drift, true)}
+                        {t(behind ? 'preach:drift_behind' : 'preach:drift_ahead', { time: clock(drift) })}
                     </Text>
                 ) : null}
 
@@ -153,7 +179,7 @@ export function PreachStatusBar({
                     numberOfLines={1}
                     className="font-lexend"
                 >
-                    {movement?.title ?? ''}
+                    {onReading ? t('preach:reading_label') : (movement?.title ?? '')}
                 </Text>
 
                 <Text
