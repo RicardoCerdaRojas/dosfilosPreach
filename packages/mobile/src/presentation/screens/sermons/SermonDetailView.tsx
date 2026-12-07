@@ -11,6 +11,7 @@ import { STUDY_COLUMN, useLayout } from '@/core/theme/layout';
 import { READING_MODES } from '@/core/theme/readingModes';
 import { FACE_FAMILY, formattedFont, type FaceFamilies } from '@/core/theme/typography';
 import { extractSectionsWithBody } from '@/core/utils/sermonSections';
+import { quickPreachingLog } from '@/core/utils/planWeek';
 import { useAddPreachingLog, useRemovePreachingLog, useSermon } from '@/presentation/hooks/useSermons';
 import { useUIStore } from '@/presentation/state/ui.store';
 import { useBriefcase, usePrepareBriefcase, useRemoveBriefcase } from '@/presentation/hooks/useSermonBriefcase';
@@ -196,15 +197,10 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                             onPress={() => {
                                 if (addLog.isPending) return;
                                 const record = () => {
-                                    const log = {
-                                        date: new Date(),
-                                        // Sin lugar: el registro completo se
-                                        // pide al salir del púlpito. Exigirlo
-                                        // acá haría que marcar cueste más que
-                                        // predicar.
-                                        location: '',
-                                        durationMinutes: 0,
-                                    };
+                                    // Sin lugar: el registro completo se pide
+                                    // al salir del púlpito. La misma forma que
+                                    // «Ya la prediqué» en Planes.
+                                    const log = quickPreachingLog(new Date());
                                     addLog.mutate(log);
                                     // Un toque de más se deshace desde el
                                     // aviso: antes no había vuelta atrás (A5).

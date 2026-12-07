@@ -222,17 +222,20 @@ function bumpTimesPreached(queryClient: ReturnType<typeof useQueryClient>, id: s
     );
 }
 
+/** Lo que sigue a agregar (+1) o quitar (-1) un registro: el detalle y las listas, ya. */
+function afterLogChange(queryClient: ReturnType<typeof useQueryClient>, id: string, log: PreachingLog, delta: number) {
+    queryClient.invalidateQueries({ queryKey: ['sermon', id] });
+    // La lista y el inicio muestran «predicado»: se actualizan en la caché,
+    // no pidiéndole al servidor algo que todavía no tiene.
+    bumpTimesPreached(queryClient, id, delta, log.date);
+}
+
 /** Registro post-predicación (F3): cierra el ciclo de vida del sermón. */
 export const useAddPreachingLog = (id: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (log: PreachingLog) => repository.addPreachingLog(id, log),
-        onSuccess: (_data, log) => {
-            queryClient.invalidateQueries({ queryKey: ['sermon', id] });
-            // La lista y el inicio muestran «predicado»: se actualizan en la
-            // caché, no pidiéndole al servidor algo que todavía no tiene.
-            bumpTimesPreached(queryClient, id, +1, log.date);
-        },
+        onSuccess: (_data, log) => afterLogChange(queryClient, id, log, +1),
     });
 };
 
@@ -241,9 +244,25 @@ export const useRemovePreachingLog = (id: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (log: PreachingLog) => repository.removePreachingLog(id, log),
-        onSuccess: (_data, log) => {
-            queryClient.invalidateQueries({ queryKey: ['sermon', id] });
-            bumpTimesPreached(queryClient, id, -1, log.date);
-        },
+        onSuccess: (_data, log) => afterLogChange(queryClient, id, log, -1),
     });
+};
+
+/**
+ * Los mismos registro y «Deshacer», con el sermón en la llamada: para una
+ * lista (las semanas de un plan), donde cada fila es otro sermón. Es el mismo
+ * camino de escritura que al salir del atril —`addPreachingLog` con
+ * `toFirestoreLog`—, no uno nuevo.
+ */
+export const usePreachingLogMutations = () => {
+    const queryClient = useQueryClient();
+    const add = useMutation({
+        mutationFn: ({ id, log }: { id: string; log: PreachingLog }) => repository.addPreachingLog(id, log),
+        onSuccess: (_data, { id, log }) => afterLogChange(queryClient, id, log, +1),
+    });
+    const remove = useMutation({
+        mutationFn: ({ id, log }: { id: string; log: PreachingLog }) => repository.removePreachingLog(id, log),
+        onSuccess: (_data, { id, log }) => afterLogChange(queryClient, id, log, -1),
+    });
+    return { add, remove };
 };

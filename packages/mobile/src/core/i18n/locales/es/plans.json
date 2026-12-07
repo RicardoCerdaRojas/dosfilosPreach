@@ -14,8 +14,18 @@
     "status_upcoming": "Por empezar",
     "status_finished": "Terminado",
     "status_empty": "Sin sermones",
-    "next_up": "Toca ahora",
+    "marker_today": "Hoy",
+    "marker_this_sunday": "Este domingo",
+    "marker_next": "Lo que sigue",
     "sermons_unavailable": "No se pudieron cargar tus sermones: el estado de cada semana puede no estar al día.",
     "start_on_computer": "Se escribe en Preach desde tu computadora",
-    "finish_on_computer": "Se termina en Preach desde tu computadora"
+    "finish_on_computer": "Se termina en Preach desde tu computadora",
+    "open_pulpit_a11y": "Abrir la semana {{week}} en el atril",
+    "mark_preached": "Ya la prediqué",
+    "mark_preached_a11y": "Marcar la semana {{week}} como predicada",
+    "pin_this_sunday": "Predicar este domingo",
+    "pin_this_sunday_a11y": "Predicar la semana {{week}} este domingo",
+    "pinned_toast": "Listo: es el sermón de este domingo en Inicio.",
+    "go_home": "Ver Inicio",
+    "not_found": "Este plan ya no está"
 }

@@ -196,6 +196,9 @@ interface ReaderSettingsState {
     /** Dónde predicó la última vez: casi siempre es el mismo lugar (A5). */
     lastPreachingPlace: string;
     setLastPreachingPlace: (place: string) => void;
+    /** Las semanas por las que el pastor ya contestó «No» a «¿La predicaste?» (`preachedAsk`). */
+    dismissedAsks: string[];
+    dismissAsk: (key: string) => void;
     /**
      * Borra lo que es DE LA PERSONA (lugar de predicación, duraciones y
      * presupuestos por sermón, búsquedas, dónde quedó leyendo) y conserva lo
@@ -272,6 +275,7 @@ export const useReaderSettingsStore = create<ReaderSettingsState>()(
                     lastRead: null,
                     // La elección es del pastor que la hizo, no del siguiente.
                     pinnedNext: null,
+                    dismissedAsks: [],
                 }),
             readingPage: true,
             setReadingPage: (on: boolean) => set({ readingPage: on }),
@@ -293,6 +297,10 @@ export const useReaderSettingsStore = create<ReaderSettingsState>()(
             setPreachBrightness: (level: number | null) => set({ preachBrightness: level }),
             lastPreachingPlace: '',
             setLastPreachingPlace: (place: string) => set({ lastPreachingPlace: place }),
+            dismissedAsks: [],
+            // Con tope: sólo importan las semanas recientes (la ventana de la pregunta).
+            dismissAsk: (key: string) =>
+                set((state) => ({ dismissedAsks: [key, ...state.dismissedAsks.filter((k) => k !== key)].slice(0, 30) })),
             targetMinutesBySermon: {},
             setTargetMinutes: (sermonId: string, minutes: number) =>
                 set((state) => ({

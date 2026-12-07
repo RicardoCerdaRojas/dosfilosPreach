@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { calendarDay, nextByCalendar, nextInPlan, pickCurrentPlan, planStatus, type PlanItemState } from '../planStatus';
+import { calendarDay, firstPendingDay, nextByCalendar, nextInPlan, pickCurrentPlan, planStatus, type PlanItemState } from '../planStatus';
 
 const item = (week: number, opts: Partial<PlanItemState> = {}): PlanItemState => ({
     week,
@@ -94,6 +94,66 @@ describe('pickCurrentPlan', () => {
     it('si sólo hay terminados, no hay plan que mostrar', () => {
         expect(pickCurrentPlan([{ s: 'finished' }], status)).toBeNull();
     });
+
+    describe('entre los que están por empezar, el que empieza antes', () => {
+        type P = { id: string; s: string; at: number; dates: string[] };
+        // Lunes 7 de diciembre de 2026.
+        const LUNES = new Date(2026, 11, 7, 10);
+        const priority = {
+            itemsOf: (plan: P) => plan.dates.map((d, i) => item(i + 1, { scheduledDate: new Date(d) })),
+            activityOf: (plan: P) => plan.at,
+            now: LUNES,
+        };
+        const plan = (id: string, at: number, dates: string[] = [], s = 'upcoming'): P => ({ id, s, at, dates });
+
+        it('REVISIÓN: el que empieza el domingo 14 (armado en octubre) gana al de marzo armado ayer', () => {
+            const a = plan('dic', new Date('2026-10-01').getTime(), ['2026-12-14', '2026-12-21']);
+            const b = plan('marzo', new Date('2026-12-06').getTime(), ['2027-03-01']);
+            expect(pickCurrentPlan([b, a], status, priority)?.id).toBe('dic');
+            expect(pickCurrentPlan([a, b], status, priority)?.id).toBe('dic');
+        });
+
+        it('uno con fecha gana a uno sin fechas, aunque el sin fechas sea más reciente', () => {
+            const conFecha = plan('marzo', 1, ['2027-03-01']);
+            const sinFecha = plan('flexible', 900);
+            expect(pickCurrentPlan([sinFecha, conFecha], status, priority)?.id).toBe('marzo');
+        });
+
+        it('REGRESIÓN: entre planes sin fechas, el último tocado (no el primero que devuelve la base)', () => {
+            const plans = [plan('viejo', 100), plan('recien-armado', 300), plan('otro', 200)];
+            expect(pickCurrentPlan(plans, status, priority)?.id).toBe('recien-armado');
+        });
+
+        it('con la misma fecha de inicio desempata la actividad; en empate total, el orden recibido', () => {
+            expect(pickCurrentPlan([plan('a', 1, ['2026-12-14']), plan('b', 2, ['2026-12-14'])], status, priority)?.id).toBe('b');
+            expect(pickCurrentPlan([plan('a', 5, ['2026-12-14']), plan('b', 5, ['2026-12-14'])], status, priority)?.id).toBe('a');
+            expect(pickCurrentPlan([plan('a', 5), plan('b', 9)], status)?.id).toBe('a');
+        });
+
+        it('el activo sigue mandando; terminados y vacíos no compiten', () => {
+            const plans = [
+                plan('nuevo', 900, ['2026-12-13']),
+                plan('cerrado', 999, [], 'finished'),
+                plan('vacio', 998, [], 'empty'),
+                plan('en-curso', 1, [], 'active'),
+            ];
+            expect(pickCurrentPlan(plans, status, priority)?.id).toBe('en-curso');
+            expect(pickCurrentPlan(plans.slice(1, 3), status, priority)).toBeNull();
+        });
+
+        it('cuenta el primer día por delante sin predicar: hoy sí, lo predicado o pasado no', () => {
+            const items = [
+                item(1, { scheduledDate: new Date('2026-11-29') }),
+                item(2, { scheduledDate: new Date('2026-12-07'), preached: true }),
+                item(3, { scheduledDate: new Date('2026-12-20') }),
+                item(4, { scheduledDate: new Date('2026-12-13') }),
+                item(5),
+            ];
+            expect(firstPendingDay(items, LUNES)).toBe(20261213);
+            expect(firstPendingDay([item(1, { scheduledDate: new Date('2026-12-07') })], LUNES)).toBe(20261207);
+            expect(firstPendingDay([item(1)], LUNES)).toBeNull();
+        });
+    });
 });
 
 describe('lo que toca este domingo, por calendario', () => {
@@ -144,6 +204,11 @@ describe('día de calendario', () => {
 
     it('una fecha con hora es su día local', () => {
         expect(calendarDay(new Date(2026, 9, 4, 10, 30))).toBe(20261004);
+    });
+
+    it('medianoche UTC con milisegundos NO es una fecha sin hora (la misma regla que storedDay)', () => {
+        // 00:00:00.500 UTC del 4 es el 3 a las 21:00 en un huso al oeste.
+        expect(calendarDay(new Date('2026-10-04T00:00:00.500Z'))).toBe(20261003);
     });
 
     it('el domingo a medianoche UTC sigue siendo «hoy» el domingo por la mañana', () => {

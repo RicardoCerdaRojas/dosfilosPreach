@@ -31,14 +31,25 @@ export interface LayoutInfo {
     contentWidth: number;
 }
 
-export function useLayout(): LayoutInfo {
-    const { width, height } = useWindowDimensions();
-    const shortSide = Math.min(width, height);
-    const isTablet = shortSide >= TABLET_MIN;
+/**
+ * La forma de la pantalla para un ancho y un alto.
+ *
+ * PANEL DIVIDIDO SÓLO CON LA TABLET ACOSTADA. Parado, un iPad de 13″ mide
+ * 1032 de ancho y pasaba el umbral: lista y detalle quedaban lado a lado, el
+ * detalle apretado a 600 puntos junto al rail (fundador, 2026-12-07). Parada,
+ * la lista ocupa la pantalla y el detalle se abre como pantalla propia.
+ */
+export function layoutFor(width: number, height: number): LayoutInfo {
+    const isTablet = Math.min(width, height) >= TABLET_MIN;
     return {
         isTablet,
-        isSplit: width >= SPLIT_MIN,
+        isSplit: width >= SPLIT_MIN && width > height,
         gutter: isTablet ? 32 : 20,
         contentWidth: STUDY_COLUMN,
     };
+}
+
+export function useLayout(): LayoutInfo {
+    const { width, height } = useWindowDimensions();
+    return layoutFor(width, height);
 }
