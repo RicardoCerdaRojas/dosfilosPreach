@@ -37,7 +37,7 @@
     "log_occasion": "Occasion (optional): Sunday service, retreat…",
     "log_notes": "Notes — what landed and what didn't",
     "log_hint": "Date and duration come from the timer.",
-    "log_save": "Save and exit",
+    "log_save": "Log and exit",
     "exit_without_log": "Exit without logging",
     "typeface": "Typeface",
     "face_lexend": "Lexend",
@@ -118,5 +118,12 @@
     "pen_locked_hint": "While preaching, press and hold to turn it on",
     "cue_eighty": "80% of your time is gone",
     "cue_five_left": "5 minutes left",
-    "cue_movement_over": "This movement is over its time"
+    "cue_movement_over": "This movement is over its time",
+    "exit_kind_question": "Was it a sermon or a rehearsal?",
+    "exit_kind_preaching": "Sermon",
+    "exit_kind_rehearsal": "Rehearsal",
+    "rehearsal_hint": "A rehearsal does not count as preached. Its time stays on this iPad to compare with the next one.",
+    "rehearsal_save": "Save rehearsal",
+    "exit_without_save": "Exit without saving",
+    "rehearsal_badge": "Rehearsal"
 }

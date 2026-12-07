@@ -37,7 +37,7 @@
     "log_occasion": "Ocasión (opcional): culto dominical, retiro…",
     "log_notes": "Notas — qué aterrizó y qué no",
     "log_hint": "La fecha y la duración salen del cronómetro.",
-    "log_save": "Guardar y salir",
+    "log_save": "Registrar y salir",
     "exit_without_log": "Salir sin registrar",
     "typeface": "Tipografía",
     "face_lexend": "Lexend",
@@ -118,5 +118,12 @@
     "pen_locked_hint": "Mientras predicas, mantenlo presionado para activarlo",
     "cue_eighty": "Llevas el 80 % del tiempo",
     "cue_five_left": "Quedan 5 minutos",
-    "cue_movement_over": "Este movimiento pasó su tiempo"
+    "cue_movement_over": "Este movimiento pasó su tiempo",
+    "exit_kind_question": "¿Fue una predicación o un ensayo?",
+    "exit_kind_preaching": "Predicación",
+    "exit_kind_rehearsal": "Ensayo",
+    "rehearsal_hint": "El ensayo no cuenta como predicado. Su tiempo queda en este iPad para compararlo con el próximo.",
+    "rehearsal_save": "Guardar ensayo",
+    "exit_without_save": "Salir sin guardar",
+    "rehearsal_badge": "Ensayo"
 }

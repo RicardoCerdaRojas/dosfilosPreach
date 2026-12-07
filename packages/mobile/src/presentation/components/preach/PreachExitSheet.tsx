@@ -6,6 +6,8 @@ import type { RehearsalReport } from '@dosfilos/domain';
 
 import { ReadingModeTokens } from '@/core/theme/readingModes';
 import { useAddPreachingLog } from '@/presentation/hooks/useSermons';
+import { useSaveRehearsal } from '@/presentation/hooks/useRehearsals';
+import { ExitKindToggle, type ExitKind } from './ExitKindToggle';
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
     elapsedSeconds: number;
     onClose: () => void;
     onLeave: () => void;
+    /** Se entró a ensayar («Ensayar» en el detalle): la hoja empieza en «Ensayo». */
+    initialKind?: ExitKind;
 }
 
 const mmss = (seconds: number) => {
@@ -48,10 +52,14 @@ export function PreachExitSheet({
     elapsedSeconds,
     onClose,
     onLeave,
+    initialKind = 'preaching',
 }: Props) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const addLog = useAddPreachingLog(sermonId);
+    const saveRehearsal = useSaveRehearsal(sermonId);
+    const [kind, setKind] = useState<ExitKind>(initialKind);
+    const rehearsal = kind === 'rehearsal';
 
     // El lugar del registro anterior: casi siempre se predica en el mismo.
     const lastPlace = useReaderSettingsStore((s) => s.lastPreachingPlace);
@@ -77,6 +85,17 @@ export function PreachExitSheet({
             durationMinutes: Math.max(1, Math.round(elapsedSeconds / 60)),
             ...(notes.trim() ? { notes: notes.trim() } : {}),
             ...(occasion.trim() ? { occasion: occasion.trim() } : {}),
+        });
+        onLeave();
+    };
+
+    /** El ensayo no toca el historial: queda en el iPad, con su informe. */
+    const saveRehearsalAndLeave = () => {
+        saveRehearsal.mutate({
+            at: new Date().toISOString(),
+            totalSeconds: Math.round(elapsedSeconds),
+            budgetSeconds: report.totalBudget,
+            rows: report.rows.map((row) => ({ slug: row.slug, title: row.title, seconds: row.actualSeconds })),
         });
         onLeave();
     };
@@ -108,6 +127,8 @@ export function PreachExitSheet({
                             budget: mmss(report.totalBudget),
                         })}
                     </Text>
+
+                    <ExitKindToggle kind={kind} onChange={setKind} tokens={tokens} />
 
                     <ScrollView keyboardShouldPersistTaps="handled">
                         {report.rows.map((row) => (
@@ -148,75 +169,83 @@ export function PreachExitSheet({
                             </View>
                         ))}
 
-                        <Text
-                            style={{ color: tokens.textSecondary }}
-                            className="font-lexend-semibold text-xs uppercase tracking-widest mt-7 mb-2"
-                        >
-                            {t('preach:log_title')}
-                        </Text>
-                        <TextInput
-                            value={location}
-                            onChangeText={setLocation}
-                            placeholder={t('preach:log_place')}
-                            placeholderTextColor={tokens.textSecondary}
-                            style={{
-                                color: tokens.textPrimary,
-                                borderColor: tokens.border,
-                                borderWidth: 1,
-                                borderRadius: 10,
-                                paddingHorizontal: 14,
-                                paddingVertical: 12,
-                            }}
-                            className="font-lexend text-base"
-                        />
-                        <TextInput
-                            value={occasion}
-                            onChangeText={setOccasion}
-                            placeholder={t('preach:log_occasion')}
-                            placeholderTextColor={tokens.textSecondary}
-                            style={{
-                                color: tokens.textPrimary,
-                                borderColor: tokens.border,
-                                borderWidth: 1,
-                                borderRadius: 10,
-                                paddingHorizontal: 14,
-                                paddingVertical: 12,
-                                marginTop: 10,
-                            }}
-                            className="font-lexend text-base"
-                        />
-                        <TextInput
-                            value={notes}
-                            onChangeText={setNotes}
-                            placeholder={t('preach:log_notes')}
-                            placeholderTextColor={tokens.textSecondary}
-                            multiline
-                            textAlignVertical="top"
-                            style={{
-                                color: tokens.textPrimary,
-                                borderColor: tokens.border,
-                                borderWidth: 1,
-                                borderRadius: 10,
-                                paddingHorizontal: 14,
-                                paddingVertical: 12,
-                                minHeight: 88,
-                                marginTop: 10,
-                            }}
-                            className="font-lexend text-base"
-                        />
-                        <Text
-                            style={{ color: tokens.textSecondary }}
-                            className="font-lexend text-xs mt-2"
-                        >
-                            {t('preach:log_hint')}
-                        </Text>
+                        {rehearsal ? (
+                            <Text style={{ color: tokens.textSecondary }} className="font-lexend text-sm mt-6">
+                                {t('preach:rehearsal_hint')}
+                            </Text>
+                        ) : (
+                            <>
+                                <Text
+                                    style={{ color: tokens.textSecondary }}
+                                    className="font-lexend-semibold text-xs uppercase tracking-widest mt-7 mb-2"
+                                >
+                                    {t('preach:log_title')}
+                                </Text>
+                                <TextInput
+                                    value={location}
+                                    onChangeText={setLocation}
+                                    placeholder={t('preach:log_place')}
+                                    placeholderTextColor={tokens.textSecondary}
+                                    style={{
+                                        color: tokens.textPrimary,
+                                        borderColor: tokens.border,
+                                        borderWidth: 1,
+                                        borderRadius: 10,
+                                        paddingHorizontal: 14,
+                                        paddingVertical: 12,
+                                    }}
+                                    className="font-lexend text-base"
+                                />
+                                <TextInput
+                                    value={occasion}
+                                    onChangeText={setOccasion}
+                                    placeholder={t('preach:log_occasion')}
+                                    placeholderTextColor={tokens.textSecondary}
+                                    style={{
+                                        color: tokens.textPrimary,
+                                        borderColor: tokens.border,
+                                        borderWidth: 1,
+                                        borderRadius: 10,
+                                        paddingHorizontal: 14,
+                                        paddingVertical: 12,
+                                        marginTop: 10,
+                                    }}
+                                    className="font-lexend text-base"
+                                />
+                                <TextInput
+                                    value={notes}
+                                    onChangeText={setNotes}
+                                    placeholder={t('preach:log_notes')}
+                                    placeholderTextColor={tokens.textSecondary}
+                                    multiline
+                                    textAlignVertical="top"
+                                    style={{
+                                        color: tokens.textPrimary,
+                                        borderColor: tokens.border,
+                                        borderWidth: 1,
+                                        borderRadius: 10,
+                                        paddingHorizontal: 14,
+                                        paddingVertical: 12,
+                                        minHeight: 88,
+                                        marginTop: 10,
+                                    }}
+                                    className="font-lexend text-base"
+                                />
+                                <Text
+                                    style={{ color: tokens.textSecondary }}
+                                    className="font-lexend text-xs mt-2"
+                                >
+                                    {t('preach:log_hint')}
+                                </Text>
+                            </>
+                        )}
                     </ScrollView>
 
                     <View className="flex-row mt-5">
                         <TouchableOpacity
                             onPress={onLeave}
                             accessibilityRole="button"
-                            accessibilityLabel={t('preach:exit_without_log')}
+                            accessibilityLabel={t(rehearsal ? 'preach:exit_without_save' : 'preach:exit_without_log')}
                             className="flex-1 py-3 rounded-full items-center mr-3"
                             style={{ borderWidth: 1, borderColor: tokens.border }}
                         >
@@ -224,15 +253,15 @@ export function PreachExitSheet({
                                 style={{ color: tokens.textSecondary }}
                                 className="font-lexend text-base"
                             >
-                                {t('preach:exit_without_log')}
+                                {t(rehearsal ? 'preach:exit_without_save' : 'preach:exit_without_log')}
                             </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                             // El lugar es opcional: el comentario de arriba lo
                             // decía y el botón lo exigía (A5).
-                            onPress={saveAndLeave}
+                            onPress={rehearsal ? saveRehearsalAndLeave : saveAndLeave}
                             accessibilityRole="button"
-                            accessibilityLabel={t('preach:log_save')}
+                            accessibilityLabel={t(rehearsal ? 'preach:rehearsal_save' : 'preach:log_save')}
                             className="flex-1 py-3 rounded-full items-center"
                             style={{
                                 backgroundColor: tokens.accent,
@@ -242,7 +271,7 @@ export function PreachExitSheet({
                                 style={{ color: tokens.background }}
                                 className="font-lexend-semibold text-base"
                             >
-                                {t('preach:log_save')}
+                                {t(rehearsal ? 'preach:rehearsal_save' : 'preach:log_save')}
                             </Text>
                         </TouchableOpacity>
                     </View>

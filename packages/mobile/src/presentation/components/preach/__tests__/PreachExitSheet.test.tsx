@@ -13,11 +13,21 @@ jest.mock('@/presentation/hooks/useSermons', () => {
     const mutate = jest.fn();
     return { __mutate: mutate, useAddPreachingLog: () => ({ mutate }) };
 });
+jest.mock('@/presentation/hooks/useRehearsals', () => {
+    const save = jest.fn();
+    return { __save: save, useSaveRehearsal: () => ({ mutate: save }) };
+});
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 
 
 const mutate = (jest.requireMock('@/presentation/hooks/useSermons') as { __mutate: jest.Mock<any> }).__mutate;
+const save = (jest.requireMock('@/presentation/hooks/useRehearsals') as { __save: jest.Mock<any> }).__save;
+const REPORTE = {
+    rows: [{ slug: 'intro', title: 'Introducción', budgetSeconds: 300, actualSeconds: 420, driftSeconds: 120, overweight: true }],
+    totalActual: 420,
+    totalBudget: 1800,
+};
 
 function abrir(onLeave = jest.fn()) {
     let tree!: ReactTestRenderer;
@@ -86,5 +96,64 @@ describe('registro al bajar del púlpito', () => {
             .find((n) => n.props.accessibilityLabel === 'preach:log_save')!;
         act(() => guardarAhora.props.onPress());
         expect(useReaderSettingsStore.getState().lastPreachingPlace).toBe('Retiro de jóvenes');
+    });
+});
+
+describe('PREPARAR SIN OLVIDOS: ensayo o predicación', () => {
+    beforeEach(() => {
+        mutate.mockClear();
+        save.mockClear();
+    });
+    const boton = (tree: ReactTestRenderer, label: string) =>
+        tree.root.findAllByType(TouchableOpacity).find((n) => n.props.accessibilityLabel === label);
+
+    function abrirEnsayo(initialKind?: 'rehearsal' | 'preaching') {
+        const onLeave = jest.fn();
+        let tree!: ReactTestRenderer;
+        act(() => {
+            tree = create(
+                <PreachExitSheet
+                    visible
+                    tokens={READING_MODES.claro}
+                    report={REPORTE as never}
+                    sermonId="s1"
+                    elapsedSeconds={1925}
+                    onClose={jest.fn()}
+                    onLeave={onLeave}
+                    {...(initialKind ? { initialKind } : {})}
+                />,
+            );
+        });
+        return { tree, onLeave };
+    }
+
+    it('entrando a ensayar, guardar NO registra una predicación: guarda el ensayo con su informe', () => {
+        const { tree, onLeave } = abrirEnsayo('rehearsal');
+        expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+        act(() => boton(tree, 'preach:rehearsal_save')!.props.onPress());
+        expect(mutate).not.toHaveBeenCalled();
+        expect(save).toHaveBeenCalledWith(
+            expect.objectContaining({ totalSeconds: 1925, budgetSeconds: 1800, rows: [{ slug: 'intro', title: 'Introducción', seconds: 420 }] }),
+        );
+        expect(onLeave).toHaveBeenCalled();
+    });
+
+    it('se puede cambiar a ensayo desde una predicación (y de vuelta)', () => {
+        const { tree } = abrirEnsayo();
+        const opcion = (label: string) => tree.root.findAll((n) => n.props.accessibilityRole === 'radio' && n.props.accessibilityLabel === label)[0]!;
+        act(() => opcion('preach:exit_kind_rehearsal').props.onPress());
+        expect(boton(tree, 'preach:log_save')).toBeUndefined();
+        act(() => opcion('preach:exit_kind_preaching').props.onPress());
+        act(() => boton(tree, 'preach:log_save')!.props.onPress());
+        expect(mutate).toHaveBeenCalledTimes(1);
+        expect(save).not.toHaveBeenCalled();
+    });
+
+    it('salir sin guardar un ensayo no escribe nada', () => {
+        const { tree, onLeave } = abrirEnsayo('rehearsal');
+        act(() => boton(tree, 'preach:exit_without_save')!.props.onPress());
+        expect(mutate).not.toHaveBeenCalled();
+        expect(save).not.toHaveBeenCalled();
+        expect(onLeave).toHaveBeenCalled();
     });
 });

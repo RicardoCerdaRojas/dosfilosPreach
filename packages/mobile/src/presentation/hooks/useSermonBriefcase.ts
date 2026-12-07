@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SermonRepositoryImpl } from '@/data/repositories/sermon.repository.impl';
 import { AnnotationRepositoryImpl } from '@/data/repositories/annotation.repository.impl';
 import {
+    currentOfflineEpoch,
     listBriefcase,
     readBriefcase,
     removeBriefcase,
@@ -46,20 +47,34 @@ export const useBriefcaseIds = () => {
     });
 };
 
+/**
+ * Baja el sermón entero y lo guarda en el maletín.
+ *
+ * `fromServer` (el guardado automático): si el SDK contesta desde su caché,
+ * no se guarda; esa versión quedaría marcada como al día sin serlo.
+ */
+export async function saveToBriefcase(sermonId: string, options: { fromServer?: boolean } = {}): Promise<BriefcaseEntry> {
+    const epoch = currentOfflineEpoch();
+    const { sermon, fromCache } = options.fromServer
+        ? await sermons.getSermonWithSource(sermonId)
+        : { sermon: await sermons.getSermonById(sermonId), fromCache: false };
+    if (!sermon) throw new Error('sermon-not-found');
+    if (fromCache) throw new Error('sermon-from-cache');
+    // Las marcas se piden aunque no se guarden en la copia: el pedido
+    // fuerza a la caché del SDK a traerlas ahora, con red, en vez de
+    // el domingo sin ella.
+    await annotations.list(sermonId).catch(() => []);
+    const entry: BriefcaseEntry = { sermon, savedAt: new Date().toISOString() };
+    // Se cerró sesión mientras bajaba: no se escribe el sermón de quien salió.
+    if (currentOfflineEpoch() !== epoch) throw new Error('signed-out');
+    await writeBriefcase(entry);
+    return entry;
+}
+
 export const usePrepareBriefcase = (sermonId: string) => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (): Promise<BriefcaseEntry> => {
-            const sermon = await sermons.getSermonById(sermonId);
-            if (!sermon) throw new Error('sermon-not-found');
-            // Las marcas se piden aunque no se guarden en la copia: el pedido
-            // fuerza a la caché del SDK a traerlas ahora, con red, en vez de
-            // el domingo sin ella.
-            await annotations.list(sermonId).catch(() => []);
-            const entry: BriefcaseEntry = { sermon, savedAt: new Date().toISOString() };
-            await writeBriefcase(entry);
-            return entry;
-        },
+        mutationFn: () => saveToBriefcase(sermonId),
         onSuccess: (entry) => {
             queryClient.setQueryData(['briefcase', sermonId], entry);
             queryClient.invalidateQueries({ queryKey: ['briefcase', 'ids'] });

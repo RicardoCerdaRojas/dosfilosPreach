@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Sermon } from '@dosfilos/domain';
 
 import {
+    briefcaseVersions,
     clearOfflineData,
     listBriefcase,
     loadPublishedList,
@@ -77,6 +78,15 @@ describe('maletín — almacenamiento', () => {
         expect(await readListSnapshot('pastor')).toBeNull();
         expect(await AsyncStorage.getItem('reader-settings-storage')).toBe('{}');
     });
+
+    it('REVISIÓN: la versión de cada copia, solo de los ids pedidos y del usuario', async () => {
+        await writeBriefcase({ sermon: sermon({ id: 'a', updatedAt: new Date('2026-12-01T10:00:00Z') }), savedAt: 'x' });
+        await writeBriefcase({ sermon: sermon({ id: 'b', userId: 'otro' }), savedAt: 'x' });
+        await writeBriefcase({ sermon: sermon({ id: 'c' }), savedAt: 'x' });
+        const v = await briefcaseVersions('pastor', ['a', 'b', 'falta']);
+        expect([...v.keys()]).toEqual(['a']);
+        expect(v.get('a')!.toISOString()).toBe('2026-12-01T10:00:00.000Z');
+    });
 });
 
 describe('loadSermon — la red con plazo, el maletín de respaldo', () => {
@@ -107,6 +117,71 @@ describe('loadSermon — la red con plazo, el maletín de respaldo', () => {
         });
         await jest.advanceTimersByTimeAsync(6000);
         await expect(pendiente).resolves.toMatchObject({ origin: 'briefcase' });
+    });
+
+    it('PREPARAR SIN OLVIDOS: red lenta: abre con la copia y la respuesta tardía la renueva', async () => {
+        jest.useFakeTimers();
+        let llegar!: (v: { sermon: typeof entry.sermon; fromCache: boolean }) => void;
+        const write = jest.fn(async () => undefined);
+        const pendiente = loadSermon('s1', {
+            fetchLive: () => new Promise((resolve) => (llegar = resolve)),
+            read: async () => entry,
+            write,
+            deadlineMs: 3000,
+        });
+        await jest.advanceTimersByTimeAsync(3000);
+        await expect(pendiente).resolves.toMatchObject({ origin: 'briefcase' });
+        expect(write).not.toHaveBeenCalled();
+        llegar({ sermon: { ...entry.sermon, title: 'Corregido en la web' }, fromCache: false });
+        await jest.advanceTimersByTimeAsync(0);
+        expect(write).toHaveBeenCalledWith(expect.objectContaining({ sermon: expect.objectContaining({ title: 'Corregido en la web' }) }));
+    });
+
+    it('REVISIÓN: la respuesta tardía avisa que hay red; si el pastor quitó la copia o cerró sesión, no escribe', async () => {
+        jest.useFakeTimers();
+        const casos = [
+            { quitar: false, salir: false, escribe: true },
+            { quitar: true, salir: false, escribe: false },
+            { quitar: false, salir: true, escribe: false },
+        ];
+        for (const caso of casos) {
+            let llegar!: (v: { sermon: typeof entry.sermon; fromCache: boolean }) => void;
+            let guardada: BriefcaseEntry | null = entry;
+            const write = jest.fn(async () => undefined);
+            const onLateRenew = jest.fn();
+            const pendiente = loadSermon('s1', {
+                fetchLive: () => new Promise((resolve) => (llegar = resolve)),
+                read: async () => guardada,
+                write,
+                deadlineMs: 3000,
+                onLateRenew,
+            });
+            await jest.advanceTimersByTimeAsync(3000);
+            await pendiente;
+            if (caso.quitar) guardada = null;
+            if (caso.salir) await clearOfflineData();
+            llegar({ sermon: entry.sermon, fromCache: false });
+            await jest.advanceTimersByTimeAsync(0);
+            expect(write).toHaveBeenCalledTimes(caso.escribe ? 1 : 0);
+            expect(onLateRenew).toHaveBeenCalledTimes(caso.escribe ? 1 : 0);
+        }
+    });
+
+    it('red lenta: una respuesta tardía de la caché del SDK no renueva la copia', async () => {
+        jest.useFakeTimers();
+        let llegar!: (v: { sermon: typeof entry.sermon; fromCache: boolean }) => void;
+        const write = jest.fn(async () => undefined);
+        const pendiente = loadSermon('s1', {
+            fetchLive: () => new Promise((resolve) => (llegar = resolve)),
+            read: async () => entry,
+            write,
+            deadlineMs: 3000,
+        });
+        await jest.advanceTimersByTimeAsync(3000);
+        await pendiente;
+        llegar({ sermon: entry.sermon, fromCache: true });
+        await jest.advanceTimersByTimeAsync(0);
+        expect(write).not.toHaveBeenCalled();
     });
 
     it('con red: el sermón vivo, y la copia del maletín se renueva', async () => {

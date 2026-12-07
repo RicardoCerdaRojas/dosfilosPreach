@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { defaultTargetMinutes, estimateSpokenMinutes, targetMinuteOptions } from '@dosfilos/domain';
+import { defaultTargetMinutes, targetMinuteOptions } from '@dosfilos/domain';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAppTheme, type AppTheme } from '@/core/theme/appTheme';
@@ -14,6 +14,8 @@ import { useAuthStore } from '@/presentation/state/auth.store';
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
 import { useSermon } from '@/presentation/hooks/useSermons';
 import { useNextSermon } from '@/presentation/hooks/useNextSermon';
+import { useAutoBriefcase } from '@/presentation/hooks/useAutoBriefcase';
+import { briefcaseTargets, scheduledWithin } from '@/core/utils/autoBriefcase';
 import { type PlanBoard } from '@/presentation/hooks/usePlanBoard';
 import { useBriefcase, usePrepareBriefcase } from '@/presentation/hooks/useSermonBriefcase';
 import { OfflineNotice } from '@/presentation/components/OfflineNotice';
@@ -67,6 +69,17 @@ export default function HomeScreen() {
     const { groups, isLoading, error, refetch, plan, recent, choice, next, pinned, plannedWeek: plannedItem, now, pin, followPlan } =
         useNextSermon();
     const [choosing, setChoosing] = useState(false);
+    // Lo que viene se guarda solo para predicar sin conexión (lote «Preparar
+    // sin olvidos»): el ofrecido, los que tienen fecha esta semana y las dos
+    // semanas siguientes del plan, ya escritas y sin predicar.
+    const upcoming = plan?.next ? plan.items.slice(plan.items.indexOf(plan.next)) : [];
+    useAutoBriefcase(
+        briefcaseTargets({
+            next,
+            thisWeek: scheduledWithin(recent, new Date(now)),
+            planUpcoming: upcoming.flatMap((item) => (item.sermon && !item.preached ? [item.sermon] : [])),
+        }),
+    );
     const rest = recent.filter((s) => !next || !sameSermon(s, next)).slice(0, 4);
 
     // La serie del próximo sermón: es la que el pastor está recorriendo.
@@ -256,8 +269,6 @@ function NextSermon({
     const { data: briefcase } = useBriefcase(sermon.id);
     const { data: full } = useSermon(sermon.id);
 
-    const minutes = full?.content ? estimateSpokenMinutes(full.content) : 0;
-
     // «Listo para el domingo» (C7). La lectura se busca DESPUÉS del primer
     // pintado: abrir la Biblia de la app (un JSON de varios MB) traba el hilo
     // un momento, pero la tarjeta ya está en pantalla. No es gratis: es tarde.
@@ -295,21 +306,6 @@ function NextSermon({
                     <ChangeNextButton onPress={onChange} />
                 </View>
                 <View className="flex-row items-center">
-                    {minutes > 0 ? (
-                        <View className="mr-2">
-                            <Chip
-                                theme={theme}
-                                label={t('home:estimated_minutes', { minutes })}
-                                icon={
-                                    <MaterialIcons
-                                        name="schedule"
-                                        size={13}
-                                        color={theme.textSecondary}
-                                    />
-                                }
-                            />
-                        </View>
-                    ) : null}
                     <Chip
                         theme={theme}
                         tone={ready ? 'positive' : 'neutral'}

@@ -25,7 +25,6 @@
     "no_marks": "No marked verses yet",
     "series_in_progress": "Series in progress",
     "of_total": "{{done}} of {{total}}",
-    "estimated_minutes": "≈ {{minutes}} min",
     "offline_ready_count": "{{count}} ready offline",
     "week_summary": "Your week",
     "sermons_total": "{{count}} published sermons",
@@ -60,5 +59,7 @@
     "ask_yes": "Yes",
     "ask_no": "No",
     "ask_preached_yes_a11y": "Yes, I preached it on {{date}}",
-    "ask_preached_no_a11y": "I didn't preach it; don't ask about this week again"
+    "ask_preached_no_a11y": "I didn't preach it; don't ask about this week again",
+    "auto_offline_failed": "Couldn’t save “{{title}}” for offline preaching. Open it and tap “Prepare for preaching”.",
+    "auto_offline_failed_many": "Couldn’t save {{n}} sermons for offline preaching. Open them and tap “Prepare for preaching”."
 }
