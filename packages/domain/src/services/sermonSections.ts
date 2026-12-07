@@ -10,6 +10,8 @@
  * las marcas de Firestore (F2), estos slugs son el contrato que las cruza.
  */
 
+import { normalizeSermonHeadings } from './sermonHeadings';
+
 export interface SermonSection {
     title: string;
     slug: string;
@@ -38,11 +40,12 @@ export function extractSections(markdown: string): Array<Pick<SermonSection, 'ti
 
 /**
  * Secciones con cuerpo. El texto antes del primer `##` (si existe) entra como
- * sección sin título con slug 'preambulo'.
+ * sección sin título con slug 'preambulo'. Un markdown pegado con `#` se lee
+ * antes en el formato de Preach (`normalizeSermonHeadings`); sin `#`, igual.
  */
 export function extractSectionsWithBody(markdown: string): SermonSection[] {
     if (!markdown) return [];
-    const lines = markdown.split('\n');
+    const lines = normalizeSermonHeadings(markdown).split('\n');
     const sections: SermonSection[] = [];
     const seenSlugs = new Set<string>();
     let current: SermonSection | null = null;

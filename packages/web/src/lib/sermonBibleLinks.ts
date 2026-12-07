@@ -42,7 +42,24 @@ function enlazarContinuaciones(markdown: string): string {
 }
 
 export function linkBibleReferences(markdown: string): string {
-    return enlazarContinuaciones(linkBibleReferences1(markdown));
+    return enlacesEnTitulosHtml(enlazarContinuaciones(linkBibleReferences1(markdown)));
+}
+
+/**
+ * El púlpito pasa cada `##` a `<h2 data-section-slug>` (HTML) antes de
+ * enlazar, y dentro de HTML el markdown no se lee: el enlace salía crudo,
+ * «Lectura: [Esdras 4:6-7](#bible-…)» (D4 de la corrección de títulos). En
+ * esos renglones el enlace va como `<a>`, que el púlpito abre igual.
+ */
+const TITULO_HTML = /^<h[1-6][\s>].*<\/h[1-6]>\s*$/;
+const ENLACE_BIBLICO = /\[([^\][\n]+)\]\((#bible-[^)\s"]+)\)/g;
+
+function enlacesEnTitulosHtml(markdown: string): string {
+    if (!markdown.includes('<h')) return markdown;
+    return markdown
+        .split('\n')
+        .map((l) => (TITULO_HTML.test(l) ? l.replace(ENLACE_BIBLICO, '<a href="$2">$1</a>') : l))
+        .join('\n');
 }
 
 function linkBibleReferences1(markdown: string): string {
@@ -54,4 +71,18 @@ function linkBibleReferences1(markdown: string): string {
         const r = ref.trim();
         return `${prefijo}[${r}](#bible-${encodeURIComponent(r)})`;
     });
+}
+
+/**
+ * La referencia de un enlace `#bible-…`. Un `%` suelto en el texto («100%»)
+ * hace que `decodeURIComponent` lance y tumbe el render (revisión de los
+ * títulos): entonces vale el texto tal cual.
+ */
+export function bibleRefFromHref(href: string): string {
+    const crudo = href.replace('#bible-', '');
+    try {
+        return decodeURIComponent(crudo);
+    } catch {
+        return crudo;
+    }
 }

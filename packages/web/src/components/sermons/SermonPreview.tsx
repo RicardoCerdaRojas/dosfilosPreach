@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { SermonStatusChip } from './SermonStatusChip';
 import { BibleVerseDialog } from './BibleVerseDialog';
-import { linkBibleReferences } from '@/lib/sermonBibleLinks';
+import { bibleRefFromHref, linkBibleReferences } from '@/lib/sermonBibleLinks';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
-import { classifySermonQuote, sermonQuotesForScreen, type CitationManifest, type SermonQuoteKind } from '@dosfilos/domain';
+import { classifySermonQuote, normalizeSermonHeadings, sermonQuotesForScreen, type CitationManifest, type SermonQuoteKind } from '@dosfilos/domain';
 import { CitationManifestContext, CitationMarker, wrapCitationMarkers } from '@/lib/citationMarkers';
 import { cn } from '@/lib/utils';
 
@@ -102,7 +102,8 @@ export function SermonPreview({
     if (!content) return '';
 
     // La raya del pasaje y el id del extracto se quitan como en el impreso (fase 4.1).
-    let processed = sermonQuotesForScreen(content);
+    // Los títulos pegados con `#`, en el formato de Preach (D2: también al leer).
+    let processed = sermonQuotesForScreen(normalizeSermonHeadings(content));
 
     // Step 1: Normalize line breaks
     processed = processed.replace(/\n\n+/g, '\n\n'); // Multiple newlines -> double newline (paragraph)
@@ -130,7 +131,7 @@ export function SermonPreview({
       const href = props.href || '';
       // Referencias bíblicas: un botón de verdad (foco y teclado), sin emoji.
       if (href.startsWith('#bible-')) {
-        const ref = decodeURIComponent(href.replace('#bible-', ''));
+        const ref = bibleRefFromHref(href);
         // Textos viejos guardaron el enlace con «📖» adentro.
         const children = typeof props.children === 'string' ? props.children.replace(/^📖\s*/, '') : props.children;
         return (
