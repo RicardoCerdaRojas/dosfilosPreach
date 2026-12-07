@@ -115,8 +115,10 @@ export function BibleSearchSheet({
         return () => clearTimeout(timer);
     }, [visible, repo]);
 
-    const openJump = () => {
-        if (!jump) return;
+    // Enter salta sólo con una cita de verdad: con un libro suelto («mar»,
+    // «sal», «job») la palabra también es búsqueda, y el salto queda a un toque.
+    const openJump = (fromEnter = false) => {
+        if (!jump || (fromEnter && !isCitation)) return;
         rememberSearch(trimmed);
         onOpen(jump);
     };
@@ -187,8 +189,8 @@ export function BibleSearchSheet({
                             accessibilityLabel={t('bible:search')}
                             // Intro con una cita escrita va al pasaje: es lo
                             // que haría cualquiera que sabe dónde está.
-                            returnKeyType={jump ? 'go' : 'search'}
-                            onSubmitEditing={openJump}
+                            returnKeyType={isCitation ? 'go' : 'search'}
+                            onSubmitEditing={() => openJump(true)}
                             style={{
                                 color: tokens.textPrimary,
                                 borderColor: tokens.border,
@@ -207,7 +209,7 @@ export function BibleSearchSheet({
                                 label={jumpLabel}
                                 preview={passagePreview(repo.getChapterContent(jump.bookId, jump.chapter), jump)}
                                 tentative={!isCitation}
-                                onPress={openJump}
+                                onPress={() => openJump()}
                             />
                         ) : isCitation ? (
                             // Se entendió la cita pero el capítulo no existe:

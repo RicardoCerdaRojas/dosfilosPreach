@@ -126,15 +126,26 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
         },
     );
     const { bookId, chapter } = nav;
-    const { attachContentTop, remember: rememberVerseTop, reveal: revealVerse } = useVerseScroll(
+    const {
+        attachContentTop,
+        remember: rememberVerseTop,
+        reveal: revealVerse,
+        readingVerse,
+    } = useVerseScroll(
         (y, animated) => scrollRef.current?.scrollTo({ y, animated }),
         scrollY,
         tokens.animations,
+        chapterKey(bookId, chapter),
     );
     /** Abre un pasaje y lo lleva a la vista. */
     const openTarget = (target: PassageTarget) => {
-        nav.openTarget(target);
+        nav.openTarget(target, readingVerse());
         if (target.verse !== undefined) revealVerse(chapterKey(target.bookId, target.chapter), target.verse);
+    };
+    /** «Atrás», al versículo que se leía al salir. */
+    const goBack = () => {
+        const place = nav.back();
+        if (place?.verse !== undefined) revealVerse(chapterKey(place.bookId, place.chapter), place.verse);
     };
     // Un pasaje pedido desde otra pantalla (Inicio, una marca, el sermón).
     // Se distingue por su marca `at`: el mismo pasaje pedido dos veces son
@@ -142,7 +153,7 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
     const requestKey = request ? `${request.book}|${request.chapter}|${request.verse}|${request.endVerse}|${request.at}` : '';
     useEffect(() => {
         if (!request) return;
-        const target = nav.openRequest(request);
+        const target = nav.openRequest(request, readingVerse());
         if (target?.verse !== undefined) revealVerse(chapterKey(target.bookId, target.chapter), target.verse);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [requestKey]);
@@ -311,8 +322,16 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                 face={face}
                 topInset={insets.top}
                 title={t('bible:passage_chapter', { book: book?.name ?? '', chapter })}
-                backLabel={nav.backTo ? t('bible:passage_chapter', { book: nav.backTo.bookName, chapter: nav.backTo.chapter }) : null}
-                onBack={nav.back}
+                backLabel={
+                    nav.backTo
+                        ? t(nav.backTo.verse !== undefined ? 'bible:passage_verse' : 'bible:passage_chapter', {
+                              book: nav.backTo.bookName,
+                              chapter: nav.backTo.chapter,
+                              verse: nav.backTo.verse,
+                          })
+                        : null
+                }
+                onBack={goBack}
                 onPickPassage={() => setShowPicker(true)}
                 fullWidth={fullWidth}
                 onToggleFullWidth={() => setFullWidth(!fullWidth)}

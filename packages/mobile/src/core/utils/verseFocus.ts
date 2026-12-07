@@ -31,3 +31,29 @@ export function focusInChapter(
 export function focusScrollOffset(verseTop: number, contentTop: number, margin: number): number {
     return Math.max(0, Math.round(verseTop - contentTop - margin));
 }
+
+/**
+ * El versículo que se está leyendo: el último cuyo principio ya pasó el borde
+ * de arriba (con el mismo aire con que se llega). Es lo que «atrás» devuelve
+ * a la vista; `null` en el principio del capítulo, antes del primero.
+ *
+ * Misma escala que `focusScrollOffset`: `verseTop - contentTop` es la altura
+ * del versículo dentro del capítulo, y se compara con el desplazamiento.
+ */
+export function verseAtOffset(
+    byVerse: ReadonlyMap<number, number>,
+    contentTop: number,
+    scrollOffset: number,
+    margin: number,
+): number | null {
+    let reading: number | null = null;
+    let readingTop = -Infinity;
+    for (const [verse, top] of byVerse) {
+        const inChapter = top - contentTop;
+        if (inChapter <= scrollOffset + margin && inChapter > readingTop) {
+            reading = verse;
+            readingTop = inChapter;
+        }
+    }
+    return reading;
+}

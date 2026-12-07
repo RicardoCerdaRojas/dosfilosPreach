@@ -317,6 +317,23 @@ export function SelectableVerses({
                             ) : null}
                             {word.text}
                         </Text>
+                        {inFocus && !isSelected ? (
+                            // El fondo calmo solo no alcanza 3:1 contra la
+                            // página: una raya del color de acento debajo
+                            // dice dónde se llegó. Absoluta para no mover
+                            // ni una línea (la tinta está anclada al texto).
+                            <View
+                                pointerEvents="none"
+                                style={{
+                                    position: 'absolute',
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    height: 2,
+                                    backgroundColor: tokens.accent,
+                                }}
+                            />
+                        ) : null}
                     </View>
                 );
             })}

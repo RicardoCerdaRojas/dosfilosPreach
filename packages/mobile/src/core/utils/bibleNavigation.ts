@@ -8,6 +8,8 @@
 export interface VisitedPassage {
     book: string;
     chapter: number;
+    /** El versículo que se estaba leyendo al salir; sin él, «atrás» vuelve al principio. */
+    verse?: number;
 }
 
 /** Tope del historial. Diez saltos alcanzan para volver; más es una lista que nadie recorre. */
@@ -23,7 +25,8 @@ const samePlace = (a: VisitedPassage, b: VisitedPassage) => a.book === b.book &&
  * cada capítulo haría que «atrás» fuera otra forma de pasar páginas.
  *
  * Saltar dentro del mismo capítulo no anota nada (volver sería quedarse), y
- * el mismo lugar dos veces seguidas se anota una sola vez.
+ * el mismo capítulo dos veces seguidas se anota una sola vez, con el
+ * versículo de la última salida.
  */
 export function recordJump(
     stack: readonly VisitedPassage[],
@@ -33,14 +36,31 @@ export function recordJump(
 ): VisitedPassage[] {
     if (samePlace(from, to)) return [...stack];
     const top = stack[stack.length - 1];
-    const next = top && samePlace(top, from) ? [...stack] : [...stack, from];
+    const next = top && samePlace(top, from) ? [...stack.slice(0, -1), from] : [...stack, from];
     return next.slice(Math.max(0, next.length - max));
 }
 
-/** Saca el último lugar. Con la pila vacía no hay a dónde volver. */
-export function popJump(stack: readonly VisitedPassage[]): { entry: VisitedPassage | null; rest: VisitedPassage[] } {
-    if (stack.length === 0) return { entry: null, rest: [] };
-    return { entry: stack[stack.length - 1]!, rest: stack.slice(0, -1) };
+/** A dónde lleva «atrás» desde `here`: el último lugar anotado que no sea éste. */
+export function peekJump(stack: readonly VisitedPassage[], here: VisitedPassage): VisitedPassage | null {
+    for (let i = stack.length - 1; i >= 0; i--) {
+        if (!samePlace(stack[i]!, here)) return stack[i]!;
+    }
+    return null;
+}
+
+/**
+ * Saca el lugar al que vuelve «atrás». Los anotados que coinciden con donde
+ * ya se está (se volvió con las flechas) se descartan: volver ahí sería
+ * quedarse, y el botón prometería un viaje que no hace.
+ */
+export function popJump(
+    stack: readonly VisitedPassage[],
+    here: VisitedPassage,
+): { entry: VisitedPassage | null; rest: VisitedPassage[] } {
+    for (let i = stack.length - 1; i >= 0; i--) {
+        if (!samePlace(stack[i]!, here)) return { entry: stack[i]!, rest: stack.slice(0, i) };
+    }
+    return { entry: null, rest: [] };
 }
 
 /**

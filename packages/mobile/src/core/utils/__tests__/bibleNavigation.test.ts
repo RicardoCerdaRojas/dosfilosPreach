@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { RVR1960Repository } from '@/data/repositories/bible/RVR1960Repository';
-import { HISTORY_MAX, adjacentChapter, popJump, recordJump } from '../bibleNavigation';
+import { HISTORY_MAX, adjacentChapter, peekJump, popJump, recordJump } from '../bibleNavigation';
 
 const at = (book: string, chapter: number) => ({ book, chapter });
 
@@ -19,8 +19,15 @@ describe('recordJump — el historial anota de dónde se salió', () => {
         expect(recordJump([], at('JOH', 3), at('JOH', 4))).toEqual([at('JOH', 3)]);
     });
 
-    it('el mismo lugar dos veces seguidas se anota una vez', () => {
+    it('el mismo capítulo dos veces seguidas se anota una vez, con el versículo de la última salida', () => {
         expect(recordJump([at('JOH', 3)], at('JOH', 3), at('ROM', 8))).toEqual([at('JOH', 3)]);
+        expect(
+            recordJump([at('GEN', 1), { ...at('JOH', 3), verse: 2 }], { ...at('JOH', 3), verse: 16 }, at('ROM', 8)),
+        ).toEqual([at('GEN', 1), { ...at('JOH', 3), verse: 16 }]);
+    });
+
+    it('anota el versículo que se estaba leyendo', () => {
+        expect(recordJump([], { ...at('ROM', 8), verse: 28 }, at('EPH', 1))).toEqual([{ ...at('ROM', 8), verse: 28 }]);
     });
 
     it('con el tope lleno se pierde el más viejo', () => {
@@ -44,13 +51,36 @@ describe('recordJump — el historial anota de dónde se salió', () => {
     });
 });
 
-describe('popJump — atrás', () => {
+describe('popJump / peekJump — atrás', () => {
+    const here = at('ROM', 8);
+
     it('saca el último', () => {
-        expect(popJump([at('GEN', 1), at('JOH', 3)])).toEqual({ entry: at('JOH', 3), rest: [at('GEN', 1)] });
+        expect(popJump([at('GEN', 1), at('JOH', 3)], here)).toEqual({ entry: at('JOH', 3), rest: [at('GEN', 1)] });
+        expect(peekJump([at('GEN', 1), at('JOH', 3)], here)).toEqual(at('JOH', 3));
     });
 
     it('con la pila vacía no hay a dónde volver', () => {
-        expect(popJump([])).toEqual({ entry: null, rest: [] });
+        expect(popJump([], here)).toEqual({ entry: null, rest: [] });
+        expect(peekJump([], here)).toBeNull();
+    });
+
+    it('si ya se volvió con las flechas, ese lugar se salta', () => {
+        // Juan 3 → Romanos 8 (salto) y de vuelta a Juan 3 con las flechas.
+        const stack = [at('GEN', 1), { ...at('JOH', 3), verse: 16 }];
+        expect(peekJump(stack, at('JOH', 3))).toEqual(at('GEN', 1));
+        expect(popJump(stack, at('JOH', 3))).toEqual({ entry: at('GEN', 1), rest: [] });
+    });
+
+    it('si todo lo anotado es donde se está, no hay a dónde volver', () => {
+        expect(peekJump([at('JOH', 3), at('JOH', 3)], at('JOH', 3))).toBeNull();
+        expect(popJump([at('JOH', 3)], at('JOH', 3))).toEqual({ entry: null, rest: [] });
+    });
+
+    it('lo que está debajo del destino se queda', () => {
+        expect(popJump([at('JOH', 3), at('GEN', 1), at('ROM', 8)], here)).toEqual({
+            entry: at('GEN', 1),
+            rest: [at('JOH', 3)],
+        });
     });
 });
 

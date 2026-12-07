@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { BibleVersionFactory, passageLookup } from '@/data/repositories/bible/BibleVersionFactory';
 import { resolvePassage, type PassageRequest, type PassageTarget } from '@/core/utils/biblePassage';
-import { adjacentChapter, popJump, recordJump, type VisitedPassage } from '@/core/utils/bibleNavigation';
+import { adjacentChapter, peekJump, popJump, recordJump, type VisitedPassage } from '@/core/utils/bibleNavigation';
 import { focusInChapter, type VerseFocus } from '@/core/utils/verseFocus';
 
 /**
@@ -42,9 +42,14 @@ export function useBibleNavigation(
     /** Un lugar de ESTA versión en el vocabulario común, para el historial. */
     const visited = (id: string, ch: number): VisitedPassage => ({ book: repo.getCanonicalBookId(id), chapter: ch });
 
-    /** Abre un pasaje ya traducido a esta versión (el selector, la búsqueda). Es un salto: se anota. */
-    const openTarget = (target: PassageTarget) => {
-        setHistory((stack) => recordJump(stack, visited(bookId, chapter), visited(target.bookId, target.chapter)));
+    /**
+     * Abre un pasaje ya traducido a esta versión (el selector, la búsqueda).
+     * Es un salto: se anota de dónde se salió, con el versículo que se estaba
+     * leyendo (`reading`) para que «atrás» devuelva ahí y no al principio.
+     */
+    const openTarget = (target: PassageTarget, reading: number | null = null) => {
+        const from = { ...visited(bookId, chapter), ...(reading !== null ? { verse: reading } : {}) };
+        setHistory((stack) => recordJump(stack, from, visited(target.bookId, target.chapter)));
         moveTo(target.bookId, target.chapter);
         setFocus(
             target.verse !== undefined
@@ -54,9 +59,9 @@ export function useBibleNavigation(
     };
 
     /** Abre un pedido en el vocabulario común (cita, marca, Inicio). `null` si no existe aquí. */
-    const openRequest = (request: PassageRequest): PassageTarget | null => {
+    const openRequest = (request: PassageRequest, reading: number | null = null): PassageTarget | null => {
         const target = resolvePassage(request, lookup);
-        if (target) openTarget(target);
+        if (target) openTarget(target, reading);
         return target;
     };
 
@@ -69,17 +74,22 @@ export function useBibleNavigation(
         setFocus(null);
     };
 
-    /** «Atrás»: al lugar de antes del último salto. */
-    const previous = history[history.length - 1] ?? null;
+    /**
+     * «Atrás»: al lugar de antes del último salto. Devuelve a dónde se fue,
+     * con el versículo que se leía, para que el lector lo lleve a la vista.
+     */
+    const here = visited(bookId, chapter);
+    const previous = peekJump(history, here);
     const previousBookId = previous ? repo.getBookIdForCanonical(previous.book) : null;
-    const back = () => {
-        const { entry, rest } = popJump(history);
+    const back = (): { bookId: string; chapter: number; verse?: number } | null => {
+        const { entry, rest } = popJump(history, here);
         setHistory(rest);
-        if (!entry) return;
+        if (!entry) return null;
         const id = repo.getBookIdForCanonical(entry.book);
-        if (!id) return;
+        if (!id) return null;
         moveTo(id, entry.chapter);
         setFocus(null);
+        return { bookId: id, chapter: entry.chapter, ...(entry.verse !== undefined ? { verse: entry.verse } : {}) };
     };
 
     const nameOf = (id: string) => books.find((b) => b.id === id)?.name ?? id;
@@ -105,7 +115,10 @@ export function useBibleNavigation(
             return n ? { ...n, bookName: nameOf(n.bookId) } : null;
         })(),
         /** A dónde lleva «atrás», o `null` si no hay historial. */
-        backTo: previous && previousBookId ? { bookId: previousBookId, chapter: previous.chapter, bookName: nameOf(previousBookId) } : null,
+        backTo:
+            previous && previousBookId
+                ? { bookId: previousBookId, chapter: previous.chapter, verse: previous.verse, bookName: nameOf(previousBookId) }
+                : null,
         back,
     };
 }

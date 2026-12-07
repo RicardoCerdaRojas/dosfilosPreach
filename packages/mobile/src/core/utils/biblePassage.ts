@@ -51,7 +51,7 @@ const TRAILING = /[\s:.,;–-]+$/;
  * Lo que el pastor escribió en el buscador, leído como cita.
  *
  * NO HAY PARSER NUEVO: es el del dominio, el mismo de la web. Lo único que se
- * hace acá es tolerar lo que queda a medio escribir (un «:» al final) y pasar
+ * hace aquí es tolerar lo que queda a medio escribir (un «:» al final) y pasar
  * el libro al id canónico. Los ids del dominio son los de la RVR, por eso la
  * traducción se hace con la tabla de la RVR.
  */
