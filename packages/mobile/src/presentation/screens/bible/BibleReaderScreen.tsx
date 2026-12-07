@@ -31,6 +31,7 @@ import { BibleSearchSheet } from '@/presentation/components/bible/BibleSearchShe
 import { BibleSettingsSheet } from '@/presentation/components/bible/BibleSettingsSheet';
 import { BibleVersionFactory, bookIdInVersion } from '@/data/repositories/bible/BibleVersionFactory';
 import type { PassageTarget } from '@/core/utils/biblePassage';
+import type { PassageRouteRequest } from '@/core/utils/biblePassageRoute';
 import { useBibleNavigation } from '@/presentation/hooks/useBibleNavigation';
 import { chapterKey, useVerseScroll } from '@/presentation/hooks/useVerseScroll';
 
@@ -51,7 +52,7 @@ const COLUMN_GAP = 28;
 /** Etiqueta propia: no apaga la que mantiene el atril encendido. */
 const KEEP_AWAKE_TAG = 'bible-reader';
 
-export default function BibleReaderScreen() {
+export default function BibleReaderScreen({ request = null }: { request?: PassageRouteRequest | null }) {
     const router = useRouter();
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
@@ -134,6 +135,16 @@ export default function BibleReaderScreen() {
         nav.openTarget(target);
         if (target.verse !== undefined) revealVerse(chapterKey(target.bookId, target.chapter), target.verse);
     };
+    // Un pasaje pedido desde otra pantalla (Inicio, una marca, el sermón).
+    // Se distingue por su marca `at`: el mismo pasaje pedido dos veces son
+    // dos pedidos, y el segundo también tiene que llevar allá.
+    const requestKey = request ? `${request.book}|${request.chapter}|${request.verse}|${request.endVerse}|${request.at}` : '';
+    useEffect(() => {
+        if (!request) return;
+        const target = nav.openRequest(request);
+        if (target?.verse !== undefined) revealVerse(chapterKey(target.bookId, target.chapter), target.verse);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [requestKey]);
 
     /**
      * Firma del layout: al cambiar, los versículos se vuelven a medir.

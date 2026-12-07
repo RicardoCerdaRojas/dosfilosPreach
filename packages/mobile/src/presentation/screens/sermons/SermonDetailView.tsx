@@ -19,6 +19,7 @@ import { OfflineNotice } from '@/presentation/components/OfflineNotice';
 import { TABLET_EDITING } from '@/core/config/features';
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
 import { BibleConsultSheet } from '@/presentation/components/bible/BibleConsultSheet';
+import { PassageLinks } from '@/presentation/components/bible/PassageLinks';
 import { Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
 import { SermonPrepPanel } from '@/presentation/components/SermonPrepPanel';
 import { useRehearsals } from '@/presentation/hooks/useRehearsals';
@@ -173,19 +174,9 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                     <View style={{ marginTop: 16 }}>
                         <OfflineNotice />
                     </View>
-                    {sermon.bibleReferences.length > 0 ? (
-                        <Text
-                            style={{
-                                color: theme.accent,
-                                fontSize: 13,
-                                letterSpacing: 0.6,
-                                marginTop: 28,
-                            }}
-                            className="font-lexend-semibold"
-                        >
-                            {sermon.bibleReferences.join(' · ').toUpperCase()}
-                        </Text>
-                    ) : null}
+                    {/* Cada cita abre la Biblia en el pasaje. La consulta
+                        rápida sigue en el cajón; esto es para estudiarlo. */}
+                    <PassageLinks references={sermon.bibleReferences ?? []} style={{ marginTop: 28 }} />
 
                     <Text
                         style={{ color: theme.textPrimary, fontSize: 32, lineHeight: 40, marginTop: 6 }}

@@ -79,6 +79,7 @@
     "reference_hint": "You can also type a passage, with Spanish book names: «Sal 119:105», «Juan 3:16-18», «1 Co 13».",
     "go_to_passage": "Go to passage",
     "open_passage": "Open {{passage}}",
+    "open_in_bible": "Open {{passage}} in the Bible",
     "passage_not_found": "That passage does not exist in this version.",
     "passage_chapter": "{{book}} {{chapter}}",
     "passage_verse": "{{book}} {{chapter}}:{{verse}}",

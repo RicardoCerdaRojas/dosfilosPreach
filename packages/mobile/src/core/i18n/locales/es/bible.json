@@ -79,6 +79,7 @@
     "reference_hint": "También puedes escribir un pasaje: «Sal 119:105», «Juan 3:16-18», «1 Co 13».",
     "go_to_passage": "Ir al pasaje",
     "open_passage": "Abrir {{passage}}",
+    "open_in_bible": "Abrir {{passage}} en la Biblia",
     "passage_not_found": "Ese pasaje no existe en esta versión.",
     "passage_chapter": "{{book}} {{chapter}}",
     "passage_verse": "{{book}} {{chapter}}:{{verse}}",
