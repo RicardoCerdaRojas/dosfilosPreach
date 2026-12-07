@@ -62,6 +62,19 @@ describe('registro al bajar del púlpito', () => {
         expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ location: 'Iglesia Central' }));
     });
 
+    it('la ocasión se registra si se escribe (T4), y no se recuerda para la próxima', () => {
+        const { tree } = abrir();
+        const ocasion = tree.root
+            .findAllByType(TextInput)
+            .find((n) => n.props.placeholder === 'preach:log_occasion')!;
+        act(() => ocasion.props.onChangeText('  Retiro  '));
+        const guardarAhora = tree.root
+            .findAllByType(TouchableOpacity)
+            .find((n) => n.props.accessibilityLabel === 'preach:log_save')!;
+        act(() => guardarAhora.props.onPress());
+        expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ occasion: 'Retiro' }));
+    });
+
     it('un lugar nuevo queda recordado para la próxima', () => {
         const { tree } = abrir();
         const lugar = tree.root

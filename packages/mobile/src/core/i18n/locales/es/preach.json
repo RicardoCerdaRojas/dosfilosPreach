@@ -34,6 +34,7 @@
     "exit_total": "En total {{actual}} sobre {{budget}} presupuestados",
     "log_title": "Registrar la predicación",
     "log_place": "Lugar (opcional)",
+    "log_occasion": "Ocasión (opcional): culto dominical, retiro…",
     "log_notes": "Notas — qué aterrizó y qué no",
     "log_hint": "La fecha y la duración salen del cronómetro.",
     "log_save": "Guardar y salir",

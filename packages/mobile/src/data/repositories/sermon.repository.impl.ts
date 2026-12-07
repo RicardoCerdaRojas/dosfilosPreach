@@ -28,6 +28,8 @@ interface RawSummary {
     hasContent?: boolean;
     publishedAt?: number;
     updatedAt?: number;
+    createdAt?: number;
+    scheduledDate?: number;
     versionOf?: string;
     sourceSermonId?: string;
     timesPreached?: number;
@@ -58,6 +60,8 @@ export class SermonRepositoryImpl implements SermonRepository {
             hasContent: Boolean(s.hasContent),
             publishedAt: toDate(s.publishedAt),
             updatedAt: toDate(s.updatedAt),
+            createdAt: toDate(s.createdAt),
+            scheduledDate: toDate(s.scheduledDate),
             versionOf: s.versionOf,
             sourceSermonId: s.sourceSermonId,
             timesPreached: s.timesPreached ?? 0,

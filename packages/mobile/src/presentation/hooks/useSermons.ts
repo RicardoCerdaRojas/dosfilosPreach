@@ -12,9 +12,12 @@ import {
     loadSermon,
     readBriefcase,
     readListSnapshot,
+    rekeyBriefcase,
+    removeBriefcase,
     writeBriefcase,
     writeListSnapshot,
 } from '@/data/offline/offlineSermons';
+import { bumpPreached } from '@/core/utils/bumpPreached';
 import { useAuthStore } from '@/presentation/state/auth.store';
 import { useConnectivityStore } from '@/presentation/state/connectivity.store';
 
@@ -27,7 +30,7 @@ const newestFirst = (a: SermonSummary, b: SermonSummary) =>
 const PUBLISHED_ALL_KEY = ['sermons', 'published-all'] as const;
 
 /** Todos los publicados, sin agrupar ni deduplicar: lo que pide el plan. */
-async function fetchAllPublished(): Promise<SermonSummary[]> {
+async function fetchAllPublished(onBriefcaseChanged?: () => void): Promise<SermonSummary[]> {
     // Sin red, la última lista vista más lo guardado en el maletín (A1): el
     // inicio ya no dice «no tienes sermones» por falta de WiFi.
     const uid = useAuthStore.getState().user?.id ?? '';
@@ -39,6 +42,22 @@ async function fetchAllPublished(): Promise<SermonSummary[]> {
         deadlineMs: LIST_DEADLINE_MS,
     });
     setOffline(origin !== 'live');
+    // Con la lista viva, las copias huérfanas de la unificación pasan al
+    // sermón que quedó (T4). En segundo plano: la lista no espera.
+    if (origin === 'live' && uid) {
+        void listBriefcase(uid)
+            .then((saved) =>
+                rekeyBriefcase(saved, summaries, {
+                    fetchLive: (sid) => repository.getSermonWithSource(sid),
+                    write: writeBriefcase,
+                    remove: removeBriefcase,
+                }),
+            )
+            .then((movidas) => {
+                if (movidas > 0) onBriefcaseChanged?.();
+            })
+            .catch(() => undefined);
+    }
     return summaries;
 }
 
@@ -47,10 +66,16 @@ async function fetchAllPublished(): Promise<SermonSummary[]> {
  * perícopas contra esta lista y no contra la agrupada: la agrupación ya
  * descartó copias y el plan elegía mal (revisión adversarial de A6).
  */
-export const usePublishedSummaries = () =>
+export const usePublishedSummaries = () => {
+    const queryClient = useQueryClient();
     // Un reintento: cada intento ya espera hasta LIST_DEADLINE_MS, y sin
     // nada guardado tres intentos dejaban el esqueleto casi medio minuto.
-    useQuery({ queryKey: PUBLISHED_ALL_KEY, queryFn: fetchAllPublished, retry: 1 });
+    return useQuery({
+        queryKey: PUBLISHED_ALL_KEY,
+        queryFn: () => fetchAllPublished(() => queryClient.invalidateQueries({ queryKey: ['briefcase'] })),
+        retry: 1,
+    });
+};
 
 /**
  * Lista de predicación: sermones PUBLICADOS agrupados por serie (plan §8, F1).
@@ -66,7 +91,7 @@ export const usePublishedSermons = () => {
             // que ir a la red, no devolver la base cacheada.
             const all = await queryClient.fetchQuery({
                 queryKey: PUBLISHED_ALL_KEY,
-                queryFn: fetchAllPublished,
+                queryFn: () => fetchAllPublished(() => queryClient.invalidateQueries({ queryKey: ['briefcase'] })),
                 staleTime: 0,
             });
             // Publicar varias veces crea copias, enlazadas por uno de dos
@@ -189,9 +214,8 @@ export const useUpdateSermon = (id: string) => {
  * cinco minutos en caché: el sermón recién marcado seguía «sin predicar»
  * (revisión adversarial de A5).
  */
-function bumpTimesPreached(queryClient: ReturnType<typeof useQueryClient>, id: string, delta: number) {
-    const bump = (s: SermonSummary): SermonSummary =>
-        s.id === id ? { ...s, timesPreached: Math.max(0, s.timesPreached + delta) } : s;
+function bumpTimesPreached(queryClient: ReturnType<typeof useQueryClient>, id: string, delta: number, at: Date) {
+    const bump = (s: SermonSummary): SermonSummary => bumpPreached(s, id, delta, at);
     queryClient.setQueryData<SermonSummary[]>(PUBLISHED_ALL_KEY, (list) => list?.map(bump));
     queryClient.setQueryData<SermonListGroup[]>(['sermons', 'published-groups'], (groups) =>
         groups?.map((g) => ({ ...g, sermons: g.sermons.map(bump) })),
@@ -203,11 +227,11 @@ export const useAddPreachingLog = (id: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (log: PreachingLog) => repository.addPreachingLog(id, log),
-        onSuccess: () => {
+        onSuccess: (_data, log) => {
             queryClient.invalidateQueries({ queryKey: ['sermon', id] });
             // La lista y el inicio muestran «predicado»: se actualizan en la
             // caché, no pidiéndole al servidor algo que todavía no tiene.
-            bumpTimesPreached(queryClient, id, +1);
+            bumpTimesPreached(queryClient, id, +1, log.date);
         },
     });
 };
@@ -217,9 +241,9 @@ export const useRemovePreachingLog = (id: string) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (log: PreachingLog) => repository.removePreachingLog(id, log),
-        onSuccess: () => {
+        onSuccess: (_data, log) => {
             queryClient.invalidateQueries({ queryKey: ['sermon', id] });
-            bumpTimesPreached(queryClient, id, -1);
+            bumpTimesPreached(queryClient, id, -1, log.date);
         },
     });
 };

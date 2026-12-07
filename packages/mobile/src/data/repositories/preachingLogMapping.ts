@@ -14,5 +14,6 @@ export function toFirestoreLog(log: PreachingLog): Record<string, unknown> {
         location: log.location,
         durationMinutes: log.durationMinutes,
         ...(log.notes ? { notes: log.notes } : {}),
+        ...(log.occasion ? { occasion: log.occasion } : {}),
     };
 }

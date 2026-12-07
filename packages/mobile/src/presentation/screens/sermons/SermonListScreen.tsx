@@ -12,7 +12,7 @@ import { OfflineNotice } from '@/presentation/components/OfflineNotice';
 import { SermonCard } from '@/presentation/components/SermonCard';
 import { SermonDetailView } from '@/presentation/screens/sermons/SermonDetailView';
 import { EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
-import { SermonSummary } from '@/domain/models/sermon.model';
+import { sermonListSections } from '@/core/utils/sermonListSections';
 
 /** Ancho de la lista en panel dividido: entra un título de dos renglones. */
 const LIST_PANE = 360;
@@ -36,23 +36,17 @@ export default function SermonListScreen() {
     const [searchQuery, setSearchQuery] = useState('');
     const [openId, setOpenId] = useState<string | null>(null);
 
-    const sections = useMemo(() => {
-        if (!groups) return [];
-        const q = searchQuery.trim().toLowerCase();
-        const matches = (s: SermonSummary) =>
-            !q ||
-            s.title.toLowerCase().includes(q) ||
-            s.bibleReferences.some((r) => r.toLowerCase().includes(q));
-        return groups
-            .map((g) => ({
-                // "Plan" y no "serie": es la palabra que ve el pastor en la
-                // web y en el planificador. El dominio los llama `seriesId` y
-                // la colección `series`, pero la interfaz no tiene por qué
-                // heredar el nombre de la tabla.
-                title: g.seriesTitle ?? t('sermons:no_series'),
-                data: g.sermons.filter(matches),
-            }))
-            .filter((sec) => sec.data.length > 0);
+    // «Esta semana» arriba y todos juntos debajo, por día (T2). El plan va
+    // en la tarjeta: «Plan» y no «serie», la palabra que ve el pastor en la web.
+    const { sections, seriesTitleOf } = useMemo(() => {
+        const { week, all, seriesTitleOf } = sermonListSections(groups ?? [], new Date(), searchQuery);
+        return {
+            seriesTitleOf,
+            sections: [
+                { title: t('sermons:this_week'), data: week },
+                { title: t('sermons:all_sermons'), data: all },
+            ].filter((sec) => sec.data.length > 0),
+        };
     }, [groups, searchQuery, t]);
 
     // El primero de la lista abre el panel: en pantalla ancha, un panel vacío
@@ -157,6 +151,7 @@ export default function SermonListScreen() {
                     renderItem={({ item }) => (
                         <SermonCard
                             sermon={item}
+                            seriesTitle={seriesTitleOf.get(item.id)}
                             active={isSplit && item.id === selectedId}
                             onPress={
                                 isSplit

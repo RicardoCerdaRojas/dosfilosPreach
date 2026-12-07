@@ -6,16 +6,27 @@
  *    app no siempre puede saberlo: un plan sin fechas, o semanas predicadas
  *    sin registrarlas. Vale para el domingo para el que se eligió: vence esa
  *    noche, o antes si se registra que se predicó.
- * 2. Si hay plan con algo por delante, ESO: escrito, el sermón; sin
+ * 2. El que tiene FECHA DE PREDICACIÓN esta semana (hoy y los seis días que
+ *    siguen), el más cercano, si no se registró que se predicó desde esa
+ *    fecha. Es la misma ventana que «Esta semana» en la web. Antes la tablet
+ *    no leía la fecha: un sermón suelto, con fecha de hoy, no salía nunca
+ *    (lo vio el fundador, 2026-12-06).
+ * 3. Si hay plan con algo por delante, ESO: escrito, el sermón; sin
  *    escribir, se dice que falta escribirlo. Antes caía al «más viejo sin
  *    predicar» y ofrecía la semana 2 de una serie que iba por la 5.
- * 3. Sin plan: el más viejo sin predicar, sin contar lo que el plan dejó
+ * 4. Sin plan: el más viejo sin predicar, sin contar lo que el plan dejó
  *    atrás; si ya se predicaron todos, el más reciente.
  */
+import { localDayFrom, storedDay } from '@dosfilos/domain';
+
 export interface NextCandidate {
     id: string;
     timesPreached: number;
     publishedAt?: Date | null;
+    /** La fecha de predicación que el pastor puso en la web. */
+    scheduledDate?: Date | null;
+    /** La última vez que se registró que se predicó. */
+    lastPreachedAt?: Date | null;
     versionOf?: string;
     sourceSermonId?: string;
 }
@@ -54,6 +65,26 @@ export function pinnedStillValid<T extends NextCandidate>(pin: PinnedNext | null
     return sermon;
 }
 
+/**
+ * El sermón con fecha de predicación de hoy a seis días, el más cercano,
+ * que no se predicó desde su fecha.
+ */
+export function scheduledThisWeek<T extends NextCandidate>(sermons: readonly T[], now: number): T | null {
+    const hoy = localDayFrom(new Date(now));
+    const fin = localDayFrom(new Date(now), 6);
+    let elegido: { s: T; dia: string } | null = null;
+    for (const s of sermons) {
+        const dia = storedDay(s.scheduledDate);
+        if (!dia || dia < hoy || dia > fin) continue;
+        // Predicado desde su fecha en CUALQUIER copia del mismo sermón: sin
+        // red puede estar la guardada y la del plan (revisión adversarial).
+        const predicado = sermons.some((o) => sameSermon(o, s) && (storedDay(o.lastPreachedAt) ?? '') >= dia);
+        if (predicado) continue;
+        if (!elegido || dia < elegido.dia) elegido = { s, dia };
+    }
+    return elegido?.s ?? null;
+}
+
 export type NextChoice<T> =
     | { kind: 'sermon'; sermon: T; pinned: boolean }
     /** El plan dice qué toca, pero todavía no está escrito. */
@@ -71,6 +102,8 @@ export function pickNextSermon<T extends NextCandidate>(
 ): NextChoice<T> {
     const pinned = pinnedStillValid(pin, sermons, now);
     if (pinned) return { kind: 'sermon', sermon: pinned, pinned: true };
+    const agendado = scheduledThisWeek(sermons, now);
+    if (agendado) return { kind: 'sermon', sermon: agendado, pinned: false };
     if (plan) return plan.sermon ? { kind: 'sermon', sermon: plan.sermon, pinned: false } : { kind: 'unwritten' };
     const candidates = sermons.filter((s) => !planPast.some((p) => sameSermon(p, s)));
     const byAge = [...candidates].sort((a, b) => (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0));

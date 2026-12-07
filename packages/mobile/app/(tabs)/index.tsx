@@ -133,7 +133,7 @@ export default function HomeScreen() {
                 ) : next ? (
                     <NextSermon
                         sermon={next}
-                        scheduledDate={plannedItem?.scheduledDate}
+                        scheduledDate={plannedItem?.scheduledDate ?? next.scheduledDate}
                         week={plannedItem?.week}
                         pinned={choice?.kind === 'sermon' && choice.pinned}
                         now={now}
@@ -205,7 +205,11 @@ export default function HomeScreen() {
                             </TouchableOpacity>
                         </View>
                         {rest.map((sermon) => (
-                            <SermonCard key={sermon.id} sermon={sermon} />
+                            <SermonCard
+                                key={sermon.id}
+                                sermon={sermon}
+                                seriesTitle={(groups ?? []).find((g) => g.seriesId && g.seriesId === sermon.seriesId)?.seriesTitle ?? undefined}
+                            />
                         ))}
                     </>
                 ) : null}
