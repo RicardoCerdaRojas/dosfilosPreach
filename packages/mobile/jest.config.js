@@ -1,3 +1,8 @@
+// La zona del pastor, en todas las máquinas: las pruebas de fechas del plan
+// (planDay, planWeek) verifican el día local en Chile, y en el runner de CI
+// (UTC) fallaban. Los workers de jest heredan esta variable.
+process.env.TZ = 'America/Santiago';
+
 /**
  * Pruebas de la app (A0 de la fase Púlpito premium). Hasta acá había cero.
  *
