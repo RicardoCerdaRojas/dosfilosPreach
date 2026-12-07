@@ -17,6 +17,19 @@ function luminance(hex: string): number {
     return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
 }
 
+/** Un color `rgba(r, g, b, a)` sobre un fondo opaco: lo que de verdad se ve. */
+function over(rgba: string, bg: string): string {
+    const m = /rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(rgba);
+    if (!m) return rgba;
+    const alpha = Number(m[4]);
+    const base = bg.replace('#', '');
+    const mix = [1, 2, 3].map((i, k) => {
+        const under = parseInt(base.slice(k * 2, k * 2 + 2), 16);
+        return Math.round(Number(m[i]) * alpha + under * (1 - alpha));
+    });
+    return `#${mix.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
 function contrast(a: string, b: string): number {
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi! + 0.05) / (lo! + 0.05);
@@ -33,9 +46,26 @@ describe('contraste AA de los temas de la app', () => {
         });
     }
 
-    it('el secundario sigue más oscuro que el apagado en el tema claro (la jerarquía se ve)', () => {
-        expect(contrast(APP_LIGHT.textSecondary, APP_LIGHT.background)).toBeGreaterThan(contrast(APP_LIGHT.textMuted, APP_LIGHT.background));
-    });
+    for (const [name, theme] of Object.entries({ claro: APP_LIGHT, oscuro: APP_DARK })) {
+        it(`${name}: sobre la tarjeta elegida (accentSoft) y los chips verdes (positiveSoft)`, () => {
+            const elegida = [over(theme.accentSoft, theme.background), over(theme.accentSoft, theme.surface)];
+            for (const fg of [theme.textPrimary, theme.textSecondary, theme.textMuted, theme.positive]) {
+                for (const bg of elegida) expect({ fg, bg, ok: contrast(fg, bg) >= AA }).toEqual({ fg, bg, ok: true });
+            }
+            for (const bg of [over(theme.positiveSoft, theme.surface), over(theme.positiveSoft, theme.background)]) {
+                expect({ bg, ok: contrast(theme.positive, bg) >= AA }).toEqual({ bg, ok: true });
+            }
+            for (const fg of [theme.positive, theme.warning]) {
+                for (const bg of [theme.background, theme.surface, theme.surfaceSunken]) {
+                    expect({ fg, bg, ok: contrast(fg, bg) >= AA }).toEqual({ fg, bg, ok: true });
+                }
+            }
+        });
+
+        it(`${name}: el secundario y el apagado se distinguen (≥ 1,4 a 1 entre ellos)`, () => {
+            expect(contrast(theme.textSecondary, theme.textMuted)).toBeGreaterThanOrEqual(1.4);
+        });
+    }
 });
 
 describe('contraste AA de los modos de lectura del atril', () => {

@@ -603,6 +603,7 @@ export function PreachSettingsSheet({
                                     onPress={() => onShiftEndAt(-5)}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('preach:end_time_earlier')}
+                                    hitSlop={6}
                                     className="w-11 h-11 rounded-full items-center justify-center"
                                     style={{ borderWidth: 1, borderColor: tokens.border }}
                                 >
@@ -619,6 +620,7 @@ export function PreachSettingsSheet({
                                     onPress={() => onShiftEndAt(5)}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('preach:end_time_later')}
+                                    hitSlop={6}
                                     className="w-11 h-11 rounded-full items-center justify-center"
                                     style={{ borderWidth: 1, borderColor: tokens.border }}
                                 >
@@ -710,7 +712,8 @@ export function PreachSettingsSheet({
                                                 accessibilityRole="button"
                                                 accessibilityLabel={t('preach:budget_auto')}
                                                 className="ml-2"
-                                                hitSlop={13}
+                                                // Sin invadir el «+» de al lado (revisión adversarial).
+                                                hitSlop={{ top: 13, bottom: 13, left: 4, right: 13 }}
                                             >
                                                 <MaterialIcons name="undo" size={18} color={tokens.textSecondary} />
                                             </TouchableOpacity>

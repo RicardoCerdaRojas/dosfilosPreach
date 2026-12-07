@@ -67,16 +67,17 @@ export const APP_LIGHT: AppTheme = {
     borderStrong: '#cdc6ba',
     textPrimary: '#1b1a17',
     // AA (lote «Legible y accesible»): el apagado pasaba por 2,6–3,0 a 1 y
-    // se usa en textos de 12 pt. Ahora ≥ 4,6 sobre fondo, superficie y
-    // hundido; el secundario baja un punto para que la jerarquía se vea.
-    textSecondary: '#5c574f',
-    textMuted: '#6f6960',
+    // se usa en textos de 12 pt. Ahora ≥ 4,5 también sobre la tarjeta elegida
+    // (accentSoft); el secundario baja para que entre los dos quede
+    // distancia (≥ 1,4 a 1) y la jerarquía se siga viendo.
+    textSecondary: '#4f4a43',
+    textMuted: '#66615a',
     accent: '#1754cf',
     accentSoft: 'rgba(23, 84, 207, 0.10)',
     onAccent: '#ffffff',
-    positive: '#15803d',
+    positive: '#13763a',
     positiveSoft: 'rgba(21, 128, 61, 0.10)',
-    warning: '#b45309',
+    warning: '#a84d08',
     danger: '#b91c1c',
     shadow: 'rgba(27, 26, 23, 0.10)',
     selectionOutline: 'transparent',
@@ -90,9 +91,10 @@ export const APP_DARK: AppTheme = {
     border: 'rgba(242, 239, 233, 0.09)',
     borderStrong: 'rgba(242, 239, 233, 0.22)',
     textPrimary: '#f2efe9',
-    textSecondary: '#a7a199',
-    // AA: era 3,3 a 1 sobre la superficie; ahora ≥ 4,6.
-    textMuted: '#888279',
+    textSecondary: '#bdb7af',
+    // AA: era 3,3 a 1 sobre la superficie; ahora ≥ 4,5 también sobre la
+    // tarjeta elegida. El secundario sube para conservar la distancia.
+    textMuted: '#9a948b',
     accent: '#7ea6ff',
     accentSoft: 'rgba(126, 166, 255, 0.14)',
     onAccent: '#111110',

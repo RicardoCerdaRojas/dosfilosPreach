@@ -44,7 +44,7 @@ export default function SermonPasteScreen() {
                     label={t('common:cancel')}
                     onPress={() => router.back()}
                     color={theme.textSecondary}
-                    style={{ marginLeft: -10 }}
+                    style={{ marginLeft: -10, marginVertical: -10 }}
                 />
                 <Text
                     style={{ color: theme.textPrimary, fontSize: 16 }}
