@@ -21,8 +21,11 @@ import { useBibleMarks } from '@/presentation/hooks/useBibleMarks';
 import { BibleVersionFactory, readingPassageFor } from '@/data/repositories/bible/BibleVersionFactory';
 import { isReady, sundayReadiness, type ReadinessItem } from '@/core/utils/sundayReadiness';
 import { sameSermon } from '@/core/utils/nextSermon';
-import { planDateLabel, planDay, planItemTitle, seriesProgressCount } from '@/core/utils/planDisplay';
+import { seriesProgressCount } from '@/core/utils/planDisplay';
+import { nextCardLabel, type PlanWeekRef } from '@/core/utils/nextLabel';
 import { SermonCard } from '@/presentation/components/SermonCard';
+import { ActivePlanCard } from '@/presentation/components/home/ActivePlanCard';
+import { PreachedAskCard } from '@/presentation/components/home/PreachedAskCard';
 import { UserAvatar } from '@/presentation/components/UserAvatar';
 import { Card, Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
 
@@ -109,13 +112,13 @@ export default function HomeScreen() {
                     <NextSermon
                         sermon={next}
                         scheduledDate={plannedItem?.scheduledDate ?? next.scheduledDate}
-                        week={plannedItem?.week}
+                        planWeek={plannedItem && plan ? { week: plannedItem.week, total: plan.items.length, planTitle: plan.title } : undefined}
                         pinned={pinned}
                         now={now}
                         onChange={() => setChoosing(true)}
                     />
                 ) : choice?.kind === 'unwritten' && plan?.next ? (
-                    <UnwrittenNext item={plan.next} now={now} onChange={() => setChoosing(true)} />
+                    <UnwrittenNext item={plan.next} plan={plan} now={now} onChange={() => setChoosing(true)} />
                 ) : error ? (
                     // Falló la carga: se dice. Antes se veía «no tienes
                     // sermones», que parece un problema de datos (A2).
@@ -148,7 +151,11 @@ export default function HomeScreen() {
                     </Card>
                 )}
 
-                {plan ? <ActivePlan plan={plan} /> : null}
+                {/* «¿La predicaste el domingo?»: el plan avanza aunque se
+                    haya predicado sin la tablet. */}
+                <PreachedAskCard now={now} />
+
+                {plan ? <ActivePlanCard plan={plan} /> : null}
 
                 {/* Las tres tarjetas de apoyo. En tablet, en fila. */}
                 <View
@@ -229,14 +236,15 @@ export default function HomeScreen() {
 function NextSermon({
     sermon,
     scheduledDate,
-    week,
+    planWeek,
     pinned,
     now,
     onChange,
 }: {
     sermon: SermonSummary;
     scheduledDate?: Date;
-    week?: number;
+    /** La semana del plan en curso, si el sermón es de él. */
+    planWeek?: PlanWeekRef;
     /** Lo eligió el pastor a mano. */
     pinned: boolean;
     now: number;
@@ -283,7 +291,7 @@ function NextSermon({
         <Card theme={theme} style={{ padding: 24 }}>
             <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center flex-1">
-                    <SectionLabel theme={theme}>{nextLabel(t, i18n.language, now, scheduledDate, week, pinned)}</SectionLabel>
+                    <SectionLabel theme={theme}>{nextCardLabel(t, i18n.language, now, { date: scheduledDate, planWeek, pinned })}</SectionLabel>
                     <ChangeNextButton onPress={onChange} />
                 </View>
                 <View className="flex-row items-center">
@@ -501,108 +509,6 @@ function ChecklistAction({ label, onPress }: { label: string; onPress: () => voi
     );
 }
 
-/**
- * El plan que se está recorriendo, con las próximas semanas.
- *
- * Es la respuesta a "dónde voy" puesta al lado de "qué predico ahora". Y
- * muestra las que TODAVÍA NO ESTÁN ESCRITAS con su aviso: saltearlas dejaría
- * un plan que parece más corto de lo que es, y el domingo que viene no
- * desaparece porque el sermón no esté listo.
- */
-function ActivePlan({ plan }: { plan: PlanBoard }) {
-    const theme = useAppTheme();
-    const router = useRouter();
-    const { t } = useTranslation();
-
-    // Desde lo que TOCA en adelante: lo que quedó atrás sin registrar ya pasó
-    // y no es «lo que viene» (el plan mostraba las semanas 2, 3 y 4 a quien
-    // iba por la 5).
-    const from = plan.next ? plan.items.indexOf(plan.next) : 0;
-    const upcoming = plan.items.slice(Math.max(0, from)).filter((item) => !item.preached).slice(0, 3);
-    if (!upcoming.length) return null;
-
-    return (
-        <Card theme={theme} style={{ padding: 20, marginTop: 14 }}>
-            <View className="flex-row items-center justify-between">
-                <SectionLabel theme={theme}>
-                    {t(plan.status === 'active' ? 'plans:active_plan' : 'plans:upcoming_plan')}
-                </SectionLabel>
-                <TouchableOpacity
-                    onPress={() => router.push('/(tabs)/plans')}
-                    accessibilityRole="button"
-                >
-                    <Text
-                        style={{ color: theme.accent, fontSize: 13 }}
-                        className="font-lexend-semibold"
-                    >
-                        {t('home:view_all')}
-                    </Text>
-                </TouchableOpacity>
-            </View>
-
-            <Text
-                style={{ color: theme.textPrimary, fontSize: 18, lineHeight: 24, marginTop: 10 }}
-                className="font-lexend-semibold"
-                numberOfLines={2}
-            >
-                {plan.title}
-            </Text>
-            <Text
-                style={{ color: theme.textMuted, fontSize: 12, marginTop: 4 }}
-                className="font-lexend"
-            >
-                {t('plans:preached_of_total', {
-                    preached: plan.preachedCount,
-                    total: plan.items.length,
-                })}
-            </Text>
-
-            <View style={{ marginTop: 14 }}>
-                {upcoming.map((item) => (
-                    <TouchableOpacity
-                        key={item.id}
-                        disabled={!item.sermon}
-                        onPress={() =>
-                            item.sermon ? router.push(`/preach/${item.sermon.id}`) : undefined
-                        }
-                        accessibilityRole={item.sermon ? 'button' : undefined}
-                        className="flex-row items-center py-2.5"
-                        style={{ borderTopWidth: 1, borderTopColor: theme.border }}
-                    >
-                        <Text
-                            style={{ color: theme.textMuted, fontSize: 12, width: 82 }}
-                            className="font-lexend"
-                        >
-                            {t('plans:week', { week: item.week })}
-                        </Text>
-                        <Text
-                            style={{ color: theme.textPrimary, fontSize: 14, flex: 1 }}
-                            className="font-lexend"
-                            numberOfLines={1}
-                        >
-                            {planItemTitle(item)}
-                        </Text>
-                        {item.ready ? (
-                            <MaterialIcons
-                                name="record-voice-over"
-                                size={17}
-                                color={theme.accent}
-                            />
-                        ) : (
-                            <Text
-                                style={{ color: theme.textMuted, fontSize: 11 }}
-                                className="font-lexend"
-                            >
-                                {t('plans:not_written')}
-                            </Text>
-                        )}
-                    </TouchableOpacity>
-                ))}
-            </View>
-        </Card>
-    );
-}
-
 /** Tarjeta de apoyo: mismo alto, mismo encabezado, distinto contenido. */
 function SupportCard({
     theme,
@@ -750,35 +656,6 @@ function SeriesProgress({ title, progress }: { title: string | null; progress: {
     );
 }
 
-/** «Hoy · 4 oct», «Este domingo · 11 oct», «Semana 5», «Elegido por ti» o «Lo próximo». */
-function nextLabel(
-    t: (key: string, options?: Record<string, unknown>) => string,
-    language: string,
-    now: number,
-    date: Date | undefined,
-    week: number | undefined,
-    pinned: boolean,
-): string {
-    if (pinned) return t('home:next_chosen');
-    if (!date) return week ? t('home:next_week', { week }) : t('home:next_to_preach');
-    return dayLabel(t, language, now, date);
-}
-
-/** El día de una fecha del plan, dicho como lo diría el pastor. */
-function dayLabel(t: (key: string, options?: Record<string, unknown>) => string, language: string, now: number, date: Date): string {
-    // El mismo día de calendario que usa el plan y que muestra Planes: una
-    // fecha guardada sin hora se lee en UTC.
-    const day = planDay(date);
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
-    const days = Math.round((day.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
-    const formatted = planDateLabel(date, language);
-    if (days === 0) return t('home:next_today', { date: formatted });
-    if (days > 0 && days < 7 && day.getDay() === 0) return t('home:next_this_sunday', { date: formatted });
-    if (days < 0) return t('home:next_past', { date: formatted });
-    return t('home:next_on', { date: formatted });
-}
-
 /** «Cambiar»: con área de toque de 44 pt, no el tamaño del texto. */
 function ChangeNextButton({ onPress }: { onPress: () => void }) {
     const theme = useAppTheme();
@@ -801,14 +678,18 @@ function ChangeNextButton({ onPress }: { onPress: () => void }) {
  * Lo que toca en el plan todavía no está escrito. Se dice, con su semana y
  * su pasaje, en vez de ofrecer otro sermón que no es el del domingo.
  */
-function UnwrittenNext({ item, now, onChange }: { item: PlanBoard['items'][number]; now: number; onChange: () => void }) {
+function UnwrittenNext({ item, plan, now, onChange }: { item: PlanBoard['items'][number]; plan: PlanBoard; now: number; onChange: () => void }) {
     const theme = useAppTheme();
     const { t, i18n } = useTranslation();
     return (
         <Card theme={theme} style={{ padding: 24 }}>
             <View className="flex-row items-center">
                 <SectionLabel theme={theme}>
-                    {item.scheduledDate ? dayLabel(t, i18n.language, now, item.scheduledDate) : t('home:next_week', { week: item.week })}
+                    {nextCardLabel(t, i18n.language, now, {
+                        date: item.scheduledDate,
+                        planWeek: { week: item.week, total: plan.items.length, planTitle: plan.title },
+                        pinned: false,
+                    })}
                 </SectionLabel>
                 <ChangeNextButton onPress={onChange} />
             </View>

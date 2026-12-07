@@ -45,7 +45,7 @@
     "change": "Cambiar",
     "change_next": "Cambiar el sermón de este domingo",
     "next_chosen": "Elegido por ti",
-    "next_week": "Semana {{week}}",
+    "next_week_of_plan": "Semana {{week}} de {{total}} · {{plan}}",
     "next_today": "Hoy · {{date}}",
     "next_this_sunday": "Este domingo · {{date}}",
     "next_on": "Para el {{date}}",
@@ -54,5 +54,11 @@
     "follow_plan": "Volver a lo que dice el plan",
     "already_preached": "Ya predicado",
     "next_past": "Era el {{date}}",
-    "unwritten_hint": "La semana {{week}} todavía no está escrita. Publícala desde Preach en tu computadora, o elige otro sermón con «Cambiar»."
+    "unwritten_hint": "La semana {{week}} todavía no está escrita. Publícala desde Preach en tu computadora, o elige otro sermón con «Cambiar».",
+    "ask_preached": "¿La predicaste el {{weekday}} {{date}}?",
+    "ask_preached_detail": "Semana {{week}}: {{title}} · {{plan}}",
+    "ask_yes": "Sí",
+    "ask_no": "No",
+    "ask_preached_yes_a11y": "Sí, la prediqué el {{date}}",
+    "ask_preached_no_a11y": "No la prediqué; no volver a preguntar por esta semana"
 }

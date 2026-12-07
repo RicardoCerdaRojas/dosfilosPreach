@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { storedDay } from '@dosfilos/domain';
 
 import { toFirestoreLog } from '@/data/repositories/preachingLogMapping';
-import { preachedLogDate, quickPreachingLog, weekActions, weekMarker } from '../planWeek';
+import { ASK_WINDOW_DAYS, preachedAsk, preachedLogDate, quickPreachingLog, weekActions, weekMarker } from '../planWeek';
 
 // Lunes 7 de diciembre de 2026, 10:00 hora local. El domingo anterior es el
 // 6; el que viene, el 13.
@@ -101,5 +101,64 @@ describe('los botones de una semana', () => {
             markPreached: false,
             pinThisSunday: false,
         });
+    });
+});
+
+describe('«¿La predicaste el domingo?» en el inicio', () => {
+    const sem = (id: string, iso: string | null, extra: { preached?: boolean; sermon?: { id: string } | null } = {}) => ({
+        id,
+        week: Number(id.slice(1)),
+        scheduledDate: iso ? guardada(iso) : undefined,
+        preached: extra.preached ?? false,
+        sermon: extra.sermon === null ? undefined : (extra.sermon ?? { id: `s-${id}` }),
+    });
+    const jonas = {
+        id: 'jonas',
+        items: [sem('w1', '2026-11-29', { preached: true }), sem('w2', '2026-12-06'), sem('w3', '2026-12-13')],
+    };
+
+    it('pregunta por la última semana que ya pasó y no está registrada', () => {
+        const ask = preachedAsk([jonas], lunes(), []);
+        expect(ask?.week.id).toBe('w2');
+        expect(ask?.plan.id).toBe('jonas');
+        expect(ask?.key).toBe('jonas/w2/20261206');
+    });
+
+    it('el domingo mismo todavía no pregunta: se predica más tarde', () => {
+        expect(preachedAsk([jonas], new Date(2026, 11, 6, 20), [])).toBeNull();
+    });
+
+    it('con la última registrada no pregunta por las anteriores (no es un interrogatorio)', () => {
+        const alDia = { id: 'p', items: [sem('w1', '2026-11-29'), sem('w2', '2026-12-06', { preached: true })] };
+        expect(preachedAsk([alDia], lunes(), [])).toBeNull();
+    });
+
+    it('«No» no vuelve a preguntar por esa semana; si la semana cambia de fecha, sí', () => {
+        expect(preachedAsk([jonas], lunes(), ['jonas/w2/20261206'])).toBeNull();
+        expect(preachedAsk([jonas], lunes(), ['jonas/w2/20261129'])?.week.id).toBe('w2');
+    });
+
+    it('sin sermón publicado no pregunta: no hay dónde registrar', () => {
+        const sinEscribir = { id: 'p', items: [sem('w1', '2026-12-06', { sermon: null })] };
+        expect(preachedAsk([sinEscribir], lunes(), [])).toBeNull();
+    });
+
+    it(`más de ${ASK_WINDOW_DAYS} días atrás ya no es una pregunta`, () => {
+        const viejo = { id: 'p', items: [sem('w1', '2026-11-22')] };
+        const justo = { id: 'p', items: [sem('w1', '2026-11-23')] };
+        expect(preachedAsk([viejo], lunes(), [])).toBeNull();
+        expect(preachedAsk([justo], lunes(), [])?.week.id).toBe('w1');
+    });
+
+    it('sin fechas no hay qué preguntar (eso se resuelve con «Ya la prediqué» en Planes)', () => {
+        const flexible = { id: 'p', items: [sem('w1', null), sem('w2', null)] };
+        expect(preachedAsk([flexible], lunes(), [])).toBeNull();
+    });
+
+    it('el plan en curso primero; si no tiene pregunta, el siguiente (la última semana la cierra el calendario)', () => {
+        const terminado = { id: 'fin', items: [sem('w5', '2026-12-06')] };
+        const enCurso = { id: 'curso', items: [sem('w1', '2026-12-06'), sem('w2', '2026-12-13')] };
+        expect(preachedAsk([enCurso, terminado], lunes(), [])?.plan.id).toBe('curso');
+        expect(preachedAsk([enCurso, terminado], lunes(), ['curso/w1/20261206'])?.plan.id).toBe('fin');
     });
 });

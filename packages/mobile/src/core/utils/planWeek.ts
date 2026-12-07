@@ -67,6 +67,58 @@ export function weekMarker(
     return 'next';
 }
 
+/** Hasta cuántos días atrás se pregunta por una semana sin registrar. */
+export const ASK_WINDOW_DAYS = 14;
+
+interface AskWeek {
+    id: string;
+    week: number;
+    scheduledDate?: Date;
+    preached: boolean;
+    sermon?: { id: string };
+}
+
+/**
+ * «¿La predicaste el domingo 29 nov?»: la semana por la que el inicio
+ * pregunta, o `null`.
+ *
+ * DE CADA PLAN, SÓLO LA ÚLTIMA FECHA QUE YA PASÓ. Si esa está registrada, el
+ * plan va al día y no se pregunta por las anteriores: un interrogatorio por
+ * cada semana vieja se aprende a ignorar. Se pregunta si:
+ *  - tiene sermón publicado (sin él no hay dónde registrar);
+ *  - no pasaron más de `ASK_WINDOW_DAYS` días (lo de hace dos meses ya no es
+ *    una pregunta, es ruido);
+ *  - el pastor no dijo ya que no (`dismissed`, por plan, semana y día: si
+ *    la semana cambia de fecha, se vuelve a preguntar).
+ *
+ * `plans` va en orden de prioridad: el plan en curso primero. Los demás
+ * cuentan porque la última semana de una serie la da por terminada el
+ * calendario y deja de ser «el plan en curso» justo cuando hay que
+ * preguntar por ella.
+ */
+export function preachedAsk<P extends { id: string; items: readonly AskWeek[] }>(
+    plans: readonly P[],
+    now: Date,
+    dismissed: readonly string[],
+): { plan: P; week: P['items'][number]; key: string } | null {
+    const today = calendarDay(now);
+    const oldest = calendarDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - ASK_WINDOW_DAYS));
+    for (const plan of plans) {
+        let last: P['items'][number] | null = null;
+        for (const item of plan.items) {
+            if (!item.scheduledDate || calendarDay(item.scheduledDate) >= today) continue;
+            if (!last || calendarDay(item.scheduledDate) > calendarDay(last.scheduledDate!)) last = item;
+        }
+        if (!last || last.preached || !last.sermon) continue;
+        const day = calendarDay(last.scheduledDate!);
+        if (day < oldest) continue;
+        const key = `${plan.id}/${last.id}/${day}`;
+        if (dismissed.includes(key)) continue;
+        return { plan, week: last, key };
+    }
+    return null;
+}
+
 export interface WeekActions {
     /** Abrir en el atril: el botón principal sólo en la semana destacada. */
     pulpit: 'primary' | 'secondary' | null;
