@@ -1,3 +1,5 @@
+import { calendarDay } from '@dosfilos/domain';
+
 /**
  * Qué sermones se guardan solos para predicar sin conexión (lote «Preparar
  * sin olvidos»). Antes el maletín era manual: nada guardaba el sermón del
@@ -41,5 +43,21 @@ export function pendingSaves<T extends BriefcaseCandidate>(targets: readonly T[]
         const saved = savedVersion.get(s.id);
         if (!saved) return true;
         return !!s.updatedAt && s.updatedAt.getTime() > saved.getTime();
+    });
+}
+
+const localKey = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+/**
+ * Los que tienen fecha entre hoy y dentro de `days` días (el día de la fecha
+ * con la regla del plan: medianoche UTC es un día de calendario).
+ */
+export function scheduledWithin<T extends { scheduledDate?: Date }>(sermons: readonly T[], now: Date, days = 7): T[] {
+    const from = localKey(now);
+    const to = localKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+    return sermons.filter((s) => {
+        if (!s.scheduledDate) return false;
+        const day = calendarDay(s.scheduledDate);
+        return day >= from && day <= to;
     });
 }

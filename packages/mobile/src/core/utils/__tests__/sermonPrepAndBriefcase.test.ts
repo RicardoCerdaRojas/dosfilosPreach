@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { defaultTargetMinutes } from '@dosfilos/domain';
 
-import { AUTO_BRIEFCASE_MAX, briefcaseTargets, pendingSaves } from '../autoBriefcase';
+import { AUTO_BRIEFCASE_MAX, briefcaseTargets, pendingSaves, scheduledWithin } from '../autoBriefcase';
 import { localDate, minutesSeconds, sermonPrep } from '../sermonPrep';
 import { appendRehearsal, MAX_REHEARSALS, type Rehearsal } from '@/data/offline/rehearsals';
 
@@ -73,5 +73,21 @@ describe('PREPARAR SIN OLVIDOS: qué se guarda solo sin conexión', () => {
         ]);
         const pendientes = pendingSaves([s('nuevo'), s('viejo', '2026-12-03T10:00:00Z'), s('al-dia', '2026-12-03T10:00:00Z'), s('sin-fecha')], guardados);
         expect(pendientes.map((x) => x.id)).toEqual(['nuevo', 'viejo']);
+    });
+});
+
+describe('PREPARAR SIN OLVIDOS: los que tienen fecha esta semana', () => {
+    it('de hoy a siete días, con el día de calendario del plan (medianoche UTC)', () => {
+        const ahora = new Date(2026, 11, 7, 22, 0); // lunes 7, 22:00 local
+        const con = (id: string, d?: Date) => ({ id, scheduledDate: d });
+        const lista = [
+            con('ayer', new Date(Date.UTC(2026, 11, 6))),
+            con('hoy', new Date(Date.UTC(2026, 11, 7))),
+            con('domingo', new Date(Date.UTC(2026, 11, 13))),
+            con('en-siete', new Date(Date.UTC(2026, 11, 14))),
+            con('en-ocho', new Date(Date.UTC(2026, 11, 15))),
+            con('sin-fecha'),
+        ];
+        expect(scheduledWithin(lista, ahora).map((s) => s.id)).toEqual(['hoy', 'domingo', 'en-siete']);
     });
 });
