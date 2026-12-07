@@ -24,6 +24,7 @@ import { Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/compone
 import { SermonPrepPanel } from '@/presentation/components/SermonPrepPanel';
 import { useRehearsals } from '@/presentation/hooks/useRehearsals';
 import { sermonPrep } from '@/core/utils/sermonPrep';
+import { IconButton } from '@/presentation/components/ui/IconButton';
 
 interface Props {
     sermonId: string;
@@ -124,14 +125,12 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                 }}
             >
                 {showBack ? (
-                    <TouchableOpacity
+                    <IconButton
+                        icon="arrow-back"
+                        label={t('common:back')}
                         onPress={() => router.back()}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('common:back')}
-                        className="p-2 active:opacity-60"
-                    >
-                        <MaterialIcons name="arrow-back" size={23} color={theme.textSecondary} />
-                    </TouchableOpacity>
+                        color={theme.textSecondary}
+                    />
                 ) : (
                     <View style={{ width: 12 }} />
                 )}
@@ -144,14 +143,13 @@ export function SermonDetailView({ sermonId, showBack = true }: Props) {
                 </Text>
                 {/* La Biblia al lado del sermón también acá: al preparar se
                     consulta más que al predicar. */}
-                <TouchableOpacity
+                <IconButton
+                    icon="menu-book"
+                    size={22}
+                    label={t('bible:title')}
                     onPress={() => setShowBible(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bible:title')}
-                    className="p-2 active:opacity-60"
-                >
-                    <MaterialIcons name="menu-book" size={22} color={theme.textSecondary} />
-                </TouchableOpacity>
+                    color={theme.textSecondary}
+                />
             </View>
 
             <BibleConsultSheet

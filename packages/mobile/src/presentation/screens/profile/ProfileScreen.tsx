@@ -17,6 +17,7 @@ import { useThemeStore, ThemeMode } from '@/presentation/state/theme.store';
 import { useLanguageStore, Language } from '@/presentation/state/language.store';
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
 import { Card, SectionLabel } from '@/presentation/components/ui/kit';
+import { IconButton } from '@/presentation/components/ui/IconButton';
 
 /**
  * La cuenta y los ajustes.
@@ -137,14 +138,13 @@ export default function ProfileScreen() {
             >
                 <View style={{ width: '100%', maxWidth: STUDY_COLUMN, alignSelf: 'center' }}>
                     <View className="flex-row items-center py-4">
-                        <TouchableOpacity
+                        <IconButton
+                            icon="arrow-back"
+                            label={t('common:back')}
                             onPress={() => router.back()}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('common:back')}
-                            className="p-2 -ml-2 active:opacity-60"
-                        >
-                            <MaterialIcons name="arrow-back" size={23} color={theme.textSecondary} />
-                        </TouchableOpacity>
+                            color={theme.textSecondary}
+                            style={{ marginLeft: -10 }}
+                        />
                         <Text
                             style={{ color: theme.textPrimary, fontSize: 22 }}
                             className="font-lexend-bold ml-2"
@@ -224,8 +224,8 @@ export default function ProfileScreen() {
                                 accessibilityLabel={t('preach:font_smaller')}
                                 className="items-center justify-center rounded-full"
                                 style={{
-                                    width: 40,
-                                    height: 40,
+                                    width: 44,
+                                    height: 44,
                                     backgroundColor: theme.surfaceSunken,
                                 }}
                             >
@@ -243,8 +243,8 @@ export default function ProfileScreen() {
                                 accessibilityLabel={t('preach:font_bigger')}
                                 className="items-center justify-center rounded-full"
                                 style={{
-                                    width: 40,
-                                    height: 40,
+                                    width: 44,
+                                    height: 44,
                                     backgroundColor: theme.surfaceSunken,
                                 }}
                             >

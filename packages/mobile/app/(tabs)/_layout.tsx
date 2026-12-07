@@ -152,6 +152,9 @@ const TabButton = forwardRef<View, TabButtonProps>(
                     marginBottom: rail ? 14 : 0,
                     borderRadius: 16,
                     backgroundColor: isFocused ? theme.accentSoft : 'transparent',
+                    // En tinta electrónica el relleno no se ve: borde.
+                    borderWidth: 2,
+                    borderColor: isFocused ? theme.selectionOutline : 'transparent',
                 }}
             >
                 <MaterialIcons name={icon} size={rail ? 25 : 23} color={color} />

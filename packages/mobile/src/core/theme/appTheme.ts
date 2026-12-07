@@ -50,6 +50,12 @@ export interface AppTheme {
     danger: string;
     /** Sombra de tarjeta. En oscuro no hay: se distingue por superficie. */
     shadow: string;
+    /**
+     * El borde de lo ELEGIDO donde el relleno no se ve. En tinta electrónica
+     * `accentSoft` es blanco: la pestaña elegida no se distinguía (lote
+     * «Legible y accesible»). En los demás temas, transparente.
+     */
+    selectionOutline: string;
     isDark: boolean;
 }
 
@@ -73,6 +79,7 @@ export const APP_LIGHT: AppTheme = {
     warning: '#b45309',
     danger: '#b91c1c',
     shadow: 'rgba(27, 26, 23, 0.10)',
+    selectionOutline: 'transparent',
     isDark: false,
 };
 
@@ -94,6 +101,7 @@ export const APP_DARK: AppTheme = {
     warning: '#e0a45e',
     danger: '#f08a8a',
     shadow: 'transparent',
+    selectionOutline: 'transparent',
     isDark: true,
 };
 
@@ -129,6 +137,7 @@ export const APP_EINK: AppTheme = {
     warning: '#000000',
     danger: '#000000',
     shadow: 'transparent',
+    selectionOutline: '#000000',
     isDark: false,
 };
 

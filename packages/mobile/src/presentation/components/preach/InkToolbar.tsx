@@ -87,6 +87,8 @@ export function InkToolbar({
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{ selected: active, disabled }}
+            // 38 pt a la vista (la barra entra en una fila); 44 al tocar.
+            hitSlop={3}
             className="items-center justify-center mx-0.5"
             style={{
                 width: 38,

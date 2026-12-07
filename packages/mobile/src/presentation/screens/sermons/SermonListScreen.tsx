@@ -13,6 +13,7 @@ import { SermonCard } from '@/presentation/components/SermonCard';
 import { SermonDetailView } from '@/presentation/screens/sermons/SermonDetailView';
 import { EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
 import { sermonListSections } from '@/core/utils/sermonListSections';
+import { IconButton } from '@/presentation/components/ui/IconButton';
 
 /** Ancho de la lista en panel dividido: entra un título de dos renglones. */
 const LIST_PANE = 360;
@@ -91,13 +92,14 @@ export default function SermonListScreen() {
                         autoCorrect={false}
                     />
                     {searchQuery ? (
-                        <TouchableOpacity
+                        <IconButton
+                            icon="close"
+                            size={18}
+                            label={t('sermons:clear_search')}
                             onPress={() => setSearchQuery('')}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('sermons:clear_search')}
-                        >
-                            <MaterialIcons name="close" size={18} color={theme.textMuted} />
-                        </TouchableOpacity>
+                            color={theme.textMuted}
+                            style={{ marginVertical: -12, marginRight: -12 }}
+                        />
                     ) : null}
                 </View>
                 <View style={{ marginTop: 12 }}>

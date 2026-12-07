@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '@/core/theme/appTheme';
 import { onWriteFailure } from '@/core/errors/writeFailures';
 import { useUIStore, ToastType } from '@/presentation/state/ui.store';
+import { IconButton } from '@/presentation/components/ui/IconButton';
 
 const ICON: Record<ToastType, keyof typeof MaterialIcons.glyphMap> = {
     success: 'check-circle',
@@ -86,14 +87,14 @@ export const ToastNotification = () => {
                         </Text>
                     </TouchableOpacity>
                 ) : null}
-                <TouchableOpacity
+                <IconButton
+                    icon="close"
+                    size={18}
+                    label={t('common:close')}
                     onPress={hideToast}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common:close')}
-                    className="p-1 ml-2"
-                >
-                    <MaterialIcons name="close" size={18} color={theme.textMuted} />
-                </TouchableOpacity>
+                    color={theme.textMuted}
+                    style={{ marginVertical: -12, marginRight: -12 }}
+                />
             </View>
         </Animated.View>
     );

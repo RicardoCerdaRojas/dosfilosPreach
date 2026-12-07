@@ -133,6 +133,7 @@ export function MarkPopover({
                                 onPress={() => onPick(currentColor ?? 'yellow', option)}
                                 accessibilityRole="button"
                                 accessibilityLabel={t(`preach:style_${option}`)}
+                                hitSlop={2}
                                 className="items-center justify-center ml-1"
                                 style={{
                                     width: 40,
@@ -159,6 +160,7 @@ export function MarkPopover({
                                 onPress={onRemove}
                                 accessibilityRole="button"
                                 accessibilityLabel={t('preach:remove_highlight')}
+                                hitSlop={2}
                                 className="items-center justify-center ml-2"
                                 style={{ width: 40, height: 40 }}
                             >
