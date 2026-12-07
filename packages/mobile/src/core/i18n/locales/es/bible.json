@@ -81,6 +81,9 @@
     "open_passage": "Abrir {{passage}}",
     "open_in_bible": "Abrir {{passage}} en la Biblia",
     "passage_not_found": "Ese pasaje no existe en esta versión.",
+    "pick_verse": "Versículo",
+    "whole_chapter": "Capítulo entero",
+    "picker_back": "Volver",
     "passage_chapter": "{{book}} {{chapter}}",
     "passage_verse": "{{book}} {{chapter}}:{{verse}}",
     "passage_range": "{{book}} {{chapter}}:{{verse}}–{{end}}"

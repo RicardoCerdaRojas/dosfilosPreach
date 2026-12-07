@@ -631,6 +631,11 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                     openTarget({ bookId: nextBook, chapter: nextChapter });
                     setShowPicker(false);
                 }}
+                onPickVerse={(nextBook, nextChapter, verse) => {
+                    openTarget({ bookId: nextBook, chapter: nextChapter, verse });
+                    setShowPicker(false);
+                }}
+                verseCount={(id, ch) => nav.lookup.verseCount(id, ch)}
                 onPickVersion={changeVersion}
                 onClose={() => setShowPicker(false)}
             />
