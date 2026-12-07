@@ -31,6 +31,12 @@ export interface ReadingModeTokens {
     border: string;
     /** Fondo de lo que se está seleccionando ahora mismo, antes de marcarlo. */
     selection: string;
+    /**
+     * Fondo del pasaje al que se LLEGÓ (una cita escrita, una marca, el
+     * sermón). Calmo y distinto de la selección: señala dónde está lo que se
+     * buscó, no pide que se haga algo con eso. Se apaga con el próximo toque.
+     */
+    focus: string;
     /** Fondo de cada color de resaltado (F1: tap largo por frase/párrafo). */
     highlightColors: Record<HighlightColor, string>;
     /**
@@ -69,6 +75,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         accent: primary,
         border: '#e2e8f0',
         selection: '#c7d7f7',
+        focus: '#e4ebf9',
         highlightColors: { yellow: '#fef3c7', green: '#d7f0dc', blue: '#dbeafe', pink: '#fce7f3' },
         highlightUnderline: false,
         timerOk: '#15803d',
@@ -87,6 +94,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         accent: '#8b5e2b',
         border: '#e0d3b8',
         selection: '#e3d3ae',
+        focus: '#ebdfc2',
         highlightColors: { yellow: '#f0dfa8', green: '#dfe8c4', blue: '#d8e2ef', pink: '#f2dcda' },
         highlightUnderline: false,
         timerOk: '#4d7c0f',
@@ -105,6 +113,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         accent: '#7ea2e8',
         border: 'rgba(255,255,255,0.08)',
         selection: '#2b3d5e',
+        focus: '#1b2740',
         highlightColors: { yellow: '#3f3a1e', green: '#1c3a2a', blue: '#1e3050', pink: '#3d2030' },
         highlightUnderline: false,
         timerOk: '#4ade80',
@@ -128,6 +137,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         accent: '#ffd166',
         border: '#404040',
         selection: '#3a3320',
+        focus: '#24211a',
         highlightColors: { yellow: '#4d3f00', green: '#0f3a1c', blue: '#0f294d', pink: '#40142c' },
         highlightUnderline: false,
         timerOk: '#22c55e',
@@ -146,6 +156,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         accent: '#000000',
         border: '#000000',
         selection: '#d9d9d9',
+        focus: '#ececec',
         highlightColors: { yellow: '#ffffff', green: '#ffffff', blue: '#ffffff', pink: '#ffffff' },
         highlightUnderline: true,
         timerOk: '#000000',

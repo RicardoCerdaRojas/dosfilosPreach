@@ -26,7 +26,7 @@
     "font_size": "Tamaño de Fuente",
     "search_results": "Resultados de Búsqueda",
     "no_results_found": "No se encontraron versículos",
-    "search_placeholder": "Buscar una frase…",
+    "search_placeholder": "Busca una frase o escribe un pasaje…",
     "searching": "Buscando en las Escrituras...",
     "results_count": "{{count}} resultados encontrados",
     "categories_list": {
@@ -75,5 +75,12 @@
     "pen_hint": "Un dedo escribe · dos dedos desplazan",
     "eraser_hint": "Goma: toca o arrastra sobre un trazo para borrarlo",
     "results_in_scope_more": "Más de {{count}} resultados: agrega una palabra para afinar",
-    "pen_hint_pencil": "El Apple Pencil escribe · el dedo desplaza"
+    "pen_hint_pencil": "El Apple Pencil escribe · el dedo desplaza",
+    "reference_hint": "También puedes escribir un pasaje: «Sal 119:105», «Juan 3:16-18», «1 Co 13».",
+    "go_to_passage": "Ir al pasaje",
+    "open_passage": "Abrir {{passage}}",
+    "passage_not_found": "Ese pasaje no existe en esta versión.",
+    "passage_chapter": "{{book}} {{chapter}}",
+    "passage_verse": "{{book}} {{chapter}}:{{verse}}",
+    "passage_range": "{{book}} {{chapter}}:{{verse}}–{{end}}"
 }

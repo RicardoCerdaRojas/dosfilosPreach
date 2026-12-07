@@ -123,5 +123,12 @@ export function resolveBibleBook(bookName: string): { key: string; id: string } 
     for (const [key, id] of Object.entries(BIBLE_BOOKS_ES)) {
         if (normalizeBookName(key) === buscado) return { key, id };
     }
+    // Segunda pasada SIN ESPACIOS: «1 Co» y «1Sam» no calzaban con ninguna
+    // clave —la tabla tiene «1Co» y «1 Sam»— y la referencia no se entendía.
+    // Va después de la exacta para no cambiar nada de lo que ya resolvía.
+    const compacto = buscado.replace(/\s+/g, '');
+    for (const [key, id] of Object.entries(BIBLE_BOOKS_ES)) {
+        if (normalizeBookName(key).replace(/\s+/g, '') === compacto) return { key, id };
+    }
     return null;
 }

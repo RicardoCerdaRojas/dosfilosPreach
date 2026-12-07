@@ -7,24 +7,14 @@ import { DELIVERY_LINE_HEIGHT, FACE_CLASS } from '@/core/theme/typography';
 import type { DeliveryFace } from '@/core/theme/typography';
 import type { BibleMark } from '@/domain/bible/entities/BibleMark';
 import { verseKey } from '@/domain/bible/entities/BibleMark';
+import {
+    inSelection,
+    normalizeSelection as normalize,
+    type PlacedWord,
+    type WordSelection,
+} from '@/core/utils/wordSelection';
 
-/** Una palabra del capítulo, con su dirección: versículo y posición. */
-export interface PlacedWord {
-    text: string;
-    verse: number;
-    /** Posición dentro del versículo. Es el ancla de una marca parcial. */
-    index: number;
-    /** La primera palabra del versículo lleva el número en volado. */
-    leading: boolean;
-}
-
-/** Selección viva: de una palabra a otra, cruzando versículos si hace falta. */
-export interface WordSelection {
-    startVerse: number;
-    startWord: number;
-    endVerse: number;
-    endWord: number;
-}
+export { selectionText, type PlacedWord, type WordSelection } from '@/core/utils/wordSelection';
 
 /** Umbral del long press propio. El de RN son ~500 ms y no se puede bajar. */
 const LONG_PRESS_MS = 240;
@@ -42,6 +32,8 @@ interface Props {
     /** Números de versículo a la vista. Apagados, la página vuelve a prosa. */
     showVerseNumbers?: boolean;
     selection: WordSelection | null;
+    /** Versículos del pasaje al que se llegó (una cita, una marca): fondo calmo. */
+    focus?: { start: number; end: number } | null;
     onSelectionChange: (selection: WordSelection | null) => void;
     /** Al soltar: el rango final y la Y donde terminó, para el popover. */
     onSelectionEnd: (selection: WordSelection, atY: number) => void;
@@ -49,27 +41,6 @@ interface Props {
     onVerseLayout?: (verse: number, rect: { x: number; y: number; height: number }) => void;
     /** Firma del layout vigente: al cambiar, los versículos se vuelven a medir. */
     layoutKey?: string;
-}
-
-/** ¿La palabra `(verse, index)` cae dentro del rango? */
-function inSelection(verse: number, index: number, s: WordSelection | null): boolean {
-    if (!s) return false;
-    const after = verse > s.startVerse || (verse === s.startVerse && index >= s.startWord);
-    const before = verse < s.endVerse || (verse === s.endVerse && index <= s.endWord);
-    return after && before;
-}
-
-/** Ordena los extremos: se puede arrastrar hacia atrás. */
-function normalize(a: PlacedWord, b: PlacedWord): WordSelection {
-    const aFirst = a.verse < b.verse || (a.verse === b.verse && a.index <= b.index);
-    const start = aFirst ? a : b;
-    const end = aFirst ? b : a;
-    return {
-        startVerse: start.verse,
-        startWord: start.index,
-        endVerse: end.verse,
-        endWord: end.index,
-    };
 }
 
 /**
@@ -100,6 +71,7 @@ export function SelectableVerses({
     lineSpacing = 1,
     showVerseNumbers = true,
     selection,
+    focus,
     onSelectionChange,
     onSelectionEnd,
     onVerseLayout,
@@ -274,6 +246,9 @@ export function SelectableVerses({
                     (mark.from === undefined ||
                         (word.index >= mark.from && word.index <= (mark.to ?? mark.from)));
                 const isSelected = inSelection(word.verse, word.index, selection);
+                // El pasaje al que se llegó le gana a la marca mientras dura:
+                // es lo que se acaba de pedir. Al primer toque vuelve la marca.
+                const inFocus = !!focus && word.verse >= focus.start && word.verse <= focus.end;
                 return (
                     <View
                         key={position}
@@ -299,7 +274,9 @@ export function SelectableVerses({
                         style={{
                             backgroundColor: isSelected
                                 ? tokens.selection
-                                : marked && mark.style === 'highlight'
+                                : inFocus
+                                  ? tokens.focus
+                                  : marked && mark.style === 'highlight'
                                   ? tokens.highlightColors[mark.color]
                                   : 'transparent',
                             // Padding y no margen: el espacio entre palabras
@@ -345,16 +322,4 @@ export function SelectableVerses({
             })}
         </View>
     );
-}
-
-/** El texto exacto que abarca una selección, para copiarlo al sermón. */
-export function selectionText(verses: string[], selection: WordSelection): string {
-    const parts: string[] = [];
-    for (let verse = selection.startVerse; verse <= selection.endVerse; verse += 1) {
-        const words = splitWords(verses[verse - 1] ?? '').map((w) => w.text);
-        const from = verse === selection.startVerse ? selection.startWord : 0;
-        const to = verse === selection.endVerse ? selection.endWord : words.length - 1;
-        parts.push(words.slice(from, to + 1).join(' '));
-    }
-    return parts.join(' ').trim();
 }
