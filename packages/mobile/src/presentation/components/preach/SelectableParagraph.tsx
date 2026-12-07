@@ -1,10 +1,11 @@
 import React, { useRef } from 'react';
-import { GestureResponderEvent, LayoutRectangle, Text, View } from 'react-native';
+import { GestureResponderEvent, LayoutRectangle, Text, View, useWindowDimensions } from 'react-native';
 import type { ReadingUnit } from '@dosfilos/domain';
 import { findBibleReferences, splitWords } from '@dosfilos/domain';
 
 import { formattedFont, type FaceFamilies } from '@/core/theme/typography';
 import { tokenizeCitations } from '@/core/utils/sermonSections';
+import { wordTapAction } from '@/presentation/screens/sermons/preachGestures';
 
 /** Subrayado, tachado, los dos o ninguno. */
 const decorationOf = (underline: boolean, strike: boolean) =>
@@ -63,8 +64,14 @@ export function unitLinesFrom(
     });
 }
 
-/** Umbral del long press propio. El de RN son ~500 ms y no se puede bajar. */
+/**
+ * Umbral del long press propio. El de RN son ~500 ms y no se puede bajar. Al
+ * preparar, 240 ms: el gesto se siente inmediato. Predicando (reloj en
+ * marcha), 450 ms: un pulgar apoyado en el atril abría el panel de resaltado
+ * frente a la congregación (lote «Domingo seguro»).
+ */
 const LONG_PRESS_MS = 240;
+const LIVE_LONG_PRESS_MS = 450;
 
 export interface SelectionRange {
     start: number;
@@ -127,6 +134,11 @@ interface Props {
      */
     faceFamilies?: FaceFamilies;
     verseNumberColor?: string;
+    /**
+     * Predicando (reloj en marcha y sin VoiceOver): los costados pasan página
+     * aunque caigan en una cita, y marcar pide mantener más el dedo.
+     */
+    live?: boolean;
 }
 
 /**
@@ -166,7 +178,10 @@ export function SelectableParagraph({
     verseNumbers = false,
     faceFamilies,
     verseNumberColor,
+    live = false,
 }: Props) {
+    const longPressMs = live ? LIVE_LONG_PRESS_MS : LONG_PRESS_MS;
+    const { width: screenWidth } = useWindowDimensions();
     const rects = useRef<Map<number, LayoutRectangle>>(new Map());
     const reportedLines = useRef('');
     const anchor = useRef<PlacedWord | null>(null);
@@ -288,7 +303,7 @@ export function SelectableParagraph({
             if (!word) return;
             anchor.current = word;
             onSelectionChange({ start: word.sourceStart, end: word.sourceEnd });
-        }, LONG_PRESS_MS);
+        }, longPressMs);
     };
 
     const cancelTimerOnly = () => {
@@ -400,9 +415,16 @@ export function SelectableParagraph({
                     >
                         <Text
                             onPress={(e) => {
-                                if (word.ordinals) onPressCitation(word.ordinals);
-                                else if (word.reference && onPressReference) onPressReference(word.reference);
-                                else onTapAt(e.nativeEvent.pageX);
+                                const x = e.nativeEvent.pageX;
+                                const action = wordTapAction(
+                                    { citation: !!word.ordinals, reference: !!(word.reference && onPressReference) },
+                                    x,
+                                    screenWidth,
+                                    live,
+                                );
+                                if (action === 'citation' && word.ordinals) onPressCitation(word.ordinals);
+                                else if (action === 'reference' && word.reference && onPressReference) onPressReference(word.reference);
+                                else onTapAt(x);
                             }}
                             suppressHighlighting
                             style={{

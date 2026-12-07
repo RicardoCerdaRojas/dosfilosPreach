@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
+import { type GestureResponderEvent, Text, TouchableOpacity, View, type LayoutChangeEvent, useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
 import type { HighlightColor, MarkStyle, PreacherGlyph, ReadingBlock, ReadingUnit, UnitMetric } from '@dosfilos/domain';
@@ -15,6 +15,7 @@ import {
     PARAGRAPH_GAP_EM,
     TYPE_SCALE,
 } from '@/core/theme/typography';
+import { edgeTurnsPage } from '@/presentation/screens/sermons/preachGestures';
 import { SelectableParagraph, SelectionRange, type UnitLines } from './SelectableParagraph';
 
 /** Marca ya reanclada al cuerpo crudo de ESTA sección. */
@@ -50,6 +51,8 @@ interface Props {
     onSelectionEnd: (range: SelectionRange, atY: number) => void;
     /** Tap sobre el texto: la navegación por zonas ⅓ sigue viva encima del cuerpo. */
     onTapAt: (pageX: number) => void;
+    /** Predicando: los costados pasan página aunque caigan en una cita (lote «Domingo seguro»). */
+    live?: boolean;
     onPressCitation: (ordinals: number[]) => void;
     /** Tocar una referencia bíblica del manuscrito (C7). */
     onPressReference?: (reference: string) => void;
@@ -131,7 +134,9 @@ export function PreachSectionBody({
     isBlockDimmed,
     collapseQuotes = false,
     onBlockTop,
+    live = false,
 }: Props) {
+    const { width: screenWidth } = useWindowDimensions();
     /** Vista de cada párrafo (por el comienzo de su primera oración), para medirla sin depender de `onLayout`. */
     const blockNodes = useRef<Map<number, View>>(new Map());
     /** Oraciones de cada párrafo y sus renglones, cuando ya se midieron. */
@@ -268,6 +273,7 @@ export function PreachSectionBody({
                 continued={continued}
                 verseNumbers={verseNumbers}
                 verseNumberColor={tokens.textSecondary}
+                live={live}
                 onUnitLines={(lines) => {
                     const first = units[0];
                     if (!first) return;
@@ -306,7 +312,12 @@ export function PreachSectionBody({
                     // usa las citas como notas que no se dicen en voz alta.
                     <TouchableOpacity
                         key={blockIndex}
-                        onPress={() => onPressApparatus(block.text)}
+                        onPress={(e?: GestureResponderEvent) => {
+                            // Plegada también cede el costado a pasar página.
+                            const x = e?.nativeEvent?.pageX;
+                            if (x !== undefined && edgeTurnsPage(x, screenWidth, live)) onTapAt(x);
+                            else onPressApparatus(block.text);
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel={block.text.replace(/\n/g, ' ')}
                         className="flex-row items-center"

@@ -43,6 +43,8 @@ interface Props {
     onSelectionChange: (slug: string, range: SelectionRange | null) => void;
     onSelectionEnd: (slug: string, range: SelectionRange, atY: number) => void;
     onTapAt: (pageX: number) => void;
+    /** Predicando (lote «Domingo seguro»): ver PreachSectionBody. */
+    live?: boolean;
     onPressCitation: (ordinals: number[]) => void;
     onPressReference: (reference: string) => void;
     onPressApparatus: (text: string) => void;
@@ -83,6 +85,7 @@ export const ContinuousSermon = React.memo(function ContinuousSermon({
     onSelectionChange,
     onSelectionEnd,
     onTapAt,
+    live,
     onPressCitation,
     onPressReference,
     onPressApparatus,
@@ -122,6 +125,7 @@ export const ContinuousSermon = React.memo(function ContinuousSermon({
                             onBlockLayout={(start, rect) => onUnitLayout(section.slug, start, rect)}
                             layoutKey={layoutKey}
                             onTapAt={onTapAt}
+                            live={live}
                             onPressApparatus={onPressApparatus}
                             selection={selection?.slug === section.slug ? selection.range : null}
                             onSelectionChange={(range) => onSelectionChange(section.slug, range)}

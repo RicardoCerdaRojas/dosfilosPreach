@@ -113,5 +113,10 @@
     "collapse_quotes_hint": "Block quotes shrink to one line and open with a tap. Off, they read in full on the page.",
     "continuous_reading": "Continuous document",
     "continuous_reading_hint": "The whole sermon as one document: swipe to move on, and tapping a side scrolls almost a screen. Off, you move page by page.",
-    "ink_clear_screen": "What is on screen"
+    "ink_clear_screen": "What is on screen",
+    "pen_locked": "While preaching, press and hold the pen to write",
+    "pen_locked_hint": "While preaching, press and hold to turn it on",
+    "cue_eighty": "80% of your time is gone",
+    "cue_five_left": "5 minutes left",
+    "cue_movement_over": "This movement is over its time"
 }

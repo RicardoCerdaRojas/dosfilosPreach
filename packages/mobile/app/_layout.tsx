@@ -182,8 +182,15 @@ function RootLayoutNav() {
           <Stack.Screen
             name="preach/[id]"
             // En tinta electrónica, sin fundido (C3): cada cuadro de la
-            // animación es un refresco de pantalla con su parpadeo.
-            options={{ headerShown: false, animation: einkPulpit ? 'none' : 'fade', gestureEnabled: false }}
+            // animación es un refresco de pantalla con su parpadeo. La raya
+            // de inicio de iOS se esconde (lote «Domingo seguro»): en el atril
+            // la mano apoyada abajo la veía como un botón.
+            options={{
+              headerShown: false,
+              animation: einkPulpit ? 'none' : 'fade',
+              gestureEnabled: false,
+              autoHideHomeIndicator: true,
+            }}
           />
           {/* Grupo solo de desarrollo: sin header, como el púlpito real. */}
           {/* El perfil dibuja su propia cabecera. Sin esto encima quedaba la
