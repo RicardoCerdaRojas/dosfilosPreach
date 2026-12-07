@@ -20,6 +20,7 @@ import { useBibleMarks } from '@/presentation/hooks/useBibleMarks';
 import { BibleVersionFactory, readingPassageFor } from '@/data/repositories/bible/BibleVersionFactory';
 import { isReady, sundayReadiness, type ReadinessItem } from '@/core/utils/sundayReadiness';
 import { pickNextSermon, pinExpiry, sameSermon } from '@/core/utils/nextSermon';
+import { planItemTitle, seriesProgressCount } from '@/core/utils/planDisplay';
 import { SermonCard } from '@/presentation/components/SermonCard';
 import { UserAvatar } from '@/presentation/components/UserAvatar';
 import { Card, Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
@@ -185,7 +186,12 @@ export default function HomeScreen() {
                 >
                     <ContinueReading />
                     <RecentMarks />
-                    {series ? <SeriesProgress title={series.seriesTitle} sermons={series.sermons} /> : null}
+                    {series ? (
+                        <SeriesProgress
+                            title={series.seriesTitle}
+                            progress={seriesProgressCount(series.seriesId ?? '', series.sermons, plan)}
+                        />
+                    ) : null}
                 </View>
 
                 {rest.length > 0 ? (
@@ -606,7 +612,7 @@ function ActivePlan({ plan }: { plan: PlanBoard }) {
                             className="font-lexend"
                             numberOfLines={1}
                         >
-                            {item.title}
+                            {planItemTitle(item)}
                         </Text>
                         {item.ready ? (
                             <MaterialIcons
@@ -747,14 +753,10 @@ function RecentMarks() {
  * Un pastor que predica una serie de ocho sobre Jonás quiere saber que va por
  * el tercero sin tener que contar la lista.
  */
-function SeriesProgress({ title, sermons }: { title: string | null; sermons: SermonSummary[] }) {
+function SeriesProgress({ title, progress }: { title: string | null; progress: { done: number; total: number } }) {
     const theme = useAppTheme();
     const router = useRouter();
     const { t } = useTranslation();
-
-    // Predicados, no publicados: contaba `publishedAt`, que en la lista de
-    // publicados tienen todos — la serie salía siempre «N de N» (A6).
-    const preached = sermons.filter((s) => s.timesPreached > 0).length;
 
     return (
         <SupportCard
@@ -774,7 +776,7 @@ function SeriesProgress({ title, sermons }: { title: string | null; sermons: Ser
                 style={{ color: theme.textMuted, fontSize: 13, marginTop: 6 }}
                 className="font-lexend"
             >
-                {t('home:of_total', { done: preached, total: sermons.length })}
+                {t('home:of_total', progress)}
             </Text>
         </SupportCard>
     );

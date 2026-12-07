@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppTheme, type AppTheme } from '@/core/theme/appTheme';
 import { STUDY_COLUMN, useLayout } from '@/core/theme/layout';
+import { planItemTitle } from '@/core/utils/planDisplay';
 import { usePlanBoard, type PlanBoard } from '@/presentation/hooks/usePlanBoard';
 import { Card, Chip, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
 
@@ -358,7 +359,7 @@ function PlanDetail({ plan, standalone }: { plan: PlanBoard; standalone: boolean
                                     }}
                                     className="font-lexend-semibold"
                                 >
-                                    {item.title}
+                                    {planItemTitle(item)}
                                 </Text>
                                 {item.passage ? (
                                     <Text
