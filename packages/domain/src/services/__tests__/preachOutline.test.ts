@@ -49,3 +49,27 @@ describe('bosquejo y saltos de línea (LINE_BREAK_RULE)', () => {
     });
 });
 
+
+describe('bosquejo y negrita con cursiva', () => {
+    it('REGRESIÓN (iPad 2026-12-07): `***…***` no deja un asterisco suelto', () => {
+        const items = buildOutline('Daniel 6:4 dice que ***"buscaban ocasión para acusar a Daniel"***. Y siguió.');
+        expect(items).toEqual([{ kind: 'emphasis', text: '"buscaban ocasión para acusar a Daniel"' }]);
+    });
+
+    it('marcas a medias tampoco dejan asteriscos (italic que abre una negrita, cuatro asteriscos)', () => {
+        expect(buildOutline('Dice ***a** b*. Y siguió.').map((i) => i.text)).toEqual(['a']);
+        expect(buildOutline('Dice ****fiel****. Y siguió.').map((i) => i.text)).toEqual(['fiel']);
+    });
+
+    it('en subtítulos y viñetas, igual', () => {
+        expect(buildOutline('### ***Ilustración***\n\n- ***Primero***')).toEqual([
+            { kind: 'heading', text: 'Ilustración' },
+            { kind: 'point', text: 'Primero' },
+        ]);
+    });
+
+    it('dos negritas en el párrafo, una de ellas con cursiva: dos renglones limpios', () => {
+        const items = buildOutline('**Primero** y luego ***segundo***.');
+        expect(items.map((i) => i.text)).toEqual(['Primero', 'segundo']);
+    });
+});
