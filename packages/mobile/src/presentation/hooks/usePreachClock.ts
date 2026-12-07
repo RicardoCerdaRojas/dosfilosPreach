@@ -5,12 +5,14 @@ import type { MovementBudget, PreachClock } from '@dosfilos/domain';
 import {
     EIGHTY_PERCENT_CUE,
     FIVE_MINUTES_CUE,
+    TIME_UP_CUE,
     dueCues,
     elapsedMs,
     markCues,
     moveClockTo,
     newClock,
     pauseClock,
+    rearmSermonCues,
     spentSeconds,
     startClock,
     targetSecondsUntil,
@@ -53,6 +55,8 @@ interface Options {
      */
     budgetsFor: (targetSeconds: number) => MovementBudget[];
     haptics: boolean;
+    /** Arrancar solo al abrir (la vista previa de dev: el simulador no se toca desde la terminal). */
+    autoStart?: boolean;
     /**
      * Se retomó una sesión: llevar al pastor a ese lugar. `onReading`: estaba
      * en la página de Lectura.
@@ -63,27 +67,41 @@ interface Options {
 /** Slug de la página de Lectura en el reloj: su tiempo no es de ningún movimiento. */
 export const READING_SLUG = 'lectura';
 
+const SERMON_CUES: readonly string[] = [EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE, TIME_UP_CUE];
+
 /**
  * Un pulso por tic, no uno por aviso: con objetivo de 25 min el 80 % y los
  * 5 minutos caen en el mismo segundo y eran dos pulsos seguidos (revisión
  * adversarial de C7). El de tiempo total manda sobre el de movimiento.
  */
 export function pulseFor(cues: string[]): 'warning' | 'light' | null {
-    if (cues.some((cue) => cue === EIGHTY_PERCENT_CUE || cue === FIVE_MINUTES_CUE)) return 'warning';
+    if (cues.some((cue) => SERMON_CUES.includes(cue))) return 'warning';
     return cues.length ? 'light' : null;
 }
 
 /**
  * El aviso que se VE (lote «Domingo seguro»): el iPad no tiene motor de
- * vibración, así que los pulsos no existían en el aparato del pastor. Quedan
- * 5 minutos manda sobre el 80 %; los dos sobre el movimiento pasado.
+ * vibración, así que los pulsos no existían en el aparato del pastor. Uno por
+ * tic, el más grave: se acabó el sermón; quedan 5 minutos; el 80 %; el
+ * movimiento pasado; el movimiento por terminar. `over` se pinta en rojo y
+ * `warning` en ámbar, los mismos colores que el número (sermonLevel,
+ * sectionLevel).
  */
-export type CueNotice = { key: 'preach:cue_five_left' | 'preach:cue_eighty' | 'preach:cue_movement_over'; tone: 'warning' | 'light' };
+export type CueKey =
+    | 'preach:cue_time_up'
+    | 'preach:cue_five_left'
+    | 'preach:cue_eighty'
+    | 'preach:cue_movement_over'
+    | 'preach:cue_movement_near';
+export type CueNotice = { key: CueKey; tone: 'warning' | 'over' };
 
 export function cueNotice(cues: readonly string[]): CueNotice | null {
+    if (cues.includes(TIME_UP_CUE)) return { key: 'preach:cue_time_up', tone: 'over' };
     if (cues.includes(FIVE_MINUTES_CUE)) return { key: 'preach:cue_five_left', tone: 'warning' };
     if (cues.includes(EIGHTY_PERCENT_CUE)) return { key: 'preach:cue_eighty', tone: 'warning' };
-    return cues.length ? { key: 'preach:cue_movement_over', tone: 'light' } : null;
+    if (cues.some((cue) => cue.startsWith('overrun:'))) return { key: 'preach:cue_movement_over', tone: 'over' };
+    if (cues.some((cue) => cue.startsWith('near:'))) return { key: 'preach:cue_movement_near', tone: 'warning' };
+    return null;
 }
 
 const pulse = (cues: string[]) => {
@@ -100,6 +118,7 @@ export function usePreachClock({
     targetMinutes,
     budgetsFor,
     haptics,
+    autoStart = false,
     onRestore,
 }: Options) {
     const [clock, setClock] = useState<PreachClock>(() => newClock(null));
@@ -133,15 +152,20 @@ export function usePreachClock({
             setNow(t1);
             const cur = live.current;
             if (!cur.clock.running) return;
-            const due = dueCues(cur.clock, t1, cur.targetSeconds, cur.budgets);
-            if (due.length) {
+            // Si la hora de término se corrió, los avisos del sermón que ya no
+            // corresponden se vuelven a armar (rearmSermonCues).
+            const rearmed = rearmSermonCues(cur.clock, t1, cur.targetSeconds);
+            const due = dueCues(rearmed, t1, cur.targetSeconds, cur.budgets);
+            if (due.length || rearmed !== cur.clock) {
                 // Marcado en el ref YA: si dos tics corren antes de volver a
                 // pintar, el segundo no repite el pulso (revisión de A4).
-                live.current = { ...cur, clock: markCues(cur.clock, due) };
+                live.current = { ...cur, clock: markCues(rearmed, due) };
+                setClock((c) => markCues(rearmSermonCues(c, t1, cur.targetSeconds), due));
+            }
+            if (due.length) {
                 if (cur.haptics) pulse(due);
                 const notice = cueNotice(due);
                 if (notice) setLastCue({ notice, at: t1 });
-                setClock((c) => markCues(c, due));
             }
             // Guardado periódico: al retomar, lo que pasó desde el último
             // guardado decide si la app estuvo predicando o muerta.
@@ -196,7 +220,18 @@ export function usePreachClock({
             // Sin esto, una falla de lectura dejaba la sesión sin guardarse
             // en toda la predicación.
             .catch(() => undefined)
-            .finally(() => setRestored(true));
+            .finally(() => {
+                setRestored(true);
+                // Ya retomada la sesión (si había), arrancar si se pidió.
+                if (!autoStart) return;
+                const t0 = Date.now();
+                // En el movimiento a la vista (la vista previa puede abrir en otro).
+                const first = live.current.sectionSlug ?? known[0] ?? null;
+                setClock((c) =>
+                    c.running || c.accumulatedMs > 0 ? c : startClock(c.slug || !first ? c : moveClockTo(c, first, t0), t0),
+                );
+                setNow(t0);
+            });
         // onRestore es de la pantalla; sólo importa la primera vez.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sermonId, slugsKey]);
@@ -256,6 +291,8 @@ export function usePreachClock({
         running: clock.running,
         elapsed: Math.floor(elapsedMs(clock, now) / 1000),
         spent: spentSeconds(clock, now),
+        /** Lo que lleva lo que está a la vista (un movimiento o la Lectura): el reloj de la sección. */
+        sectionSpent: sectionSlug ? (spentSeconds(clock, now)[sectionSlug] ?? 0) : 0,
         targetSeconds,
         budgets,
         endAt,

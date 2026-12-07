@@ -1,16 +1,26 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { MovementBudget } from '@dosfilos/domain';
-import { totalBudget } from '@dosfilos/domain';
+import { sectionLevel, totalBudget } from '@dosfilos/domain';
 
-import { ReadingModeTokens } from '@/core/theme/readingModes';
+import { ReadingModeTokens, shownSeconds } from '@/core/theme/readingModes';
 import { TYPE_SCALE } from '@/core/theme/typography';
+
+import { levelColor, PreachTimeFigure } from './PreachTimeFigure';
 
 interface Props {
     tokens: ReadingModeTokens;
     fontSize: number;
     budgets: MovementBudget[];
     elapsedSeconds: number;
+    /**
+     * Lo que lleva el movimiento que se lee (o la Lectura): su propio reloj.
+     * Sin redondear: el tablero lo lleva al paso del modo (`clockStep`).
+     */
+    sectionSpentSeconds: number;
+    /** En la página de Lectura, que no es un movimiento. */
+    onReading?: boolean;
     /** Movimiento que se está LEYENDO (puede no ser el que dicta el reloj). */
     readingIndex: number;
     /** Página dentro del movimiento, para el punto de avance fino. */
@@ -23,11 +33,9 @@ interface Props {
     numbers: boolean;
 }
 
-const formatTime = (seconds: number): string => {
+const mmss = (seconds: number): string => {
     const abs = Math.abs(Math.round(seconds));
-    const m = Math.floor(abs / 60);
-    const s = abs % 60;
-    return `${seconds < 0 ? '+' : ''}${m}:${String(s).padStart(2, '0')}`;
+    return `${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, '0')}`;
 };
 
 /**
@@ -53,6 +61,8 @@ export function PreachInstrumentPanel({
     fontSize,
     budgets,
     elapsedSeconds,
+    sectionSpentSeconds: rawSectionSpent,
+    onReading = false,
     readingIndex,
     pageIndex,
     pageCount,
@@ -60,23 +70,21 @@ export function PreachInstrumentPanel({
     height,
     numbers,
 }: Props) {
+    const { t } = useTranslation();
     const total = totalBudget(budgets);
 
-    // El veredicto se mide contra el movimiento que se está LEYENDO: lo que
-    // importa no es dónde debería estar el reloj, sino cuánto le queda a este
-    // movimiento según el presupuesto.
-    const reading = budgets[readingIndex];
-    const endsAtReading = budgets
-        .slice(0, readingIndex + 1)
-        .reduce((sum, b) => sum + b.seconds, 0);
-    const remaining = endsAtReading - elapsedSeconds;
-    const late = remaining < 0;
-
-    const timerColor = late
-        ? tokens.timerOver
-        : remaining < (reading?.seconds ?? 0) * 0.2
-          ? tokens.timerWarn
-          : tokens.timerOk;
+    // EL RELOJ DE LA SECCIÓN (2026-12-07). Antes el número se medía contra
+    // el horario acumulado: quien venía atrasado entraba a un movimiento con
+    // «+1:12» en rojo, antes de decir una palabra, y el número parecía no
+    // moverse. Ahora es el reloj de ESTE movimiento: arranca en su tiempo al
+    // entrar y baja; los mismos umbrales que su aviso (sectionLevel). El
+    // atraso acumulado lo dice la franja de arriba, con palabras.
+    const sectionSpentSeconds = shownSeconds(tokens, rawSectionSpent);
+    const reading = onReading ? undefined : budgets[readingIndex];
+    const remaining = (reading?.seconds ?? 0) - sectionSpentSeconds;
+    const level = reading ? sectionLevel(sectionSpentSeconds, reading.seconds) : 'ok';
+    const levelTint = levelColor(tokens, level);
+    const figure = onReading ? mmss(sectionSpentSeconds) : remaining < 0 ? `+${mmss(remaining)}` : mmss(remaining);
 
     return (
         <View
@@ -92,15 +100,26 @@ export function PreachInstrumentPanel({
             {numbers ? (
             <View className="flex-row items-baseline">
                 <Text
-                    style={{
-                        color: timerColor,
-                        fontSize: fontSize * TYPE_SCALE.timer,
-                        fontVariant: ['tabular-nums'],
-                    }}
-                    className="font-lexend-semibold"
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                    style={{ color: tokens.textSecondary, fontSize: fontSize * 0.5, marginRight: fontSize * 0.3 }}
+                    className="font-lexend"
                 >
-                    {formatTime(remaining)}
+                    {onReading ? t('preach:reading_label') : t('preach:clock_section')}
                 </Text>
+                <PreachTimeFigure
+                    text={figure}
+                    level={level}
+                    tokens={tokens}
+                    fontSize={fontSize * TYPE_SCALE.timer}
+                    okColor={onReading ? tokens.textPrimary : tokens.timerOk}
+                    blinkKey={reading?.slug ?? 'lectura'}
+                    accessibilityLabel={
+                        onReading
+                            ? t('preach:clock_reading_a11y', { time: figure })
+                            : t(remaining < 0 ? 'preach:clock_section_over_a11y' : 'preach:clock_section_a11y', { time: mmss(remaining) })
+                    }
+                />
                 <Text
                     style={{
                         color: tokens.textSecondary,
@@ -141,15 +160,19 @@ export function PreachInstrumentPanel({
                 style={{ height: 14, marginTop: numbers ? fontSize * 0.45 : 0 }}
             >
                 {budgets.map((budget, index) => {
-                    const isReading = index === readingIndex;
+                    const isReading = !onReading && index === readingIndex;
                     const startsAt = budgets
                         .slice(0, index)
                         .reduce((sum, b) => sum + b.seconds, 0);
                     // Cuánto del presupuesto de ESTE movimiento ya consumió el
                     // reloj: 0 antes de llegar, 1 una vez pasado.
+                    // El que se lee, con su propio reloj, como el número.
                     const filled = Math.min(
                         1,
-                        Math.max(0, (elapsedSeconds - startsAt) / Math.max(1, budget.seconds)),
+                        Math.max(
+                            0,
+                            (isReading ? sectionSpentSeconds : elapsedSeconds - startsAt) / Math.max(1, budget.seconds),
+                        ),
                     );
                     return (
                         <View
@@ -159,11 +182,7 @@ export function PreachInstrumentPanel({
                                 marginRight: index === budgets.length - 1 ? 0 : 3,
                                 borderRadius: 2,
                                 borderWidth: isReading ? 2 : 1,
-                                borderColor: isReading
-                                    ? late
-                                        ? tokens.timerOver
-                                        : tokens.accent
-                                    : tokens.border,
+                                borderColor: isReading ? (levelTint ?? tokens.accent) : tokens.border,
                                 overflow: 'hidden',
                             }}
                         >
@@ -176,11 +195,7 @@ export function PreachInstrumentPanel({
                                         // llena con el acento; los ya pasados,
                                         // con el gris del borde: cumplido no es
                                         // lo mismo que en curso.
-                                        isReading
-                                            ? late
-                                                ? tokens.timerOver
-                                                : tokens.accent
-                                            : tokens.border,
+                                        isReading ? (levelTint ?? tokens.accent) : tokens.border,
                                 }}
                             />
                         </View>
@@ -212,13 +227,13 @@ export function PreachInstrumentPanel({
                                 numberOfLines={1}
                                 style={{
                                     color:
-                                        index === readingIndex
+                                        index === readingIndex && !onReading
                                             ? tokens.textPrimary
                                             : tokens.textSecondary,
                                     fontSize: Math.max(9, fontSize * 0.34),
                                 }}
                                 className={
-                                    index === readingIndex ? 'font-lexend-semibold' : 'font-lexend'
+                                    index === readingIndex && !onReading ? 'font-lexend-semibold' : 'font-lexend'
                                 }
                             >
                                 {budget.title}
@@ -239,7 +254,7 @@ export function PreachInstrumentPanel({
                         left: `${Math.min(100, total > 0 ? (elapsedSeconds / total) * 100 : 0)}%`,
                         width: 2,
                         height: 8,
-                        backgroundColor: late ? tokens.timerOver : tokens.textPrimary,
+                        backgroundColor: elapsedSeconds > total ? tokens.timerOver : tokens.textPrimary,
                     }}
                 />
             </View>

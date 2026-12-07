@@ -107,11 +107,14 @@ interface PreachModeScreenProps {
     sermonId?: string;
     /** Movimiento inicial: la vista previa de dev abre en el que se revisa. */
     initialSectionIndex?: number;
+    /** La vista previa de dev arranca el reloj sola: el simulador no se toca desde la terminal. */
+    autoStartClock?: boolean;
 }
 
 export default function PreachModeScreen({
     sermonId,
     initialSectionIndex = 0,
+    autoStartClock = false,
 }: PreachModeScreenProps = {}) {
     const params = useLocalSearchParams<{ id: string; ensayo?: string }>();
     // «Ensayar» desde el detalle (lote «Preparar sin olvidos»): al salir, la
@@ -342,6 +345,7 @@ export default function PreachModeScreen({
         pageIndex,
         targetMinutes,
         haptics: readingMode !== 'eink',
+        autoStart: autoStartClock,
         budgetsFor: (targetSeconds) =>
             buildMovementBudgets(
                 sections.map((sec) => ({ slug: sec.slug, title: sec.title || t('preach:opening'), body: sec.body })),
@@ -360,7 +364,7 @@ export default function PreachModeScreen({
             requestJump(onReading ? -1 : at);
         },
     });
-    const { budgets, elapsed, running } = preachClock;
+    const { budgets, elapsed, running, sectionSpent, targetSeconds } = preachClock;
 
     // Predicando, los toques se cuidan (lote «Domingo seguro»). Con VoiceOver
     // no: su toque cae al centro de la palabra y no sabe de tercios.
@@ -1158,6 +1162,8 @@ export default function PreachModeScreen({
                         tokens={tokens}
                         budgets={budgets}
                         elapsedSeconds={shownSeconds(tokens, elapsed)}
+                        targetSeconds={targetSeconds}
+                        onReading={showReading}
                         readingIndex={sectionIndex}
                         pageIndex={safePageIndex}
                         pageCount={pageCount}
@@ -1437,6 +1443,8 @@ export default function PreachModeScreen({
                         fontSize={fontSize}
                         budgets={budgets}
                         elapsedSeconds={shownSeconds(tokens, elapsed)}
+                        sectionSpentSeconds={sectionSpent}
+                        onReading={showReading}
                         readingIndex={sectionIndex}
                         pageIndex={safePageIndex}
                         pageCount={pageCount}
@@ -1467,6 +1475,10 @@ export default function PreachModeScreen({
                                 <TouchableOpacity
                                     onPress={() => {
                                         setOnReadingPage(true);
+                                        // El tiempo pasa a ser de la Lectura (en páginas nadie lo
+                                        // movía: el tablero quedaba en 0:00 y el movimiento de
+                                        // antes seguía sumando y avisando; revisión adversarial).
+                                        preachClock.moveTo(READING_SLUG);
                                         setShowSections(false);
                                         if (continuousOn) scrollToY(0);
                                     }}

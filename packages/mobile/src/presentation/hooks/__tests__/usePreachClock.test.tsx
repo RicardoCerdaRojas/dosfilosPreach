@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { newClock, startClock } from '@dosfilos/domain';
 
-import { EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE, overrunCue } from '@dosfilos/domain';
+import { EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE, TIME_UP_CUE, nearCue, overrunCue } from '@dosfilos/domain';
 import { readPreachSession, savePreachSession } from '@/data/offline/preachSession';
 import { READING_SLUG, cueNotice, pulseFor, usePreachClock } from '../usePreachClock';
 
@@ -142,10 +142,34 @@ describe('reloj del atril (usePreachClock)', () => {
         expect(api!.lastCue?.at).toBe(at);
     });
 
+    it('revisión adversarial: alargar la duración después de «se acabó» vuelve a avisar al llegar la nueva', async () => {
+        let api: Api | undefined;
+        act(() => {
+            renderer = create(<Sonda onApi={(a) => (api = a)} targetMinutes={1} withHaptics={false} />);
+        });
+        await flush();
+        act(() => api!.ensureStarted());
+        act(() => jest.advanceTimersByTime(61_000));
+        expect(api!.lastCue?.notice.key).toBe('preach:cue_time_up');
+        const first = api!.lastCue!.at;
+        // Ahora dura 2 minutos: la próxima vez que se acabe, vuelve a avisar.
+        act(() => renderer!.update(<Sonda onApi={(a) => (api = a)} targetMinutes={2} withHaptics={false} />));
+        act(() => jest.advanceTimersByTime(30_000));
+        expect(api!.lastCue?.at).toBe(first);
+        act(() => jest.advanceTimersByTime(31_000));
+        expect(api!.lastCue?.notice.key).toBe('preach:cue_time_up');
+        expect(api!.lastCue!.at).toBeGreaterThan(first);
+    });
+
     it('DOMINGO SEGURO: qué aviso se muestra', () => {
         expect(cueNotice([EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE])).toEqual({ key: 'preach:cue_five_left', tone: 'warning' });
         expect(cueNotice([overrunCue('a'), EIGHTY_PERCENT_CUE])).toEqual({ key: 'preach:cue_eighty', tone: 'warning' });
-        expect(cueNotice([overrunCue('a')])).toEqual({ key: 'preach:cue_movement_over', tone: 'light' });
+        expect(cueNotice([overrunCue('a')])).toEqual({ key: 'preach:cue_movement_over', tone: 'over' });
+        // Se acabó el sermón manda sobre todo; el movimiento pasado, sobre el «por terminar».
+        expect(cueNotice([TIME_UP_CUE, FIVE_MINUTES_CUE, overrunCue('a')])).toEqual({ key: 'preach:cue_time_up', tone: 'over' });
+        expect(cueNotice([nearCue('b'), overrunCue('a')])).toEqual({ key: 'preach:cue_movement_over', tone: 'over' });
+        expect(cueNotice([nearCue('b')])).toEqual({ key: 'preach:cue_movement_near', tone: 'warning' });
+        expect(cueNotice([])).toBeNull();
         expect(cueNotice([])).toBeNull();
     });
 

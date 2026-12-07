@@ -115,7 +115,7 @@
     "pen_locked_hint": "While preaching, press and hold to turn it on",
     "cue_eighty": "80% of your time is gone",
     "cue_five_left": "5 minutes left",
-    "cue_movement_over": "This movement is over its time",
+    "cue_movement_over": "This section is over its time",
     "exit_kind_question": "Was it a sermon or a rehearsal?",
     "exit_kind_preaching": "Sermon",
     "exit_kind_rehearsal": "Rehearsal",
@@ -135,5 +135,16 @@
     "show_controls": "Show controls",
     "outline_on_hint": "Outline: headings, points and bold phrases. Tap “Outline” again to return to the manuscript.",
     "outline_toggle_hint": "Switches between the full manuscript and the outline.",
-    "blackout_hint": "Black screen; tap it to return."
+    "blackout_hint": "Black screen; tap it to return.",
+    "cue_time_up": "Your sermon time is up",
+    "cue_movement_near": "This section is almost out of time",
+    "clock_sermon": "Sermon",
+    "clock_section": "Section",
+    "clock_sermon_a11y": "Sermon: {{time}} left",
+    "clock_sermon_over_a11y": "Sermon: over by {{time}}",
+    "clock_section_a11y": "Section: {{time}} left",
+    "clock_section_over_a11y": "Section: over by {{time}}",
+    "clock_reading_a11y": "Reading: {{time}}",
+    "drift_behind": "{{time}} behind",
+    "drift_ahead": "{{time}} ahead"
 }

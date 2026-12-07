@@ -13,6 +13,11 @@ import {
     targetMinuteOptions,
     FIVE_MINUTES_CUE,
     overrunCue,
+    nearCue,
+    rearmSermonCues,
+    sectionLevel,
+    sermonLevel,
+    TIME_UP_CUE,
     shiftEndAt,
     suggestedEndAt,
     targetSecondsUntil,
@@ -112,6 +117,72 @@ describe('avisos y hora de término (C7)', () => {
         c = markCues(c, [overrunCue('intro')]);
         c = moveClockTo(c, 'punto-1', 4 * MIN);
         expect(dueCues(c, 6 * MIN, 30 * 60, budgets)).toEqual([]);
+    });
+
+    it('REGRESIÓN (iPad, 2026-12-07): al acabarse el tiempo del sermón hay aviso, una vez', () => {
+        let c = startClock(newClock('a'), 0);
+        expect(dueCues(markCues(c, [EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE]), 29 * MIN, 30 * 60)).toEqual([]);
+        expect(dueCues(markCues(c, [EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE]), 30 * MIN, 30 * 60)).toEqual([TIME_UP_CUE]);
+        c = markCues(c, [EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE, TIME_UP_CUE]);
+        expect(dueCues(c, 35 * MIN, 30 * 60)).toEqual([]);
+    });
+
+    it('revisión adversarial: correr la hora de término después de «se acabó» vuelve a avisar a la nueva hora', () => {
+        let c = startClock(newClock('a'), 0);
+        c = markCues(c, dueCues(c, 30 * MIN, 30 * 60));
+        expect(c.cuesFired).toEqual(expect.arrayContaining([EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE, TIME_UP_CUE]));
+        // Ahora termina 5 minutos más tarde: 35 min de objetivo, van 30.
+        c = rearmSermonCues(c, 30 * MIN, 35 * 60);
+        expect(c.cuesFired).toEqual([EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE]);
+        expect(dueCues(c, 34 * MIN, 35 * 60)).toEqual([]);
+        expect(dueCues(c, 35 * MIN, 35 * 60)).toEqual([TIME_UP_CUE]);
+        // Sin cambios, el mismo objeto (no repinta).
+        expect(rearmSermonCues(c, 31 * MIN, 35 * 60)).toBe(c);
+        // Los de movimiento no se rearman.
+        const m = markCues(startClock(newClock('a'), 0), [overrunCue('a')]);
+        expect(rearmSermonCues(m, 0, 30 * 60).cuesFired).toEqual([overrunCue('a')]);
+    });
+
+    it('REGRESIÓN (iPad, 2026-12-07): el movimiento avisa ANTES de su límite, no sólo después', () => {
+        let c = startClock(newClock('intro'), 0);
+        const budgets = [{ slug: 'intro', seconds: 300 }];
+        // 300 s: se avisa al quedar un quinto (60 s), a los 240 s.
+        expect(dueCues(c, 239_000, 30 * 60, budgets)).toEqual([]);
+        expect(dueCues(c, 240_000, 30 * 60, budgets)).toEqual([nearCue('intro')]);
+        c = markCues(c, [nearCue('intro')]);
+        expect(dueCues(c, 299_000, 30 * 60, budgets)).toEqual([]);
+        expect(dueCues(c, 301_000, 30 * 60, budgets)).toEqual([overrunCue('intro')]);
+    });
+
+    it('entrar tarde a un movimiento ya pasado avisa «pasado», no «cerca»', () => {
+        let c = startClock(newClock('intro'), 0);
+        c = moveClockTo(c, 'p1', 0);
+        c = moveClockTo(c, 'intro', 10 * MIN);
+        // El intro ya tenía 0; vuelve a él y se le carga lo nuevo.
+        expect(dueCues(c, 10 * MIN + 400_000, 60 * 60, [{ slug: 'intro', seconds: 300 }])).toEqual([overrunCue('intro')]);
+    });
+
+    it('los niveles coinciden con los avisos: el color del número no contradice al aviso', () => {
+        expect(sermonLevel(0, 0)).toBe('ok');
+        expect(sermonLevel(23 * 60, 30 * 60)).toBe('ok');
+        expect(sermonLevel(24 * 60, 30 * 60)).toBe('near');
+        expect(sermonLevel(30 * 60, 30 * 60)).toBe('over');
+        // 5 minutos antes del final manda sobre el 80 % en sermones largos.
+        expect(sermonLevel(55 * 60, 60 * 60)).toBe('near');
+        expect(sermonLevel(48 * 60, 60 * 60)).toBe('near');
+        expect(sermonLevel(47 * 60, 60 * 60)).toBe('ok');
+        // En uno de 12 minutos, los 5 del final llegan antes que el 80 %.
+        expect(sermonLevel(7 * 60, 12 * 60)).toBe('near');
+        expect(sectionLevel(239, 300)).toBe('ok');
+        expect(sectionLevel(240, 300)).toBe('near');
+        expect(sectionLevel(300, 300)).toBe('near');
+        expect(sectionLevel(301, 300)).toBe('over');
+        // Un minuto y medio: medio minuto antes; menos, sin aviso previo.
+        expect(sectionLevel(60, 90)).toBe('near');
+        expect(sectionLevel(59, 90)).toBe('ok');
+        expect(sectionLevel(80, 89)).toBe('ok');
+        expect(sectionLevel(90, 89)).toBe('over');
+        expect(sectionLevel(10, 0)).toBe('ok');
     });
 
     it('«termino a las 11:45»: lo predicado más lo que queda; nunca menos de un minuto', () => {
