@@ -71,7 +71,7 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         background: '#f6f6f8',
         surface: '#ffffff',
         textPrimary: '#0f172a',
-        textSecondary: '#64748b',
+        textSecondary: '#617187', // AA ≥ 4,6 (era 4,4 sobre el fondo)
         accent: primary,
         border: '#e2e8f0',
         selection: '#c7d7f7',
@@ -90,15 +90,16 @@ export const READING_MODES: Record<ReadingMode, ReadingModeTokens> = {
         background: '#f4ecd8',
         surface: '#faf6ea',
         textPrimary: '#433422',
-        textSecondary: '#8a7457',
+        textSecondary: '#7a674d', // AA ≥ 4,6 (era 3,8)
         accent: '#8b5e2b',
         border: '#e0d3b8',
         selection: '#e3d3ae',
         focus: '#ebdfc2',
         highlightColors: { yellow: '#f0dfa8', green: '#dfe8c4', blue: '#d8e2ef', pink: '#f2dcda' },
         highlightUnderline: false,
-        timerOk: '#4d7c0f',
-        timerWarn: '#b45309',
+        // AA sobre el papel sepia (eran 4,2 y 4,3).
+        timerOk: '#48750e',
+        timerWarn: '#ac4f09',
         timerOver: '#b91c1c',
         animations: true,
         clockStep: 1,

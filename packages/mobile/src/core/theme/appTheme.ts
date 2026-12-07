@@ -60,8 +60,11 @@ export const APP_LIGHT: AppTheme = {
     border: '#e4dfd6',
     borderStrong: '#cdc6ba',
     textPrimary: '#1b1a17',
-    textSecondary: '#6a655c',
-    textMuted: '#9a938a',
+    // AA (lote «Legible y accesible»): el apagado pasaba por 2,6–3,0 a 1 y
+    // se usa en textos de 12 pt. Ahora ≥ 4,6 sobre fondo, superficie y
+    // hundido; el secundario baja un punto para que la jerarquía se vea.
+    textSecondary: '#5c574f',
+    textMuted: '#6f6960',
     accent: '#1754cf',
     accentSoft: 'rgba(23, 84, 207, 0.10)',
     onAccent: '#ffffff',
@@ -81,7 +84,8 @@ export const APP_DARK: AppTheme = {
     borderStrong: 'rgba(242, 239, 233, 0.22)',
     textPrimary: '#f2efe9',
     textSecondary: '#a7a199',
-    textMuted: '#6f6a63',
+    // AA: era 3,3 a 1 sobre la superficie; ahora ≥ 4,6.
+    textMuted: '#888279',
     accent: '#7ea6ff',
     accentSoft: 'rgba(126, 166, 255, 0.14)',
     onAccent: '#111110',
