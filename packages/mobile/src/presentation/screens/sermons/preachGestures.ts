@@ -83,6 +83,10 @@ export const SWIPE_MIN_PX = 48;
 export function swipeDirection(startX: number | null, endX: number): -1 | 0 | 1 {
     if (startX === null) return 0;
     const dx = endX - startX;
+    // Una posición que falta daba NaN, y NaN no es «menos de 48»: el toque se
+    // leía como deslizamiento hacia atrás y nunca traía los controles de
+    // vuelta (bosquejo en el iPad, 2026-12-07).
+    if (!Number.isFinite(dx)) return 0;
     if (Math.abs(dx) <= SWIPE_MIN_PX) return 0;
     return dx < 0 ? 1 : -1;
 }

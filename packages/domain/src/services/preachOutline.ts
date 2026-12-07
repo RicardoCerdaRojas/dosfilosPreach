@@ -33,6 +33,10 @@ const stripInline = (text: string) =>
         .replace(/\*\*(.+?)\*\*/g, '$1')
         .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1$2')
         .replace(/_(.+?)_/g, '$1')
+        // Lo que queda de marcas a medias (`***a***`, `***a** b*`, `****a****`)
+        // es un asterisco pegado a una palabra: en texto plano no significa
+        // nada, y en el iPad salía al comienzo del renglón (2026-12-07).
+        .replace(/(^|\s)\*+|\*+(?=\s|$)/g, '$1')
         .replace(/\s+/g, ' ')
         .trim();
 

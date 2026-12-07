@@ -121,3 +121,19 @@ describe('DOMINGO SEGURO: el lápiz con candado', () => {
         expect(penPressAction(true, true, false)).toBe('toggle');
     });
 });
+
+describe('toques sin posición (bosquejo en el iPad, 2026-12-07)', () => {
+    it('REGRESIÓN: sin pageX no es un deslizamiento ni un costado: es el centro', () => {
+        expect(swipeDirection(500, undefined as unknown as number)).toBe(0);
+        expect(swipeDirection(500, Number.NaN)).toBe(0);
+        expect(swipeDirection(Number.NaN, 500)).toBe(0);
+        expect(tapZone(undefined as unknown as number, 1024)).toBe('center');
+        expect(tapZone(Number.NaN, 1024)).toBe('center');
+    });
+
+    it('con posición, todo sigue igual', () => {
+        expect(swipeDirection(500, 300)).toBe(1);
+        expect(tapZone(10, 1024)).toBe('back');
+        expect(tapZone(1000, 1024)).toBe('forward');
+    });
+});

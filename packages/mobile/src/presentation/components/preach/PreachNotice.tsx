@@ -28,7 +28,9 @@ export interface Notice {
 }
 
 /** Cuánto queda a la vista cada aviso. */
-export const NOTICE_MS: Record<NoticeTone, number> = { warning: 8000, light: 5000, hint: 3000 };
+// La indicación dura 5 s: con 3 s se iba a mitad de lectura (revisión del
+// bosquejo, 2026-12-07).
+export const NOTICE_MS: Record<NoticeTone, number> = { warning: 8000, light: 5000, hint: 5000 };
 
 export function usePreachNotice() {
     const [notice, setNotice] = useState<Notice | null>(null);
@@ -81,7 +83,7 @@ export function PreachNotice({ notice, tokens, bottom }: Props) {
             <Animated.View
                 key={`label-${notice.id}`}
                 entering={entering}
-                style={{ position: 'absolute', bottom: bottom + 14, left: 0, right: 0, alignItems: 'center' }}
+                style={{ position: 'absolute', bottom: bottom + 14, left: 24, right: 24, alignItems: 'center' }}
             >
                 <View
                     style={{
@@ -91,9 +93,10 @@ export function PreachNotice({ notice, tokens, bottom }: Props) {
                         borderRadius: 999,
                         paddingHorizontal: 18,
                         paddingVertical: 8,
+                        maxWidth: 640,
                     }}
                 >
-                    <Text style={{ color: tokens.textPrimary, fontSize: 18 }} className="font-lexend-semibold">
+                    <Text style={{ color: tokens.textPrimary, fontSize: 18, textAlign: 'center' }} className="font-lexend-semibold">
                         {notice.text}
                     </Text>
                 </View>

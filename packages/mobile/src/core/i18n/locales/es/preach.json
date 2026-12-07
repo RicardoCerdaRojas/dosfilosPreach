@@ -1,5 +1,5 @@
 {
-    "sections": "Secciones",
+    "sections": "Movimientos",
     "opening": "Apertura",
     "light_mode": "Modo de luz",
     "text_size": "Tamaño del texto",
@@ -65,7 +65,6 @@
     "instrument_off": "Oculto",
     "offline_copy": "Sin conexión: copia del maletín",
     "settings": "Ajustes de lectura",
-    "blackout": "Pantalla negra (toca para volver)",
     "start_timer": "Iniciar el reloj",
     "pause_timer": "Pausar el reloj",
     "reset_clock": "Reiniciar el reloj",
@@ -83,8 +82,6 @@
     "end_time_until": "hasta las {{time}}",
     "end_time_later": "5 minutos más tarde",
     "end_time_earlier": "5 minutos más temprano",
-    "view_outline": "Ver el bosquejo",
-    "view_manuscript": "Ver el manuscrito",
     "brightness": "Brillo del atril",
     "brightness_system": "El del sistema",
     "glyph_pause": "Pausa",
@@ -125,5 +122,18 @@
     "rehearsal_hint": "El ensayo no cuenta como predicado. Su tiempo queda en este iPad para compararlo con el próximo.",
     "rehearsal_save": "Guardar ensayo",
     "exit_without_save": "Salir sin guardar",
-    "rehearsal_badge": "Ensayo"
+    "rehearsal_badge": "Ensayo",
+    "bar_exit": "Salir",
+    "bar_start": "Iniciar",
+    "bar_pause": "Pausar",
+    "bar_outline": "Bosquejo",
+    "bar_sections": "Movimientos",
+    "bar_bible": "Biblia",
+    "bar_pen": "Lápiz",
+    "bar_blackout": "Oscurecer",
+    "bar_settings": "Ajustes",
+    "show_controls": "Mostrar los controles",
+    "outline_on_hint": "Bosquejo: subtítulos, puntos y frases en negrita. Toca «Bosquejo» otra vez para volver al manuscrito.",
+    "outline_toggle_hint": "Cambia entre el manuscrito completo y el bosquejo.",
+    "blackout_hint": "Pantalla negra; tócala para volver."
 }

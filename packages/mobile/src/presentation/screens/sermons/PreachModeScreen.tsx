@@ -48,7 +48,14 @@ import { PreachExitSheet } from '@/presentation/components/preach/PreachExitShee
 import { FLIGHT_LINE_HEIGHT, PreachStatusBar } from '@/presentation/components/preach/PreachStatusBar';
 import { InkLayer } from '@/presentation/components/preach/InkLayer';
 import { InkToolbar } from '@/presentation/components/preach/InkToolbar';
-import { PreachBarButton, RehearsalBadge } from '@/presentation/components/preach/PreachBarButton';
+import {
+    BarDivider,
+    barCaptioned,
+    PreachBarButton,
+    preachBarHeight,
+    RehearsalBadge,
+    ShowControlsHandle,
+} from '@/presentation/components/preach/PreachBarButton';
 import { PreachNotice, usePreachNotice } from '@/presentation/components/preach/PreachNotice';
 import { useInkNotes, type InkSection } from '@/presentation/hooks/useInkNotes';
 import { ContinuousSermon, type ContinuousSection } from '@/presentation/components/preach/ContinuousSermon';
@@ -387,14 +394,19 @@ export default function PreachModeScreen({
                 ? FLIGHT_LINE_HEIGHT.full
                 : FLIGHT_LINE_HEIGHT.slim
             : 0;
-    const chromeTop = (chromeVisible ? insets.top + 44 : insets.top + 16) + statusBarHeight;
+    // Con ancho de iPad, cada botón lleva su nombre y la barra crece (2026-12-07).
+    const captioned = barCaptioned(width, screenHeight);
+    const barHeight = preachBarHeight(captioned);
+    /** El nombre bajo el ícono, sólo si la barra lo lleva. */
+    const cap = (key: string) => (captioned ? t(key) : undefined);
+    const chromeTop = (chromeVisible ? insets.top + barHeight : insets.top + 16) + statusBarHeight;
     // La paginación usa SIEMPRE el alto con los controles a la vista. Si no,
     // tocar el centro para mostrarlos o esconderlos repaginaba: el texto
     // saltaba de página con cada toque y la tinta quedaba sobre otra oración
     // (revisión adversarial de «Atril: tinta y lectura»). Sin controles,
     // sobra un poco de aire abajo; es el precio de que la página no se mueva.
     const layoutStatusBar = budgets.length > 0 && statusBarMode !== 'off' ? (statusBarMode === 'full' ? FLIGHT_LINE_HEIGHT.full : FLIGHT_LINE_HEIGHT.slim) : 0;
-    const readableHeight = screenHeight - (insets.top + 44 + layoutStatusBar) - insets.bottom;
+    const readableHeight = screenHeight - (insets.top + barHeight + layoutStatusBar) - insets.bottom;
     // El tablero ya no es un tercio fijo: el reloj y el riel entran en poco
     // más de cien puntos, y lo que sobraba se lo estaba comiendo al texto.
     const panelHeight =
@@ -1022,10 +1034,16 @@ export default function PreachModeScreen({
                 {chromeVisible && (
                     <View
                         className="flex-row items-center justify-between px-2"
-                        // 44 de botón + 1 de filete = los 44 que la página descuenta.
+                        // Botón + 1 de filete = el alto de barra que la página descuenta.
                         style={{ paddingTop: Math.max(0, insets.top - 1), borderBottomWidth: 1, borderBottomColor: tokens.border }}
                     >
-                        <PreachBarButton icon="close" label={t('preach:exit')} onPress={requestExit} color={tokens.textSecondary} />
+                        <PreachBarButton
+                            icon="close"
+                            label={t('preach:exit')}
+                            caption={cap('preach:bar_exit')}
+                            onPress={requestExit}
+                            color={tokens.textSecondary}
+                        />
 
                         <View className="flex-row items-center mr-auto">
                             {rehearsing ? <RehearsalBadge tokens={tokens} label={t('preach:rehearsal_badge')} /> : null}
@@ -1043,7 +1061,10 @@ export default function PreachModeScreen({
                             ) : null}
                         </View>
 
-                        {/* Cada botón mide 44 × 44 pt (lote «Domingo seguro»). */}
+                        {/* Tres grupos con su nombre (iPad, 2026-12-07): el reloj,
+                            lo que cambia qué se ve, y las herramientas. Siete
+                            íconos solos y pegados no decían qué hacía cada uno.
+                            Cada botón sigue midiendo al menos 44 pt. */}
                         <View className="flex-row items-center">
                             {/* El timer vive abajo, en el tablero (P7). Acá queda
                                 sólo arrancarlo y pararlo. */}
@@ -1051,56 +1072,78 @@ export default function PreachModeScreen({
                                 icon={running ? 'pause' : 'play-arrow'}
                                 size={28}
                                 label={t(running ? 'preach:pause_timer' : 'preach:start_timer')}
+                                caption={cap(running ? 'preach:bar_pause' : 'preach:bar_start')}
                                 onPress={preachClock.toggle}
                                 color={running ? tokens.accent : tokens.textSecondary}
                             />
+                            {captioned ? <BarDivider tokens={tokens} /> : null}
                             {/* Manuscrito o bosquejo (C7), a un toque: se cambia
-                                en medio del sermón, cuando la idea ya está dicha. */}
+                                en medio del sermón, cuando la idea ya está dicha.
+                                Es un interruptor: encendido lleva borde, y al
+                                prenderlo un aviso breve dice qué muestra. */}
                             <PreachBarButton
-                                icon={outlineOn ? 'article' : 'format-list-bulleted'}
-                                label={t(outlineOn ? 'preach:view_manuscript' : 'preach:view_outline')}
+                                icon="format-list-bulleted"
+                                // Interruptor: el nombre no cambia, el estado lo dice
+                                // «seleccionado» (y Control por voz lo encuentra
+                                // por lo que se lee en pantalla).
+                                label={t('preach:bar_outline')}
+                                hint={t('preach:outline_toggle_hint')}
+                                caption={cap('preach:bar_outline')}
+                                selected={outlineOn}
+                                tokens={tokens}
                                 onPress={() => {
                                     ink.setPenActive(false);
+                                    if (!outlineOn) showNotice(t('preach:outline_on_hint'), 'hint');
                                     setOutlineView(!outlineOn);
                                 }}
                                 color={outlineOn ? tokens.accent : tokens.textSecondary}
                             />
-                            {/* El lápiz con candado: predicando se prende
-                                manteniéndolo apretado (penPressAction). */}
-                            {outlineOn ? null : (
-                                <PreachBarButton
-                                    icon={ink.penActive ? 'draw' : 'edit'}
-                                    label={t('preach:pen')}
-                                    hint={running && !ink.penActive ? t('preach:pen_locked_hint') : undefined}
-                                    selected={ink.penActive}
-                                    onPress={() => pressPen(false)}
-                                    onLongPress={() => pressPen(true)}
-                                    color={ink.penActive ? tokens.accent : tokens.textSecondary}
-                                />
-                            )}
+                            <PreachBarButton
+                                icon="format-list-numbered"
+                                label={t('preach:bar_sections')}
+                                caption={cap('preach:bar_sections')}
+                                onPress={() => setShowSections(true)}
+                                color={tokens.textSecondary}
+                            />
                             <PreachBarButton
                                 icon="menu-book"
                                 label={t('bible:title')}
+                                caption={cap('preach:bar_bible')}
                                 onPress={() => setShowBible(true)}
                                 color={tokens.textSecondary}
+                            />
+                            {captioned ? <BarDivider tokens={tokens} /> : null}
+                            {/* El lápiz con candado: predicando se prende
+                                manteniéndolo apretado (penPressAction). En
+                                bosquejo no hay tinta: queda atenuado pero en su
+                                lugar, para que «Bosquejo» no se corra bajo el
+                                dedo y un segundo toque no caiga en Pausar. */}
+                            <PreachBarButton
+                                icon={ink.penActive ? 'draw' : 'edit'}
+                                label={t('preach:pen')}
+                                caption={cap('preach:bar_pen')}
+                                hint={running && !ink.penActive && !outlineOn ? t('preach:pen_locked_hint') : undefined}
+                                selected={ink.penActive}
+                                disabled={outlineOn}
+                                tokens={tokens}
+                                onPress={() => pressPen(false)}
+                                onLongPress={() => pressPen(true)}
+                                color={ink.penActive ? tokens.accent : tokens.textSecondary}
                             />
                             {/* Pantalla negra también con un botón: el gesto de dos
                                 dedos no se descubre solo. */}
                             <PreachBarButton
                                 icon="dark-mode"
-                                label={t('preach:blackout')}
+                                label={t('preach:bar_blackout')}
+                                hint={t('preach:blackout_hint')}
+                                caption={cap('preach:bar_blackout')}
                                 onPress={() => setBlackout(true)}
-                                color={tokens.textSecondary}
-                            />
-                            <PreachBarButton
-                                icon="format-list-numbered"
-                                label={t('preach:sections')}
-                                onPress={() => setShowSections(true)}
                                 color={tokens.textSecondary}
                             />
                             <PreachBarButton
                                 icon="tune"
                                 label={t('preach:settings')}
+                                caption={cap('preach:bar_settings')}
                                 onPress={() => setShowSettings(true)}
                                 color={tokens.textSecondary}
                             />
@@ -1125,6 +1168,19 @@ export default function PreachModeScreen({
                     />
                 )}
             </View>
+
+            {/* Con los controles ocultos, un botón en la esquina los trae de
+                vuelta (iPad, 2026-12-07): el toque en el centro no se descubre
+                solo, y en bosquejo el pastor quedaba sin barra y sin salida. */}
+            {!chromeVisible && !blackout ? (
+                <ShowControlsHandle
+                    // Sin barra de estado, la zona segura de arriba puede ser 0.
+                    top={Math.max(insets.top, 8)}
+                    tokens={tokens}
+                    label={t('preach:show_controls')}
+                    onPress={() => setChromeVisible(true)}
+                />
+            ) : null}
 
             {/* Swipe horizontal para pasar página, además de las zonas de tap.
                 Se decide al SOLTAR (handleTap), contra el punto de partida
