@@ -87,6 +87,8 @@ export function InkToolbar({
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{ selected: active, disabled }}
+            // 38 pt a la vista (la barra entra en una fila); 44 al tocar.
+            hitSlop={{ left: 2, right: 2, top: 3, bottom: 3 }}
             className="items-center justify-center mx-0.5"
             style={{
                 width: 38,
@@ -124,6 +126,9 @@ export function InkToolbar({
                     // crítico (trampa de NativeWind registrada).
                     flexDirection: 'row',
                     flexWrap: 'wrap',
+                    // Con dos renglones, aire entre ellos: el margen de toque
+                    // de un botón no cae sobre el de abajo.
+                    rowGap: 6,
                     alignItems: 'center',
                     // Cinco colores y la navegación no entran en un iPad mini en
                     // un solo renglón: pasa a dos en vez de salirse de la pantalla.

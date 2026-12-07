@@ -50,6 +50,12 @@ export interface AppTheme {
     danger: string;
     /** Sombra de tarjeta. En oscuro no hay: se distingue por superficie. */
     shadow: string;
+    /**
+     * El borde de lo ELEGIDO donde el relleno no se ve. En tinta electrónica
+     * `accentSoft` es blanco: la pestaña elegida no se distinguía (lote
+     * «Legible y accesible»). En los demás temas, transparente.
+     */
+    selectionOutline: string;
     isDark: boolean;
 }
 
@@ -60,16 +66,21 @@ export const APP_LIGHT: AppTheme = {
     border: '#e4dfd6',
     borderStrong: '#cdc6ba',
     textPrimary: '#1b1a17',
-    textSecondary: '#6a655c',
-    textMuted: '#9a938a',
+    // AA (lote «Legible y accesible»): el apagado pasaba por 2,6–3,0 a 1 y
+    // se usa en textos de 12 pt. Ahora ≥ 4,5 también sobre la tarjeta elegida
+    // (accentSoft); el secundario baja para que entre los dos quede
+    // distancia (≥ 1,4 a 1) y la jerarquía se siga viendo.
+    textSecondary: '#4f4a43',
+    textMuted: '#66615a',
     accent: '#1754cf',
     accentSoft: 'rgba(23, 84, 207, 0.10)',
     onAccent: '#ffffff',
-    positive: '#15803d',
+    positive: '#13763a',
     positiveSoft: 'rgba(21, 128, 61, 0.10)',
-    warning: '#b45309',
+    warning: '#a84d08',
     danger: '#b91c1c',
     shadow: 'rgba(27, 26, 23, 0.10)',
+    selectionOutline: 'transparent',
     isDark: false,
 };
 
@@ -80,8 +91,10 @@ export const APP_DARK: AppTheme = {
     border: 'rgba(242, 239, 233, 0.09)',
     borderStrong: 'rgba(242, 239, 233, 0.22)',
     textPrimary: '#f2efe9',
-    textSecondary: '#a7a199',
-    textMuted: '#6f6a63',
+    textSecondary: '#bdb7af',
+    // AA: era 3,3 a 1 sobre la superficie; ahora ≥ 4,5 también sobre la
+    // tarjeta elegida. El secundario sube para conservar la distancia.
+    textMuted: '#9a948b',
     accent: '#7ea6ff',
     accentSoft: 'rgba(126, 166, 255, 0.14)',
     onAccent: '#111110',
@@ -90,6 +103,7 @@ export const APP_DARK: AppTheme = {
     warning: '#e0a45e',
     danger: '#f08a8a',
     shadow: 'transparent',
+    selectionOutline: 'transparent',
     isDark: true,
 };
 
@@ -125,6 +139,7 @@ export const APP_EINK: AppTheme = {
     warning: '#000000',
     danger: '#000000',
     shadow: 'transparent',
+    selectionOutline: '#000000',
     isDark: false,
 };
 

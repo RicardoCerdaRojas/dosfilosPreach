@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import { useAppTheme } from '@/core/theme/appTheme';
@@ -19,6 +18,7 @@ import { STUDY_COLUMN } from '@/core/theme/layout';
 import { SectionLabel } from '@/presentation/components/ui/kit';
 
 import { useSermon, useUpdateSermon } from '@/presentation/hooks/useSermons';
+import { IconButton } from '@/presentation/components/ui/IconButton';
 
 
 /**
@@ -97,14 +97,13 @@ export default function SermonEditScreen() {
                     borderBottomColor: theme.border,
                 }}
             >
-                <TouchableOpacity
+                <IconButton
+                    icon="close"
+                    label={t('common:cancel')}
                     onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common:cancel')}
-                    className="flex-row items-center"
-                >
-                    <MaterialIcons name="close" size={23} color={theme.textSecondary} />
-                </TouchableOpacity>
+                    color={theme.textSecondary}
+                    style={{ marginLeft: -10 }}
+                />
 
                 <Text
                     style={{ color: theme.textPrimary, fontSize: 16 }}

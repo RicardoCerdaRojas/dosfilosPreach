@@ -238,8 +238,8 @@ export function PreachSettingsSheet({
                             onPress={() => setFontSize(Math.max(DELIVERY_SIZE.min, fontSize - 2))}
                             accessibilityRole="button"
                             accessibilityLabel={t('preach:font_smaller')}
-                            className="px-4 py-2 rounded-lg"
-                            style={{ borderWidth: 1, borderColor: tokens.border }}
+                            className="px-4 rounded-lg items-center justify-center"
+                            style={{ borderWidth: 1, borderColor: tokens.border, minHeight: 44, minWidth: 52 }}
                         >
                             <MaterialIcons name="remove" size={20} color={tokens.textPrimary} />
                         </TouchableOpacity>
@@ -250,8 +250,8 @@ export function PreachSettingsSheet({
                             onPress={() => setFontSize(Math.min(DELIVERY_SIZE.max, fontSize + 2))}
                             accessibilityRole="button"
                             accessibilityLabel={t('preach:font_bigger')}
-                            className="px-4 py-2 rounded-lg"
-                            style={{ borderWidth: 1, borderColor: tokens.border }}
+                            className="px-4 rounded-lg items-center justify-center"
+                            style={{ borderWidth: 1, borderColor: tokens.border, minHeight: 44, minWidth: 52 }}
                         >
                             <MaterialIcons name="add" size={20} color={tokens.textPrimary} />
                         </TouchableOpacity>
@@ -603,8 +603,8 @@ export function PreachSettingsSheet({
                                     onPress={() => onShiftEndAt(-5)}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('preach:end_time_earlier')}
-                                    hitSlop={8}
-                                    className="w-10 h-10 rounded-full items-center justify-center"
+                                    hitSlop={6}
+                                    className="w-11 h-11 rounded-full items-center justify-center"
                                     style={{ borderWidth: 1, borderColor: tokens.border }}
                                 >
                                     <MaterialIcons name="remove" size={20} color={tokens.textPrimary} />
@@ -620,8 +620,8 @@ export function PreachSettingsSheet({
                                     onPress={() => onShiftEndAt(5)}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('preach:end_time_later')}
-                                    hitSlop={8}
-                                    className="w-10 h-10 rounded-full items-center justify-center"
+                                    hitSlop={6}
+                                    className="w-11 h-11 rounded-full items-center justify-center"
                                     style={{ borderWidth: 1, borderColor: tokens.border }}
                                 >
                                     <MaterialIcons name="add" size={20} color={tokens.textPrimary} />
@@ -679,8 +679,9 @@ export function PreachSettingsSheet({
                                             onPress={() => onSetBudget(budget.slug, Math.max(30, budget.seconds - 60))}
                                             accessibilityRole="button"
                                             accessibilityLabel={t('preach:budget_less')}
-                                            className="px-3 py-1 rounded-lg"
-                                            style={{ borderWidth: 1, borderColor: tokens.border }}
+                                            className="px-3 rounded-lg items-center justify-center"
+                                            style={{ borderWidth: 1, borderColor: tokens.border, minHeight: 36, minWidth: 40 }}
+                                            hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                                         >
                                             <MaterialIcons name="remove" size={16} color={tokens.textPrimary} />
                                         </TouchableOpacity>
@@ -699,8 +700,9 @@ export function PreachSettingsSheet({
                                             onPress={() => onSetBudget(budget.slug, budget.seconds + 60)}
                                             accessibilityRole="button"
                                             accessibilityLabel={t('preach:budget_more')}
-                                            className="px-3 py-1 rounded-lg"
-                                            style={{ borderWidth: 1, borderColor: tokens.border }}
+                                            className="px-3 rounded-lg items-center justify-center"
+                                            style={{ borderWidth: 1, borderColor: tokens.border, minHeight: 36, minWidth: 40 }}
+                                            hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                                         >
                                             <MaterialIcons name="add" size={16} color={tokens.textPrimary} />
                                         </TouchableOpacity>
@@ -710,6 +712,8 @@ export function PreachSettingsSheet({
                                                 accessibilityRole="button"
                                                 accessibilityLabel={t('preach:budget_auto')}
                                                 className="ml-2"
+                                                // Sin invadir el «+» de al lado (revisión adversarial).
+                                                hitSlop={{ top: 13, bottom: 13, left: 4, right: 13 }}
                                             >
                                                 <MaterialIcons name="undo" size={18} color={tokens.textSecondary} />
                                             </TouchableOpacity>

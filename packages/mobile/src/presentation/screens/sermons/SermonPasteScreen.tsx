@@ -9,6 +9,7 @@ import { useAppTheme } from '@/core/theme/appTheme';
 import { STUDY_COLUMN } from '@/core/theme/layout';
 import { usePublishedSermons, useSermon, useUpdateSermon } from '@/presentation/hooks/useSermons';
 import { Card, EmptyState, SectionLabel, Skeleton } from '@/presentation/components/ui/kit';
+import { IconButton } from '@/presentation/components/ui/IconButton';
 
 /**
  * Pegar un pasaje en un sermón.
@@ -38,13 +39,13 @@ export default function SermonPasteScreen() {
                     borderBottomColor: theme.border,
                 }}
             >
-                <TouchableOpacity
+                <IconButton
+                    icon="close"
+                    label={t('common:cancel')}
                     onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common:cancel')}
-                >
-                    <MaterialIcons name="close" size={23} color={theme.textSecondary} />
-                </TouchableOpacity>
+                    color={theme.textSecondary}
+                    style={{ marginLeft: -10, marginVertical: -10 }}
+                />
                 <Text
                     style={{ color: theme.textPrimary, fontSize: 16 }}
                     className="font-lexend-semibold ml-4"
