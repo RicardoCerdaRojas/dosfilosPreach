@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { TouchableOpacity } from 'react-native';
@@ -34,11 +34,14 @@ const JONAS = {
     ],
 };
 
+let montado: ReactTestRenderer | null = null;
+
 function render() {
     let tree!: ReactTestRenderer;
     act(() => {
         tree = create(<PreachedAskCard now={NOW} />);
     });
+    montado = tree;
     const byLabel = (label: string) => tree.root.findAllByType(TouchableOpacity).find((b) => b.props.accessibilityLabel === label);
     return { tree, byLabel };
 }
@@ -49,6 +52,10 @@ describe('«¿La predicaste el domingo?» en el inicio', () => {
         board.plans = [JONAS];
         board.current = JONAS;
         useReaderSettingsStore.setState({ dismissedAsks: [] });
+    });
+    afterEach(() => {
+        act(() => montado?.unmount());
+        montado = null;
     });
 
     it('«Sí» registra el sermón de esa semana en el domingo que pasó', () => {

@@ -85,7 +85,8 @@ export function nextInPlan<T extends PlanItemState>(items: T[]): T | null {
  * hora local del dispositivo.
  */
 export function calendarDay(date: Date): number {
-    const dateOnly = date.getUTCHours() === 0 && date.getUTCMinutes() === 0 && date.getUTCSeconds() === 0;
+    const dateOnly =
+        date.getUTCHours() === 0 && date.getUTCMinutes() === 0 && date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0;
     return dateOnly
         ? date.getUTCFullYear() * 10000 + (date.getUTCMonth() + 1) * 100 + date.getUTCDate()
         : date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
@@ -122,28 +123,63 @@ export function nextByCalendar<T extends PlanItemState>(items: T[], now: Date = 
 }
 
 /**
+ * El primer día por delante (hoy incluido) de un plan, entre las semanas sin
+ * predicar que tienen fecha, como AAAAMMDD; `null` si no tiene ninguna.
+ */
+export function firstPendingDay(items: readonly PlanItemState[], now: Date = new Date()): number | null {
+    const today = localDay(now);
+    let first: number | null = null;
+    for (const item of items) {
+        if (item.preached || !item.scheduledDate) continue;
+        const day = calendarDay(item.scheduledDate);
+        if (day >= today && (first === null || day < first)) first = day;
+    }
+    return first;
+}
+
+/** Con qué se ordenan los planes por empezar. */
+export interface UpcomingPlanPriority<T> {
+    /** Las semanas del plan, para saber cuándo empieza. */
+    itemsOf: (plan: T) => readonly PlanItemState[];
+    /** La actividad en milisegundos (la última edición o la creación). */
+    activityOf?: (plan: T) => number;
+    now?: Date;
+}
+
+/**
+ * El orden de los planes por empezar: PRIMERO EL QUE EMPIEZA ANTES. Un plan
+ * con fecha va antes que uno sin fechas, y entre dos con fecha, el de la
+ * fecha más cercana (el que arranca el domingo 14 antes que el de marzo,
+ * aunque el de marzo se haya armado ayer: revisión adversarial). La
+ * actividad más reciente sólo desempata, y decide entre planes sin fechas.
+ */
+export function compareUpcomingPlans<T>(a: T, b: T, { itemsOf, activityOf, now = new Date() }: UpcomingPlanPriority<T>): number {
+    const da = firstPendingDay(itemsOf(a), now);
+    const db = firstPendingDay(itemsOf(b), now);
+    if (da !== null && db !== null && da !== db) return da - db;
+    if ((da === null) !== (db === null)) return da === null ? 1 : -1;
+    return (activityOf?.(b) ?? 0) - (activityOf?.(a) ?? 0);
+}
+
+/**
  * El plan que la app debe mostrar: el activo; si no hay, el que está por
  * empezar. Los terminados no compiten — su lugar es el archivo.
  *
- * ENTRE LOS QUE ESTÁN POR EMPEZAR, EL DE ACTIVIDAD MÁS RECIENTE. Antes ganaba
- * el primero que devolvía la base, y la base los ordena por fecha de inicio:
- * con dos planes armados, el inicio mostraba el que empieza en marzo y no el
- * que el pastor acababa de armar (fundador, 2026-12-07). `activityOf` es esa
- * actividad en milisegundos (la última edición o la creación); sin ella se
- * respeta el orden recibido, como antes.
+ * ENTRE LOS QUE ESTÁN POR EMPEZAR, EL QUE EMPIEZA ANTES (`compareUpcomingPlans`).
+ * Antes ganaba el primero que devolvía la base, y la base los ordena por
+ * fecha de inicio DESCENDENTE: con dos planes armados, el inicio mostraba el
+ * que empieza en marzo (fundador, 2026-12-07). Sin `priority` se respeta el
+ * orden recibido, como antes; en empate total, también.
  */
 export function pickCurrentPlan<T>(
     plans: T[],
     statusOf: (plan: T) => PlanStatus,
-    activityOf?: (plan: T) => number,
+    priority?: UpcomingPlanPriority<T>,
 ): T | null {
     const active = plans.find((plan) => statusOf(plan) === 'active');
     if (active) return active;
-    let best: T | null = null;
-    for (const plan of plans) {
-        if (statusOf(plan) !== 'upcoming') continue;
-        // Estrictamente mayor: en empate gana el que vino primero.
-        if (best === null || (activityOf && activityOf(plan) > activityOf(best))) best = plan;
-    }
-    return best;
+    const upcoming = plans.filter((plan) => statusOf(plan) === 'upcoming');
+    if (!priority) return upcoming[0] ?? null;
+    // `sort` es estable: en empate queda el orden recibido.
+    return [...upcoming].sort((a, b) => compareUpcomingPlans(a, b, priority))[0] ?? null;
 }

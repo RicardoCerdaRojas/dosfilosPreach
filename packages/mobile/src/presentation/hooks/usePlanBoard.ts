@@ -92,8 +92,9 @@ export function usePlanBoard() {
         plans: boards,
         /**
          * El plan que la app debe mostrar: el activo, o el que va a empezar;
-         * entre varios por empezar, el último que el pastor tocó.
+         * entre varios por empezar, el que empieza antes (la actividad sólo
+         * desempata y decide entre planes sin fechas).
          */
-        current: pickCurrentPlan(boards, (plan) => plan.status, planActivity),
+        current: pickCurrentPlan(boards, (plan) => plan.status, { itemsOf: (plan) => plan.items, activityOf: planActivity }),
     };
 }

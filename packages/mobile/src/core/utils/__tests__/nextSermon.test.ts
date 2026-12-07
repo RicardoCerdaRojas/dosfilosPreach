@@ -174,4 +174,35 @@ describe('lo que ofrece el inicio, visto desde el plan', () => {
         const { choice } = nextFromBoard([s('pasado', 1), s('suelto', 20)], conPasada, null, SUNDAY.getTime());
         expect(sermonOf(choice)).toBe('suelto');
     });
+
+    describe('REVISIÓN: «Predicar este domingo» no se pierde en silencio', () => {
+        it('lo elegido de un plan que no es el en curso se encuentra entre las semanas de todos los planes', () => {
+            const otroPlan = s('otro-plan-copia', 12);
+            const pin = pinFor(otroPlan, SUNDAY);
+            // Sin el conjunto de los planes, la elección se perdía y volvía el plan.
+            expect(sermonOf(nextFromBoard(SERMONS, plan, pin, SUNDAY.getTime()).choice)).toBe('jonas-1');
+            const { choice } = nextFromBoard(SERMONS, plan, pin, SUNDAY.getTime(), [otroPlan]);
+            expect(sermonOf(choice)).toBe('otro-plan-copia');
+            expect(choice?.kind === 'sermon' && choice.pinned).toBe(true);
+        });
+
+        it('si esa copia se predica, la elección vence igual', () => {
+            const pin = pinFor(s('copia', 12), SUNDAY);
+            expect(sermonOf(nextFromBoard(SERMONS, plan, pin, SUNDAY.getTime(), [s('copia', 12, 1)]).choice)).toBe('jonas-1');
+        });
+
+        it('la lista muestra otra copia de la misma cadena (la elegida era el borrador): se encuentra igual', () => {
+            const publicada = s('publicada', 14, 0, { sourceSermonId: 'borrador' });
+            const pin = { sermonId: 'borrador', preachedAtPin: 0, pinnedAt: SUNDAY.getTime(), until: pinExpiry(SUNDAY) };
+            expect(sermonOf(nextFromBoard([...SERMONS, publicada], plan, pin, SUNDAY.getTime()).choice)).toBe('publicada');
+        });
+
+        it('la copia elegida manda sobre otra de la misma cadena que esté en la lista', () => {
+            // La elegida está en el plan; la lista muestra una versión nueva que apunta a ella.
+            const elegida = s('elegida', 14);
+            const otra = s('otra', 15, 0, { versionOf: 'elegida' });
+            const pin = pinFor(elegida, SUNDAY);
+            expect(sermonOf(nextFromBoard([...SERMONS, otra], plan, pin, SUNDAY.getTime(), [elegida]).choice)).toBe('elegida');
+        });
+    });
 });

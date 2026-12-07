@@ -41,7 +41,7 @@ export function ActivePlanCard({ plan }: { plan: PlanBoard }) {
                 <TouchableOpacity
                     onPress={() => router.push('/(tabs)/plans')}
                     accessibilityRole="button"
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 12 }}
                 >
                     <Text style={{ color: theme.accent, fontSize: 13 }} className="font-lexend-semibold">
                         {t('home:view_all')}

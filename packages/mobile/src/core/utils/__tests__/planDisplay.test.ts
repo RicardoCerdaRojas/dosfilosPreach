@@ -35,23 +35,29 @@ describe('qué plan va primero', () => {
         expect(planActivity({})).toBe(0);
     });
 
-    it('por estado; entre los que vienen, el último tocado arriba (el mismo que toma el inicio)', () => {
+    const semanas = (...fechas: string[]) => fechas.map((f, i) => ({ week: i + 1, scheduledDate: d(f), ready: true, preached: false }));
+    // Lunes 7 de diciembre de 2026.
+    const LUNES = new Date(2026, 11, 7, 10);
+
+    it('por estado; entre los que vienen, el que empieza antes y, sin fechas, el último tocado (como el inicio)', () => {
         const plans = [
-            { id: 'cerrado', status: 'finished' as const, updatedAt: d('2026-12-05') },
-            { id: 'marzo', status: 'upcoming' as const, updatedAt: d('2026-10-01') },
-            { id: 'vacio', status: 'empty' as const },
-            { id: 'recien', status: 'upcoming' as const, updatedAt: d('2026-12-06') },
-            { id: 'curso', status: 'active' as const, updatedAt: d('2026-01-01') },
+            { id: 'cerrado', status: 'finished' as const, items: [], updatedAt: d('2026-12-05') },
+            { id: 'marzo', status: 'upcoming' as const, items: semanas('2027-03-07'), updatedAt: d('2026-12-06') },
+            { id: 'vacio', status: 'empty' as const, items: [] },
+            { id: 'flexible', status: 'upcoming' as const, items: [], updatedAt: d('2026-12-06') },
+            { id: 'dic', status: 'upcoming' as const, items: semanas('2026-12-14'), updatedAt: d('2026-10-01') },
+            { id: 'viejo', status: 'upcoming' as const, items: [], updatedAt: d('2026-01-01') },
+            { id: 'curso', status: 'active' as const, items: [], updatedAt: d('2026-01-01') },
         ];
-        expect(orderPlansForList(plans).map((p) => p.id)).toEqual(['curso', 'recien', 'marzo', 'vacio', 'cerrado']);
+        expect(orderPlansForList(plans, LUNES).map((p) => p.id)).toEqual(['curso', 'dic', 'marzo', 'flexible', 'viejo', 'vacio', 'cerrado']);
     });
 
     it('entre activos o terminados se respeta el orden recibido', () => {
         const plans = [
-            { id: 'a', status: 'active' as const, updatedAt: d('2026-01-01') },
-            { id: 'b', status: 'active' as const, updatedAt: d('2026-12-01') },
+            { id: 'a', status: 'active' as const, items: [], updatedAt: d('2026-01-01') },
+            { id: 'b', status: 'active' as const, items: [], updatedAt: d('2026-12-01') },
         ];
-        expect(orderPlansForList(plans).map((p) => p.id)).toEqual(['a', 'b']);
+        expect(orderPlansForList(plans, LUNES).map((p) => p.id)).toEqual(['a', 'b']);
     });
 });
 

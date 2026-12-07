@@ -15,7 +15,7 @@ import { planDay } from './planDisplay';
 /**
  * El registro rápido de una predicación: sin lugar ni duración, como «Marcar
  * como predicado» del detalle. El registro completo se pide al salir del
- * púlpito; exigirlo acá haría que marcar cueste más que predicar.
+ * púlpito; exigirlo aquí haría que marcar cueste más que predicar.
  */
 export function quickPreachingLog(at: Date): PreachingLog {
     return { date: at, location: '', durationMinutes: 0 };

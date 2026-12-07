@@ -64,11 +64,30 @@ export function sameSermon(a: NextCandidate, b: NextCandidate): boolean {
     return a.id === b.id || root(a) === root(b) || root(a) === b.id || root(b) === a.id;
 }
 
-export function pinnedStillValid<T extends NextCandidate>(pin: PinnedNext | null, sermons: readonly T[], now: number): T | null {
+/**
+ * Lo elegido a mano, si sigue valiendo. Se busca en la lista y, si no está,
+ * en `pool` (las semanas de TODOS los planes): la lista agrupada puede
+ * mostrar otra copia del mismo sermón —la del maletín sin red, o una versión
+ * enlazada por otro campo— y la elección se perdía en silencio (revisión
+ * adversarial); como último recurso, otra copia de la misma cadena. Se
+ * prefiere la copia elegida: su contador de predicaciones es el que se
+ * comparó al elegir.
+ */
+export function pinnedStillValid<T extends NextCandidate>(
+    pin: PinnedNext | null,
+    sermons: readonly T[],
+    now: number,
+    pool: readonly T[] = [],
+): T | null {
     if (!pin) return null;
     const until = pin.until ?? pinExpiry(new Date(pin.pinnedAt));
     if (now > until) return null;
-    const sermon = sermons.find((s) => s.id === pin.sermonId);
+    const elegido: NextCandidate = { id: pin.sermonId, timesPreached: pin.preachedAtPin };
+    const sermon =
+        sermons.find((s) => s.id === pin.sermonId) ??
+        pool.find((s) => s.id === pin.sermonId) ??
+        // Otra copia de la misma cadena (la elegida era el borrador o la raíz).
+        sermons.find((s) => sameSermon(s, elegido));
     if (!sermon || sermon.timesPreached > pin.preachedAtPin) return null;
     return sermon;
 }
@@ -107,8 +126,10 @@ export function pickNextSermon<T extends NextCandidate>(
     now: number,
     /** Sermones de semanas del plan que ya pasaron: no son «lo que viene». */
     planPast: readonly T[] = [],
+    /** Dónde más buscar lo elegido a mano (`pinnedStillValid`). */
+    pinPool: readonly T[] = [],
 ): NextChoice<T> {
-    const pinned = pinnedStillValid(pin, sermons, now);
+    const pinned = pinnedStillValid(pin, sermons, now, pinPool);
     if (pinned) return { kind: 'sermon', sermon: pinned, pinned: true };
     const agendado = scheduledThisWeek(sermons, now);
     if (agendado) return { kind: 'sermon', sermon: agendado, pinned: false };
@@ -137,6 +158,8 @@ export function nextFromBoard<T extends NextCandidate, W extends BoardWeek<T>>(
     plan: { items: readonly W[]; next: W | null } | null,
     pin: PinnedNext | null,
     now: number,
+    /** Los sermones de las semanas de TODOS los planes: lo elegido desde Planes se encuentra aunque no sea del plan en curso. */
+    pinPool: readonly T[] = [],
 ): { choice: NextChoice<T>; plannedWeek: W | undefined } {
     const items = plan?.items ?? [];
     // Los del plan también: su copia puede no ser la que muestra la lista
@@ -147,7 +170,7 @@ export function nextFromBoard<T extends NextCandidate, W extends BoardWeek<T>>(
     const planPast = items
         .filter((item) => item.sermon && item.scheduledDate && calendarDay(item.scheduledDate) < today)
         .flatMap((item) => (item.sermon ? [item.sermon] : []));
-    const choice = pickNextSermon(candidates, plan?.next ? { sermon: plan.next.sermon } : null, pin, now, planPast);
+    const choice = pickNextSermon(candidates, plan?.next ? { sermon: plan.next.sermon } : null, pin, now, planPast, pinPool);
     const next = choice?.kind === 'sermon' ? choice.sermon : undefined;
     const plannedWeek = next ? items.find((item) => item.sermon && sameSermon(item.sermon, next)) : undefined;
     return { choice, plannedWeek };
