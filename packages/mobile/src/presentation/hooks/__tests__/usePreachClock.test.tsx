@@ -6,7 +6,7 @@ import { newClock, startClock } from '@dosfilos/domain';
 
 import { EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE, overrunCue } from '@dosfilos/domain';
 import { readPreachSession, savePreachSession } from '@/data/offline/preachSession';
-import { READING_SLUG, pulseFor, usePreachClock } from '../usePreachClock';
+import { READING_SLUG, cueNotice, pulseFor, usePreachClock } from '../usePreachClock';
 
 jest.mock('expo-haptics', () => ({
     notificationAsync: jest.fn(() => Promise.resolve()),
@@ -124,6 +124,29 @@ describe('reloj del atril (usePreachClock)', () => {
         expect(haptics.notificationAsync).toHaveBeenCalledTimes(1);
         act(() => jest.advanceTimersByTime(5_000));
         expect(haptics.notificationAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('DOMINGO SEGURO: el aviso del 80 % también se VE (el iPad no vibra), una sola vez', async () => {
+        let api: Api | undefined;
+        act(() => {
+            renderer = create(<Sonda onApi={(a) => (api = a)} targetMinutes={1} withHaptics={false} />);
+        });
+        await flush();
+        act(() => api!.ensureStarted());
+        act(() => jest.advanceTimersByTime(47_000));
+        expect(api!.lastCue).toBeNull();
+        act(() => jest.advanceTimersByTime(2_000));
+        expect(api!.lastCue?.notice).toEqual({ key: 'preach:cue_eighty', tone: 'warning' });
+        const at = api!.lastCue!.at;
+        act(() => jest.advanceTimersByTime(5_000));
+        expect(api!.lastCue?.at).toBe(at);
+    });
+
+    it('DOMINGO SEGURO: qué aviso se muestra', () => {
+        expect(cueNotice([EIGHTY_PERCENT_CUE, FIVE_MINUTES_CUE])).toEqual({ key: 'preach:cue_five_left', tone: 'warning' });
+        expect(cueNotice([overrunCue('a'), EIGHTY_PERCENT_CUE])).toEqual({ key: 'preach:cue_eighty', tone: 'warning' });
+        expect(cueNotice([overrunCue('a')])).toEqual({ key: 'preach:cue_movement_over', tone: 'light' });
+        expect(cueNotice([])).toBeNull();
     });
 
     it('en tinta electrónica (sin motor háptico) no pulsa', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { createGestureGate, swipeDirection, tapZone, type TouchPoint } from '../preachGestures';
+import { createGestureGate, edgeTurnsPage, penPressAction, swipeDirection, tapZone, wordTapAction, type TouchPoint } from '../preachGestures';
 
 /** n dedos con ids desde `from`. */
 const dedos = (n: number, from = 0): TouchPoint[] => Array.from({ length: n }, (_, i) => ({ identifier: from + i }));
@@ -67,5 +67,57 @@ describe('revisión adversarial de A3', () => {
         expect(swipeDirection(400, 500)).toBe(-1);
         expect(swipeDirection(400, 420)).toBe(0);
         expect(swipeDirection(null, 100)).toBe(0);
+    });
+});
+
+describe('DOMINGO SEGURO: los costados siempre pasan página', () => {
+    const W = 900;
+    const cita = { citation: true, reference: false };
+    const ref = { citation: false, reference: true };
+    const nada = { citation: false, reference: false };
+
+    it('una referencia o una cita en el tercio derecho o izquierdo pasa página, no abre la capa', () => {
+        expect(wordTapAction(ref, 850, W, true)).toBe('page');
+        expect(wordTapAction(cita, 850, W, true)).toBe('page');
+        expect(wordTapAction(ref, 20, W, true)).toBe('page');
+        expect(wordTapAction(cita, 20, W, true)).toBe('page');
+    });
+
+    it('en el centro se abren: la cita antes que la referencia', () => {
+        expect(wordTapAction(ref, 450, W, true)).toBe('reference');
+        expect(wordTapAction(cita, 450, W, true)).toBe('citation');
+        expect(wordTapAction({ citation: true, reference: true }, 450, W, true)).toBe('citation');
+        expect(wordTapAction(nada, 450, W, true)).toBe('page');
+    });
+
+    it('el borde exacto del tercio es del centro, como tapZone', () => {
+        expect(wordTapAction(ref, 300, W, true)).toBe('reference');
+        expect(wordTapAction(ref, 600, W, true)).toBe('reference');
+        expect(wordTapAction(ref, 299, W, true)).toBe('page');
+        expect(wordTapAction(ref, 601, W, true)).toBe('page');
+    });
+});
+
+describe('REVISIÓN: sin predicar, las citas del margen se abren', () => {
+    it('con el reloj quieto (o VoiceOver), el costado abre la capa', () => {
+        expect(wordTapAction({ citation: true, reference: false }, 880, 900, false)).toBe('citation');
+        expect(wordTapAction({ citation: false, reference: true }, 10, 900, false)).toBe('reference');
+        expect(wordTapAction({ citation: false, reference: false }, 10, 900, false)).toBe('page');
+        expect(edgeTurnsPage(10, 900, false)).toBe(false);
+        expect(edgeTurnsPage(10, 900, true)).toBe(true);
+        expect(edgeTurnsPage(450, 900, true)).toBe(false);
+    });
+});
+
+describe('DOMINGO SEGURO: el lápiz con candado', () => {
+    it('predicando, un toque no lo prende: explica', () => {
+        expect(penPressAction(false, true, false)).toBe('hint');
+    });
+    it('predicando, mantenerlo apretado lo prende', () => {
+        expect(penPressAction(false, true, true)).toBe('toggle');
+    });
+    it('sin reloj, un toque basta; apagarlo, siempre con un toque', () => {
+        expect(penPressAction(false, false, false)).toBe('toggle');
+        expect(penPressAction(true, true, false)).toBe('toggle');
     });
 });

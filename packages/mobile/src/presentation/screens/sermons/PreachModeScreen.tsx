@@ -41,11 +41,15 @@ import { DELIVERY_LINE_HEIGHT, GAZE_LINE_RATIO, TYPE_SCALE } from '@/core/theme/
 import { useReaderSettingsStore } from '@/presentation/state/readerSettings.store';
 import { PreachSectionBody, type PageBlock } from '@/presentation/components/preach/PreachSectionBody';
 import { useDeliveryMeasure } from '@/presentation/hooks/useDeliveryMeasure';
+import { useReadingAnchor } from '@/presentation/hooks/useReadingAnchor';
+import { useScreenReader } from '@/presentation/hooks/useScreenReader';
 import { MarkPopover } from '@/presentation/components/preach/MarkPopover';
 import { PreachExitSheet } from '@/presentation/components/preach/PreachExitSheet';
-import { PreachStatusBar } from '@/presentation/components/preach/PreachStatusBar';
+import { FLIGHT_LINE_HEIGHT, PreachStatusBar } from '@/presentation/components/preach/PreachStatusBar';
 import { InkLayer } from '@/presentation/components/preach/InkLayer';
 import { InkToolbar } from '@/presentation/components/preach/InkToolbar';
+import { PreachBarButton } from '@/presentation/components/preach/PreachBarButton';
+import { PreachNotice, usePreachNotice } from '@/presentation/components/preach/PreachNotice';
 import { useInkNotes, type InkSection } from '@/presentation/hooks/useInkNotes';
 import { ContinuousSermon, type ContinuousSection } from '@/presentation/components/preach/ContinuousSermon';
 import { PreachSettingsSheet } from '@/presentation/components/preach/PreachSettingsSheet';
@@ -60,7 +64,7 @@ import { VersePopup } from '@/presentation/components/preach/VersePopup';
 import { readingPassageFor, verseTextFor } from '@/data/repositories/bible/BibleVersionFactory';
 import { useConnectivityStore } from '@/presentation/state/connectivity.store';
 import { useUIStore } from '@/presentation/state/ui.store';
-import { createGestureGate, swipeDirection, tapZone } from './preachGestures';
+import { createGestureGate, penPressAction, swipeDirection, tapZone } from './preachGestures';
 import { focusOnArrival, isDimmed, stepFocus } from './readingFocus';
 import {
     anchoredStep,
@@ -346,6 +350,28 @@ export default function PreachModeScreen({
     });
     const { budgets, elapsed, running } = preachClock;
 
+    // Predicando, los toques se cuidan (lote «Domingo seguro»). Con VoiceOver
+    // no: su toque cae al centro de la palabra y no sabe de tercios.
+    const screenReader = useScreenReader();
+    const liveTouch = running && !screenReader;
+    // Avisos que se ven (lote «Domingo seguro»): el iPad no vibra.
+    const { notice, show: showNotice } = usePreachNotice();
+    const lastCueAt = preachClock.lastCue?.at;
+    useEffect(() => {
+        const cue = preachClock.lastCue;
+        if (cue) showNotice(t(cue.notice.key), cue.notice.tone);
+        // Solo cuando llega un aviso nuevo.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [lastCueAt]);
+    // El lápiz con candado: predicando, un toque solo explica cómo prenderlo.
+    const pressPen = (long: boolean) => {
+        if (penPressAction(ink.penActive, running, long) === 'hint') {
+            showNotice(t('preach:pen_locked'), 'hint');
+            return;
+        }
+        ink.setPenActive(!ink.penActive);
+    };
+
     // P7 — el tercio inferior no se llena de prosa: leerlo obliga a bajar el
     // mentón y la cara sale de la congregación. Ahí va el tablero.
     // La línea de vuelo ocupa dos renglones bajo la barra: si no se descuenta,
@@ -353,8 +379,8 @@ export default function PreachModeScreen({
     const statusBarHeight =
         chromeVisible && budgets.length > 0 && statusBarMode !== 'off'
             ? statusBarMode === 'full'
-                ? 34
-                : 12
+                ? FLIGHT_LINE_HEIGHT.full
+                : FLIGHT_LINE_HEIGHT.slim
             : 0;
     const chromeTop = (chromeVisible ? insets.top + 44 : insets.top + 16) + statusBarHeight;
     // La paginación usa SIEMPRE el alto con los controles a la vista. Si no,
@@ -362,7 +388,7 @@ export default function PreachModeScreen({
     // saltaba de página con cada toque y la tinta quedaba sobre otra oración
     // (revisión adversarial de «Atril: tinta y lectura»). Sin controles,
     // sobra un poco de aire abajo; es el precio de que la página no se mueva.
-    const layoutStatusBar = budgets.length > 0 && statusBarMode !== 'off' ? (statusBarMode === 'full' ? 34 : 12) : 0;
+    const layoutStatusBar = budgets.length > 0 && statusBarMode !== 'off' ? (statusBarMode === 'full' ? FLIGHT_LINE_HEIGHT.full : FLIGHT_LINE_HEIGHT.slim) : 0;
     const readableHeight = screenHeight - (insets.top + 44 + layoutStatusBar) - insets.bottom;
     // El tablero ya no es un tercio fijo: el reloj y el riel entran en poco
     // más de cien puntos, y lo que sobraba se lo estaba comiendo al texto.
@@ -466,6 +492,22 @@ export default function PreachModeScreen({
         pages.length && !outlineOn
             ? (pages[safePageIndex] ?? []).map((f) => fragmentBlock(blocks[f.block]!, f))
             : blocks;
+
+    // El lugar de lectura sobrevive a rotar y a cambiar la letra (lote
+    // «Domingo seguro»): se vuelve a la página que contiene el mismo texto.
+    useReadingAnchor({
+        paged: !continuousOn && !outlineOn && !showReading,
+        ready: !measuring,
+        layoutKey: `${fontSize}|${senseLines}|${deliveryFace}|${hangingIndent}|${measure ?? 0}|${collapseQuotes}|${Math.round(pageHeight)}`,
+        slug: section?.slug ?? null,
+        pages,
+        blocks,
+        pageIndex,
+        safePageIndex,
+        setPageIndex,
+        // El foco de lectura era de la página anterior.
+        onJump: () => setFocus({ index: null, arrival: 1 }),
+    });
 
     // Foco de lectura (L-3).
     const focusOn = readingFocus && !outlineOn;
@@ -974,17 +1016,11 @@ export default function PreachModeScreen({
             >
                 {chromeVisible && (
                     <View
-                        className="flex-row items-center justify-between px-5 pb-2"
-                        style={{ paddingTop: insets.top + 6, borderBottomWidth: 1, borderBottomColor: tokens.border }}
+                        className="flex-row items-center justify-between px-2"
+                        // 44 de botón + 1 de filete = los 44 que la página descuenta.
+                        style={{ paddingTop: Math.max(0, insets.top - 1), borderBottomWidth: 1, borderBottomColor: tokens.border }}
                     >
-                        <TouchableOpacity
-                            onPress={requestExit}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('preach:exit')}
-                            className="flex-row items-center"
-                        >
-                            <MaterialIcons name="close" size={22} color={tokens.textSecondary} />
-                        </TouchableOpacity>
+                        <PreachBarButton icon="close" label={t('preach:exit')} onPress={requestExit} color={tokens.textSecondary} />
 
                         {/* Sin conexión: el sermón es la copia del maletín. Un
                             ícono, no un cartel: en el atril sólo tiene que estar
@@ -993,93 +1029,73 @@ export default function PreachModeScreen({
                             <View
                                 accessible
                                 accessibilityLabel={t('preach:offline_copy')}
-                                className="flex-row items-center ml-4 mr-auto"
+                                className="flex-row items-center ml-2 mr-auto"
                             >
                                 <MaterialIcons name="cloud-off" size={18} color={tokens.textSecondary} />
                             </View>
                         ) : null}
 
+                        {/* Cada botón mide 44 × 44 pt (lote «Domingo seguro»). */}
                         <View className="flex-row items-center">
                             {/* El timer vive abajo, en el tablero (P7). Acá queda
                                 sólo arrancarlo y pararlo. */}
-                            <TouchableOpacity
+                            <PreachBarButton
+                                icon={running ? 'pause' : 'play-arrow'}
+                                size={28}
+                                label={t(running ? 'preach:pause_timer' : 'preach:start_timer')}
                                 onPress={preachClock.toggle}
-                                accessibilityRole="button"
-                                accessibilityLabel={t(running ? 'preach:pause_timer' : 'preach:start_timer')}
-                                className="mr-5"
-                            >
-                                <MaterialIcons
-                                    name={running ? 'pause' : 'play-arrow'}
-                                    size={26}
-                                    color={running ? tokens.accent : tokens.textSecondary}
-                                />
-                            </TouchableOpacity>
+                                color={running ? tokens.accent : tokens.textSecondary}
+                            />
                             {/* Manuscrito o bosquejo (C7), a un toque: se cambia
                                 en medio del sermón, cuando la idea ya está dicha. */}
-                            <TouchableOpacity
+                            <PreachBarButton
+                                icon={outlineOn ? 'article' : 'format-list-bulleted'}
+                                label={t(outlineOn ? 'preach:view_manuscript' : 'preach:view_outline')}
                                 onPress={() => {
                                     ink.setPenActive(false);
                                     setOutlineView(!outlineOn);
                                 }}
-                                accessibilityRole="button"
-                                accessibilityLabel={t(outlineOn ? 'preach:view_manuscript' : 'preach:view_outline')}
-                                className="mr-4"
-                            >
-                                <MaterialIcons
-                                    name={outlineOn ? 'article' : 'format-list-bulleted'}
-                                    size={22}
-                                    color={outlineOn ? tokens.accent : tokens.textSecondary}
-                                />
-                            </TouchableOpacity>
-                            {outlineOn ? null : <TouchableOpacity
-                                onPress={() => ink.setPenActive(!ink.penActive)}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('preach:pen')}
-                                className="mr-4"
-                            >
-                                <MaterialIcons
-                                    name={ink.penActive ? 'draw' : 'edit'}
-                                    size={22}
+                                color={outlineOn ? tokens.accent : tokens.textSecondary}
+                            />
+                            {/* El lápiz con candado: predicando se prende
+                                manteniéndolo apretado (penPressAction). */}
+                            {outlineOn ? null : (
+                                <PreachBarButton
+                                    icon={ink.penActive ? 'draw' : 'edit'}
+                                    label={t('preach:pen')}
+                                    hint={running && !ink.penActive ? t('preach:pen_locked_hint') : undefined}
+                                    selected={ink.penActive}
+                                    onPress={() => pressPen(false)}
+                                    onLongPress={() => pressPen(true)}
                                     color={ink.penActive ? tokens.accent : tokens.textSecondary}
                                 />
-                            </TouchableOpacity>}
-                            <TouchableOpacity
+                            )}
+                            <PreachBarButton
+                                icon="menu-book"
+                                label={t('bible:title')}
                                 onPress={() => setShowBible(true)}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('bible:title')}
-                                className="mr-4"
-                            >
-                                <MaterialIcons
-                                    name="menu-book"
-                                    size={22}
-                                    color={tokens.textSecondary}
-                                />
-                            </TouchableOpacity>
+                                color={tokens.textSecondary}
+                            />
                             {/* Pantalla negra también con un botón: el gesto de dos
                                 dedos no se descubre solo. */}
-                            <TouchableOpacity
+                            <PreachBarButton
+                                icon="dark-mode"
+                                label={t('preach:blackout')}
                                 onPress={() => setBlackout(true)}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('preach:blackout')}
-                                className="mr-4"
-                            >
-                                <MaterialIcons name="dark-mode" size={22} color={tokens.textSecondary} />
-                            </TouchableOpacity>
-                            <TouchableOpacity
+                                color={tokens.textSecondary}
+                            />
+                            <PreachBarButton
+                                icon="format-list-numbered"
+                                label={t('preach:sections')}
                                 onPress={() => setShowSections(true)}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('preach:sections')}
-                                className="mr-4"
-                            >
-                                <MaterialIcons name="format-list-numbered" size={22} color={tokens.textSecondary} />
-                            </TouchableOpacity>
-                            <TouchableOpacity
+                                color={tokens.textSecondary}
+                            />
+                            <PreachBarButton
+                                icon="tune"
+                                label={t('preach:settings')}
                                 onPress={() => setShowSettings(true)}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('preach:settings')}
-                            >
-                                <MaterialIcons name="tune" size={22} color={tokens.textSecondary} />
-                            </TouchableOpacity>
+                                color={tokens.textSecondary}
+                            />
                         </View>
                     </View>
                 )}
@@ -1219,6 +1235,7 @@ export default function PreachModeScreen({
                                     onSelectionChange={highlighting.beginSelection}
                                     onSelectionEnd={highlighting.endSelection}
                                     onTapAt={handleTap}
+                                    live={liveTouch}
                                     onPressCitation={openCitation}
                                     onPressReference={setVerseRef}
                                     onPressApparatus={setApparatus}
@@ -1292,6 +1309,7 @@ export default function PreachModeScreen({
                         onBlockLayout={(start, rect) => ink.rememberBlock(section.slug, start, rect)}
                         layoutKey={inkLayoutKey}
                         onTapAt={handleTap}
+                        live={liveTouch}
                         onPressApparatus={setApparatus}
                         selection={pageSelection}
                         onSelectionChange={(range) => highlighting.beginSelection(section.slug, range)}
@@ -1567,6 +1585,7 @@ export default function PreachModeScreen({
             {/* Tinta encima de todo. Con el lápiz apagado la capa es
                 transparente al tacto: predicar no puede quedar detrás de una
                 capa de dibujo. */}
+            <PreachNotice notice={notice} tokens={tokens} bottom={insets.bottom} />
             {outlineOn ? null : <InkLayer
                 tokens={tokens}
                 notes={inkVisible ? ink.notes : []}

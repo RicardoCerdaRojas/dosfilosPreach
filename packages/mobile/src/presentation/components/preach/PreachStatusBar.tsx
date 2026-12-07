@@ -31,6 +31,16 @@ interface Props {
     endAt?: number | null;
 }
 
+/**
+ * Alto que ocupa la línea de vuelo, para descontarlo de la página. Las cifras
+ * crecieron (lote «Domingo seguro»): a 13–15 pt no se leían a la distancia del
+ * atril. Lo que queda va a 20 pt; lo demás, a 16. Sin escalar con el texto
+ * del sistema: el alto es fijo y la página lo descuenta.
+ */
+export const FLIGHT_LINE_HEIGHT = { full: 44, slim: 12 } as const;
+const MAIN_PT = 20;
+const SIDE_PT = 16;
+
 /** mm:ss, con signo cuando el número es un desfase. */
 function clock(seconds: number, signed = false): string {
     const value = Math.abs(Math.round(seconds));
@@ -101,9 +111,10 @@ export function PreachStatusBar({
             {numbers ? (
             <View className="flex-row items-baseline">
                 <Text
+                    allowFontScaling={false}
                     style={{
                         color: over ? tokens.timerOver : tokens.textPrimary,
-                        fontSize: 15,
+                        fontSize: MAIN_PT,
                         fontVariant: ['tabular-nums'],
                     }}
                     className="font-lexend-semibold"
@@ -113,7 +124,8 @@ export function PreachStatusBar({
 
                 {endAt !== null ? (
                     <Text
-                        style={{ color: tokens.textSecondary, fontSize: 13, marginLeft: 6, fontVariant: ['tabular-nums'] }}
+                        allowFontScaling={false}
+                        style={{ color: tokens.textSecondary, fontSize: SIDE_PT, marginLeft: 6, fontVariant: ['tabular-nums'] }}
                         className="font-lexend"
                     >
                         {t('preach:end_time_until', { time: formatWallTime(endAt) })}
@@ -122,9 +134,10 @@ export function PreachStatusBar({
 
                 {behind || ahead ? (
                     <Text
+                        allowFontScaling={false}
                         style={{
                             color: behind ? tokens.timerOver : tokens.timerOk,
-                            fontSize: 13,
+                            fontSize: SIDE_PT,
                             marginLeft: 10,
                             fontVariant: ['tabular-nums'],
                         }}
@@ -135,7 +148,8 @@ export function PreachStatusBar({
                 ) : null}
 
                 <Text
-                    style={{ color: tokens.textSecondary, fontSize: 13, marginLeft: 12, flex: 1 }}
+                    allowFontScaling={false}
+                    style={{ color: tokens.textSecondary, fontSize: SIDE_PT, marginLeft: 12, flex: 1 }}
                     numberOfLines={1}
                     className="font-lexend"
                 >
@@ -143,9 +157,10 @@ export function PreachStatusBar({
                 </Text>
 
                 <Text
+                    allowFontScaling={false}
                     style={{
                         color: tokens.textSecondary,
-                        fontSize: 13,
+                        fontSize: SIDE_PT,
                         fontVariant: ['tabular-nums'],
                     }}
                     className="font-lexend"

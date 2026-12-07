@@ -113,5 +113,10 @@
     "collapse_quotes_hint": "Las citas en bloque se reducen a un renglón y se leen tocándolas. Apagado, se leen completas en la página.",
     "continuous_reading": "Documento continuo",
     "continuous_reading_hint": "El sermón entero en un solo documento: se avanza deslizando el dedo, y tocar un costado baja casi una pantalla. Apagado, se avanza por páginas.",
-    "ink_clear_screen": "Lo que está en pantalla"
+    "ink_clear_screen": "Lo que está en pantalla",
+    "pen_locked": "Predicando, mantén presionado el lápiz para escribir",
+    "pen_locked_hint": "Mientras predicas, mantenlo presionado para activarlo",
+    "cue_eighty": "Llevas el 80 % del tiempo",
+    "cue_five_left": "Quedan 5 minutos",
+    "cue_movement_over": "Este movimiento pasó su tiempo"
 }

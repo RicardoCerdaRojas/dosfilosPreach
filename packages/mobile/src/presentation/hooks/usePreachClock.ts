@@ -73,6 +73,19 @@ export function pulseFor(cues: string[]): 'warning' | 'light' | null {
     return cues.length ? 'light' : null;
 }
 
+/**
+ * El aviso que se VE (lote «Domingo seguro»): el iPad no tiene motor de
+ * vibración, así que los pulsos no existían en el aparato del pastor. Quedan
+ * 5 minutos manda sobre el 80 %; los dos sobre el movimiento pasado.
+ */
+export type CueNotice = { key: 'preach:cue_five_left' | 'preach:cue_eighty' | 'preach:cue_movement_over'; tone: 'warning' | 'light' };
+
+export function cueNotice(cues: readonly string[]): CueNotice | null {
+    if (cues.includes(FIVE_MINUTES_CUE)) return { key: 'preach:cue_five_left', tone: 'warning' };
+    if (cues.includes(EIGHTY_PERCENT_CUE)) return { key: 'preach:cue_eighty', tone: 'warning' };
+    return cues.length ? { key: 'preach:cue_movement_over', tone: 'light' } : null;
+}
+
 const pulse = (cues: string[]) => {
     const kind = pulseFor(cues);
     if (kind === 'warning') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -94,6 +107,8 @@ export function usePreachClock({
     /** Hora de término (reloj de pared), si el pastor la puso. */
     const [endAt, setEndAt] = useState<number | null>(null);
     const [restored, setRestored] = useState(false);
+    /** El último aviso de tiempo, con su hora: la pantalla lo muestra (también sin vibración). */
+    const [lastCue, setLastCue] = useState<{ notice: CueNotice; at: number } | null>(null);
 
     const targetSeconds = endAt !== null ? targetSecondsUntil(clock, now, endAt) : targetMinutes * 60;
     const budgets = budgetsFor(targetSeconds);
@@ -124,6 +139,8 @@ export function usePreachClock({
                 // pintar, el segundo no repite el pulso (revisión de A4).
                 live.current = { ...cur, clock: markCues(cur.clock, due) };
                 if (cur.haptics) pulse(due);
+                const notice = cueNotice(due);
+                if (notice) setLastCue({ notice, at: t1 });
                 setClock((c) => markCues(c, due));
             }
             // Guardado periódico: al retomar, lo que pasó desde el último
@@ -248,5 +265,6 @@ export function usePreachClock({
         ensureStarted,
         toggle,
         reset,
+        lastCue,
     };
 }

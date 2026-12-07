@@ -86,3 +86,43 @@ export function swipeDirection(startX: number | null, endX: number): -1 | 0 | 1 
     if (Math.abs(dx) <= SWIPE_MIN_PX) return 0;
     return dx < 0 ? 1 : -1;
 }
+
+/**
+ * Qué hace el toque sobre una palabra del manuscrito (lote «Domingo seguro»).
+ *
+ * Antes una cita `[n]` o una referencia bíblica abrían su capa con cualquier
+ * toque, también en los tercios de los costados: el pastor que avanzaba con
+ * el pulgar en el borde derecho y caía sobre «Juan 3:16» abría un versículo
+ * frente a la congregación en vez de pasar la página. Ahora, predicando, los
+ * costados SIEMPRE pasan página; las capas se abren solo desde el centro.
+ */
+export type WordTapAction = 'citation' | 'reference' | 'page';
+
+/**
+ * Solo PREDICANDO (reloj en marcha): al preparar, con el reloj quieto, las
+ * citas del margen derecho tienen que poder abrirse (revisión adversarial).
+ * Con VoiceOver la pantalla pasa `live` en falso: su toque llega al centro de
+ * la palabra y la cita quedaba inalcanzable.
+ */
+export function edgeTurnsPage(x: number, width: number, live: boolean): boolean {
+    return live && tapZone(x, width) !== 'center';
+}
+
+export function wordTapAction(word: { citation: boolean; reference: boolean }, x: number, width: number, live: boolean): WordTapAction {
+    if (edgeTurnsPage(x, width, live)) return 'page';
+    if (word.citation) return 'citation';
+    if (word.reference) return 'reference';
+    return 'page';
+}
+
+/**
+ * El lápiz del atril con candado: con el reloj corriendo, un toque no lo
+ * prende (un roce dejaba el atril dibujando y sin pasar página); hace falta
+ * mantenerlo apretado. Apagarlo, siempre con un toque.
+ */
+export type PenPress = 'toggle' | 'hint';
+
+export function penPressAction(penActive: boolean, live: boolean, long: boolean): PenPress {
+    if (penActive || !live || long) return 'toggle';
+    return 'hint';
+}
