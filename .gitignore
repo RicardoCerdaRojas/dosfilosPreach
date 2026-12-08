@@ -121,3 +121,15 @@ estructurado.md
 
 # Estado local del reproceso en lote (scripts/reprocesar-en-lote.ts)
 scripts/.lotes/
+
+# Trabajo local que no va al repo (orden del 2026-12-08):
+# - scripts de diagnóstico de un solo uso: empiezan con punto, a propósito;
+#   los respaldos de producción que generan se guardan en ~/dosfilos-respaldos/;
+# - notas y mediciones de investigación: pueden traer texto de libros con
+#   derechos, comentarios del profesor o datos de alumnos.
+# Lo que sí se versiona de research_notes (p. ej. las herramientas del TI #3)
+# ya está en git; un archivo nuevo ahí se agrega con `git add -f`.
+scripts/**/.*
+!scripts/**/.gitignore
+research_notes/
+reports/
