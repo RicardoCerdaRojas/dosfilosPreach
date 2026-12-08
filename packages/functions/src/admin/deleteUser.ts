@@ -3,33 +3,9 @@ import * as admin from 'firebase-admin';
 import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { TERMINADAS, noExiste, stripeGuardadoDe } from './stripeDeLaCuenta';
 
-const TERMINADAS: ReadonlySet<string> = new Set(['canceled', 'incomplete_expired']);
-const noExiste = (e: any) => e?.code === 'resource_missing' || e?.raw?.code === 'resource_missing';
-const esId = (v: unknown, prefijo: string): v is string => typeof v === 'string' && v.startsWith(prefijo);
-
-/**
- * Lo que la cuenta tiene guardado de Stripe, en todas sus formas: el cliente
- * en la raíz (checkout desde la app) y en `subscription.stripeCustomerId`
- * (registro con pago primero), y la suscripción en `subscription.id` o
- * `subscription.stripeSubscriptionId`. Pueden ser de clientes DISTINTOS: un
- * pack comprado después crea un cliente en la raíz aunque la suscripción viva
- * en el cliente anidado.
- */
-export function stripeGuardadoDe(userData: Record<string, any> | undefined): { clientes: string[]; suscripciones: string[]; ignorados: string[] } {
-    const sub = userData?.subscription ?? {};
-    const clientes = [userData?.stripeCustomerId, sub.stripeCustomerId];
-    // Cada campo por separado: un valor que no es un id de Stripe en uno no
-    // tapa al id válido de otro.
-    const suscripciones = [sub.id, sub.stripeSubscriptionId, userData?.stripeSubscriptionId];
-    const ignorados = [...clientes.filter((c) => c != null && !esId(c, 'cus_')), ...suscripciones.filter((x) => x != null && !esId(x, 'sub_'))]
-        .map((v) => String(v));
-    return {
-        clientes: [...new Set(clientes.filter((c): c is string => esId(c, 'cus_')))],
-        suscripciones: [...new Set(suscripciones.filter((x): x is string => esId(x, 'sub_')))],
-        ignorados,
-    };
-}
+export { stripeGuardadoDe };
 
 /**
  * Deja la cuenta sin nada que cobre en Stripe ANTES de borrar sus datos:

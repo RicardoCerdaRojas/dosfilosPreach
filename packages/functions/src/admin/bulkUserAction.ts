@@ -1,7 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
-import { stripe } from '../config/stripe';
+import { cancelarBorradoPendiente, pausarCobro, reanudarCobro, trasLaCuenta } from './stripeDeLaCuenta';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 
@@ -68,6 +68,8 @@ export const bulkUserAction = onCall<BulkUserActionRequest>(
         }
 
         const results: PerUserResult[] = [];
+        // Suscripciones pausadas o reanudadas, por cuenta, para la auditoría.
+        const cobro: Record<string, string[]> = {};
 
         for (const userId of userIds) {
             try {
@@ -79,54 +81,38 @@ export const bulkUserAction = onCall<BulkUserActionRequest>(
                 }
                 const userData = userDoc.data()!;
 
+                // La cuenta primero y el cobro después (ver
+                // admin/stripeDeLaCuenta). Si Stripe falla, esta cuenta se
+                // informa como fallida con lo que quedó hecho; el lote sigue.
                 if (action === 'disable') {
                     await admin.auth().updateUser(userId, { disabled: true });
-                    if (userData.stripeCustomerId) {
-                        try {
-                            const subs = await stripe.subscriptions.list({
-                                customer: userData.stripeCustomerId,
-                                status: 'active',
-                                limit: 1,
-                            });
-                            if (subs.data.length > 0) {
-                                await stripe.subscriptions.update(subs.data[0].id, {
-                                    pause_collection: { behavior: 'void' },
-                                });
-                            }
-                        } catch (stripeErr) {
-                            console.warn(`[bulkUserAction] Stripe pause failed for ${userId}:`, stripeErr);
-                        }
-                    }
                     await userRef.update({
                         status: 'disabled',
                         disabledAt: FieldValue.serverTimestamp(),
                         disabledBy: callerUid,
                         updatedAt: FieldValue.serverTimestamp(),
                     });
+                    try {
+                        const ids = await pausarCobro(userId, userData);
+                        if (ids.length) cobro[userId] = ids;
+                    } catch (err) {
+                        throw trasLaCuenta('La cuenta quedó deshabilitada', err);
+                    }
                 } else {
                     await admin.auth().updateUser(userId, { disabled: false });
-                    if (userData.stripeCustomerId) {
-                        try {
-                            const subs = await stripe.subscriptions.list({
-                                customer: userData.stripeCustomerId,
-                                status: 'paused',
-                                limit: 1,
-                            });
-                            if (subs.data.length > 0) {
-                                await stripe.subscriptions.update(subs.data[0].id, {
-                                    pause_collection: '',
-                                } as any);
-                            }
-                        } catch (stripeErr) {
-                            console.warn(`[bulkUserAction] Stripe resume failed for ${userId}:`, stripeErr);
-                        }
-                    }
+                    await cancelarBorradoPendiente(db, userId, callerUid);
                     await userRef.update({
                         status: 'active',
                         disabledAt: FieldValue.delete(),
                         disabledBy: FieldValue.delete(),
                         updatedAt: FieldValue.serverTimestamp(),
                     });
+                    try {
+                        const ids = await reanudarCobro(userId, userData);
+                        if (ids.length) cobro[userId] = ids;
+                    } catch (err) {
+                        throw trasLaCuenta('La cuenta quedó rehabilitada', err);
+                    }
                 }
 
                 results.push({ userId, success: true });
@@ -148,6 +134,8 @@ export const bulkUserAction = onCall<BulkUserActionRequest>(
                 ok: okCount,
                 failed: failCount,
                 failedIds: results.filter(r => !r.success).map(r => r.userId),
+                failures: results.filter(r => !r.success).map(r => ({ userId: r.userId, error: r.error })),
+                [action === 'disable' ? 'pausedSubscriptions' : 'resumedSubscriptions']: cobro,
             },
         });
 
