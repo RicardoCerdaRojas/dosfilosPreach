@@ -91,13 +91,29 @@ function esDeOtraCuenta(s: Stripe.Subscription, uid: string, guardada: boolean):
  * cada cliente guardado, sin las de otra cuenta (`esDeOtraCuenta`).
  */
 export async function suscripcionesVivasDe(uid: string, userData: Record<string, any> | undefined): Promise<Stripe.Subscription[]> {
+    return (await revisarStripeDeLaCuenta(uid, userData)).vivas;
+}
+
+/**
+ * Como `suscripcionesVivasDe`, y además `sinDueño`: las vivas de un cliente
+ * de la cuenta que no traen `firebaseUID` y no están guardadas por id. No se
+ * tocan (pueden ser de otro negocio), pero pueden ser de la cuenta (registro
+ * con pago primero): quien decide algo por su ausencia, como volver la cuenta
+ * cortesía, debe pararse ante ellas.
+ */
+export async function revisarStripeDeLaCuenta(
+    uid: string,
+    userData: Record<string, any> | undefined,
+): Promise<{ vivas: Stripe.Subscription[]; sinDueño: Stripe.Subscription[] }> {
     const { clientes, suscripciones, ignorados } = stripeGuardadoDe(userData);
     if (ignorados.length) console.warn(`[stripeDeLaCuenta] valores de Stripe que no son ids y se ignoran: ${ignorados.join(', ')}`);
     const vistas = new Map<string, Stripe.Subscription>();
     const ajenas: string[] = [];
+    const sinDueño = new Map<string, Stripe.Subscription>();
     const tomar = (s: Stripe.Subscription, guardada: boolean) => {
-        if (esDeOtraCuenta(s, uid, guardada)) ajenas.push(s.id);
-        else vistas.set(s.id, s);
+        if (!esDeOtraCuenta(s, uid, guardada)) vistas.set(s.id, s);
+        else if (!s.metadata?.firebaseUID) sinDueño.set(s.id, s);
+        else ajenas.push(s.id);
     };
     for (const id of suscripciones) {
         try {
@@ -119,7 +135,10 @@ export async function suscripcionesVivasDe(uid: string, userData: Record<string,
         }
     }
     if (ajenas.length) console.warn(`[stripeDeLaCuenta] ${uid}: suscripciones de otra cuenta, no se tocan: ${[...new Set(ajenas)].join(', ')}`);
-    return [...vistas.values()].filter((s) => !TERMINADAS.has(s.status));
+    const viva = (s: Stripe.Subscription) => !TERMINADAS.has(s.status);
+    const sinDueñoVivas = [...sinDueño.values()].filter(viva);
+    if (sinDueñoVivas.length) console.warn(`[stripeDeLaCuenta] ${uid}: suscripciones vivas sin firebaseUID en un cliente de la cuenta, no se tocan: ${sinDueñoVivas.map((s) => s.id).join(', ')}`);
+    return { vivas: [...vistas.values()].filter(viva), sinDueño: sinDueñoVivas };
 }
 
 /**
