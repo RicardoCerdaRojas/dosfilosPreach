@@ -233,6 +233,11 @@ Adicionalmente:
 - `package.json` (`migrate:plans:hito4` script)
 
 **Deploy steps:**
+
+> Histórico. `completeRegistration` y el registro con pago primero se retiraron
+> en la fase 1 del relanzamiento (#851) y la función se borró después; hoy el
+> paso 1 sería solo `functions:stripeWebhook`.
+
 1. `firebase deploy --only functions:stripeWebhook,functions:completeRegistration`
 2. `npm run migrate:plans:hito4` (ejecutar UNA vez en producción)
 3. Verificar en `/dashboard/upgrade` que los planes muestran los nuevos nombres

@@ -83,15 +83,13 @@ export class FirebaseAuthRepository implements IAuthRepository {
     }
 
     /**
-     * Direct email+password signup — used by the public Free signup flow.
+     * Direct email+password signup — used by the public signup flow
+     * (`AuthService.registerWithTrial`).
      *
-     * Paid users go through Stripe Checkout → webhook → completeRegistration
-     * (server-side admin SDK). Free users skip Stripe entirely, so we create
-     * the Auth account client-side and let the caller (AuthService.registerFree)
-     * write the Firestore profile and trigger the welcome email.
-     *
-     * Returns the created UserEntity. Caller is responsible for writing the
-     * `users/{uid}` doc — this method only handles Auth.
+     * Every account starts without Stripe (the payment-first signup was
+     * retired in phase 1 of the relaunch), so we create the Auth account
+     * client-side. The `users/{uid}` profile and the trial are written on the
+     * server (`crearCuentaEnPrueba`) — this method only handles Auth.
      */
     async signUpWithEmailPassword(
         email: string,

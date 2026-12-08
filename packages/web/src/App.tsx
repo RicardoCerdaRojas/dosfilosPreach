@@ -20,7 +20,6 @@ import { ManualPredicacionThankYouPage } from '@/pages/recursos/ManualPredicacio
 import { LoginPage } from '@/pages/auth/login';
 import { RegisterPage } from '@/pages/auth/register';
 import { ForgotPasswordPage } from '@/pages/auth/forgot-password';
-import { RegistrationSuccessPage } from '@/pages/auth/registration-success';
 import { VerifyEmailPage } from '@/pages/auth/verify-email';
 import { ActionPage } from '@/pages/auth/action';
 import { PublicSermonPage } from '@/pages/public/sermon';
@@ -216,7 +215,6 @@ function App() {
           <Route path="/conectar" element={<ConectarPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/auth/registration-success" element={<RegistrationSuccessPage />} />
           <Route path="/auth/action" element={<ActionPage />} />
           <Route
             path="/auth/verify-email"

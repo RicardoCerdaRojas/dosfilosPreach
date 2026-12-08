@@ -22,9 +22,8 @@ const LOGIN_URL = `${APP_URL}/login`;
 type Locale = 'es' | 'en';
 
 /**
- * Reads the user's preferredLanguage from Firestore, written either by
- * `completeRegistration` (payment-first flow) or by the LanguageSwitcher in
- * the web app. Falls back to Spanish when the doc isn't ready yet — the auth
+ * Reads the user's preferredLanguage from Firestore, written at signup or by
+ * the LanguageSwitcher in the web app. Falls back to Spanish when the doc isn't ready yet — the auth
  * trigger can outrun the Firestore write by a few hundred ms.
  */
 async function resolveUserLocale(uid: string): Promise<Locale> {
@@ -42,9 +41,10 @@ async function resolveUserLocale(uid: string): Promise<Locale> {
 /**
  * Builds the appropriate action link for the welcome email based on the
  * account state at the moment the trigger fires:
- *   - Paid flow → user was created by `completeRegistration` with
- *     `emailVerified=true` and no password. Email gets a one-time
- *     password-reset link so the first login works without a detour.
+ *   - Created already verified and without a password (antes: el registro
+ *     con pago primero, retirado en la fase 1 del relanzamiento; hoy, una
+ *     cuenta creada desde el servidor). Email gets a one-time password-reset
+ *     link so the first login works without a detour.
  *   - Free flow → user was created client-side via
  *     `createUserWithEmailAndPassword` (already has password) and
  *     `emailVerified=false`. Email carries the verification link that
@@ -66,7 +66,7 @@ async function buildWelcomeOptions(user: UserRecord): Promise<WelcomeEmailOption
     const email = user.email!;
     if (entroConGoogle(user)) return {};
     if (user.emailVerified) {
-        // Paid flow: after the user sets their password we send them to /login
+        // Verified without password: after the user sets it we send them to /login
         // (they need to authenticate with the new password before the
         // dashboard's auth gate will let them in).
         try {

@@ -93,17 +93,12 @@ Cada sección termina con `Result: ✅ / ❌` para que registres en cada corrida
 
 **Objetivo:** confirmar que al activar plan se acreditan páginas correctamente.
 
-### 4.1 Usuario nuevo (registration flow)
+### 4.1 Usuario nuevo (registration flow) — RETIRADO
 
-1. En navegador limpio (incognito), ir a `/register?plan=basic`
-2. Completar email + display name
-3. Stripe Checkout con `4242...`
-4. Tras `registration-success`, login automático
-5. Ir a `/dashboard/library`
-6. **Verificar:**
-   - [ ] Balance "Estándar" muestra 2,000 páginas (bonus inicial Personal)
-   - [ ] Balance "Premium" muestra 0
-   - [ ] En Firestore: `users/{nuevo-uid}/bonus_grants/{stripeSubscriptionId}` existe con `standardPages: 2000, premiumPages: 0`
+El registro con pago primero (`/register?plan=…` → Stripe → `registration-success`)
+se retiró en la fase 1 del relanzamiento (#851, 2026-12-01): toda cuenta nueva
+nace en la prueba de 30 días sin tarjeta y paga desde dentro de la app. El bono
+al activar un plan se prueba con 4.2.
 
 ### 4.2 Usuario existente upgrade Free → Pro
 

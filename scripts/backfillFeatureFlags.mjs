@@ -4,8 +4,9 @@
  * Hasta 2026-08-19 no existía ningún default: cada flag se encendía a mano desde
  * el admin. Las cuentas que nadie tocó — incluidas las de pago — estrenaban la app
  * SIN el flujo de fidelidad pastoral. Este script cierra esa brecha hacia atrás;
- * los defaults de las cuentas nuevas los ponen `AuthService.registerFree` y
- * `completeRegistration`.
+ * los defaults de las cuentas nuevas los pone el servidor al crear la cuenta
+ * (`crearCuentaEnPrueba`; el registro con pago y `completeRegistration` se
+ * retiraron en la fase 1 del relanzamiento).
  *
  * ADITIVO POR DISEÑO: solo ENCIENDE lo que falta. Nunca apaga ni pisa lo que
  * alguien decidió a mano — si una cuenta tiene un flag en `false` a propósito

@@ -12,8 +12,8 @@
  *        Equipo:   5,000 queries / 500 docs / 10,000 standard + 500 premium bonus
  *   3. Nuevo campo `bonusInitial: { standardPages, premiumPages }` por plan.
  *
- * El campo `bonusInitial` lo lee la Cloud Function `completeRegistration` y el
- * webhook `stripeWebhook` para acreditar páginas al `processingBalance` del
+ * El campo `bonusInitial` lo lee el webhook `stripeWebhook` (antes también
+ * `completeRegistration`, retirada en la fase 1 del relanzamiento) para acreditar páginas al `processingBalance` del
  * usuario una sola vez por suscripción.
  *
  * Idempotente: re-ejecutar el script sobreescribe los mismos campos sin daño.

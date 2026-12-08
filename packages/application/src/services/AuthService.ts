@@ -4,18 +4,6 @@ import { httpsCallable, getFunctions } from 'firebase/functions';
 import { signInWithCustomToken, getAuth } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 
-interface CompleteRegistrationResult {
-    success: boolean;
-    userId: string;
-    customToken: string;
-    message: string;
-}
-
-interface CompleteRegistrationInput {
-    sessionId: string;
-    locale: 'en' | 'es';
-}
-
 interface ImpersonateUserResult {
     customToken: string;
     targetUid: string;
@@ -33,10 +21,6 @@ interface CreateCheckoutSessionInput {
     priceId?: string;
     /** Credit-pack id for one-time purchase (drives Stripe mode=payment). */
     packId?: string;
-    isNewRegistration?: boolean;
-    email?: string;
-    displayName?: string;
-    locale?: 'en' | 'es';
     successUrl?: string;
     cancelUrl?: string;
 }
@@ -82,15 +66,9 @@ export class AuthService {
     }
 
     /**
-     * Completes a Stripe-driven registration: invokes the `completeRegistration`
-     * Cloud Function with the checkout session id, then signs the user in with
-     * the returned custom token. Encapsulates the Firebase callable + auth so
-     * UI code doesn't import `firebase/functions` or `firebase/auth` directly.
-     */
-    /**
      * Invokes the `createCheckoutSession` Cloud Function and returns the Stripe
-     * hosted-checkout URL. Used by the register page (new subscription) and the
-     * subscription page (plan upgrade). Encapsulates `httpsCallable` so UI code
+     * hosted-checkout URL. Used by the subscription page (plan) and the
+     * credit-packs dialog (one-time purchase). Encapsulates `httpsCallable` so UI code
      * doesn't import `firebase/functions` directly.
      */
     async createCheckoutSession(input: CreateCheckoutSessionInput): Promise<{ url: string }> {
@@ -101,18 +79,6 @@ export class AuthService {
         );
         const result = await callable(input);
         return result.data;
-    }
-
-    async completeRegistration(input: CompleteRegistrationInput): Promise<{ userId: string; message: string }> {
-        const functions = getFunctions();
-        const callable = httpsCallable<CompleteRegistrationInput, CompleteRegistrationResult>(
-            functions,
-            'completeRegistration',
-        );
-        const result = await callable(input);
-        const { customToken, userId, message } = result.data;
-        await signInWithCustomToken(getAuth(), customToken);
-        return { userId, message };
     }
 
     /**

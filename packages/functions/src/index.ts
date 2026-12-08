@@ -66,7 +66,6 @@ export { createCheckoutSession } from './stripe/createCheckoutSession';
 export { stripeWebhook } from './stripe/webhook';
 
 // Export Auth functions
-export { completeRegistration } from './auth/completeRegistration';
 export { crearCuentaEnPrueba } from './auth/crearCuentaEnPrueba';
 export { resendVerificationEmail } from './auth/resendVerificationEmail';
 // NOTE: the legacy `sendVerificationEmail` (separate transactional verification
