@@ -1,10 +1,9 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
-import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
-import { stripeRefsOf } from '../account/deletionState';
+import { pausarCobro, stripeGuardadoDe, trasLaCuenta } from './stripeDeLaCuenta';
 
 /**
  * Cloud Function: Disable User (Soft)
@@ -13,8 +12,11 @@ import { stripeRefsOf } from '../account/deletionState';
  * as disabled. The user's data (sermons, sessions, etc.) is preserved.
  * Reversible via enableUser.
  *
- * Additionally pauses any active Stripe subscription so billing stops
- * without permanently cancelling the customer record.
+ * Then it pauses billing of every live Stripe subscription of the account
+ * (`pausarCobro`, also trialing/past_due), so billing stops without
+ * cancelling. Access is cut first so it never depends on Stripe; if Stripe
+ * fails the error says the account is disabled but billing is not paused,
+ * and repeating the action finishes it.
  */
 export const disableUser = onCall(
     { ...appCheckCallableOptions(), secrets: ['STRIPE_SECRET_KEY'] },
@@ -49,42 +51,27 @@ export const disableUser = onCall(
         }
 
         const userData = userDoc.data()!;
-        // El cliente de Stripe del registro con pago primero vive en
-        // `subscription.stripeCustomerId` (ver account/deletionState).
-        const stripeCustomerId = stripeRefsOf(userData).customerId;
 
-        // 1. Disable Firebase Auth account
+        // 1. La cuenta primero: cortar el acceso no depende de Stripe
+        //    (ver admin/stripeDeLaCuenta).
         await admin.auth().updateUser(userId, { disabled: true });
         console.log(`Disabled Firebase Auth account for ${userId}`);
-
-        // 2. Pause Stripe subscription (if active)
-        if (stripeCustomerId) {
-            try {
-                const subscriptions = await stripe.subscriptions.list({
-                    customer: stripeCustomerId,
-                    status: 'active',
-                    limit: 1,
-                });
-
-                if (subscriptions.data.length > 0) {
-                    await stripe.subscriptions.update(subscriptions.data[0].id, {
-                        pause_collection: { behavior: 'void' },
-                    });
-                    console.log(`Paused Stripe subscription for customer ${stripeCustomerId}`);
-                }
-            } catch (stripeError) {
-                // Log but don't block — subscription pause is best-effort
-                console.error('Error pausing Stripe subscription:', stripeError);
-            }
-        }
-
-        // 3. Update Firestore user document
         await userRef.update({
             status: 'disabled',
             disabledAt: FieldValue.serverTimestamp(),
             disabledBy: callerUid,
             updatedAt: FieldValue.serverTimestamp(),
         });
+
+        // 2. Después el cobro. Si falla, se informa y repetir lo termina.
+        let pausadas: string[] = [];
+        let fallo: HttpsError | null = null;
+        try {
+            pausadas = await pausarCobro(userId, userData);
+            if (pausadas.length) console.log(`Paused Stripe billing for ${userId}: ${pausadas.join(', ')}`);
+        } catch (err) {
+            fallo = trasLaCuenta('La cuenta quedó deshabilitada', err);
+        }
 
         console.log(`User ${userId} disabled by admin ${callerUid}`);
         writeAuditLog({
@@ -93,8 +80,13 @@ export const disableUser = onCall(
             action: 'user.disable',
             targetUid: userId,
             targetEmail: userData.email,
-            details: { hadStripeCustomer: !!stripeCustomerId },
+            details: {
+                hadStripeCustomer: stripeGuardadoDe(userData).clientes.length > 0,
+                pausedSubscriptions: pausadas,
+                ...(fallo ? { stripeError: fallo.message } : {}),
+            },
         });
+        if (fallo) throw fallo;
         return { success: true, message: `User ${userId} has been disabled.` };
 
     } catch (error: any) {

@@ -1,17 +1,19 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
-import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
-import { stripeRefsOf } from '../account/deletionState';
+import { cancelarBorradoPendiente, reanudarCobro, trasLaCuenta } from './stripeDeLaCuenta';
 
 /**
  * Cloud Function: Enable User
  *
  * Re-enables a previously disabled Firebase Auth account, removes the
- * disabled status from Firestore, and resumes the paused Stripe subscription
- * (if any).
+ * disabled status from Firestore, cancels a pending deletion request, and
+ * then resumes the billing that `disableUser` paused (`reanudarCobro`). If
+ * Stripe fails the error says the account is enabled but billing is not
+ * resumed (use without charge, never charge without use); repeating the
+ * action finishes it.
  */
 export const enableUser = onCall(
     { ...appCheckCallableOptions(), secrets: ['STRIPE_SECRET_KEY'] },
@@ -43,50 +45,28 @@ export const enableUser = onCall(
         }
 
         const userData = userDoc.data()!;
-        // El cliente de Stripe del registro con pago primero vive en
-        // `subscription.stripeCustomerId` (ver account/deletionState).
-        const stripeCustomerId = stripeRefsOf(userData).customerId;
 
-        // 1. Re-enable Firebase Auth account
+        // 1. La cuenta primero (Auth, borrado pendiente, Firestore): si Stripe
+        //    falla después, queda uso sin cobro y no cobro sin uso.
         await admin.auth().updateUser(userId, { disabled: false });
-
-        // Reactivar deshace un pedido de borrado pendiente (B2): sin esto, a
-        // los 7 días se purgaba una cuenta que el pastor ya volvía a usar.
-        const deletionRef = db.collection('account_deletions').doc(userId);
-        const deletion = await deletionRef.get();
-        if (deletion.exists && deletion.data()?.status === 'pending') {
-            await deletionRef.set({ status: 'cancelled', cancelledAt: FieldValue.serverTimestamp(), cancelledBy: callerUid }, { merge: true });
-        }
+        await cancelarBorradoPendiente(db, userId, callerUid);
         console.log(`Re-enabled Firebase Auth account for ${userId}`);
-
-        // 2. Resume paused Stripe subscription (if any)
-        if (stripeCustomerId) {
-            try {
-                const subscriptions = await stripe.subscriptions.list({
-                    customer: stripeCustomerId,
-                    status: 'paused',
-                    limit: 1,
-                });
-
-                if (subscriptions.data.length > 0) {
-                    await stripe.subscriptions.update(subscriptions.data[0].id, {
-                        pause_collection: '',
-                    } as any);
-                    console.log(`Resumed Stripe subscription for customer ${stripeCustomerId}`);
-                }
-            } catch (stripeError) {
-                // Log but don't block — subscription resume is best-effort
-                console.error('Error resuming Stripe subscription:', stripeError);
-            }
-        }
-
-        // 3. Update Firestore user document — remove disabled status
         await userRef.update({
             status: 'active',
             disabledAt: FieldValue.delete(),
             disabledBy: FieldValue.delete(),
             updatedAt: FieldValue.serverTimestamp(),
         });
+
+        // 2. Después el cobro. Si falla, se informa y repetir lo termina.
+        let reanudadas: string[] = [];
+        let fallo: HttpsError | null = null;
+        try {
+            reanudadas = await reanudarCobro(userId, userData);
+            if (reanudadas.length) console.log(`Resumed Stripe billing for ${userId}: ${reanudadas.join(', ')}`);
+        } catch (err) {
+            fallo = trasLaCuenta('La cuenta quedó rehabilitada', err);
+        }
 
         console.log(`User ${userId} re-enabled by admin ${callerUid}`);
         writeAuditLog({
@@ -95,7 +75,9 @@ export const enableUser = onCall(
             action: 'user.enable',
             targetUid: userId,
             targetEmail: userData.email,
+            details: { resumedSubscriptions: reanudadas, ...(fallo ? { stripeError: fallo.message } : {}) },
         });
+        if (fallo) throw fallo;
         return { success: true, message: `User ${userId} has been re-enabled.` };
 
     } catch (error: any) {
