@@ -821,7 +821,9 @@ service cloud.firestore {
       allow update, delete: if false; // Immutable
     }
     
-    // Pending Registrations - Created by webhook, read by Cloud Function
+    // Pending Registrations — del registro con pago primero, retirado en la
+    // fase 1 del relanzamiento. Ya nadie escribe aquí; pueden quedar
+    // documentos viejos (el borrado de cuenta los limpia por correo).
     match /pending_registrations/{sessionId} {
       allow read: if false; // Only Cloud Functions
       allow write: if false; // Only webhook/Cloud Functions

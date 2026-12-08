@@ -232,3 +232,15 @@ describe('REVISIÓN fase 4: el cobro real es el pago del embudo', () => {
         expect(eventos[0]!.props).not.toHaveProperty('value');
     });
 });
+
+describe('registro con pago primero (retirado en la fase 1)', () => {
+    it('una sesión vieja con isNewRegistration no crea un registro pendiente ni toca cuentas', async () => {
+        suscripcion = sub({ id: 'sub_nuevo', metadata: {} });
+        await enviar('checkout.session.completed', {
+            id: 'cs_viejo', mode: 'subscription', subscription: 'sub_nuevo', customer: 'cus_1',
+            customer_email: 'a@b.c', metadata: { isNewRegistration: 'true', displayName: 'A', locale: 'es' },
+        });
+        expect([...docs.keys()].filter((k) => k.startsWith('pending_registrations/'))).toEqual([]);
+        expect(updates).toEqual([]);
+    });
+});

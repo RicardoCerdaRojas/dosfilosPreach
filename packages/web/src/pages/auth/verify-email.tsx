@@ -18,8 +18,7 @@ import { useTranslation } from '@/i18n';
  *   4. When emailVerified flips to true → redirect to /dashboard
  *   5. Resend button if the original email got lost
  *
- * Paid users skip this entirely — completeRegistration sets emailVerified=true
- * on the server because Stripe already verified the email by charging the card.
+ * Quien entra con Google ya llega verificado y no pasa por aquí.
  */
 export function VerifyEmailPage() {
     const navigate = useNavigate();

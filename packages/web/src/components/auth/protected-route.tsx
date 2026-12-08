@@ -25,10 +25,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/login" replace />;
   }
 
-  // Email-verification gate: Free signups must verify before reaching the
-  // dashboard. Paid users come in pre-verified via completeRegistration so
-  // they skip this entirely. The verify-email page itself is exempt to
-  // avoid an infinite redirect loop.
+  // Email-verification gate: email+password signups must verify before
+  // reaching the dashboard (Google sign-ins arrive verified). The
+  // verify-email page itself is exempt to avoid an infinite redirect loop.
   if (!user.emailVerified && location.pathname !== '/auth/verify-email') {
     return <Navigate to="/auth/verify-email" replace />;
   }

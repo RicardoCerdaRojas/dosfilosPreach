@@ -325,7 +325,11 @@ Phase 2 (admin/stripe/library callables) queda para PR siguiente después de val
 
 ## 6. Smoke test de bonus inicial (Hito 4)
 
-### 6.1 Para usuario nuevo (registration flow)
+### 6.1 Para usuario nuevo (registration flow) — RETIRADO
+
+> El registro con pago primero se retiró en la fase 1 del relanzamiento (#851):
+> toda cuenta nueva nace en la prueba de 30 días sin tarjeta. Esta lista queda
+> como historia.
 
 - [ ] Registrar usuario nuevo seleccionando plan Personal en `/register?plan=basic`
 - [ ] Completar checkout con tarjeta de test
