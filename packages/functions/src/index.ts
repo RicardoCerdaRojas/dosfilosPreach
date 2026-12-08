@@ -74,12 +74,12 @@ export { resendVerificationEmail } from './auth/resendVerificationEmail';
 // email (see emails/sendWelcomeEmail.ts), and `resendVerificationEmail` reuses
 // the same template — so a second function is no longer needed.
 
-// Custom portal functions
-export { updatePaymentMethod } from './stripe/updatePaymentMethod';
+// Custom portal functions. `updatePaymentMethod` y `getInvoices` se borraron
+// (2026-12-08): ninguna pantalla las llamó nunca. Si vuelve a hacer falta
+// cambiar la tarjeta o ver facturas, usar el portal de cliente de Stripe.
 export { changePlan } from './stripe/changePlan';
 export { cancelSubscription } from './stripe/cancelSubscription';
 export { reactivateSubscription } from './stripe/reactivateSubscription';
-export { getInvoices } from './stripe/getInvoices';
 
 // Subscription management functions
 export { extendTrial } from './subscription/extendTrial';
