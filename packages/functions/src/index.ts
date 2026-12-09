@@ -12,6 +12,7 @@ export { cancelExtraction } from './library/cancelExtraction';
 export { processWithGemini } from './library/processWithGemini';
 export { resetLlamaParseCounters } from './library/resetLlamaParseCounters';
 export { alertLlamaParseUsage } from './library/alertLlamaParseUsage';
+export { vigilarDisparadorDelHibrido } from './library/vigilarDisparadorDelHibrido';
 export { indexStructuredDocument } from './library/indexStructuredDocument';
 export { autoIndexOnExtractionReady } from './library/autoIndexOnExtractionReady';
 export { indexResourceTask } from './library/indexResourceTask';
