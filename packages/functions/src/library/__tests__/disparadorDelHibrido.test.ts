@@ -67,8 +67,13 @@ describe('cuotaUsada', () => {
         expect(r?.proporcion).toBe(0.6);
     });
 
-    it('suscripción de Stripe en periodo de prueba (con tarjeta): se mide, va a cobrarse', () => {
-        const r = cuotaUsada({ uid: 'u5', subscription: { id: 'sub_7', planId: 'pro', status: 'trialing' }, processingBalance: { planStandardPages: 1000 } }, CUOTAS, AHORA);
+    it('Stripe en periodo de prueba (pagó con tarjeta, sin primer cobro): no se mide; su saldo es aún el de la prueba', () => {
+        // Sin la regla saldría «1500 / 2500 · 60 %» sin haber leído nada.
+        expect(cuotaUsada({ uid: 'u5', subscription: { id: 'sub_7', planId: 'pro', status: 'trialing' }, processingBalance: { planStandardPages: 1000 } }, CUOTAS, AHORA)).toBeNull();
+    });
+
+    it('Stripe tras el primer cobro (active): se mide contra la cuota de Pro', () => {
+        const r = cuotaUsada({ uid: 'u6', subscription: { id: 'sub_7', planId: 'pro', status: 'active' }, processingBalance: { planStandardPages: 1000 } }, CUOTAS, AHORA);
         expect(r?.planId).toBe('pro');
         expect(r?.usadas).toBe(1500);
     });
