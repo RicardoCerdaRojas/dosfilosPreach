@@ -68,6 +68,35 @@ export function libroEnPausa(recurso: RecursoEnPausa, correoDelDueno: string | n
     };
 }
 
+/**
+ * El cuerpo ya congelado para ESTE incidente, si lo hay. Se le pasa el
+ * documento vivo, no la foto del evento: un reintento reentrega el evento
+ * original, anterior al cuerpo guardado.
+ */
+export function cuerpoCongelado(estado: Record<string, unknown> | undefined, pedidoMs: number): string | null {
+    const cuerpo = estado?.avisoCuerpo;
+    return typeof cuerpo === 'string' && estado?.avisoCuerpoPara === pedidoMs ? cuerpo : null;
+}
+
+/** ¿El incidente vigente en el documento sigue siendo este? Si no, no se congela. */
+export function sigueSiendoElIncidente(estado: Record<string, unknown> | undefined, pedidoMs: number): boolean {
+    return milisegundos(estado?.avisoPedidoEn) === pedidoMs;
+}
+
+function milisegundos(valor: unknown): number | null {
+    const v = valor as { toMillis?: () => number } | null | undefined;
+    return v && typeof v.toMillis === 'function' ? v.toMillis() : null;
+}
+
+/**
+ * Los pausados más recientes primero, para que el tope del correo recorte los
+ * de cortes viejos y no los de este. Sin fecha van al final.
+ */
+export function masRecientesPrimero<T extends RecursoEnPausa>(recursos: T[]): T[] {
+    const ms = (r: T) => fecha(r.extractionAttemptedAt)?.getTime() ?? -Infinity;
+    return [...recursos].sort((a, b) => ms(b) - ms(a));
+}
+
 export interface DatosDelAviso {
     origen: string;
     cuando: Date;

@@ -8,8 +8,11 @@ import {
     MAXIMO_DE_LIBROS_EN_EL_CORREO,
     PLAZO_PARA_LISTAR_MS,
     claveDelAviso,
+    cuerpoCongelado,
     htmlDelAviso,
     libroEnPausa,
+    masRecientesPrimero,
+    sigueSiendoElIncidente,
     type DatosDelAviso,
     type LibroEnPausa,
     type RecursoEnPausa,
@@ -46,7 +49,7 @@ export const avisarModeloSinSaldo = onDocumentWritten(
         if (!pedido || pedido === antes?.avisoPedidoEn?.toMillis?.()) return;
 
         const origen = String(despues?.avisoOrigen ?? 'desconocido');
-        const html = await cuerpoDelAviso(pedido, origen, despues?.avisoCuerpo, despues?.avisoCuerpoPara);
+        const html = await cuerpoDelAviso(pedido, origen);
         try {
             await enviarCorreo({
                 para: ADMIN_EMAIL,
@@ -72,14 +75,25 @@ export const avisarModeloSinSaldo = onDocumentWritten(
  * primer intento guarda el cuerpo en el documento del incidente y los
  * reintentos lo reusan. Esa escritura vuelve a disparar esta función, pero
  * `avisoPedidoEn` no cambia y sale en la primera línea.
+ *
+ * Se lee el documento VIVO: un reintento de Firebase reentrega el evento
+ * original, cuya foto es anterior al cuerpo guardado.
  */
-async function cuerpoDelAviso(pedido: number, origen: string, guardado: unknown, guardadoPara: unknown): Promise<string> {
-    if (typeof guardado === 'string' && guardadoPara === pedido) return guardado;
+async function cuerpoDelAviso(pedido: number, origen: string): Promise<string> {
+    const db = getFirestore();
+    const ref = db.doc(RUTA_ESTADO_DEL_MODELO);
+    const congelado = cuerpoCongelado((await ref.get()).data(), pedido);
+    if (congelado !== null) return congelado;
 
     await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_LISTAR_MS));
     const html = htmlDelAviso(await datosDelAviso(origen, new Date(pedido)));
     try {
-        await getFirestore().doc(RUTA_ESTADO_DEL_MODELO).set({ avisoCuerpo: html, avisoCuerpoPara: pedido }, { merge: true });
+        // Solo si el incidente sigue siendo este: un reintento tardío de un
+        // corte viejo no pisa el cuerpo de uno nuevo.
+        await db.runTransaction(async (tx) => {
+            if (!sigueSiendoElIncidente((await tx.get(ref)).data(), pedido)) return;
+            tx.set(ref, { avisoCuerpo: html, avisoCuerpoPara: pedido }, { merge: true });
+        });
     } catch (err) {
         // Sin congelar, un reintento puede mandar un correo de más; es mejor
         // que no mandarlo.
@@ -114,7 +128,7 @@ async function listarLibros(origen: string, cuando: Date): Promise<DatosDelAviso
         .where('textExtractionStatus', '==', 'failed')
         .where('extractionFailureReason', '==', 'sin-saldo')
         .get();
-    const recursos = snap.docs.slice(0, MAXIMO_DE_LIBROS_EN_EL_CORREO).map((d) => d.data() as RecursoEnPausa);
+    const recursos = masRecientesPrimero(snap.docs.map((d) => d.data() as RecursoEnPausa)).slice(0, MAXIMO_DE_LIBROS_EN_EL_CORREO);
     const uids = [...new Set(recursos.map((r) => r.userId).filter((u): u is string => typeof u === 'string' && u !== ''))];
     const usuarios = uids.length > 0 ? await db.getAll(...uids.map((u) => db.collection('users').doc(u))) : [];
     const correos = new Map(usuarios.map((u) => [u.id, typeof u.get('email') === 'string' ? u.get('email') as string : null]));
