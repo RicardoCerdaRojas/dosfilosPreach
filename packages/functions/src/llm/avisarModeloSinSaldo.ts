@@ -1,11 +1,25 @@
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { getFirestore } from 'firebase-admin/firestore';
 import { enviarCorreo } from '../emails/enviarCorreo';
 import { RUTA_ESTADO_DEL_MODELO, MARCADOR_SIN_SALDO } from './estadoDelModelo';
+import {
+    ASUNTO_DEL_AVISO,
+    ESPERA_ANTES_DE_LISTAR_MS,
+    MAXIMO_DE_LIBROS_EN_EL_CORREO,
+    PLAZO_PARA_LISTAR_MS,
+    claveDelAviso,
+    htmlDelAviso,
+    libroEnPausa,
+    type DatosDelAviso,
+    type LibroEnPausa,
+    type RecursoEnPausa,
+} from './avisoSinSaldo';
 
 const ADMIN_EMAIL = 'rdocerda@gmail.com';
 
 /**
- * Manda al operador el correo de «el modelo se quedó sin saldo».
+ * Manda al operador el correo de «el modelo se quedó sin saldo», con los
+ * libros que quedaron en pausa y el enlace para recargar.
  *
  * Lo dispara `registrarSinSaldo` al escribir un `avisoPedidoEn` nuevo, cosa
  * que hace como mucho una vez cada seis horas. Va en un disparador aparte para
@@ -17,6 +31,8 @@ export const avisarModeloSinSaldo = onDocumentWritten(
         document: RUTA_ESTADO_DEL_MODELO,
         region: 'us-central1',
         memory: '256MiB',
+        // La espera antes de listar (2 min) más la consulta y el envío.
+        timeoutSeconds: 300,
         secrets: ['RESEND_API_KEY', 'CORREO_FIRMA'],
         // Un envío fallido se reintenta: `avisoPedidoEn` ya quedó escrito y,
         // sin reintento, el aviso se perdería por seis horas. La clave de
@@ -30,14 +46,14 @@ export const avisarModeloSinSaldo = onDocumentWritten(
         if (!pedido || pedido === antes?.avisoPedidoEn?.toMillis?.()) return;
 
         const origen = String(despues?.avisoOrigen ?? 'desconocido');
+        const html = await cuerpoDelAviso(pedido, origen, despues?.avisoCuerpo, despues?.avisoCuerpoPara);
         try {
             await enviarCorreo({
                 para: ADMIN_EMAIL,
                 tipo: 'aviso',
-                asunto: '[DosFilos] El modelo se quedó sin saldo: la plataforma está en pausa',
-                html: htmlDelAviso(origen, new Date(pedido)),
-                // Un reintento del disparador no manda dos correos.
-                idempotencia: `modelo-sin-saldo-${pedido}`,
+                asunto: ASUNTO_DEL_AVISO,
+                html,
+                idempotencia: claveDelAviso(pedido),
             });
             console.log(`[${MARCADOR_SIN_SALDO}] aviso enviado al operador (origen: ${origen})`);
         } catch (err) {
@@ -47,21 +63,62 @@ export const avisarModeloSinSaldo = onDocumentWritten(
     },
 );
 
-function htmlDelAviso(origen: string, cuando: Date): string {
-    return `
-        <p>La API del modelo respondió <strong>«prepayment credits are depleted»</strong>
-        (visto por: <code>${escapar(origen)}</code>, ${cuando.toISOString()}).</p>
-        <p>El saldo es de la cuenta entera: mientras dure, la lectura de libros, la exégesis,
-        los sermones y los tutores fallan para todos los usuarios.</p>
-        <ol>
-            <li>Recarga el saldo en AI Studio.</li>
-            <li>Los libros que quedaron a medias muestran «Reanudar» en su tarjeta y continúan
-            desde el último tramo leído, sin volver a pagar lo ya hecho.</li>
-        </ol>
-        <p>Este aviso no se repite antes de seis horas aunque sigan fallando llamadas.</p>
-    `;
+/**
+ * El cuerpo del correo, congelado en el primer intento.
+ *
+ * La lista de libros cambia con el tiempo. Si un envío llega a Resend pero la
+ * respuesta se pierde, el reintento armaría otra lista: con la misma clave
+ * Resend lo rechazaría, y con otra saldría un segundo correo. Por eso el
+ * primer intento guarda el cuerpo en el documento del incidente y los
+ * reintentos lo reusan. Esa escritura vuelve a disparar esta función, pero
+ * `avisoPedidoEn` no cambia y sale en la primera línea.
+ */
+async function cuerpoDelAviso(pedido: number, origen: string, guardado: unknown, guardadoPara: unknown): Promise<string> {
+    if (typeof guardado === 'string' && guardadoPara === pedido) return guardado;
+
+    await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_LISTAR_MS));
+    const html = htmlDelAviso(await datosDelAviso(origen, new Date(pedido)));
+    try {
+        await getFirestore().doc(RUTA_ESTADO_DEL_MODELO).set({ avisoCuerpo: html, avisoCuerpoPara: pedido }, { merge: true });
+    } catch (err) {
+        // Sin congelar, un reintento puede mandar un correo de más; es mejor
+        // que no mandarlo.
+        console.error(`[${MARCADOR_SIN_SALDO}] no se pudo guardar el cuerpo del aviso`, err);
+    }
+    return html;
 }
 
-function escapar(texto: string): string {
-    return texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+/**
+ * Los libros en pausa por falta de saldo. Si la consulta falla, el correo sale
+ * igual sin la lista: lo urgente es que el operador sepa que hay que recargar.
+ */
+async function datosDelAviso(origen: string, cuando: Date): Promise<DatosDelAviso> {
+    let plazo: NodeJS.Timeout | undefined;
+    const vencido = new Promise<never>((_, rechazar) => {
+        plazo = setTimeout(() => rechazar(new Error(`la consulta pasó de ${PLAZO_PARA_LISTAR_MS / 1000} s`)), PLAZO_PARA_LISTAR_MS);
+    });
+    try {
+        return await Promise.race([listarLibros(origen, cuando), vencido]);
+    } catch (err) {
+        console.error(`[${MARCADOR_SIN_SALDO}] no se pudo listar los libros en pausa`, err);
+        const motivo = err instanceof Error ? err.message : String(err);
+        return { origen, cuando, libros: [], totalDeLibros: 0, errorAlListar: motivo.slice(0, 200) };
+    } finally {
+        clearTimeout(plazo);
+    }
+}
+
+async function listarLibros(origen: string, cuando: Date): Promise<DatosDelAviso> {
+    const db = getFirestore();
+    const snap = await db.collection('library_resources')
+        .where('textExtractionStatus', '==', 'failed')
+        .where('extractionFailureReason', '==', 'sin-saldo')
+        .get();
+    const recursos = snap.docs.slice(0, MAXIMO_DE_LIBROS_EN_EL_CORREO).map((d) => d.data() as RecursoEnPausa);
+    const uids = [...new Set(recursos.map((r) => r.userId).filter((u): u is string => typeof u === 'string' && u !== ''))];
+    const usuarios = uids.length > 0 ? await db.getAll(...uids.map((u) => db.collection('users').doc(u))) : [];
+    const correos = new Map(usuarios.map((u) => [u.id, typeof u.get('email') === 'string' ? u.get('email') as string : null]));
+    const libros: LibroEnPausa[] = recursos.map((r) =>
+        libroEnPausa(r, typeof r.userId === 'string' ? correos.get(r.userId) ?? null : null));
+    return { origen, cuando, libros, totalDeLibros: snap.size, errorAlListar: null };
 }
