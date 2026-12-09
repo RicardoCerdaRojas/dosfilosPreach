@@ -89,8 +89,15 @@ async function cuerpoDelAviso(pedido: number, origen: string): Promise<string> {
     await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_LISTAR_MS));
     const html = htmlDelAviso(await datosDelAviso(origen, new Date(pedido)));
     try {
-        await ref.set({ cuerpo: html, origen, creadoEn: new Date() });
+        // `create`, no `set`: si el mismo evento llegó dos veces (la entrega es
+        // «al menos una vez») y la otra invocación congeló primero, se manda
+        // SU cuerpo, el mismo que va con la misma clave.
+        await ref.create({ cuerpo: html, origen, creadoEn: new Date() });
     } catch (err) {
+        if ((err as { code?: unknown })?.code === 6 /* ALREADY_EXISTS */) {
+            const ganador = cuerpoCongelado((await ref.get()).data());
+            if (ganador !== null) return ganador;
+        }
         // Sin congelar, un reintento puede mandar un correo de más; es mejor
         // que no mandarlo.
         console.error(`[${MARCADOR_SIN_SALDO}] no se pudo guardar el cuerpo del aviso`, err);
