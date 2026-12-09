@@ -35,6 +35,13 @@ describe('libroEnPausa', () => {
         expect(l.totalPaginas).toBe(12);
     });
 
+    it('una lectura en cola sin tramos guardados todavía se reanuda: 0 páginas leídas, no «volver a procesar»', () => {
+        const l = libroEnPausa({ pdfPageCount: 78, extractionProgress: { ultimoRango: null, totalPaginas: 78 } }, null);
+        expect(l.leidas).toBe(0);
+        expect(htmlDelAviso({ origen: 'extraccion', cuando, libros: [l], totalDeLibros: 1, errorAlListar: null }))
+            .toContain('0 de 78 páginas leídas');
+    });
+
     it('cero páginas no es un total', () => {
         expect(libroEnPausa({ pdfPageCount: 0 }, null).totalPaginas).toBeNull();
     });

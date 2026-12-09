@@ -58,7 +58,11 @@ export function libroEnPausa(recurso: RecursoEnPausa, correoDelDueno: string | n
         titulo: textoNoVacio(recurso.title) ?? '(sin título)',
         autor: textoNoVacio(recurso.author),
         dueno: correoDelDueno ?? textoNoVacio(recurso.userId) ?? '(dueño desconocido)',
-        leidas: finDelRango(recurso.extractionProgress?.ultimoRango),
+        // Una lectura en cola (con avance) se reanuda aunque todavía no haya
+        // guardado ningún tramo: arranca del primero. Solo sin avance (la
+        // pasada única de un libro corto) no hay nada que continuar.
+        leidas: finDelRango(recurso.extractionProgress?.ultimoRango)
+            ?? (numeroPositivo(recurso.extractionProgress?.totalPaginas) !== null ? 0 : null),
         totalPaginas: total,
         pausadoEn: fecha(recurso.extractionAttemptedAt),
     };
