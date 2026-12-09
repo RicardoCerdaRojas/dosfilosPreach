@@ -68,24 +68,15 @@ export function libroEnPausa(recurso: RecursoEnPausa, correoDelDueno: string | n
     };
 }
 
-/**
- * El cuerpo ya congelado para ESTE incidente, si lo hay. Se le pasa el
- * documento vivo, no la foto del evento: un reintento reentrega el evento
- * original, anterior al cuerpo guardado.
- */
-export function cuerpoCongelado(estado: Record<string, unknown> | undefined, pedidoMs: number): string | null {
-    const cuerpo = estado?.avisoCuerpo;
-    return typeof cuerpo === 'string' && estado?.avisoCuerpoPara === pedidoMs ? cuerpo : null;
+/** Un documento por incidente, con el cuerpo congelado del correo. */
+export function rutaDelAvisoCongelado(rutaDelEstado: string, pedidoMs: number): string {
+    return `${rutaDelEstado}/avisos/${pedidoMs}`;
 }
 
-/** ¿El incidente vigente en el documento sigue siendo este? Si no, no se congela. */
-export function sigueSiendoElIncidente(estado: Record<string, unknown> | undefined, pedidoMs: number): boolean {
-    return milisegundos(estado?.avisoPedidoEn) === pedidoMs;
-}
-
-function milisegundos(valor: unknown): number | null {
-    const v = valor as { toMillis?: () => number } | null | undefined;
-    return v && typeof v.toMillis === 'function' ? v.toMillis() : null;
+/** El cuerpo congelado de un documento de aviso, si es válido. */
+export function cuerpoCongelado(aviso: Record<string, unknown> | undefined): string | null {
+    const cuerpo = aviso?.cuerpo;
+    return typeof cuerpo === 'string' && cuerpo !== '' ? cuerpo : null;
 }
 
 /**

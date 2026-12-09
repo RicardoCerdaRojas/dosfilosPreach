@@ -3,7 +3,7 @@ import {
     URL_RECARGA,
     claveDelAviso,
     cuerpoCongelado,
-    sigueSiendoElIncidente,
+    rutaDelAvisoCongelado,
     htmlDelAviso,
     libroEnPausa,
     masRecientesPrimero,
@@ -165,27 +165,20 @@ describe('masRecientesPrimero', () => {
 });
 
 describe('cuerpoCongelado', () => {
-    it('reusa el cuerpo guardado para este incidente', () => {
-        expect(cuerpoCongelado({ avisoCuerpo: '<p>x</p>', avisoCuerpoPara: 5 }, 5)).toBe('<p>x</p>');
+    it('reusa el cuerpo guardado', () => {
+        expect(cuerpoCongelado({ cuerpo: '<p>x</p>' })).toBe('<p>x</p>');
     });
 
-    it('no reusa el de otro incidente ni uno que no es texto', () => {
-        expect(cuerpoCongelado({ avisoCuerpo: '<p>x</p>', avisoCuerpoPara: 4 }, 5)).toBeNull();
-        expect(cuerpoCongelado({ avisoCuerpo: 7, avisoCuerpoPara: 5 }, 5)).toBeNull();
-        expect(cuerpoCongelado(undefined, 5)).toBeNull();
+    it('sin documento, vacío o no texto: no hay congelado', () => {
+        expect(cuerpoCongelado(undefined)).toBeNull();
+        expect(cuerpoCongelado({ cuerpo: '' })).toBeNull();
+        expect(cuerpoCongelado({ cuerpo: 7 })).toBeNull();
     });
 });
 
-describe('sigueSiendoElIncidente', () => {
-    const ts = (ms: number) => ({ toMillis: () => ms });
-
-    it('sí, si el pedido vigente es este', () => {
-        expect(sigueSiendoElIncidente({ avisoPedidoEn: ts(5) }, 5)).toBe(true);
-    });
-
-    it('no, si ya empezó otro incidente o no hay pedido: un reintento viejo no pisa el cuerpo nuevo', () => {
-        expect(sigueSiendoElIncidente({ avisoPedidoEn: ts(9) }, 5)).toBe(false);
-        expect(sigueSiendoElIncidente({}, 5)).toBe(false);
-        expect(sigueSiendoElIncidente(undefined, 5)).toBe(false);
+describe('rutaDelAvisoCongelado', () => {
+    it('un documento por incidente, debajo del estado (no lo vuelve a disparar)', () => {
+        expect(rutaDelAvisoCongelado('config/estadoDelModelo', 5)).toBe('config/estadoDelModelo/avisos/5');
+        expect(rutaDelAvisoCongelado('config/estadoDelModelo', 5)).not.toBe(rutaDelAvisoCongelado('config/estadoDelModelo', 9));
     });
 });

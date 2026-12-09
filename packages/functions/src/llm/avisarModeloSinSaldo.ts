@@ -12,7 +12,7 @@ import {
     htmlDelAviso,
     libroEnPausa,
     masRecientesPrimero,
-    sigueSiendoElIncidente,
+    rutaDelAvisoCongelado,
     type DatosDelAviso,
     type LibroEnPausa,
     type RecursoEnPausa,
@@ -72,28 +72,24 @@ export const avisarModeloSinSaldo = onDocumentWritten(
  * La lista de libros cambia con el tiempo. Si un envío llega a Resend pero la
  * respuesta se pierde, el reintento armaría otra lista: con la misma clave
  * Resend lo rechazaría, y con otra saldría un segundo correo. Por eso el
- * primer intento guarda el cuerpo en el documento del incidente y los
- * reintentos lo reusan. Esa escritura vuelve a disparar esta función, pero
- * `avisoPedidoEn` no cambia y sale en la primera línea.
+ * primer intento guarda el cuerpo y los reintentos lo reusan.
  *
- * Se lee el documento VIVO: un reintento de Firebase reentrega el evento
- * original, cuya foto es anterior al cuerpo guardado.
+ * Va en un documento POR INCIDENTE (`…/avisos/{pedido}`), no en el documento
+ * del estado: así no compite con las escrituras de `registrarSinSaldo` durante
+ * el corte, un reintento tardío de un corte viejo no pierde ni pisa el cuerpo
+ * de uno nuevo, y escribirlo no vuelve a disparar esta función (escucha solo
+ * el documento del estado). Se lee siempre de Firestore: un reintento
+ * reentrega el evento original, anterior al cuerpo guardado.
  */
 async function cuerpoDelAviso(pedido: number, origen: string): Promise<string> {
-    const db = getFirestore();
-    const ref = db.doc(RUTA_ESTADO_DEL_MODELO);
-    const congelado = cuerpoCongelado((await ref.get()).data(), pedido);
+    const ref = getFirestore().doc(rutaDelAvisoCongelado(RUTA_ESTADO_DEL_MODELO, pedido));
+    const congelado = cuerpoCongelado((await ref.get()).data());
     if (congelado !== null) return congelado;
 
     await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_LISTAR_MS));
     const html = htmlDelAviso(await datosDelAviso(origen, new Date(pedido)));
     try {
-        // Solo si el incidente sigue siendo este: un reintento tardío de un
-        // corte viejo no pisa el cuerpo de uno nuevo.
-        await db.runTransaction(async (tx) => {
-            if (!sigueSiendoElIncidente((await tx.get(ref)).data(), pedido)) return;
-            tx.set(ref, { avisoCuerpo: html, avisoCuerpoPara: pedido }, { merge: true });
-        });
+        await ref.set({ cuerpo: html, origen, creadoEn: new Date() });
     } catch (err) {
         // Sin congelar, un reintento puede mandar un correo de más; es mejor
         // que no mandarlo.
