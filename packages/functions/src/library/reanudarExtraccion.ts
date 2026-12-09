@@ -3,7 +3,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { corridaSigueViva, rutaDeRango } from './corridaDeExtraccion';
-import { encolarRango } from './extractRangeTask';
+import { encolarRango } from './encolarRango';
 import { cerrarFicha, rutaDeFicha } from './fichaDeCorrida';
 import { planDeReanudacion, type RecursoParaReanudar } from './planDeReanudacion';
 

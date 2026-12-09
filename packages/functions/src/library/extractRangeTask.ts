@@ -1,5 +1,5 @@
 import { onTaskDispatched } from 'firebase-functions/v2/tasks';
-import { getFunctions } from 'firebase-admin/functions';
+import { encolarRango } from './encolarRango';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { camposDeMedicion, capaDeTextoPorPagina, medirExtraccion } from './medirExtraccion';
@@ -33,12 +33,8 @@ import { registrarSinSaldo } from '../llm/estadoDelModelo';
 
 export const EXTRACTION_VERSION = '6.0-gemini-cola';
 const FIRESTORE_TEXT_LIMIT_BYTES = 900_000;
-const COLA = 'locations/us-central1/functions/extractRangeTask';
-
-/** Encola un rango. Se usa desde el callable que arranca y desde esta misma tarea. */
-export async function encolarRango(carga: CargaDeRango): Promise<void> {
-    await getFunctions().taskQueue(COLA).enqueue(carga, { dispatchDeadlineSeconds: 900 });
-}
+// Reexportado: el callable que arranca lo sigue tomando de acá.
+export { encolarRango };
 
 /**
  * Un rango de páginas de un libro, extraído por visión.

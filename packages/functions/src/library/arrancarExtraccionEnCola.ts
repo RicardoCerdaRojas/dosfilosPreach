@@ -17,7 +17,7 @@ import { randomUUID } from 'crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { TANDA_INICIAL } from './calibrarTanda';
 import { primerRango, planDeRangos } from './planDeRangos';
-import { encolarRango } from './extractRangeTask';
+import { encolarRango } from './encolarRango';
 
 export interface ArranqueEnCola {
     runId: string;
