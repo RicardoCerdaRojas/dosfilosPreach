@@ -7,6 +7,8 @@
  * entero— sólo se reproduce inyectándolo, nunca mirando la app.
  */
 
+import { esGeminiSinSaldo } from './geminiSinSaldo';
+
 /**
  * ¿Vale la pena reintentar este fallo?
  *
@@ -25,6 +27,9 @@ export function isTransientGeminiError(err: unknown): boolean {
     // el `includes('timeout')` de más abajo, pero depender de eso ataría la
     // política de reintentos a la redacción de un mensaje.
     if (err instanceof AttemptTimeoutError) return true;
+    // Un 429 de saldo agotado tiene el mismo código que un límite de velocidad
+    // pero no se arregla esperando: reintentarlo sólo retrasa el aviso.
+    if (esGeminiSinSaldo(err)) return false;
     const e = err as { status?: number; code?: number; message?: string; cause?: { code?: string } };
     if (e.status === 503 || e.status === 429 || e.code === 503 || e.code === 429) return true;
     const causeCode = e.cause?.code ?? '';

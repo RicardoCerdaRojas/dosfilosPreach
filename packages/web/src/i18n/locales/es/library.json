@@ -133,7 +133,8 @@
       "configurePhases": "Configurar fases",
       "assignToCore": "Asignar a Core",
       "delete": "Eliminar",
-      "reextractFromImages": "Volver a extraer por imágenes"
+      "reextractFromImages": "Volver a extraer por imágenes",
+      "resume": "Reanudar desde donde quedó"
     },
     "extraction": {
       "missingScript": "Sin {{script}}",
@@ -155,7 +156,8 @@
     "indexing": "Indexando…",
     "ready": "Listo",
     "readyPartial": "Listo (parcial)",
-    "notReady": "Por procesar"
+    "notReady": "Por procesar",
+    "paused": "En pausa"
   },
   "stepper": {
     "ariaLabel": "Progreso de procesamiento",
@@ -392,7 +394,11 @@
     "reextractSuccess": "Empezamos a leer las páginas como imagen. Un libro largo tarda un rato; el avance se ve en la tarjeta.",
     "reextractNoBalance": "No te alcanzan las páginas estándar para volver a extraer este documento.",
     "reextractDenied": "Este recurso no es tuyo.",
-    "reextractError": "No se pudo volver a extraer. Revisa que el archivo siga disponible."
+    "reextractError": "No se pudo volver a extraer. Revisa que el archivo siga disponible.",
+    "resumeSuccess": "Reanudado: sigue desde donde quedó",
+    "resumeError": "No se pudo reanudar. Vuelve a intentarlo en unos minutos.",
+    "resumeNotPossible": "Este libro no tiene una lectura a medias para continuar. Vuelve a procesarlo.",
+    "resumeInProgress": "Este libro ya está trabajando. Espera unos minutos."
   },
   "citedResourceMissing": "La fuente que citaste ya no está en tu biblioteca. Puede que la hayas eliminado después de preparar ese sermón.",
   "citedResourceDismiss": "Entendido",

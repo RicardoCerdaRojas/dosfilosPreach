@@ -1,4 +1,4 @@
-import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertCircle, PauseCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { LibraryResourceEntity } from '@dosfilos/domain';
 // El estado de índice lo produce `useLibraryResources`; se importa de
@@ -39,7 +39,7 @@ export interface ResourceStatusPill {
  * `ResourceCard` ya estaba muy por encima del límite de tamaño.
  */
 export function resolveResourceStatusPill(
-    resource: Pick<LibraryResourceEntity, 'textExtractionStatus' | 'indexingWarning' | 'extractionProgress'>,
+    resource: Pick<LibraryResourceEntity, 'textExtractionStatus' | 'indexingWarning' | 'extractionProgress' | 'extractionFailureReason'>,
     indexStatus: IndexStatus,
 ): ResourceStatusPill | null {
     switch (resource.textExtractionStatus) {
@@ -66,6 +66,12 @@ export function resolveResourceStatusPill(
             };
         }
         case 'failed':
+            // Sin saldo del modelo el libro no tiene nada mal: la lectura quedó
+            // en pausa por nuestra cuenta. Pintarlo de error manda al usuario a
+            // borrar o resubir algo que está bien.
+            if (resource.extractionFailureReason === 'sin-saldo') {
+                return { tone: 'bg-warning-subtle text-warning-subtle-foreground', icon: PauseCircle, iconClass: '', textKey: 'status.paused' };
+            }
             return { tone: 'bg-destructive/10 text-destructive', icon: AlertCircle, iconClass: '', textKey: 'status.failed' };
         case 'ready':
         default:

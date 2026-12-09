@@ -32,6 +32,8 @@ import { camposDeMedicion, capaDeTextoPorPagina, medirExtraccion } from './medir
 import { randomUUID } from 'crypto';
 import { MODEL_VISION } from '../llm/modelCatalog';
 import { conAtribucion } from '../llm/atribucionDeConsumo';
+import { esGeminiSinSaldo, MENSAJE_SIN_SALDO_PASADA_UNICA } from '../llm/geminiSinSaldo';
+import { registrarSinSaldo } from '../llm/estadoDelModelo';
 import {
     abrirFicha,
     anotarEncolado,
@@ -370,6 +372,10 @@ export const extractPdfWithGemini = onObjectFinalized(
             await resourceRef.update({
                 textExtractionStatus: 'processing',
                 processingStartedAt: FieldValue.serverTimestamp(),
+                // El avance de una cadena anterior ya no describe esta
+                // corrida: si quedara y esta fallara, «Reanudar» retomaría
+                // una lectura que el usuario ya dejó.
+                extractionProgress: FieldValue.delete(),
                 updatedAt: new Date(),
             });
             console.log(`🔄 [Extract] Set status to 'processing' for resource ${resourceId}`);
@@ -646,6 +652,7 @@ export const extractPdfWithGemini = onObjectFinalized(
                             extractionVersion = '4.0-gemini-standard';
                         } catch (geminiError) {
                             motores.push(intentoGemini('error', geminiError));
+                            if (esGeminiSinSaldo(geminiError)) throw geminiError; // sin saldo: no caer a la capa de texto; el catch de afuera marca y avisa
                             if (await rescatarEnCola(geminiError)) return;
                             console.warn(`⚠️ [Extract] Gemini also failed, using pdf-parse:`, geminiError);
                             const buffer = fs.readFileSync(tempFilePath);
@@ -694,6 +701,7 @@ export const extractPdfWithGemini = onObjectFinalized(
                     extractionVersion = '4.0-gemini-standard';
                 } catch (geminiError) {
                     motores.push(intentoGemini('error', geminiError));
+                    if (esGeminiSinSaldo(geminiError)) throw geminiError; // sin saldo: no caer a la capa de texto; el catch de afuera marca y avisa
                     if (await rescatarEnCola(geminiError)) return;
                     console.warn(`⚠️ [Extract] Gemini failed, falling back to pdf-parse:`, geminiError);
                     const buffer = fs.readFileSync(tempFilePath);
@@ -936,12 +944,19 @@ export const extractPdfWithGemini = onObjectFinalized(
         } catch (error) {
             console.error(`❌ [Extract] Error extracting text:`, error);
 
+            // Sin saldo en la cuenta del modelo el problema es nuestro: el usuario
+            // lo lee dicho así, y el operador recibe el aviso. No hay rangos que
+            // reanudar en esta pasada única; se vuelve a procesar.
+            const sinSaldo = esGeminiSinSaldo(error);
+            if (sinSaldo) await registrarSinSaldo(db, 'extraccion');
             try {
                 const resourceRef = db.collection('library_resources').doc(resourceId);
                 await resourceRef.update({
                     textExtractionStatus: 'failed',
-                    extractionError: error instanceof Error ? error.message : 'Unknown error',
-                    extractionFailureReason: 'error',
+                    extractionError: sinSaldo
+                        ? MENSAJE_SIN_SALDO_PASADA_UNICA
+                        : error instanceof Error ? error.message : 'Unknown error',
+                    extractionFailureReason: sinSaldo ? 'sin-saldo' : 'error',
                     extractionAttemptedAt: new Date(),
                     updatedAt: new Date()
                 });

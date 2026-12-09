@@ -1,5 +1,5 @@
 import { onTaskDispatched } from 'firebase-functions/v2/tasks';
-import { getFunctions } from 'firebase-admin/functions';
+import { encolarRango } from './encolarRango';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { camposDeMedicion, capaDeTextoPorPagina, medirExtraccion } from './medirExtraccion';
@@ -28,15 +28,13 @@ import { censusOf } from './scriptCensus';
 import { MODEL_VISION } from '../llm/modelCatalog';
 import { conAtribucion } from '../llm/atribucionDeConsumo';
 import { anotarRango, cerrarFicha, rutaDeFicha } from './fichaDeCorrida';
+import { esGeminiSinSaldo, MENSAJE_SIN_SALDO } from '../llm/geminiSinSaldo';
+import { registrarSinSaldo } from '../llm/estadoDelModelo';
 
 export const EXTRACTION_VERSION = '6.0-gemini-cola';
 const FIRESTORE_TEXT_LIMIT_BYTES = 900_000;
-const COLA = 'locations/us-central1/functions/extractRangeTask';
-
-/** Encola un rango. Se usa desde el callable que arranca y desde esta misma tarea. */
-export async function encolarRango(carga: CargaDeRango): Promise<void> {
-    await getFunctions().taskQueue(COLA).enqueue(carga, { dispatchDeadlineSeconds: 900 });
-}
+// Reexportado: el callable que arranca lo sigue tomando de acá.
+export { encolarRango };
 
 /**
  * Un rango de páginas de un libro, extraído por visión.
@@ -124,6 +122,14 @@ export const extractRangeTask = onTaskDispatched(
                 );
             }
         } catch (err) {
+            // Sin saldo en la cuenta del modelo, reintentar no arregla nada: los
+            // tres intentos se iban en un minuto y la cadena moría igual. Se
+            // detiene AHORA, en un estado que «Reanudar» sabe continuar, y NO se
+            // relanza: un error relanzado es lo que hace reintentar a Cloud Tasks.
+            if (esGeminiSinSaldo(err)) {
+                await pausarPorFaltaDeSaldo(carga);
+                return;
+            }
             // Un error se propaga a propósito: es lo que hace que Cloud Tasks
             // reintente, y la idempotencia evita repetir lo ya hecho. Pero el
             // ÚLTIMO intento tiene que dejar constancia: si no, la cadena se
@@ -140,6 +146,63 @@ export const extractRangeTask = onTaskDispatched(
 );
 
 /**
+ * Escribe un fallo SOLO si la tarea sigue siendo de la cadena vigente.
+ *
+ * Una tarea de una corrida vieja —o de una generación que una reanudación ya
+ * reemplazó— que falla después no puede marcar como caída a la cadena nueva,
+ * que está viva: el libro quedaría «en pausa» con alguien trabajando, y
+ * «Reanudar» lanzaría una segunda cadena encima. Devuelve si escribió.
+ */
+async function marcarSiEsLaVigente(carga: CargaDeRango, patch: Record<string, unknown>): Promise<boolean> {
+    const db = getFirestore();
+    const ref = db.collection('library_resources').doc(carga.resourceId);
+    try {
+        return await db.runTransaction(async (tx) => {
+            const d = (await tx.get(ref)).data();
+            const vigente = d?.extractionRunId === carga.runId
+                && (carga.generacion ?? 0) === (typeof d?.extractionGeneracion === 'number' ? d.extractionGeneracion : 0)
+                && d?.textExtractionStatus === 'processing';
+            if (!vigente) {
+                console.warn(`[Rango] ${carga.resourceId}: la tarea ya no es de la cadena vigente; no se marca el fallo`);
+                return false;
+            }
+            tx.update(ref, patch);
+            return true;
+        });
+    } catch (escritura) {
+        console.error(`[Rango] ${carga.resourceId}: no se pudo escribir el fallo:`, escritura);
+        return false;
+    }
+}
+
+/**
+ * La cuenta del modelo se quedó sin saldo a mitad de un libro.
+ *
+ * Lo leído se conserva —los rangos en Storage, la corrida, el avance— para que
+ * «Reanudar» siga desde el último tramo sin volver a pagarlo. El usuario ve que
+ * el problema es nuestro y no de su libro, y el operador recibe el aviso.
+ */
+async function pausarPorFaltaDeSaldo(carga: CargaDeRango): Promise<void> {
+    const rango = `${carga.desde}-${carga.hasta}`;
+    console.error(`[Rango] ${carga.resourceId}: sin saldo del modelo en el rango ${rango}; la cadena se detiene`);
+    const db = getFirestore();
+    await registrarSinSaldo(db, 'extraccion');
+    const escrito = await marcarSiEsLaVigente(carga, {
+        textExtractionStatus: 'failed',
+        extractionError: MENSAJE_SIN_SALDO,
+        extractionFailureReason: 'sin-saldo',
+        extractionAttemptedAt: new Date(),
+        updatedAt: new Date(),
+    });
+    if (!escrito) return;
+    await cerrarFicha(db, carga.runId, {
+        outcome: 'failed',
+        reason: `rango ${rango}: sin saldo del modelo`,
+        pagesExpected: carga.totalPaginas,
+    });
+}
+
+/**
  * Deja el fallo donde el usuario lo ve, con el rango que rompió.
  *
  * No borra lo hecho: los rangos ya extraídos siguen en Storage y un
@@ -150,17 +213,14 @@ async function marcarFalloDeRango(carga: CargaDeRango, err: unknown): Promise<vo
     const motivo = err instanceof Error ? err.message : String(err);
     const rango = `${carga.desde}-${carga.hasta}`;
     console.error(`[Rango] ${carga.resourceId}: último intento del rango ${rango} falló — ${motivo}`);
-    try {
-        await getFirestore().collection('library_resources').doc(carga.resourceId).update({
-            textExtractionStatus: 'failed',
-            extractionError: mensajeParaLaPantalla(motivo, rango),
-            extractionFailureReason: 'error',
-            extractionAttemptedAt: new Date(),
-            updatedAt: new Date(),
-        });
-    } catch (escritura) {
-        console.error(`[Rango] ${carga.resourceId}: tampoco se pudo escribir el fallo:`, escritura);
-    }
+    const escrito = await marcarSiEsLaVigente(carga, {
+        textExtractionStatus: 'failed',
+        extractionError: mensajeParaLaPantalla(motivo, rango),
+        extractionFailureReason: 'error',
+        extractionAttemptedAt: new Date(),
+        updatedAt: new Date(),
+    });
+    if (!escrito) return;
     await cerrarFicha(getFirestore(), carga.runId, {
         outcome: 'failed',
         reason: `rango ${rango}: ${motivo}`,
@@ -208,6 +268,7 @@ function puertasReales(apiKey: string): PuertasDeRango {
                 userId: d.userId,
                 extractionRunId: d.extractionRunId,
                 textExtractionStatus: d.textExtractionStatus,
+                extractionGeneracion: typeof d.extractionGeneracion === 'number' ? d.extractionGeneracion : undefined,
             };
         },
 
@@ -257,9 +318,9 @@ function puertasReales(apiKey: string): PuertasDeRango {
             );
         },
 
-        async guardarTamano(resourceId, tamano) {
+        async guardarTamano(resourceId, tamano, densidadMaxima) {
             console.log(`📐 [Rango] ${resourceId}: el resto va de a ${tamano} páginas`);
-            await refDe(resourceId).update({ paginasPorTanda: tamano });
+            await refDe(resourceId).update({ paginasPorTanda: tamano, densidadMaximaDeCorrida: densidadMaxima });
         },
 
         async guardarAvance(resourceId, avance) {

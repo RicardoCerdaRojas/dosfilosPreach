@@ -547,6 +547,22 @@ export class LibraryService {
         await fn({ resourceId });
     }
 
+    /**
+     * Continúa una extracción en cola que se cortó (sin saldo del modelo,
+     * intentos agotados o caída), desde el último tramo leído y sin volver a
+     * pagarlo. El callable valida dueño y estado; el listener de Firestore
+     * trae el cambio a la tarjeta.
+     *
+     * Lanza `failed-precondition` si el libro no tiene nada que continuar.
+     */
+    async reanudarExtraccion(resourceId: string): Promise<void> {
+        const fn = httpsCallable<
+            { resourceId: string },
+            { reanudado: boolean; desde: number; totalPaginas: number }
+        >(getFunctions(), 'reanudarExtraccion', { timeout: 60_000 });
+        await fn({ resourceId });
+    }
+
     async deleteResource(id: string): Promise<void> {
         console.log(`🗑️ Starting delete for resource: ${id}`);
 

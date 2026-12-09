@@ -1,6 +1,8 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getStorage } from 'firebase-admin/storage';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { esGeminiSinSaldo, MENSAJE_SIN_SALDO_PASADA_UNICA, CODIGO_SIN_SALDO } from '../llm/geminiSinSaldo';
+import { registrarSinSaldo } from '../llm/estadoDelModelo';
 import { camposDeMedicion, capaDeTextoPorPagina, medirExtraccion } from './medirExtraccion';
 import { truncateUtf8 } from './truncateUtf8';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
@@ -166,6 +168,11 @@ export const processWithGemini = onCall<ProcessRequest>(
             await resourceRef.update({
                 textExtractionStatus: 'processing',
                 processingStartedAt: FieldValue.serverTimestamp(),
+                // El avance de una cadena anterior ya no describe esta
+                // corrida: si quedara y esta fallara, «Reanudar» retomaría
+                // una lectura que el usuario ya dejó.
+                extractionProgress: FieldValue.delete(),
+                extractionFailureReason: null,
                 updatedAt: new Date(),
             });
 
@@ -351,12 +358,18 @@ export const processWithGemini = onCall<ProcessRequest>(
         } catch (err: any) {
             const errorMessage = err?.message ?? 'Unknown error';
             console.error(`[ProcessGemini] ❌ ${resourceId}: ${errorMessage}`);
+            // Sin saldo del modelo el problema es nuestro: mensaje honesto y
+            // aviso al operador, en vez del JSON crudo del proveedor.
+            const sinSaldo = esGeminiSinSaldo(err);
+            if (sinSaldo) await registrarSinSaldo(db, 'extraccion');
             await resourceRef.update({
                 textExtractionStatus: 'failed',
-                extractionError: errorMessage,
+                extractionError: sinSaldo ? MENSAJE_SIN_SALDO_PASADA_UNICA : errorMessage,
+                extractionFailureReason: sinSaldo ? 'sin-saldo' : 'error',
                 updatedAt: new Date(),
             });
             await cerrarFicha(db, runId, { outcome: 'failed', reason: errorMessage, engines: [intentoGemini('error', errorMessage)] });
+            if (sinSaldo) throw new HttpsError('unavailable', MENSAJE_SIN_SALDO_PASADA_UNICA, { code: CODIGO_SIN_SALDO });
             throw new HttpsError('internal', `Gemini standard extraction failed: ${errorMessage}`);
         } finally {
             try { fs.unlinkSync(tempFilePath); } catch { /* ignore */ }

@@ -9,6 +9,7 @@ export { requestAccountDeletion } from './account/requestAccountDeletion';
 export { processAccountDeletions } from './account/processAccountDeletions';
 export { reprocessWithLlamaParse } from './library/reprocessWithLlamaParse';
 export { cancelExtraction } from './library/cancelExtraction';
+export { reanudarExtraccion } from './library/reanudarExtraccion';
 export { processWithGemini } from './library/processWithGemini';
 export { resetLlamaParseCounters } from './library/resetLlamaParseCounters';
 export { alertLlamaParseUsage } from './library/alertLlamaParseUsage';
@@ -188,6 +189,7 @@ export { listDoxologicalShadow } from './three-witnesses/listDoxologicalShadow';
 export { getLlmUsageSummary } from './llm/getLlmUsageSummary';
 export { checkLlmBudget } from './llm/checkLlmBudget';
 export { runLlmPrompt } from './llm/runLlmPrompt';
+export { avisarModeloSinSaldo } from './llm/avisarModeloSinSaldo';
 export { facultyChatStream } from './faculty/facultyChatStream';
 export { embedTexts } from './llm/embedTexts';
 // ❤️ Examen del corazón — conducción afectiva (manifiesto v1.3 §4)

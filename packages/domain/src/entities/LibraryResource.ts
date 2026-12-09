@@ -47,6 +47,13 @@ export type ResourceType =
 export type TextExtractionStatus = 'pending' | 'processing' | 'ready' | 'failed';
 
 /**
+ * Por qué se detuvo una extracción. `sin-saldo` es de la cuenta del modelo, no
+ * del libro, y la cadena se puede reanudar; `funcion-pausada` es el plan del
+ * usuario, que no permite leer libros nuevos.
+ */
+export type ExtractionFailureReason = 'timeout' | 'stalled' | 'error' | 'sin-saldo' | 'funcion-pausada';
+
+/**
  * Which extractor produced the text content.
  * - '3.0-llamaparse': Primary, best quality (structured pages, preserves Greek/Hebrew/tables)
  * - '4.0-gemini-standard': Standard tier, Gemini Flash with the same `<!-- page: N -->`
@@ -308,7 +315,7 @@ export interface LibraryResource {
      * `stalled` (se interrumpió y no dejó resultado, lo detecta el
      * barrido) o `error` (el código vio el fallo y lo escribió).
      */
-    extractionFailureReason?: 'timeout' | 'stalled' | 'error';
+    extractionFailureReason?: ExtractionFailureReason;
     /**
      * Mode the user explicitly requested at upload time:
      *   - 'standard' → skip LlamaParse, use Gemini → pdf-parse fallback.
@@ -550,7 +557,7 @@ export class LibraryResourceEntity implements LibraryResource {
     public indexingError?: string | null;
     public indexingWarning?: string | null;
     public indexCoverage?: LibraryResource['indexCoverage'];
-    public extractionFailureReason?: 'timeout' | 'stalled' | 'error';
+    public extractionFailureReason?: ExtractionFailureReason;
     public indexerVersion?: string;
     public characterCount?: number;
     public processingStartedAt?: Date;
