@@ -8,8 +8,11 @@ import {
     MAXIMO_DE_LIBROS_EN_EL_CORREO,
     PLAZO_PARA_LISTAR_MS,
     claveDelAviso,
+    cuerpoCongelado,
     htmlDelAviso,
     libroEnPausa,
+    masRecientesPrimero,
+    rutaDelAvisoCongelado,
     type DatosDelAviso,
     type LibroEnPausa,
     type RecursoEnPausa,
@@ -46,7 +49,7 @@ export const avisarModeloSinSaldo = onDocumentWritten(
         if (!pedido || pedido === antes?.avisoPedidoEn?.toMillis?.()) return;
 
         const origen = String(despues?.avisoOrigen ?? 'desconocido');
-        const html = await cuerpoDelAviso(pedido, origen, despues?.avisoCuerpo, despues?.avisoCuerpoPara);
+        const html = await cuerpoDelAviso(pedido, origen);
         try {
             await enviarCorreo({
                 para: ADMIN_EMAIL,
@@ -69,18 +72,32 @@ export const avisarModeloSinSaldo = onDocumentWritten(
  * La lista de libros cambia con el tiempo. Si un envío llega a Resend pero la
  * respuesta se pierde, el reintento armaría otra lista: con la misma clave
  * Resend lo rechazaría, y con otra saldría un segundo correo. Por eso el
- * primer intento guarda el cuerpo en el documento del incidente y los
- * reintentos lo reusan. Esa escritura vuelve a disparar esta función, pero
- * `avisoPedidoEn` no cambia y sale en la primera línea.
+ * primer intento guarda el cuerpo y los reintentos lo reusan.
+ *
+ * Va en un documento POR INCIDENTE (`…/avisos/{pedido}`), no en el documento
+ * del estado: así no compite con las escrituras de `registrarSinSaldo` durante
+ * el corte, un reintento tardío de un corte viejo no pierde ni pisa el cuerpo
+ * de uno nuevo, y escribirlo no vuelve a disparar esta función (escucha solo
+ * el documento del estado). Se lee siempre de Firestore: un reintento
+ * reentrega el evento original, anterior al cuerpo guardado.
  */
-async function cuerpoDelAviso(pedido: number, origen: string, guardado: unknown, guardadoPara: unknown): Promise<string> {
-    if (typeof guardado === 'string' && guardadoPara === pedido) return guardado;
+async function cuerpoDelAviso(pedido: number, origen: string): Promise<string> {
+    const ref = getFirestore().doc(rutaDelAvisoCongelado(RUTA_ESTADO_DEL_MODELO, pedido));
+    const congelado = cuerpoCongelado((await ref.get()).data());
+    if (congelado !== null) return congelado;
 
     await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_LISTAR_MS));
     const html = htmlDelAviso(await datosDelAviso(origen, new Date(pedido)));
     try {
-        await getFirestore().doc(RUTA_ESTADO_DEL_MODELO).set({ avisoCuerpo: html, avisoCuerpoPara: pedido }, { merge: true });
+        // `create`, no `set`: si el mismo evento llegó dos veces (la entrega es
+        // «al menos una vez») y la otra invocación congeló primero, se manda
+        // SU cuerpo, el mismo que va con la misma clave.
+        await ref.create({ cuerpo: html, origen, creadoEn: new Date() });
     } catch (err) {
+        if ((err as { code?: unknown })?.code === 6 /* ALREADY_EXISTS */) {
+            const ganador = cuerpoCongelado((await ref.get()).data());
+            if (ganador !== null) return ganador;
+        }
         // Sin congelar, un reintento puede mandar un correo de más; es mejor
         // que no mandarlo.
         console.error(`[${MARCADOR_SIN_SALDO}] no se pudo guardar el cuerpo del aviso`, err);
@@ -114,7 +131,7 @@ async function listarLibros(origen: string, cuando: Date): Promise<DatosDelAviso
         .where('textExtractionStatus', '==', 'failed')
         .where('extractionFailureReason', '==', 'sin-saldo')
         .get();
-    const recursos = snap.docs.slice(0, MAXIMO_DE_LIBROS_EN_EL_CORREO).map((d) => d.data() as RecursoEnPausa);
+    const recursos = masRecientesPrimero(snap.docs.map((d) => d.data() as RecursoEnPausa)).slice(0, MAXIMO_DE_LIBROS_EN_EL_CORREO);
     const uids = [...new Set(recursos.map((r) => r.userId).filter((u): u is string => typeof u === 'string' && u !== ''))];
     const usuarios = uids.length > 0 ? await db.getAll(...uids.map((u) => db.collection('users').doc(u))) : [];
     const correos = new Map(usuarios.map((u) => [u.id, typeof u.get('email') === 'string' ? u.get('email') as string : null]));

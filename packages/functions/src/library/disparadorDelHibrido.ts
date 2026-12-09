@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import { safeMapKey } from '../llm/llmUsageRecorder';
-import { PLAN_DE_RESPALDO, derechoEfectivo, type CuentaParaDerecho } from '../billing/derechoEfectivo';
+import {
+    PLAN_DE_RESPALDO,
+    derechoEfectivo,
+    normalizarEstadoStripe,
+    type CuentaParaDerecho,
+} from '../billing/derechoEfectivo';
 
 /**
  * Disparador del híbrido «Leer ahora / Leer en las próximas horas».
@@ -13,6 +18,11 @@ import { PLAN_DE_RESPALDO, derechoEfectivo, type CuentaParaDerecho } from '../bi
  *    el ahorro del lote (la mitad) no paga lo que cuesta construirlo.
  * 2. Una cuenta usa más del 50 % de su cuota de páginas estándar. Es el caso
  *    caro: un Pro que agota 2500 páginas en línea cuesta más que su plan.
+ *    Las cuentas en PRUEBA no cuentan (decisión 2026-12-09, al dejar la
+ *    prueba en 1000 páginas): un solo libro de 540 páginas las pasa del 50 %
+ *    (la mediana de los libros es 324 y uno de cada cuatro pasa de 500), así
+ *    que con tráfico de campaña el aviso sonaría a diario sin decir nada. El
+ *    costo de las pruebas lo vigila el disparador 1, que suma toda la lectura.
  *
  * Este módulo es la regla, PURO: entra lo leído de Firestore, sale qué avisar
  * y el estado nuevo de los avisos. La tarea programada solo lee, llama y escribe.
@@ -80,6 +90,15 @@ export function cuotaUsada(
 ): CuentaSobreUmbral | null {
     const derecho = derechoEfectivo(cuenta, ahora);
     if (derecho.situacion === 'esencial' || derecho.situacion === 'admin') return null;
+    // Una prueba que lee mucho es la prueba haciendo su trabajo, no la señal
+    // del híbrido (ver la cabecera).
+    if (derecho.situacion === 'prueba') return null;
+    // Stripe en periodo de prueba sale como «pago», pero sigue siendo prueba:
+    // el webhook no da la cuota del plan hasta el primer cobro real, así que
+    // el saldo es todavía el de la prueba (1000). Medido contra la cuota de
+    // Pro (2500) daba «60 % usado» sin haber leído nada. (Un `trialing` sin
+    // Stripe ya salió arriba como «prueba» o «esencial».)
+    if (normalizarEstadoStripe(cuenta.subscription?.status) === 'trialing') return null;
     const planId = derecho.planId;
     const cuota = cuotasPorPlan.get(planId) ?? cuotasPorPlan.get(PLAN_DE_RESPALDO[planId] ?? '') ?? 0;
     if (cuota <= 0) return null;

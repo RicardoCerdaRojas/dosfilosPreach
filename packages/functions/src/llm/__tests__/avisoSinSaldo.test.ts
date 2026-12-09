@@ -2,8 +2,11 @@ import { describe, it, expect } from 'vitest';
 import {
     URL_RECARGA,
     claveDelAviso,
+    cuerpoCongelado,
+    rutaDelAvisoCongelado,
     htmlDelAviso,
     libroEnPausa,
+    masRecientesPrimero,
     type DatosDelAviso,
     type LibroEnPausa,
 } from '../avisoSinSaldo';
@@ -139,5 +142,43 @@ describe('claveDelAviso', () => {
     it('una por incidente: el cuerpo se congela, así que el reintento repite clave y cuerpo', () => {
         expect(claveDelAviso(1)).toBe('modelo-sin-saldo-1');
         expect(claveDelAviso(1)).not.toBe(claveDelAviso(2));
+    });
+});
+
+describe('masRecientesPrimero', () => {
+    it('ordena por la fecha de pausa, de la más reciente a la más vieja; sin fecha al final', () => {
+        const f = (iso: string) => ({ toDate: () => new Date(iso) });
+        const r = masRecientesPrimero([
+            { title: 'viejo', extractionAttemptedAt: f('2026-10-15T15:00:00Z') },
+            { title: 'sin fecha' },
+            { title: 'nuevo', extractionAttemptedAt: f('2026-12-09T04:25:06Z') },
+            { title: 'medio', extractionAttemptedAt: new Date('2026-11-20T10:00:00Z') },
+        ]);
+        expect(r.map((x) => x.title)).toEqual(['nuevo', 'medio', 'viejo', 'sin fecha']);
+    });
+
+    it('no cambia el arreglo original', () => {
+        const orig = [{ title: 'a' }, { title: 'b', extractionAttemptedAt: new Date() }];
+        masRecientesPrimero(orig);
+        expect(orig.map((x) => x.title)).toEqual(['a', 'b']);
+    });
+});
+
+describe('cuerpoCongelado', () => {
+    it('reusa el cuerpo guardado', () => {
+        expect(cuerpoCongelado({ cuerpo: '<p>x</p>' })).toBe('<p>x</p>');
+    });
+
+    it('sin documento, vacío o no texto: no hay congelado', () => {
+        expect(cuerpoCongelado(undefined)).toBeNull();
+        expect(cuerpoCongelado({ cuerpo: '' })).toBeNull();
+        expect(cuerpoCongelado({ cuerpo: 7 })).toBeNull();
+    });
+});
+
+describe('rutaDelAvisoCongelado', () => {
+    it('un documento por incidente, debajo del estado (no lo vuelve a disparar)', () => {
+        expect(rutaDelAvisoCongelado('config/estadoDelModelo', 5)).toBe('config/estadoDelModelo/avisos/5');
+        expect(rutaDelAvisoCongelado('config/estadoDelModelo', 5)).not.toBe(rutaDelAvisoCongelado('config/estadoDelModelo', 9));
     });
 });

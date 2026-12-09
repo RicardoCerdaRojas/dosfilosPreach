@@ -53,17 +53,29 @@ describe('cuotaUsada', () => {
         expect(r).toEqual({ uid: 'u1', email: 'a@b.cl', planId: 'pro', usadas: 1500, cuota: 2500, proporcion: 0.6 });
     });
 
-    it('prueba vigente: se mide contra la cuota del plan de prueba', () => {
-        const r = cuotaUsada({ uid: 'u2', trial: { fin: new Date('2026-12-30') }, processingBalance: { planStandardPages: 400 } }, CUOTAS, AHORA);
-        expect(r?.planId).toBe('prueba');
+    it('prueba vigente (sin tarjeta): no se mide, aunque haya leído todo su cupo', () => {
+        expect(cuotaUsada({ uid: 'u2', trial: { fin: new Date('2026-12-30') }, processingBalance: { planStandardPages: 0 } }, CUOTAS, AHORA)).toBeNull();
+    });
+
+    it('prueba dada desde el panel (trialing sin Stripe): no se mide', () => {
+        expect(cuotaUsada({ uid: 'u3', subscription: { planId: 'pro', status: 'trialing', trialEnd: new Date('2026-12-30') }, processingBalance: { planStandardPages: 0 } }, CUOTAS, AHORA)).toBeNull();
+    });
+
+    it('prueba vencida que pasó a Pro pagado: se mide como cualquier Pro', () => {
+        const r = cuotaUsada({ uid: 'u4', trial: { fin: new Date('2026-11-01') }, subscription: { id: 'sub_9', planId: 'pro', status: 'active' }, processingBalance: { planStandardPages: 1000 } }, CUOTAS, AHORA);
+        expect(r?.planId).toBe('pro');
         expect(r?.proporcion).toBe(0.6);
     });
 
-    it('prueba sin documento de plan: cae al respaldo (pro)', () => {
-        const sinPrueba = new Map([['pro', 2500]]);
-        const r = cuotaUsada({ uid: 'u2', trial: { fin: new Date('2026-12-30') }, processingBalance: { planStandardPages: 2000 } }, sinPrueba, AHORA);
-        expect(r?.cuota).toBe(2500);
-        expect(r?.usadas).toBe(500);
+    it('Stripe en periodo de prueba (pagó con tarjeta, sin primer cobro): no se mide; su saldo es aún el de la prueba', () => {
+        // Sin la regla saldría «1500 / 2500 · 60 %» sin haber leído nada.
+        expect(cuotaUsada({ uid: 'u5', subscription: { id: 'sub_7', planId: 'pro', status: 'trialing' }, processingBalance: { planStandardPages: 1000 } }, CUOTAS, AHORA)).toBeNull();
+    });
+
+    it('Stripe tras el primer cobro (active): se mide contra la cuota de Pro', () => {
+        const r = cuotaUsada({ uid: 'u6', subscription: { id: 'sub_7', planId: 'pro', status: 'active' }, processingBalance: { planStandardPages: 1000 } }, CUOTAS, AHORA);
+        expect(r?.planId).toBe('pro');
+        expect(r?.usadas).toBe(1500);
     });
 
     it('esencial, super admin, plan sin cuota o sin saldo escrito: no se mide', () => {

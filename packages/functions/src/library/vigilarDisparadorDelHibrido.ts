@@ -119,7 +119,7 @@ export function htmlDelAviso(gasto: number | null, proyeccion: number, cuentas: 
         El lote no se cuenta.
     </p>`;
     const bloqueCuentas = cuentas.length === 0 ? '' : `
-    <p style="margin:0 0 8px 0;">Cuentas sobre el ${UMBRAL_CUOTA_USADA * 100} % de su cuota de páginas estándar:</p>
+    <p style="margin:0 0 8px 0;">Cuentas sobre el ${UMBRAL_CUOTA_USADA * 100} % de su cuota de páginas estándar (sin contar las cuentas en prueba):</p>
     <table style="width:100%;border-collapse:collapse;border-top:1px solid #eee;margin:0 0 16px 0;">
         <thead><tr style="background:#fafafa;text-align:left;">
             <th style="${celda}">Cuenta</th><th style="${celda}">Plan</th><th style="${celda}text-align:right;">Páginas</th><th style="${celda}text-align:right;">Uso</th>

@@ -68,6 +68,26 @@ export function libroEnPausa(recurso: RecursoEnPausa, correoDelDueno: string | n
     };
 }
 
+/** Un documento por incidente, con el cuerpo congelado del correo. */
+export function rutaDelAvisoCongelado(rutaDelEstado: string, pedidoMs: number): string {
+    return `${rutaDelEstado}/avisos/${pedidoMs}`;
+}
+
+/** El cuerpo congelado de un documento de aviso, si es válido. */
+export function cuerpoCongelado(aviso: Record<string, unknown> | undefined): string | null {
+    const cuerpo = aviso?.cuerpo;
+    return typeof cuerpo === 'string' && cuerpo !== '' ? cuerpo : null;
+}
+
+/**
+ * Los pausados más recientes primero, para que el tope del correo recorte los
+ * de cortes viejos y no los de este. Sin fecha van al final.
+ */
+export function masRecientesPrimero<T extends RecursoEnPausa>(recursos: T[]): T[] {
+    const ms = (r: T) => fecha(r.extractionAttemptedAt)?.getTime() ?? -Infinity;
+    return [...recursos].sort((a, b) => ms(b) - ms(a));
+}
+
 export interface DatosDelAviso {
     origen: string;
     cuando: Date;
