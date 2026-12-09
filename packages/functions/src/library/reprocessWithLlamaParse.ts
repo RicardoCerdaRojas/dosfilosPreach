@@ -1,6 +1,8 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { getStorage } from 'firebase-admin/storage';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { esGeminiSinSaldo, MENSAJE_SIN_SALDO_PASADA_UNICA, CODIGO_SIN_SALDO } from '../llm/geminiSinSaldo';
+import { registrarSinSaldo } from '../llm/estadoDelModelo';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -164,6 +166,11 @@ export const reprocessWithLlamaParse = onCall<ReprocessRequest>(
             await resourceRef.update({
                 textExtractionStatus: 'processing',
                 processingStartedAt: FieldValue.serverTimestamp(),
+                // El avance de una cadena anterior ya no describe esta
+                // corrida: si quedara y esta fallara, «Reanudar» retomaría
+                // una lectura que el usuario ya dejó.
+                extractionProgress: FieldValue.delete(),
+                extractionFailureReason: null,
                 updatedAt: new Date(),
             });
 
@@ -304,12 +311,18 @@ export const reprocessWithLlamaParse = onCall<ReprocessRequest>(
             const errorStack = err?.stack ?? '';
             console.error(`[Reprocess] ❌ ${resourceId}: ${errorMessage}`);
             console.error('[Reprocess] Stack:', errorStack);
+            // Sin saldo del modelo el problema es nuestro: mensaje honesto y
+            // aviso al operador, en vez del JSON crudo del proveedor.
+            const sinSaldo = esGeminiSinSaldo(err);
+            if (sinSaldo) await registrarSinSaldo(db, 'extraccion');
             await resourceRef.update({
                 textExtractionStatus: 'failed',
-                extractionError: errorMessage,
+                extractionError: sinSaldo ? MENSAJE_SIN_SALDO_PASADA_UNICA : errorMessage,
+                extractionFailureReason: sinSaldo ? 'sin-saldo' : 'error',
                 updatedAt: new Date(),
             });
             await cerrarFicha(db, runId, { outcome: 'failed', reason: errorMessage, engines: [intento('error', errorMessage)] });
+            if (sinSaldo) throw new HttpsError('unavailable', MENSAJE_SIN_SALDO_PASADA_UNICA, { code: CODIGO_SIN_SALDO });
             // Propagate the real error message so the admin UI shows useful info
             throw new HttpsError('internal', `Reprocess failed: ${errorMessage}`, {
                 originalMessage: errorMessage,

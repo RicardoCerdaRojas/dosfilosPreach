@@ -133,7 +133,8 @@
       "configurePhases": "Configure phases",
       "assignToCore": "Assign to Core",
       "delete": "Delete",
-      "reextractFromImages": "Re-extract from the images"
+      "reextractFromImages": "Re-extract from the images",
+      "resume": "Resume where it left off"
     },
     "extraction": {
       "missingScript": "No {{script}}",
@@ -155,7 +156,8 @@
     "indexing": "Indexing…",
     "ready": "Ready",
     "readyPartial": "Ready (partial)",
-    "notReady": "To process"
+    "notReady": "To process",
+    "paused": "Paused"
   },
   "stepper": {
     "ariaLabel": "Processing progress",
@@ -392,7 +394,11 @@
     "reextractSuccess": "Started reading the pages as images. A long book takes a while; the card shows the progress.",
     "reextractNoBalance": "Not enough standard pages to re-extract this document.",
     "reextractDenied": "This resource is not yours.",
-    "reextractError": "Could not re-extract. Check that the file is still available."
+    "reextractError": "Could not re-extract. Check that the file is still available.",
+    "resumeSuccess": "Resumed: continuing where it left off",
+    "resumeError": "Could not resume. Try again in a few minutes.",
+    "resumeNotPossible": "This book has no partial reading to continue. Process it again.",
+    "resumeInProgress": "This book is already working. Wait a few minutes."
   },
   "citedResourceMissing": "The source you cited is no longer in your library. You may have deleted it after preparing that sermon.",
   "citedResourceDismiss": "Got it",

@@ -50,6 +50,10 @@ export async function arrancarExtraccionEnCola(
         await resourceRef.update({
             textExtractionStatus: 'processing',
             extractionRunId: runId,
+            // Corrida nueva, cadena nueva: la generación y la densidad de una
+            // reanudación anterior no le corresponden.
+            extractionGeneracion: FieldValue.delete(),
+            densidadMaximaDeCorrida: FieldValue.delete(),
             extractionHeartbeatAt: FieldValue.serverTimestamp(),
             processingStartedAt: FieldValue.serverTimestamp(),
             extractionProgress: {

@@ -383,6 +383,8 @@ export function LibraryManager() {
                                 onRetryPremium={() => mutations.retryWithPremium(resource.id)}
                                 onReextractFromImages={() => mutations.reextractFromImages(resource.id)}
                                 onCancelExtraction={() => mutations.cancelExtraction(resource.id)}
+                                onResume={() => mutations.resumeExtraction(resource.id)}
+                                isResuming={mutations.resumingResourceId === resource.id}
                                 onPreview={() => abrirEnVisor(resource)}
                                 onSetPhases={() => openPhases(resource)}
                                 onConfigureCoreStores={isAdmin ? () => openCoreStores(resource) : undefined}

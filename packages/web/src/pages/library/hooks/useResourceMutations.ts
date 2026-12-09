@@ -51,6 +51,10 @@ interface UseResourceMutationsResult {
     cancelExtraction: (id: string) => Promise<void>;
     /** Id of the resource currently being cancelled (spinner state). Null when none. */
     cancellingResourceId: string | null;
+    /** Continúa una extracción cortada desde el último tramo leído, sin volver a pagarlo. */
+    resumeExtraction: (id: string) => Promise<void>;
+    /** Id del recurso que se está reanudando (spinner). Null si ninguno. */
+    resumingResourceId: string | null;
 }
 
 /**
@@ -77,6 +81,7 @@ export function useResourceMutations(): UseResourceMutationsResult {
     const [deletingResourceId, setDeletingResourceId] = useState<string | null>(null);
     const [retryingResourceId, setRetryingResourceId] = useState<string | null>(null);
     const [cancellingResourceId, setCancellingResourceId] = useState<string | null>(null);
+    const [resumingResourceId, setResumingResourceId] = useState<string | null>(null);
 
     const deleteResource = useCallback(async (id: string) => {
         setDeletingResourceId(id);
@@ -182,6 +187,26 @@ export function useResourceMutations(): UseResourceMutationsResult {
         }
     }, [t]);
 
+    const resumeExtraction = useCallback(async (id: string) => {
+        setResumingResourceId(id);
+        try {
+            await libraryService.reanudarExtraccion(id);
+            toast.success(t('toast.resumeSuccess'));
+        } catch (error: unknown) {
+            console.error('Resume error:', error);
+            // El servidor separa «no hay nada que continuar» (la salida es
+            // reprocesar) de «ya está en curso» (la salida es esperar).
+            const motivo = (error as { details?: { motivo?: string } } | null)?.details?.motivo;
+            toast.error(t(
+                motivo === 'nada-que-continuar' ? 'toast.resumeNotPossible'
+                    : motivo === 'en-curso' ? 'toast.resumeInProgress'
+                        : 'toast.resumeError',
+            ));
+        } finally {
+            setResumingResourceId(null);
+        }
+    }, [t]);
+
     return {
         deleteResource,
         deletingResourceId,
@@ -191,5 +216,7 @@ export function useResourceMutations(): UseResourceMutationsResult {
         retryingResourceId,
         cancelExtraction,
         cancellingResourceId,
+        resumeExtraction,
+        resumingResourceId,
     };
 }

@@ -42,6 +42,8 @@ import {
 import { cn } from '@/lib/utils';
 import { extractionHealthOf } from '@/hooks/library/useExtractionHealth';
 import { ExtractionStepper } from './components/ExtractionStepper';
+import { ReanudarExtraccionButton } from './components/ReanudarExtraccionButton';
+import { puedeReanudar } from './puedeReanudar';
 import {
     resolveResourceStatusPill,
     resolveResourceStatusTooltip,
@@ -93,6 +95,9 @@ interface ResourceCardProps {
      * Optional — when not provided the action is not rendered.
      */
     onCancelExtraction?: () => void;
+    /** Continúa una lectura en cola cortada; la tarjeta lo muestra solo si hay algo que continuar. */
+    onResume?: () => void;
+    isResuming?: boolean;
     onPreview: () => void;
     onSetPhases?: () => void;
     onConfigureCoreStores?: () => void; // Admin: assigns the resource to Core Library stores
@@ -185,6 +190,8 @@ export function ResourceCard({
     onRetryPremium,
     onReextractFromImages,
     onCancelExtraction,
+    onResume,
+    isResuming = false,
     onPreview,
     onSetPhases,
     onConfigureCoreStores,
@@ -234,7 +241,9 @@ export function ResourceCard({
     // sin tiempo en el trigger —540 s de tope— cabe en el callable de
     // reproceso, que tiene 900 s; sin este botón la única salida era
     // borrar el libro y volver a subirlo.
-    const canRetryPremium = !!onRetryPremium && (
+    // Con una lectura a medias, «Reanudar» sigue sin volver a pagar; reprocesar
+    // con Premium arrancaría de cero. No se ofrecen las dos a la vez.
+    const canRetryPremium = !!onRetryPremium && !(onResume && puedeReanudar(resource)) && (
         (!!extractionWarning && resource.textExtractionStatus === 'ready')
         || resource.textExtractionStatus === 'failed'
     );
@@ -254,6 +263,7 @@ export function ResourceCard({
     //    holds the rest.
     const inlineActions = (
         <>
+            <ReanudarExtraccionButton resource={resource} onResume={onResume} isResuming={isResuming} />
             {canRetryPremium && (
                 <Button
                     variant="ghost"

@@ -48,6 +48,14 @@ export interface CargaDeRango {
      * nace sabiendo sólo lo que le pasaron.
      */
     densidadMaxima?: number | null;
+    /**
+     * Generación de la cadena dentro de la corrida. «Reanudar» reusa el
+     * `runId` para no volver a pagar lo leído, así que el guard de corrida ya
+     * no basta para retirar una tarea vieja que seguía en la cola: la
+     * reanudación sube la generación del recurso y toda tarea de una
+     * generación anterior se retira. Ausente = 0 (cadenas de antes de esto).
+     */
+    generacion?: number;
 }
 
 /** Lo mínimo del recurso que la orquestación necesita saber. */
@@ -60,6 +68,8 @@ export interface RecursoDeCorrida {
      * que verlo en `ready` desde una tarea significa que el libro ya se cerró.
      */
     textExtractionStatus?: string;
+    /** Generación vigente de la cadena; ver `CargaDeRango.generacion`. */
+    extractionGeneracion?: number;
 }
 
 export interface PuertasDeRango {
@@ -79,7 +89,8 @@ export interface PuertasDeRango {
         rango: Rango,
         paginas: Array<{ page: number }>,
     ): Promise<void>;
-    guardarTamano(resourceId: string, tamano: number): Promise<void>;
+    /** Guarda el tamaño medido y la densidad que lo dictó, para que una reanudación no arranque a ciegas. */
+    guardarTamano(resourceId: string, tamano: number, densidadMaxima: number): Promise<void>;
     guardarAvance(resourceId: string, avance: Avance): Promise<void>;
     encolar(carga: CargaDeRango): Promise<void>;
     /** Ensambla los rangos y deja el recurso listo. */
@@ -128,6 +139,9 @@ export async function procesarRango(
     if (recurso.extractionRunId !== runId) {
         return { estado: 'descartado', motivo: 'la corrida ya no es la vigente' };
     }
+    if ((carga.generacion ?? 0) !== (recurso.extractionGeneracion ?? 0)) {
+        return { estado: 'descartado', motivo: 'la cadena fue reemplazada por una reanudación' };
+    }
 
     // Un libro cerrado no se vuelve a tocar, ni siquiera por su PROPIA corrida.
     //
@@ -171,7 +185,7 @@ export async function procesarRango(
             tamanoParaElResto = tamanoParaDensidad(referencia);
             // Se guarda AHORA y no al final: un corte por tiempo perdía también
             // lo medido, y el reintento volvía a arrancar conservador.
-            await puertas.guardarTamano(resourceId, tamanoParaElResto);
+            await puertas.guardarTamano(resourceId, tamanoParaElResto, referencia);
         }
     }
 
@@ -191,6 +205,7 @@ export async function procesarRango(
             desde: siguiente.desde, hasta: siguiente.hasta,
             tamano: tamanoParaElResto,
             densidadMaxima: densidadParaElResto,
+            ...(carga.generacion !== undefined ? { generacion: carga.generacion } : {}),
         });
         return { estado: 'siguiente', rango: siguiente, tamano: tamanoParaElResto };
     }

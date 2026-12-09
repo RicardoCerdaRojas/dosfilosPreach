@@ -16,6 +16,8 @@ import { cobrarLlamadaDeExegesis } from '../exegesis/cobroDeExegesis';
 import { readBudgetConfig } from './llmBudget';
 import { MODEL_FAST } from './modelCatalog';
 import { withGeminiRetry } from './geminiRetry';
+import { esGeminiSinSaldo, MENSAJE_SIN_SALDO_ASISTENTE, CODIGO_SIN_SALDO } from './geminiSinSaldo';
+import { registrarSinSaldo } from './estadoDelModelo';
 
 /**
  * Proxy de LLM para las superficies que hoy llaman al modelo DESDE EL NAVEGADOR
@@ -382,8 +384,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                console.error(`[runLlmPrompt] ${feature} (fileSearch) falló`, err);
-                throw new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');
+                throw await fallaDeGemini(feature, 'fileSearch', err);
             }
         }
 
@@ -422,8 +423,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                console.error(`[runLlmPrompt] ${feature} (inlineImage) falló`, err);
-                throw new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');
+                throw await fallaDeGemini(feature, 'inlineImage', err);
             }
         }
 
@@ -457,8 +457,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                console.error(`[runLlmPrompt] ${feature} (config) falló`, err);
-                throw new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');
+                throw await fallaDeGemini(feature, 'config', err);
             }
         }
 
@@ -492,8 +491,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                console.error(`[runLlmPrompt] ${feature} (safety) falló`, err);
-                throw new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');
+                throw await fallaDeGemini(feature, 'safety', err);
             }
         }
 
@@ -510,8 +508,7 @@ export const runLlmPrompt = onCall(
             });
             return { text, tokens: llm.lastTotalTokens, finishReason: null, model };
         } catch (err) {
-            console.error(`[runLlmPrompt] ${feature} falló`, err);
-            throw new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');
+            throw await fallaDeGemini(feature, 'port', err);
         }
     },
 );
@@ -598,3 +595,20 @@ export async function conRespaldo<T>(
 export const SIN_RESPALDO_TRAS_MS = 310_000;
 
 type RutaRazonamiento = import('./ruteoDeModelos').RutaDeModelo['reasoning'];
+
+/**
+ * El error que recibe el navegador cuando falla la llamada a Gemini.
+ *
+ * Si la cuenta se quedó sin saldo, el usuario no tiene nada que corregir y
+ * reintentar no sirve: recibe `unavailable` con un mensaje honesto y un código
+ * para distinguirlo, y el operador recibe el aviso. Cualquier otro fallo sigue
+ * siendo `internal`, como antes.
+ */
+async function fallaDeGemini(feature: string, rama: string, err: unknown): Promise<HttpsError> {
+    console.error(`[runLlmPrompt] ${feature} (${rama}) falló`, err);
+    if (esGeminiSinSaldo(err)) {
+        await registrarSinSaldo(admin.firestore(), `asistente:${feature}`);
+        return new HttpsError('unavailable', MENSAJE_SIN_SALDO_ASISTENTE, { code: CODIGO_SIN_SALDO });
+    }
+    return new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');
+}
