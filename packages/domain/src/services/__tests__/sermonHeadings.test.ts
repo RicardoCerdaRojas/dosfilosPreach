@@ -3,6 +3,7 @@ import { normalizeSermonHeadings } from '../sermonHeadings';
 import { extractSectionsWithBody } from '../sermonSections';
 import { buildReadingBlocks } from '../sermonReading';
 import reales from './fixtures/sermonesConTitulosH1.json';
+import sinH2 from './fixtures/sermonesSinH2.json';
 
 /**
  * Esqueletos (títulos + «texto») de los 6 sermones de producción que traían
@@ -13,10 +14,30 @@ const titulos = (md: string) => md.split('\n').filter((l) => /^#/.test(l));
 const movimientos = (md: string) => extractSectionsWithBody(md).filter((s) => s.title).map((s) => s.title);
 
 describe('normalizeSermonHeadings — la regla D1', () => {
-    it('sin ningún `#`, el texto queda idéntico (los sermones del asistente)', () => {
+    it('con `##` y sin ningún `#`, el texto queda idéntico (los sermones del asistente)', () => {
         const delAsistente = 'Intro\n\n### Contexto\n\ntexto\n\n## Punto I\n\n### Exposición\n\ntexto\n\n#### hondo\n\n## Conclusión';
         expect(normalizeSermonHeadings(delAsistente)).toBe(delAsistente);
         expect(normalizeSermonHeadings('')).toBe('');
+    });
+
+    it('con un solo `##` y varios `###`, el `##` sigue siendo el movimiento: nada cambia', () => {
+        const md = '## Único movimiento\n\n### a\n\ntexto\n\n### b';
+        expect(normalizeSermonHeadings(md)).toBe(md);
+    });
+
+    it('sin títulos, el texto queda idéntico', () => {
+        expect(normalizeSermonHeadings('solo texto\n\n**negrita**\n\n#hashtag')).toBe('solo texto\n\n**negrita**\n\n#hashtag');
+    });
+
+    it('sin `#` ni `##`: el nivel más alto que se repite es el movimiento (`###` → `##`, `####` → `###`)', () => {
+        expect(normalizeSermonHeadings('### Introducción\n\n#### Contexto\n\ntexto\n\n### I. Uno\n\n#### Lectura\n\n### Conclusión')).toBe(
+            '## Introducción\n\n### Contexto\n\ntexto\n\n## I. Uno\n\n### Lectura\n\n## Conclusión',
+        );
+        expect(normalizeSermonHeadings('texto\n\n#### A\n\n#### B\n\n###### hondo')).toBe('texto\n\n## A\n\n## B\n\n#### hondo');
+    });
+
+    it('sin `#` ni `##` y un solo título: ese título es el movimiento', () => {
+        expect(normalizeSermonHeadings('texto\n\n### Único\n\nmás')).toBe('texto\n\n## Único\n\nmás');
     });
 
     it('un solo `#` en la primera línea es el título repetido: se quita y lo demás queda igual', () => {
@@ -114,6 +135,43 @@ describe('los 6 sermones reales con `#`', () => {
                 const bloques = buildReadingBlocks(s.body) as Array<{ kind?: string; text?: string }>;
                 expect(bloques.some((b) => /^#/.test(b.text ?? '')), `${nombre} / ${s.title}`).toBe(false);
             }
+        }
+    });
+});
+
+const S = sinH2 as Record<string, string>;
+
+describe('los 15 sermones reales sin `#` ni `##` (2026-12-13)', () => {
+    it('cada uno sale con movimientos `##` y el texto no cambia', () => {
+        expect(Object.keys(S)).toHaveLength(15);
+        for (const [nombre, md] of Object.entries(S)) {
+            expect(movimientos(md).length, nombre).toBeGreaterThanOrEqual(1);
+            const n = normalizeSermonHeadings(md);
+            expect(titulos(n).some((t) => /^##\s/.test(t)), nombre).toBe(true);
+            const texto = (x: string) => x.split('\n').filter((l) => !/^ {0,3}#{1,6}\s/.test(l)).join('\n').trim();
+            expect(texto(n), nombre).toBe(texto(md));
+        }
+    });
+
+    it('Esdras 5 («¿Quién ha dado la orden…?»): Introducción, los 3 puntos y la Conclusión; los subtítulos quedan dentro', () => {
+        const md = S['¿Quién ha dado la orden de edificar esta casa?']!;
+        expect(movimientos(md)).toEqual([
+            'Introducción',
+            'I. La Palabra de Dios reanima la obra (5:1-5)',
+            'II. La providencia de Dios defiende la obra (5:6–6:12)',
+            'III. La orden de Dios termina la obra (6:13-15)',
+            'Conclusión',
+        ]);
+        const intro = extractSectionsWithBody(md)[0]!;
+        expect(intro.body).toMatch(/^### Ilustración de apertura/);
+        expect(intro.body).toContain('### Proposición homilética');
+    });
+
+    it('la serie de Esdras: cada sermón empieza en Introducción y termina en Conclusión', () => {
+        for (const nombre of ['El Dios que despierta a su pueblo', 'Cada uno en su lugar: El Dios que reúne a su pueblo', 'Restaurando la adoración a la manera de Dios', 'Una respuesta ante la oposición y el desánimo', 'Porque para siempre es su misericordia']) {
+            const m = movimientos(S[nombre]!);
+            expect(m[0], nombre).toBe('Introducción');
+            expect(m.at(-1), nombre).toBe('Conclusión');
         }
     });
 });

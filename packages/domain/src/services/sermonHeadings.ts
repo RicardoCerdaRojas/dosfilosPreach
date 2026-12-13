@@ -5,8 +5,14 @@
  * pegado a mano puede traer `#` (medido en producción, 2026-12-06: 5 de 217
  * sermones, todos creados en blanco).
  *
- * Regla (D1 de la corrección de títulos, aprobada por el fundador):
- *   1. Sin ningún `#`, el texto no se toca (los sermones del asistente).
+ * Regla (D1 de la corrección de títulos, aprobada por el fundador; el caso
+ * sin `##` se sumó el 2026-12-13):
+ *   1. Con `##` y sin ningún `#`, el texto no se toca (los sermones del
+ *      asistente). Sin títulos, tampoco. Un sermón SIN `#` NI `##` pero con
+ *      títulos más hondos sí pasa por la regla 3: el escrito en blanco que
+ *      empieza en `### Introducción` (medido en producción, 2026-12-13: 15 de
+ *      137 sermones con contenido, entre ellos la serie de Esdras) quedaba
+ *      entero como un solo movimiento en el púlpito.
  *   2. Un solo `#` que es la primera línea con texto: es el título repetido;
  *      se quita (como `stripSermonHeader` en el paso de Facultad).
  *   3. Si no, el nivel de movimiento es el más alto que se repite al menos dos
@@ -53,7 +59,8 @@ function leer(markdown: string): Linea[] {
 export function normalizeSermonHeadings(markdown: string): string {
     if (!markdown) return markdown;
     let lineas = leer(markdown);
-    if (!lineas.some((l) => l.nivel === 1)) return markdown;
+    const hay = (nivel: number) => lineas.some((l) => l.nivel === nivel);
+    if (!hay(1) && hay(2)) return markdown;
 
     // 2. El título repetido arriba: se quita y lo demás sigue la regla 3
     // («# Título» y después solo `###` también tiene movimientos).
