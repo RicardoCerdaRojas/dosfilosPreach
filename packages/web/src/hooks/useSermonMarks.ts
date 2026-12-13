@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -9,6 +9,7 @@ import {
     locateRenderedSelection,
     markIsSafe,
     overlappingMark,
+    rehomeAnnotations,
     type HighlightColor,
     type MarkStyle,
 } from '@dosfilos/domain';
@@ -80,7 +81,9 @@ export function useSermonMarks(sermonId: string | undefined, content: string, ro
         enabled: !!sermonId,
         staleTime: 30_000,
     });
-    const marks = query.data ?? [];
+    // Una marca cuyo movimiento ya no existe (título renombrado, sermón que se
+    // dividió en movimientos) se muestra donde está su texto; no se reescribe.
+    const marks = useMemo(() => rehomeAnnotations(query.data ?? [], extractSectionsWithBody(content)), [query.data, content]);
     const [selection, setSelection] = useState<ScreenSelection | null>(null);
 
     // Lo seleccionado dentro del manuscrito (mouse, toque y teclado).

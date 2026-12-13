@@ -28,7 +28,7 @@ const B = { slug: 'b', title: 'B', body: 'Primera de B. Segunda de B.' };
 const stroke = (y: number): InkStroke => ({ points: [{ x: 0, y }, { x: 1, y }], width: 0.05, color: 'ink' });
 
 function Sonda({ section, onApi }: { section: typeof A; onApi: (api: Api) => void }) {
-    onApi(useInkNotes('s1', [{ section, sentenceStarts: [0, 14] }], `k-${section.slug}`, section.slug));
+    onApi(useInkNotes('s1', [{ section, sentenceStarts: [0, 14] }], `k-${section.slug}`, section.slug, [A, B]));
     return null;
 }
 
@@ -43,6 +43,7 @@ function SondaContinua({ onApi }: { onApi: (api: Api) => void }) {
             ],
             'k-todo',
             'sermon',
+            [A, B],
         ),
     );
     return null;
@@ -169,7 +170,7 @@ describe('tinta anclada antes de leer el formato del editor', () => {
         const starts = buildReadingBlocks(U.body).flatMap((b) => b.units.map((u) => u.sourceStart));
         expect(starts).toEqual([0, 25]);
         function SondaU({ onApi }: { onApi: (api: Api) => void }) {
-            onApi(useInkNotes('s1', [{ section: U, sentenceStarts: starts }], 'k-u', 'u'));
+            onApi(useInkNotes('s1', [{ section: U, sentenceStarts: starts }], 'k-u', 'u', [U]));
             return null;
         }
         act(() => {

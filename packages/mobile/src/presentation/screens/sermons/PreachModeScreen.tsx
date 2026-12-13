@@ -325,6 +325,7 @@ export default function PreachModeScreen({
         inkLayoutKey,
         // El historial es del movimiento en páginas; del sermón, en continuo.
         continuousOn ? '§continuo' : (section?.slug ?? ''),
+        sections,
     );
 
     // El presupuesto de tiempo por movimiento alimenta el riel (D2). Por
@@ -552,6 +553,7 @@ export default function PreachModeScreen({
         id ?? '',
         continuousOn ? sections : section ? [section] : [],
         readingMode !== 'eink',
+        sections,
     );
 
 

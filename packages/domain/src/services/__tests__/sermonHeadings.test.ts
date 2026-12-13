@@ -145,6 +145,11 @@ describe('los 15 sermones reales sin `#` ni `##` (2026-12-13)', () => {
     it('cada uno sale con movimientos `##` y el texto no cambia', () => {
         expect(Object.keys(S)).toHaveLength(15);
         for (const [nombre, md] of Object.entries(S)) {
+            // Ningún bloque sin título se traga un título: cada título del
+            // nivel de movimiento es un movimiento.
+            for (const s of extractSectionsWithBody(md).filter((x) => !x.title)) {
+                expect(s.body, nombre).not.toMatch(/^ {0,3}#{1,6}\s/m);
+            }
             expect(movimientos(md).length, nombre).toBeGreaterThanOrEqual(1);
             const n = normalizeSermonHeadings(md);
             expect(titulos(n).some((t) => /^##\s/.test(t)), nombre).toBe(true);
