@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { buildAnnotationAnchor, firstReadIndex, resolveAnnotationAnchor } from '@dosfilos/domain';
+import { buildAnnotationAnchor, firstReadIndex, rehomeAnnotations, resolveAnnotationAnchor } from '@dosfilos/domain';
 import type { InkColor, InkNote, InkStroke, InkTool, SermonAnnotationAnchor } from '@dosfilos/domain';
 
 import { SermonSection } from '@/core/utils/sermonSections';
@@ -78,6 +78,12 @@ export function useInkNotes(
      * el sermón entero en continuo. Al cambiar, empieza vacío.
      */
     historyScope: string,
+    /**
+     * El sermón ENTERO. Una nota cuyo movimiento ya no existe se dibuja en el
+     * que tiene su texto (`rehomeAnnotations`); con solo los de la vista, la
+     * de otro movimiento parecería huérfana.
+     */
+    sermonSections: readonly SermonSection[],
 ) {
     const queryClient = useQueryClient();
     const history = useInkHistory(historyScope);
@@ -115,12 +121,13 @@ export function useInkNotes(
     };
     const sectionOf = (slug: string) => sections.find((s) => s.section.slug === slug);
 
-    const { data: notes } = useQuery({
+    const { data: storedNotes } = useQuery({
         queryKey: key,
         queryFn: () => repository.listInk(sermonId),
         enabled: !!sermonId,
         staleTime: Infinity,
     });
+    const notes = storedNotes && rehomeAnnotations(storedNotes, sermonSections);
 
     const sectionNotes = (notes ?? []).filter((n) => sections.some((s) => s.section.slug === n.sectionSlug));
     const current = () => queryClient.getQueryData<InkNote[]>(key) ?? [];

@@ -43,7 +43,7 @@ const OTRA = { slug: 'tormenta', title: 'La tormenta', body: 'Jehová hizo levan
 
 function Sonda({ onApi }: { onApi: (api: Api) => void }) {
     // Dos movimientos a la vista, como en el sermón continuo.
-    onApi(usePreachHighlights('s1', [SECTION, OTRA], false));
+    onApi(usePreachHighlights('s1', [SECTION, OTRA], false, [SECTION, OTRA]));
     return null;
 }
 

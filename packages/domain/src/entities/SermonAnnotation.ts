@@ -144,25 +144,93 @@ export function resolveAnnotationAnchor(
         return { start: anchor.offset, end: anchor.offset + anchor.exact.length };
     }
 
-    let best: ResolvedAnchor | null = null;
-    let bestScore = -Infinity;
+    const best = bestOccurrence(anchor, body);
+    return best ? { start: best.start, end: best.end } : null;
+}
+
+interface Occurrence extends ResolvedAnchor {
+    /** Context characters that agree (prefix + suffix). */
+    context: number;
+    /** `context` minus a distance fraction below 1 that only breaks ties. */
+    score: number;
+}
+
+/**
+ * The occurrence of `exact` in `body` whose surrounding context agrees best;
+ * among equal context, the one nearest the recorded offset (two occurrences
+ * of one body differ by less than one in the distance term, so it never
+ * outweighs a character of context). Not comparable across bodies: the
+ * offset belongs to one text.
+ */
+function bestOccurrence(anchor: SermonAnnotationAnchor, body: string): Occurrence | null {
+    let best: Occurrence | null = null;
     let at = body.indexOf(anchor.exact);
     while (at !== -1) {
         const end = at + anchor.exact.length;
         const prefix = body.slice(Math.max(0, at - ANCHOR_CONTEXT_CHARS), at);
         const suffix = body.slice(end, end + ANCHOR_CONTEXT_CHARS);
-        // Context agreement dominates; distance only breaks ties.
-        const score =
-            commonSuffixLength(prefix, anchor.prefix) +
-            commonPrefixLength(suffix, anchor.suffix) -
-            Math.abs(at - anchor.offset) / (body.length + 1);
-        if (score > bestScore) {
-            bestScore = score;
-            best = { start: at, end };
-        }
+        const context = commonSuffixLength(prefix, anchor.prefix) + commonPrefixLength(suffix, anchor.suffix);
+        const score = context - Math.abs(at - anchor.offset) / (body.length + 1);
+        if (!best || score > best.score) best = { start: at, end, context, score };
         at = body.indexOf(anchor.exact, at + 1);
     }
     return best;
+}
+
+/**
+ * Contexto mínimo que tiene que coincidir para mudar una marca de movimiento.
+ * Una coincidencia suelta acierta 2 o 3 caracteres (un espacio, un signo); la
+ * marca vieja en su lugar nuevo, casi siempre 40 de un lado, pero puede quedar
+ * en pocos más de 10: al comienzo de un movimiento el título ya no es parte
+ * del cuerpo, y al final del sermón el sufijo guardado es corto.
+ */
+const MIN_CONTEXT_TO_MOVE = 10;
+
+/**
+ * Marcas que quedaron en el movimiento equivocado, llevadas al movimiento
+ * donde está su texto. Pasa cuando el sermón se divide distinto: un título
+ * renombrado en la web cambia el slug, y un sermón escrito en blanco desde
+ * `###` era un solo bloque (`preambulo`) hasta que la regla de títulos lo
+ * partió en movimientos (2026-12-13). Si ese sermón tenía texto antes del
+ * primer título, `preambulo` sigue existiendo, pero ya solo con ese texto.
+ *
+ * Una marca se muda solo si en otro movimiento su contexto coincide
+ * ESTRICTAMENTE mejor que en el suyo, y en al menos `MIN_CONTEXT_TO_MOVE`:
+ * la marca cuyo texto se borró no aparece sobre una coincidencia suelta (se
+ * oculta, como siempre). Entre movimientos se compara solo el contexto; la
+ * posición guardada no sirve de una sección a otra. En empate, el primero.
+ * Devuelve el mismo objeto cuando no hay cambio.
+ *
+ * En memoria: esto no escribe en Firestore. Si una acción del pastor vuelve a
+ * guardar la marca entera (deshacer un borrado de tinta), se guarda ya en su
+ * movimiento nuevo.
+ *
+ * `sections` tiene que ser el sermón ENTERO: con solo los movimientos a la
+ * vista, la marca de otro movimiento parecería huérfana y se mudaría a una
+ * frase repetida de la página.
+ */
+export function rehomeAnnotations<T extends SermonAnnotationAnchor>(
+    marks: readonly T[],
+    sections: readonly { slug: string; body: string }[],
+): T[] {
+    return marks.map((mark) => {
+        if (!mark.exact) return mark;
+        const stored = mark.prefix.length + mark.suffix.length;
+        const own = sections.find((s) => s.slug === mark.sectionSlug);
+        const ownContext = own ? (bestOccurrence(mark, own.body)?.context ?? -1) : -1;
+        // Con todo el contexto en su movimiento, ninguno puede ganarle (atajo:
+        // la gran mayoría de las marcas, en cada render).
+        if (ownContext >= stored) return mark;
+        const needed = Math.max(ownContext + 1, Math.min(MIN_CONTEXT_TO_MOVE, stored));
+        let home: { slug: string; start: number; context: number } | null = null;
+        for (const section of sections) {
+            const found = bestOccurrence(mark, section.body);
+            if (found && found.context >= needed && (!home || found.context > home.context)) {
+                home = { slug: section.slug, start: found.start, context: found.context };
+            }
+        }
+        return home ? { ...mark, sectionSlug: home.slug, offset: home.start } : mark;
+    });
 }
 
 function commonPrefixLength(a: string, b: string): number {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { buildAnnotationAnchor, glyphAction, resolveAnnotationAnchor } from '@dosfilos/domain';
+import { buildAnnotationAnchor, glyphAction, rehomeAnnotations, resolveAnnotationAnchor } from '@dosfilos/domain';
 import type { HighlightColor, MarkStyle, PreacherGlyph } from '@dosfilos/domain';
 
 import { SermonSection } from '@/core/utils/sermonSections';
@@ -35,15 +35,23 @@ export function usePreachHighlights(
      */
     sections: readonly SermonSection[],
     hapticsEnabled: boolean,
+    /**
+     * El sermón ENTERO. Una marca cuyo movimiento ya no existe se muestra en
+     * el que tiene su texto (`rehomeAnnotations`); con solo los de la vista,
+     * la de otro movimiento parecería huérfana.
+     */
+    sermonSections: readonly SermonSection[],
 ) {
     /** Lo que el dedo está seleccionando ahora mismo, y en qué movimiento. */
     const [selection, setSelection] = useState<{ slug: string; range: SelectionRange } | null>(null);
     /** Selección confirmada, con la Y donde soltó, para colocar el popover. */
     const [pending, setPending] = useState<{ slug: string; range: SelectionRange; y: number } | null>(null);
 
-    const { data: annotations } = useAnnotations(sermonId);
+    const { data: storedAnnotations } = useAnnotations(sermonId);
     const { create, recolor, remove } = useHighlightMutations(sermonId);
-    const { data: glyphMarks } = useGlyphs(sermonId);
+    const { data: storedGlyphs } = useGlyphs(sermonId);
+    const annotations = storedAnnotations && rehomeAnnotations(storedAnnotations, sermonSections);
+    const glyphMarks = storedGlyphs && rehomeAnnotations(storedGlyphs, sermonSections);
     const glyphMutations = useGlyphMutations(sermonId);
 
     const sectionOf = (slug: string) => sections.find((s) => s.slug === slug);
