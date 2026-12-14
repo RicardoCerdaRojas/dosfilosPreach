@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import type { Extraction } from '@dosfilos/domain';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useMarkdownAutosave } from './hooks/useMarkdownAutosave';
+import { useSubscription } from '@/hooks/useSubscription';
 
 /**
  * Cross-session library page at /dashboard/faculty/library. Lists every
@@ -27,6 +28,7 @@ export function FacultyLibraryPage() {
     const { t } = useTranslation('faculty');
     const { confirm, confirmDialog } = useConfirm();
     const navigate = useNavigate();
+    const enEsencial = useSubscription().vista?.estado === 'esencial';
     const { extractions, isLoading } = useUserExtractions();
     const { projects } = useFacultyProjects();
     const { updateMarkdown, rename, addToProject, removeFromProject, deleteExtraction } = useExtractionMutations();
@@ -160,15 +162,15 @@ export function FacultyLibraryPage() {
                                 {t('library.empty.title')}
                             </h2>
                             <p className="text-sm text-muted-foreground leading-relaxed">
-                                {t('library.empty.body')}
+                                {t(enEsencial ? 'library.empty.bodyEsencial' : 'library.empty.body')}
                             </p>
                         </div>
                         <Button
-                            onClick={() => navigate('/dashboard/faculty')}
+                            onClick={() => navigate(enEsencial ? '/dashboard/subscription' : '/dashboard/faculty')}
                             className="bg-primary-solid hover:bg-primary-solid-hover text-primary-foreground gap-2"
                         >
-                            <MessageSquareQuote className="h-4 w-4" />
-                            {t('library.empty.cta')}
+                            {!enEsencial && <MessageSquareQuote className="h-4 w-4" />}
+                            {t(enEsencial ? 'library.empty.ctaEsencial' : 'library.empty.cta')}
                             <ArrowRight className="h-4 w-4" />
                         </Button>
                     </div>
