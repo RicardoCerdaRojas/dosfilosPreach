@@ -1,6 +1,6 @@
 import React from 'react';
 import { type GestureResponderEvent, Text, TouchableOpacity, View, type LayoutChangeEvent, useWindowDimensions } from 'react-native';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
 import type { HighlightColor, MarkStyle, PreacherGlyph, ReadingBlock, ReadingUnit, UnitMetric } from '@dosfilos/domain';
 
@@ -17,6 +17,7 @@ import {
 } from '@/core/theme/typography';
 import { edgeTurnsPage } from '@/presentation/screens/sermons/preachGestures';
 import { SelectableParagraph, SelectionRange, type UnitLines } from './SelectableParagraph';
+import { useWholeViewTapTarget, type TapTarget } from './preachTapTargets';
 
 /** Marca ya reanclada al cuerpo crudo de ESTA sección. */
 export interface ResolvedGlyph {
@@ -310,43 +311,18 @@ export function PreachSectionBody({
                 ) : block.kind === 'quote' ? (
                     // Plegada (opción): el aparato de estudio de P5, para quien
                     // usa las citas como notas que no se dicen en voz alta.
-                    <TouchableOpacity
+                    <CollapsedQuote
                         key={blockIndex}
+                        text={block.text}
+                        tokens={tokens}
+                        fontSize={fontSize}
                         onPress={(e?: GestureResponderEvent) => {
                             // Plegada también cede el costado a pasar página.
                             const x = e?.nativeEvent?.pageX;
                             if (x !== undefined && edgeTurnsPage(x, screenWidth, live)) onTapAt(x);
                             else onPressApparatus(block.text);
                         }}
-                        accessibilityRole="button"
-                        accessibilityLabel={block.text.replace(/\n/g, ' ')}
-                        className="flex-row items-center"
-                        style={{
-                            borderLeftWidth: 2,
-                            borderLeftColor: tokens.border,
-                            paddingLeft: fontSize * 0.4,
-                            paddingVertical: fontSize * 0.25,
-                            marginBottom: fontSize * PARAGRAPH_GAP_EM,
-                        }}
-                    >
-                        <MaterialIcons
-                            name="format-quote"
-                            size={fontSize * TYPE_SCALE.apparatus}
-                            color={tokens.textSecondary}
-                        />
-                        <Text
-                            numberOfLines={1}
-                            style={{
-                                color: tokens.textSecondary,
-                                fontSize: fontSize * TYPE_SCALE.apparatus,
-                                marginLeft: fontSize * 0.25,
-                                flex: 1,
-                            }}
-                            className="font-lexend"
-                        >
-                            {block.text.replace(/\n/g, ' · ')}
-                        </Text>
-                    </TouchableOpacity>
+                    />
                 ) : block.kind === 'listitem' ? (
                     <View
                         key={blockIndex}
@@ -464,5 +440,59 @@ function MeasuredParagraph({
         <View ref={ref} style={style} onLayout={onLayout}>
             {children}
         </View>
+    );
+}
+
+/**
+ * La cita plegada (aparato de estudio). Se anota como blanco de toque: con
+ * «sólo Apple Pencil» la capa de tinta la tapa y el dedo no la alcanzaba.
+ */
+function CollapsedQuote({
+    text,
+    tokens,
+    fontSize,
+    onPress,
+}: {
+    text: string;
+    tokens: ReadingModeTokens;
+    fontSize: number;
+    onPress: (e?: GestureResponderEvent) => void;
+}) {
+    const view = useRef<View>(null);
+    const target = useMemo<TapTarget>(() => ({ kind: 'apparatus', text }), [text]);
+    useWholeViewTapTarget(view, target);
+    return (
+        <TouchableOpacity
+            ref={view}
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={text.replace(/\n/g, ' ')}
+            className="flex-row items-center"
+            style={{
+                borderLeftWidth: 2,
+                borderLeftColor: tokens.border,
+                paddingLeft: fontSize * 0.4,
+                paddingVertical: fontSize * 0.25,
+                marginBottom: fontSize * PARAGRAPH_GAP_EM,
+            }}
+        >
+            <MaterialIcons
+                name="format-quote"
+                size={fontSize * TYPE_SCALE.apparatus}
+                color={tokens.textSecondary}
+            />
+            <Text
+                numberOfLines={1}
+                style={{
+                    color: tokens.textSecondary,
+                    fontSize: fontSize * TYPE_SCALE.apparatus,
+                    marginLeft: fontSize * 0.25,
+                    flex: 1,
+                }}
+                className="font-lexend"
+            >
+                {text.replace(/\n/g, ' · ')}
+            </Text>
+        </TouchableOpacity>
     );
 }
