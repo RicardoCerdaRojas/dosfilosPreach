@@ -408,14 +408,16 @@
         "empty": {
             "title": "Aún no tienes recursos guardados",
             "body": "Cuando converses con un tutor podrás extraer bosquejos, guías de estudio, devocionales y más. Todos quedan aquí organizados por sesión.",
-            "cta": "Iniciar una sesión"
+            "cta": "Iniciar una sesión",
+            "bodyEsencial": "Los bosquejos, guías y devocionales que extraigas de tus sesiones con los tutores quedan aquí. Los tutores vuelven al elegir un plan.",
+            "ctaEsencial": "Elegir plan"
         },
         "projectLibraryFallbackTitle": "Recursos del proyecto",
         "projectSubtitle": "Recursos anclados a este proyecto.",
         "count_one": "{{count}} recurso",
         "count_other": "{{count}} recursos",
         "pickProject": "Elige el número del proyecto al que quieres anclar:",
-        "microActionsUnavailable": "Las micro-acciones de IA solo están disponibles dentro de una sesión de chat."
+        "microActionsUnavailable": "Estas acciones solo están disponibles dentro de una sesión con un tutor."
     },
     "dialogs": {
         "deleteSessionTitle": "¿Eliminar esta sesión?",

@@ -408,14 +408,16 @@
         "empty": {
             "title": "You don't have any saved resources yet",
             "body": "Once you have conversations with a tutor, you'll be able to extract sermon outlines, study guides, devotionals, and more. They all live here, organized by session.",
-            "cta": "Start a session"
+            "cta": "Start a session",
+            "bodyEsencial": "The outlines, guides, and devotionals you extract from your tutor sessions live here. The tutors come back when you choose a plan.",
+            "ctaEsencial": "Choose a plan"
         },
         "projectLibraryFallbackTitle": "Project resources",
         "projectSubtitle": "Resources pinned to this project.",
         "count_one": "{{count}} resource",
         "count_other": "{{count}} resources",
         "pickProject": "Type the number of the project to pin to:",
-        "microActionsUnavailable": "AI micro-actions are only available inside a chat session."
+        "microActionsUnavailable": "These actions are only available inside a session with a tutor."
     },
     "dialogs": {
         "deleteSessionTitle": "Delete this session?",

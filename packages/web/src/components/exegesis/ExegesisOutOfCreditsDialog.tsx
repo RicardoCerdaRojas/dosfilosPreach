@@ -14,6 +14,8 @@ import { fireExegesisPricingEvent } from '@dosfilos/application';
 import { useFirebase } from '@/context/firebase-context';
 import { useSubscription } from '@/hooks/useSubscription';
 import { DialogoDeFuncionPausada } from '@/components/cuenta/FuncionPausada';
+import { useNavigate } from 'react-router-dom';
+import { modoDelAviso } from './modoDelAviso';
 
 interface ExegesisOutOfCreditsDialogProps {
     open: boolean;
@@ -60,8 +62,11 @@ export function ExegesisOutOfCreditsDialog({
     const quota = useExegesisQuota();
     const { user } = useFirebase();
     const { vista } = useSubscription();
+    const navigate = useNavigate();
 
-    const noAccess = quota?.noAccess === true;
+    // La misma regla que la tarjeta que abrió este diálogo.
+    const modo = quota && vista ? modoDelAviso(quota, vista) : null;
+    const noAccess = modo === 'noIncluida';
     const hasPack = (quota?.packBalanceUsd ?? 0) > 0;
 
     const trackUpgradeClick = (surface: 'upgrade_plan' | 'buy_pack') => {
@@ -75,7 +80,7 @@ export function ExegesisOutOfCreditsDialog({
 
     // Acceso esencial sin paquete (fase 2): no es saldo agotado, es una función
     // en pausa. Con paquete comprado aparte se ofrece lo de siempre.
-    if (vista?.estado === 'esencial' && !hasPack) {
+    if (modo === 'pausada') {
         return <DialogoDeFuncionPausada open={open} onOpenChange={onOpenChange} funcion="exegesis" />;
     }
 
@@ -84,8 +89,10 @@ export function ExegesisOutOfCreditsDialog({
             <DialogContent className="max-w-md">
                 <DialogHeader>
                     <DialogTitle className="inline-flex items-center gap-2">
-                        <ShieldAlert className="h-4 w-4 text-warning" />
-                        {t('quota.outOfCredits.title')}
+                        {noAccess
+                            ? <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                            : <ShieldAlert className="h-4 w-4 text-warning" aria-hidden="true" />}
+                        {noAccess ? t('quota.outOfCredits.noAccessTitle') : t('quota.outOfCredits.title')}
                     </DialogTitle>
                     <DialogDescription>
                         {noAccess
@@ -140,8 +147,10 @@ export function ExegesisOutOfCreditsDialog({
                                     <Button
                                         onClick={() => {
                                             trackUpgradeClick('upgrade_plan');
-                                            onUpgradePlan?.();
                                             onOpenChange(false);
+                                            // Sin destino propio, a los planes: el botón nunca queda mudo.
+                                            if (onUpgradePlan) onUpgradePlan();
+                                            else navigate('/dashboard/subscription');
                                         }}
                                         className="bg-primary-solid hover:bg-primary-solid-hover text-primary-foreground w-full"
                                     >
