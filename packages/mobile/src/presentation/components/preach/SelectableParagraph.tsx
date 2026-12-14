@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { GestureResponderEvent, LayoutRectangle, Text, View, useWindowDimensions } from 'react-native';
 import type { ReadingUnit } from '@dosfilos/domain';
 import { findBibleReferences, splitWords } from '@dosfilos/domain';
@@ -6,6 +6,7 @@ import { findBibleReferences, splitWords } from '@dosfilos/domain';
 import { formattedFont, type FaceFamilies } from '@/core/theme/typography';
 import { tokenizeCitations } from '@/core/utils/sermonSections';
 import { wordTapAction } from '@/presentation/screens/sermons/preachGestures';
+import { measureInWindow, rectUnder, useTapTargets, type TapTarget } from './preachTapTargets';
 
 /** Subrayado, tachado, los dos o ninguno. */
 const decorationOf = (underline: boolean, strike: boolean) =>
@@ -232,6 +233,39 @@ export function SelectableParagraph({
             });
         });
     });
+
+    // Con «sólo Apple Pencil» la capa de tinta tapa el párrafo: el dedo no
+    // llega a sus citas ni referencias. La pantalla pregunta aquí qué hay
+    // bajo el dedo (`preachTapTargets`). Sólo se anota si algo se puede abrir.
+    const tapTargets = useTapTargets();
+    const tappable = words.some((w) => w.ordinals !== null || w.reference !== null);
+    // Las palabras de ESTE render, para el buscador: se anota una vez y no en
+    // cada render (las palabras se arman de nuevo cada vez).
+    const placedWords = useRef<PlacedWord[]>([]);
+    useEffect(() => {
+        placedWords.current = words;
+    });
+    useEffect(() => {
+        if (!tapTargets || !tappable) return;
+        return tapTargets.register(async (pageX, pageY) => {
+            // Se mide ahora: en el documento continuo el párrafo se desplazó.
+            const at = await measureInWindow(container.current);
+            if (!at) return null;
+            // Sólo las palabras de ahora: al pasar de página el párrafo se
+            // reusa con menos palabras y quedan posiciones de la anterior.
+            const placed = placedWords.current;
+            const live = [...rects.current.entries()].filter(([i]) => i < placed.length);
+            const hit = rectUnder(live, pageX - at.x, pageY - at.y);
+            if (!hit) return null;
+            const word = placed[hit.key];
+            const target: TapTarget | null = word?.ordinals
+                ? { kind: 'citation', ordinals: word.ordinals }
+                : word?.reference
+                  ? { kind: 'reference', reference: word.reference }
+                  : null;
+            return { target, distance: hit.distance };
+        });
+    }, [tapTargets, tappable]);
 
     const wordAt = (pageX: number, pageY: number): PlacedWord | null => {
         const x = pageX - origin.current.x;

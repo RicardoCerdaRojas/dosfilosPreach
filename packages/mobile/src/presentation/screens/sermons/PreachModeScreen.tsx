@@ -72,7 +72,8 @@ import { readingPassageFor, verseTextFor } from '@/data/repositories/bible/Bible
 import { rehearsalSessionId } from '@/data/offline/preachSession';
 import { useConnectivityStore } from '@/presentation/state/connectivity.store';
 import { useUIStore } from '@/presentation/state/ui.store';
-import { createGestureGate, penPressAction, swipeDirection, tapZone } from './preachGestures';
+import { createGestureGate, edgeTurnsPage, fingerTapAction, penPressAction, swipeDirection, tapZone } from './preachGestures';
+import { createTapTargets, TapTargetsContext, type TapTarget } from '@/presentation/components/preach/preachTapTargets';
 import { focusOnArrival, isDimmed, stepFocus } from './readingFocus';
 import {
     anchoredStep,
@@ -199,6 +200,8 @@ export default function PreachModeScreen({
     const stopTouch = useRef(false);
     // Toques: un dedo pasa página, dos dedos dos veces apagan (A3).
     const [gate] = useState(createGestureGate);
+    /** Citas, referencias y citas plegadas a la vista: el dedo las abre a través de la capa de tinta. */
+    const [tapTargets] = useState(createTapTargets);
     const swipeStart = useRef<{ x: number; y: number } | null>(null);
     /**
      * Documento continuo: a qué movimiento ir apenas el documento esté medido
@@ -434,6 +437,9 @@ export default function PreachModeScreen({
         _index: number,
         onUnitMetrics: (metrics: UnitMetric[]) => void,
     ) => (
+        // La copia invisible que mide las páginas no abre nada: sin esto, un
+        // toque mientras se mide abría una cita de otro lugar del movimiento.
+        <TapTargetsContext.Provider value={null}>
         <PreachSectionBody
             blocks={[block]}
             onUnitMetrics={onUnitMetrics}
@@ -451,6 +457,7 @@ export default function PreachModeScreen({
             onPressCitation={() => undefined}
             onPressApparatus={() => undefined}
         />
+        </TapTargetsContext.Provider>
     );
 
     // Lo que va arriba de la primera página del movimiento. Se mide para
@@ -887,15 +894,33 @@ export default function PreachModeScreen({
 
     /**
      * Con «sólo Apple Pencil» el dedo toca la capa de tinta: su toque o su
-     * deslizamiento hace lo mismo que sobre el texto (T-9).
+     * deslizamiento hace lo mismo que sobre el texto (T-9). La capa tapa el
+     * texto, así que se pregunta qué hay bajo el dedo: una cita, una
+     * referencia o una cita plegada se abren como si se tocaran.
      */
-    const handleFingerOnInk = (startX: number, endX: number) => {
+    const handleFingerOnInk = (startX: number, endX: number, tapAt: { x: number; y: number } | null) => {
         ensureClockStarted();
         const swipe = swipeDirection(startX, endX);
         if (swipe !== 0) {
             step(swipe);
             return;
         }
+        // Predicando, el costado pasa página sin mirar qué hay debajo.
+        if (!tapAt || edgeTurnsPage(endX, width, liveTouch)) {
+            fingerTapOnInk(null, endX);
+            return;
+        }
+        void tapTargets
+            .find(tapAt.x, tapAt.y)
+            .catch(() => null)
+            .then((under) => fingerTapOnInk(under, endX));
+    };
+
+    const fingerTapOnInk = (under: TapTarget | null, endX: number) => {
+        const action = fingerTapAction(under?.kind ?? null, endX, width, liveTouch);
+        if (action === 'citation' && under?.kind === 'citation') return openCitation(under.ordinals);
+        if (action === 'reference' && under?.kind === 'reference') return setVerseRef(under.reference);
+        if (action === 'apparatus' && under?.kind === 'apparatus') return setApparatus(under.text);
         const zone = tapZone(endX, width);
         if (zone === 'back') step(-1);
         else if (zone === 'forward') step(1);
@@ -1195,6 +1220,7 @@ export default function PreachModeScreen({
                 anotado al bajar el dedo: los manejadores del sistema de
                 respuesta pasados a Pressable quedaban pisados por los suyos y
                 el deslizamiento nunca pasaba página (revisión de A3). */}
+            <TapTargetsContext.Provider value={tapTargets}>
             <Pressable
                 className="flex-1"
                 onPress={(e) => handleTap(e.nativeEvent.pageX)}
@@ -1435,6 +1461,7 @@ export default function PreachModeScreen({
                     />
                 ) : null}
             </Pressable>
+            </TapTargetsContext.Provider>
 
             {/* P7 — el tercio inferior es el tablero: timer y riel, los dos
                 datos que se consultan de reojo desde el atril. */}

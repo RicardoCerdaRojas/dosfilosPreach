@@ -9,6 +9,7 @@ import { ReadingModeTokens } from '@/core/theme/readingModes';
 import { Gesture, GestureDetector, PointerType } from 'react-native-gesture-handler';
 import {
     fingerNavigates,
+    tapPoint,
     inkColorFor,
     inkSignature,
     inkTouchMode,
@@ -73,10 +74,12 @@ interface Props<K> {
     /**
      * Sólo el Apple Pencil escribe (T-9). El dedo sigue navegando: su toque
      * o su deslizamiento se le pasan a `onFingerGesture` con la X donde
-     * empezó y donde terminó.
+     * empezó y donde terminó. Si fue un TOQUE (casi no se movió), también el
+     * punto, para abrir la cita que haya debajo: la capa tapa el texto. Un
+     * arrastre corto no abre nada (revisión adversarial).
      */
     pencilOnly?: boolean;
-    onFingerGesture?: (startX: number, endX: number) => void;
+    onFingerGesture?: (startX: number, endX: number, tapAt: { x: number; y: number } | null) => void;
     /**
      * El texto de abajo se desplaza (la Biblia): con la tinta activa, la capa
      * lo mueve ella misma, a esta altura. Dos dedos desplazan siempre; con
@@ -285,7 +288,7 @@ export function InkLayer<K = number>({
      * Sólo Apple Pencil (T-9). El gesto se activa a mano y sólo con el lápiz;
      * con el dedo falla, y su toque se le pasa a la navegación del atril.
      */
-    const fingerStart = useRef<number | null>(null);
+    const fingerStart = useRef<{ x: number; y: number } | null>(null);
     /** El toque del lápiz que escribe (su id), o `null`. La palma no lo corta ni lo mueve. */
     const pencilTouch = useRef<number | null>(null);
     /** En este gesto hubo más de un toque (palma apoyada): no es un toque de navegación. */
@@ -307,7 +310,7 @@ export function InkLayer<K = number>({
                 manager.activate();
                 beginAt(touch.absoluteX, touch.absoluteY);
             } else if (fingerStart.current === null) {
-                fingerStart.current = touch.absoluteX;
+                fingerStart.current = { x: touch.absoluteX, y: touch.absoluteY };
             }
         })
         // Se sigue el toque del lápiz, no el centro de todos los toques: con
@@ -332,7 +335,8 @@ export function InkLayer<K = number>({
             multiTouch.current = false;
             manager.fail();
             // Un toque de navegación es de UN dedo: la palma no pasa página.
-            if (!wasMulti) onFingerGesture?.(start, e.changedTouches[0]?.absoluteX ?? start);
+            const end = { x: e.changedTouches[0]?.absoluteX ?? start.x, y: e.changedTouches[0]?.absoluteY ?? start.y };
+            if (!wasMulti) onFingerGesture?.(start.x, end.x, tapPoint(start, end));
         })
         .onFinalize(() => {
             if (pencilTouch.current !== null) finish();
@@ -460,7 +464,12 @@ export function InkLayer<K = number>({
                 if (rest.length === 0 && track) {
                     fingerTrack.current = null;
                     if (fingerNavigates(track.travel, track.touches)) {
-                        onFingerGesture?.(track.startX, e.changedTouches[0]?.absoluteX ?? track.startX);
+                        const start = { x: track.startX, y: track.startY };
+                        const end = {
+                            x: e.changedTouches[0]?.absoluteX ?? track.startX,
+                            y: e.changedTouches[0]?.absoluteY ?? track.startY,
+                        };
+                        onFingerGesture?.(start.x, end.x, tapPoint(start, end));
                     }
                 }
             }

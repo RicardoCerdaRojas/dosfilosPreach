@@ -130,3 +130,21 @@ export function penPressAction(penActive: boolean, live: boolean, long: boolean)
     if (penActive || !live || long) return 'toggle';
     return 'hint';
 }
+
+/**
+ * Qué hace un toque del DEDO sobre la capa de tinta con «sólo Apple Pencil»
+ * (el lápiz escribe, el dedo maneja). `under` es lo que hay bajo el dedo, si
+ * abre algo. Misma regla que el toque sobre el texto (`wordTapAction`):
+ * predicando, los costados pasan página aunque caigan en una cita.
+ */
+export type FingerTapAction = 'citation' | 'reference' | 'apparatus' | 'page';
+
+export function fingerTapAction(
+    under: 'citation' | 'reference' | 'apparatus' | null,
+    x: number,
+    width: number,
+    live: boolean,
+): FingerTapAction {
+    if (under === null || edgeTurnsPage(x, width, live)) return 'page';
+    return under;
+}

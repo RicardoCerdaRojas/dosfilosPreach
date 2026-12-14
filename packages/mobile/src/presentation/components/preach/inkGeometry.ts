@@ -136,6 +136,17 @@ export function fingerNavigates(maxVerticalTravel: number, touches: number): boo
 }
 
 /**
+ * El punto de un TOQUE del dedo (donde bajó), o `null` si se movió: un
+ * arrastre corto no abre la cita que quedó bajo el dedo al soltar.
+ */
+export function tapPoint(
+    start: { x: number; y: number },
+    end: { x: number; y: number },
+): { x: number; y: number } | null {
+    return Math.hypot(end.x - start.x, end.y - start.y) < TAP_SLOP ? start : null;
+}
+
+/**
  * El color de pantalla de una tinta, en el modo de luz vigente. Uno solo para
  * la capa y para la barra: si no, el punto de la barra y el trazo podían no
  * coincidir. En tinta electrónica todo es negro (no hay color).
