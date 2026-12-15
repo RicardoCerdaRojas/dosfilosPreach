@@ -47,6 +47,12 @@ interface Props {
     continuousReading: boolean;
     setContinuousReading: (on: boolean) => void;
     setCollapseQuotes: (on: boolean) => void;
+    /**
+     * Pantalla fija al predicar (lote 6). `undefined` donde no se puede pedir
+     * (sin el módulo nativo): la opción no se muestra.
+     */
+    lockOrientation?: boolean;
+    setLockOrientation?: (on: boolean) => void;
     /** Brillo propio del atril (C7); `null` es el del sistema. */
     brightness: number | null;
     setBrightness: (level: number | null) => void;
@@ -118,6 +124,8 @@ export function PreachSettingsSheet({
     continuousReading,
     setContinuousReading,
     setCollapseQuotes,
+    lockOrientation,
+    setLockOrientation,
     brightness,
     setBrightness,
     setHangingIndent,
@@ -430,6 +438,29 @@ export function PreachSettingsSheet({
                         value={collapseQuotes}
                         onChange={setCollapseQuotes}
                     />
+
+                    {/* Lote 6: la pantalla no gira al predicar, y el pedal o
+                        un teclado pasan las páginas. Sólo donde hay módulo nativo. */}
+                    {lockOrientation !== undefined && setLockOrientation ? (
+                        <>
+                            <OnOffSetting
+                                tokens={tokens}
+                                title={t('preach:lock_orientation')}
+                                hint={t('preach:lock_orientation_hint')}
+                                value={lockOrientation}
+                                onChange={setLockOrientation}
+                            />
+                            <Text
+                                style={{ color: tokens.textSecondary }}
+                                className="font-lexend-semibold text-xs uppercase tracking-widest mb-1"
+                            >
+                                {t('preach:pedal_keys')}
+                            </Text>
+                            <Text style={{ color: tokens.textSecondary }} className="font-lexend text-xs mb-5">
+                                {t('preach:pedal_keys_hint')}
+                            </Text>
+                        </>
+                    ) : null}
 
                     {/* DOS INSTRUMENTOS, DOS CONTROLES. La franja de arriba y
                         el tablero de abajo no son dos vistas de lo mismo: quien
