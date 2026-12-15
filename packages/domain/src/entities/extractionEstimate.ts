@@ -89,9 +89,10 @@ export function formatEstimateShort(estimateMs: number): string {
  * peor que no poner número.
  *
  * Se proyecta con el ritmo observado desde el arranque (páginas hechas por
- * tiempo transcurrido). Incluye las esperas —una pausa por saldo agotado lo
- * vuelve pesimista—, y se acepta: sobreestimar un poco se corrige solo a
- * medida que avanza, y subestimar hace parecer trancado lo que no lo está.
+ * tiempo transcurrido). Una pausa por saldo agotado no entra: «Reanudar»
+ * corre el arranque por lo que el libro estuvo parado. Las esperas cortas
+ * entre tramos sí, y se acepta: sobreestimar un poco se corrige solo a medida
+ * que avanza, y subestimar hace parecer trancado lo que no lo está.
  *
  * Devuelve `null` cuando no hay base honesta para proyectar: sin arranque, sin
  * páginas hechas todavía, o ya completo.

@@ -5,7 +5,7 @@ import { appCheckCallableOptions } from '../config/appCheckOptions';
 import { corridaSigueViva, rutaDeRango } from './corridaDeExtraccion';
 import { encolarRango } from './encolarRango';
 import { cerrarFicha, rutaDeFicha } from './fichaDeCorrida';
-import { planDeReanudacion, type RecursoParaReanudar } from './planDeReanudacion';
+import { inicioSinLaPausa, pausaDeLaCadena, planDeReanudacion, type RecursoParaReanudar } from './planDeReanudacion';
 
 interface PedidoDeReanudar {
     resourceId?: unknown;
@@ -81,21 +81,27 @@ export const reanudarExtraccion = onCall<PedidoDeReanudar>(
         // tarea de la cadena anterior que siga esperando en la cola trae la
         // misma corrida, y sin esto pasaría el guard y leería —y cobraría—
         // cada tramo dos veces junto a la cadena reanudada.
-        const generacion = await db.runTransaction(async (tx) => {
+        // La pausa (del último tramo que avanzó a este clic) no es trabajo: se
+        // descuenta del inicio del recurso y de la duración de la ficha.
+        const { generacion, pausaMs } = await db.runTransaction(async (tx) => {
             const actual = (await tx.get(ref)).data();
             if (actual?.textExtractionStatus !== 'failed' || actual?.extractionRunId !== plan.carga.runId) {
                 throw new HttpsError('failed-precondition', 'Este libro ya se está reanudando.', { motivo: 'en-curso' });
             }
             const siguiente = (typeof actual.extractionGeneracion === 'number' ? actual.extractionGeneracion : 0) + 1;
+            const ahora = new Date();
+            const pausa = pausaDeLaCadena(actual.extractionHeartbeatAt?.toDate?.() ?? null, ahora);
+            const inicio = inicioSinLaPausa(actual.processingStartedAt?.toDate?.() ?? null, pausa, ahora);
             tx.update(ref, {
                 extractionGeneracion: siguiente,
                 textExtractionStatus: 'processing',
                 extractionHeartbeatAt: FieldValue.serverTimestamp(),
                 extractionError: null,
                 extractionFailureReason: null,
-                updatedAt: new Date(),
+                ...(inicio ? { processingStartedAt: inicio } : {}),
+                updatedAt: ahora,
             });
-            return siguiente;
+            return { generacion: siguiente, pausaMs: pausa };
         });
 
         // La ficha se reabre ANTES de encolar: si el primer rango vuelve a
@@ -107,6 +113,7 @@ export const reanudarExtraccion = onCall<PedidoDeReanudar>(
                 reason: null,
                 finishedAt: null,
                 durationMs: null,
+                pausaMs: FieldValue.increment(pausaMs),
                 queue: { resumes: FieldValue.increment(1) },
             }, { merge: true });
         } catch (err) {

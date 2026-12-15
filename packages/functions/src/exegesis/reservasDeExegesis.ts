@@ -218,6 +218,15 @@ export async function reclamarReserva(db: Firestore, uid: string, etiqueta: stri
         const ref = refReserva(db, uid, elegida.id);
         if (elegida.reserva.llamadas > 0) {
             await ref.update({ llamadas: FieldValue.increment(1) });
+            // Entre la lectura y el incremento otra llamada de la operación pudo
+            // caer por falta de saldo del servicio y devolverla: esta llamada
+            // ya no está cubierta (si no, saldría gratis). Se deshace y se
+            // elige de nuevo (revisión adversarial).
+            const despues = await ref.get();
+            if ((despues.data() as Reserva | undefined)?.estado === 'devuelta') {
+                await ref.update({ llamadas: FieldValue.increment(-1) });
+                continue;
+            }
             return elegida.id;
         }
         const doc = snap.docs.find(d => d.id === elegida.id)!;
@@ -257,6 +266,52 @@ export async function liberarReserva(db: Firestore, uid: string, reservaId: stri
         const { nuevo, devueltoUsd } = devolver(leerSaldo(snapUsr.data()), r);
         if (devueltoUsd > 0) escribirSaldo(tx, rUsr, nuevo);
         tx.update(rRes, { estado: 'devuelta' });
+        return { devueltoUsd };
+    });
+}
+
+/**
+ * Qué hacer con la reserva cuando una llamada se cayó porque la PLATAFORMA se
+ * quedó sin saldo del modelo (no el pastor). Esa llamada no le dio nada, así
+ * que se descuenta. Si era la única de la operación, se devuelve el saldo. Si
+ * otra llamada de la misma operación ya llegó al modelo, la operación sí se
+ * usó y sólo se resta esta. Pura.
+ */
+export function deshacerLlamada(r: Pick<Reserva, 'estado' | 'llamadas'>): 'nada' | 'restar' | 'devolver' {
+    if (r.estado === 'devuelta') return 'nada';
+    return r.llamadas <= 1 ? 'devolver' : 'restar';
+}
+
+/**
+ * La reserva de una llamada que falló por falta de saldo del servicio
+ * (`runLlmPrompt`, al recibir el 429 de saldo). Antes quedaba «usada» y el
+ * pastor pagaba un paso que no recibió: `liberarReserva` no la toca porque el
+ * modelo figura como contactado. Lo decide el SERVIDOR, igual que el reclamo:
+ * el navegador no puede pedirlo.
+ */
+export async function devolverPorServicioSinSaldo(db: Firestore, uid: string, reservaId: string): Promise<{ devueltoUsd: number }> {
+    return db.runTransaction(async (tx) => {
+        const rRes = refReserva(db, uid, reservaId);
+        const snapRes = await tx.get(rRes);
+        if (!snapRes.exists) return { devueltoUsd: 0 };
+        const r = snapRes.data() as Reserva;
+        const accion = deshacerLlamada(r);
+        if (accion === 'nada') return { devueltoUsd: 0 };
+        if (accion === 'restar') {
+            // Sin leer al usuario: con 40 citas cayendo a la vez, leerlo en
+            // cada una encolaba las transacciones de toda la cuenta.
+            tx.update(rRes, { llamadas: r.llamadas - 1 });
+            return { devueltoUsd: 0 };
+        }
+        const rUsr = refUsuario(db, uid);
+        const snapUsr = await tx.get(rUsr);
+        if (!snapUsr.exists) {
+            tx.update(rRes, { estado: 'devuelta', llamadas: 0 });
+            return { devueltoUsd: 0 };
+        }
+        const { nuevo, devueltoUsd } = devolver(leerSaldo(snapUsr.data()), r);
+        if (devueltoUsd > 0) escribirSaldo(tx, rUsr, nuevo);
+        tx.update(rRes, { estado: 'devuelta', llamadas: 0 });
         return { devueltoUsd };
     });
 }

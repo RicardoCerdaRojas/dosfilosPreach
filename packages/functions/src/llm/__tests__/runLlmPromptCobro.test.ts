@@ -23,8 +23,17 @@ vi.mock('../../exegesis/cobroDeExegesis', () => ({
     cobrarLlamadaDeExegesis: async (uid: string, feature: string, modo: string) => {
         cobros.push([uid, feature, modo]);
         if (feature === 'exegesis.analyzeVerse') throw Object.assign(new Error('sin reserva'), { code: 'failed-precondition' });
+        return feature === 'exegesis.composeVerse' ? 'reserva-1' : null;
     },
 }));
+const devoluciones: Array<[string, string]> = [];
+vi.mock('../../exegesis/reservasDeExegesis', () => ({
+    devolverPorServicioSinSaldo: async (_db: unknown, uid: string, reservaId: string) => {
+        devoluciones.push([uid, reservaId]);
+        return { devueltoUsd: 0.1 };
+    },
+}));
+vi.mock('../estadoDelModelo', () => ({ registrarSinSaldo: async () => undefined }));
 
 process.env.GEMINI_API_KEY = 'x';
 const { runLlmPrompt } = await import('../runLlmPrompt');
@@ -33,7 +42,7 @@ const llamar = (feature: string) => (runLlmPrompt as unknown as (r: unknown) => 
     data: { feature, prompt: 'hola' },
 });
 
-beforeEach(() => { cobros.length = 0; pausa = null; modelo.mockReset(); modelo.mockResolvedValue('respuesta'); });
+beforeEach(() => { cobros.length = 0; devoluciones.length = 0; pausa = null; modelo.mockReset(); modelo.mockResolvedValue('respuesta'); });
 
 describe('runLlmPrompt — cobro de exégesis', () => {
     it('una llamada que cobra sin reserva se corta ANTES del modelo', async () => {
@@ -60,5 +69,23 @@ describe('runLlmPrompt — cobro de exégesis', () => {
         await expect(llamar('sermon.generateDraft')).rejects.toMatchObject({ details: { code: 'funcion-pausada' } });
         expect(cobros).toEqual([]);
         expect(modelo).not.toHaveBeenCalled();
+    });
+
+    it('el servicio sin saldo: la reserva que tomó la llamada se devuelve y el error es el de falta de saldo', async () => {
+        modelo.mockRejectedValue(new Error('429 Too Many Requests: Your prepayment credits are depleted.'));
+        await expect(llamar('exegesis.composeVerse')).rejects.toMatchObject({ code: 'unavailable', details: { code: 'servicio-sin-saldo' } });
+        expect(devoluciones).toEqual([['pastor', 'reserva-1']]);
+    });
+
+    it('cualquier otra falla del modelo NO devuelve la reserva (el modelo sí trabajó)', async () => {
+        modelo.mockRejectedValue(new Error('500 internal'));
+        await expect(llamar('exegesis.composeVerse')).rejects.toMatchObject({ code: 'internal' });
+        expect(devoluciones).toEqual([]);
+    });
+
+    it('sin reserva (etiqueta que no cobra) no hay nada que devolver', async () => {
+        modelo.mockRejectedValue(new Error('Your prepayment credits are depleted'));
+        await expect(llamar('sermon.consult')).rejects.toMatchObject({ code: 'unavailable' });
+        expect(devoluciones).toEqual([]);
     });
 });

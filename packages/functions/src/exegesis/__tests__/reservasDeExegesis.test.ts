@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { descontar, devolver, elegirReserva, reservaIdValido, type Reserva } from '../reservasDeExegesis';
+import { descontar, deshacerLlamada, devolver, elegirReserva, reservaIdValido, type Reserva } from '../reservasDeExegesis';
 import { VIGENCIA_DE_RESERVA_MS } from '../catalogoDeCobro';
 
 const saldo = (plan: number, pack: number, gastado = 0, periodoDelPlan: number | null = 1) => ({ plan, pack, gastado, periodoDelPlan });
@@ -53,6 +53,18 @@ describe('elegirReserva', () => {
             { id: 'vencida', reserva: reserva({ creada: ahora - VIGENCIA_DE_RESERVA_MS - 1 }) },
             { id: 'tope', reserva: reserva({ llamadas: 6, estado: 'usada' }) },
         ], 'exegesis.analyzeVerse', ahora)).toBeNull();
+    });
+});
+
+describe('deshacerLlamada (el servicio se quedó sin saldo)', () => {
+    it('la única llamada de la operación: se devuelve el saldo', () => {
+        expect(deshacerLlamada(reserva({ llamadas: 1, estado: 'usada' }))).toBe('devolver');
+    });
+    it('otra llamada de la misma operación ya llegó al modelo: sólo se resta esta', () => {
+        expect(deshacerLlamada(reserva({ llamadas: 2, estado: 'usada' }))).toBe('restar');
+    });
+    it('ya devuelta (por otra llamada caída): nada, no se devuelve dos veces', () => {
+        expect(deshacerLlamada(reserva({ llamadas: 1, estado: 'devuelta' }))).toBe('nada');
     });
 });
 

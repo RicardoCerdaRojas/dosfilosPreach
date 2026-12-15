@@ -54,6 +54,13 @@ describe('armarCierre', () => {
         expect(armarCierre({ outcome: 'failed' }, null, fin).durationMs).toBeNull();
     });
 
+    it('una corrida reanudada descuenta sus pausas de la duración', () => {
+        expect(armarCierre({ outcome: 'ready' }, inicio, fin, 150_000).durationMs).toBe(50_000);
+        // Nunca negativa, y un valor que no es número no cuenta.
+        expect(armarCierre({ outcome: 'ready' }, inicio, fin, 999_999).durationMs).toBe(0);
+        expect(armarCierre({ outcome: 'ready' }, inicio, fin, 'x').durationMs).toBe(200_000);
+    });
+
     it('un motivo largo se recorta: alcanza para un error y no para un párrafo', () => {
         const patch = armarCierre({ outcome: 'failed', reason: LIBRO }, inicio, fin);
         expect((patch.reason as string).length).toBeLessThanOrEqual(MOTIVO_MAX);
