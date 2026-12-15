@@ -20,18 +20,18 @@ beforeEach(() => { reclamada = null; fallaFirestore = false; anotaciones.length 
 
 describe('cobrarLlamadaDeExegesis', () => {
     it('una etiqueta que no cobra pasa sin mirar ni anotar', async () => {
-        await expect(cobrarLlamadaDeExegesis('u', 'sermon.consult', 'obligatorio')).resolves.toBeUndefined();
+        await expect(cobrarLlamadaDeExegesis('u', 'sermon.consult', 'obligatorio')).resolves.toBeNull();
         expect(anotaciones).toHaveLength(0);
     });
 
     it('con reserva pasa, y lo anota', async () => {
         reclamada = 'r1';
-        await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'obligatorio')).resolves.toBeUndefined();
+        await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'obligatorio')).resolves.toBe('r1');
         expect(anotaciones[0]).toMatchObject({ conReserva: { exegesis_analyzeVerse: { inc: 1 } } });
     });
 
     it('sin reserva: en sombra pasa (y lo anota como sin reserva); en obligatorio se rechaza', async () => {
-        await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'sombra')).resolves.toBeUndefined();
+        await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'sombra')).resolves.toBeNull();
         expect(anotaciones[0]).toMatchObject({ sinReserva: { exegesis_analyzeVerse: { inc: 1 } } });
         await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'obligatorio')).rejects.toMatchObject({
             code: 'failed-precondition', details: { reason: MOTIVO_RESERVA_REQUERIDA },
@@ -40,7 +40,7 @@ describe('cobrarLlamadaDeExegesis', () => {
 
     it('si Firestore falla: en sombra pasa; en obligatorio no hay modelo sin reserva comprobada', async () => {
         fallaFirestore = true;
-        await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'sombra')).resolves.toBeUndefined();
+        await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'sombra')).resolves.toBeNull();
         await expect(cobrarLlamadaDeExegesis('u', 'exegesis.analyzeVerse', 'obligatorio')).rejects.toMatchObject({ code: 'unavailable' });
     });
 });

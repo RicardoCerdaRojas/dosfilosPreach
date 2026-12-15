@@ -13,6 +13,7 @@ import { conRespaldoSinRazonamiento, configDeRazonamiento } from './razonamiento
 import { LLM_PRICING } from './llmCost';
 import { consumeRateLimitToken } from '../shared/rateLimit';
 import { cobrarLlamadaDeExegesis } from '../exegesis/cobroDeExegesis';
+import { devolverPorServicioSinSaldo } from '../exegesis/reservasDeExegesis';
 import { readBudgetConfig } from './llmBudget';
 import { MODEL_FAST } from './modelCatalog';
 import { withGeminiRetry } from './geminiRetry';
@@ -320,7 +321,7 @@ export const runLlmPrompt = onCall(
         // reserva ANTES de llamar al modelo, y el servidor marca que el modelo
         // se contactó. En sombra sólo se mide; en obligatorio, sin reserva no
         // hay llamada.
-        await cobrarLlamadaDeExegesis(uid, feature, cfg.cobroExegesis);
+        const reservaId = await cobrarLlamadaDeExegesis(uid, feature, cfg.cobroExegesis);
 
         // Camino con TOOLS (fileSearch del tutor de griego): el port es
         // texto→texto y no las cubre, así que acá se usa el SDK directo y se
@@ -384,7 +385,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                throw await fallaDeGemini(feature, 'fileSearch', err);
+                throw await fallaDeGemini(feature, 'fileSearch', err, { uid, reservaId });
             }
         }
 
@@ -423,7 +424,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                throw await fallaDeGemini(feature, 'inlineImage', err);
+                throw await fallaDeGemini(feature, 'inlineImage', err, { uid, reservaId });
             }
         }
 
@@ -457,7 +458,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                throw await fallaDeGemini(feature, 'config', err);
+                throw await fallaDeGemini(feature, 'config', err, { uid, reservaId });
             }
         }
 
@@ -491,7 +492,7 @@ export const runLlmPrompt = onCall(
                 });
                 return { text: textoDeGemini(result), tokens: totalTokensOf(meta), finishReason: finishReasonOf(result), model };
             } catch (err) {
-                throw await fallaDeGemini(feature, 'safety', err);
+                throw await fallaDeGemini(feature, 'safety', err, { uid, reservaId });
             }
         }
 
@@ -508,7 +509,7 @@ export const runLlmPrompt = onCall(
             });
             return { text, tokens: llm.lastTotalTokens, finishReason: null, model };
         } catch (err) {
-            throw await fallaDeGemini(feature, 'port', err);
+            throw await fallaDeGemini(feature, 'port', err, { uid, reservaId });
         }
     },
 );
@@ -604,10 +605,26 @@ type RutaRazonamiento = import('./ruteoDeModelos').RutaDeModelo['reasoning'];
  * para distinguirlo, y el operador recibe el aviso. Cualquier otro fallo sigue
  * siendo `internal`, como antes.
  */
-async function fallaDeGemini(feature: string, rama: string, err: unknown): Promise<HttpsError> {
+async function fallaDeGemini(
+    feature: string,
+    rama: string,
+    err: unknown,
+    cobro: { uid: string; reservaId: string | null },
+): Promise<HttpsError> {
     console.error(`[runLlmPrompt] ${feature} (${rama}) falló`, err);
     if (esGeminiSinSaldo(err)) {
         await registrarSinSaldo(admin.firestore(), `asistente:${feature}`);
+        // La llamada no le dio nada al pastor: la reserva que tomó se deshace
+        // (antes quedaba «usada» y el paso se cobraba igual). Si falla, se
+        // avisa en el log y el error sigue siendo el de falta de saldo.
+        if (cobro.reservaId) {
+            try {
+                const { devueltoUsd } = await devolverPorServicioSinSaldo(admin.firestore(), cobro.uid, cobro.reservaId);
+                if (devueltoUsd > 0) console.log(`[runLlmPrompt] ${feature}: reserva ${cobro.reservaId} devuelta (US$${devueltoUsd}) por falta de saldo del servicio`);
+            } catch (e) {
+                console.error(`[runLlmPrompt] ${feature}: no se pudo deshacer la reserva ${cobro.reservaId}`, e);
+            }
+        }
         return new HttpsError('unavailable', MENSAJE_SIN_SALDO_ASISTENTE, { code: CODIGO_SIN_SALDO });
     }
     return new HttpsError('internal', err instanceof Error ? err.message : 'runLlmPrompt failed');

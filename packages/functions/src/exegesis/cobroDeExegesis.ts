@@ -80,9 +80,11 @@ export const barrerReservasDeExegesis = onSchedule(
  * Lo que hace `runLlmPrompt` antes de llamar al modelo: si la etiqueta cobra,
  * toma una reserva. En `sombra` sólo registra la que no tiene; en
  * `obligatorio` la rechaza. Las etiquetas que no cobran pasan sin mirar.
+ * Devuelve el id de la reserva tomada (o `null`): si el modelo falla por falta
+ * de saldo del servicio, `runLlmPrompt` la deshace con él.
  */
-export async function cobrarLlamadaDeExegesis(uid: string, etiqueta: string, modo: 'sombra' | 'obligatorio'): Promise<void> {
-    if (!ETIQUETAS_QUE_COBRAN.has(etiqueta)) return;
+export async function cobrarLlamadaDeExegesis(uid: string, etiqueta: string, modo: 'sombra' | 'obligatorio'): Promise<string | null> {
+    if (!ETIQUETAS_QUE_COBRAN.has(etiqueta)) return null;
     const db = getFirestore();
     let reserva: string | null;
     try {
@@ -101,6 +103,7 @@ export async function cobrarLlamadaDeExegesis(uid: string, etiqueta: string, mod
         throw new HttpsError('failed-precondition', 'Esta operación necesita una reserva de saldo de estudio.', { reason: MOTIVO_RESERVA_REQUERIDA });
     }
     if (reserva === null) console.warn(`[cobroDeExegesis] ${uid.slice(0, 8)} ${etiqueta}: llamada que cobra SIN reserva (sombra)`);
+    return reserva;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { planDeReanudacion, leerRango, type RecursoParaReanudar } from '../planDeReanudacion';
+import { planDeReanudacion, leerRango, pausaDeLaCadena, inicioSinLaPausa, type RecursoParaReanudar } from '../planDeReanudacion';
 import { procesarRango, type CargaDeRango, type PuertasDeRango } from '../procesarRango';
 import { primerRango } from '../planDeRangos';
 import { TANDA_INICIAL } from '../calibrarTanda';
@@ -206,5 +206,24 @@ describe('una tarea vieja que espera en la cola no corre junto a la reanudada', 
         const puertas = { ...base({ extractionGeneracion: 2 }), async rangoYaEscrito() { return true; }, async encolar(c: CargaDeRango) { encolados.push(c); } };
         await procesarRango(puertas, { ...vieja, generacion: 2 });
         expect(encolados[0]?.generacion).toBe(2);
+    });
+});
+
+describe('la pausa no cuenta como trabajo al reanudar', () => {
+    const ahora = new Date('2026-12-15T12:00:00Z');
+    it('la pausa va del último latido al clic de «Reanudar»; sin latido, cero', () => {
+        expect(pausaDeLaCadena(new Date('2026-12-15T03:00:00Z'), ahora)).toBe(9 * 3600_000);
+        expect(pausaDeLaCadena(null, ahora)).toBe(0);
+        expect(pausaDeLaCadena(new Date('2026-12-15T13:00:00Z'), ahora)).toBe(0);
+    });
+    it('el inicio se corre por la pausa: «Procesando hace…» y el ritmo miden sólo el trabajo', () => {
+        // Empezó a las 2:00, avanzó hasta las 3:00, esperó el saldo hasta las 12:00.
+        const inicio = inicioSinLaPausa(new Date('2026-12-15T02:00:00Z'), 9 * 3600_000, ahora);
+        expect(inicio?.toISOString()).toBe('2026-12-15T11:00:00.000Z');
+        expect(ahora.getTime() - inicio!.getTime()).toBe(3600_000);
+    });
+    it('nunca queda en el futuro, y sin inicio no inventa uno', () => {
+        expect(inicioSinLaPausa(new Date('2026-12-15T11:59:00Z'), 3600_000, ahora)?.getTime()).toBe(ahora.getTime());
+        expect(inicioSinLaPausa(null, 1000, ahora)).toBeNull();
     });
 });

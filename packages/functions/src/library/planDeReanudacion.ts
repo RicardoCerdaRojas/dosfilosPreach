@@ -112,3 +112,23 @@ export function planDeReanudacion(resourceId: string, recurso: RecursoParaReanud
         rangoQueDebeExistir: rango,
     };
 }
+
+/**
+ * Cuánto estuvo parada una cadena cortada: desde su último latido (el último
+ * tramo que avanzó) hasta que se reanuda. Sin latido, cero. Pura.
+ */
+export function pausaDeLaCadena(ultimoLatido: Date | null, ahora: Date): number {
+    if (!ultimoLatido) return 0;
+    return Math.max(0, ahora.getTime() - ultimoLatido.getTime());
+}
+
+/**
+ * El inicio corrido por la pausa. «Procesando hace…» y el ritmo con que la
+ * tarjeta calcula lo que falta se miden desde `processingStartedAt`: sin esto,
+ * un libro que esperó una noche a que se recargara el saldo decía «hace 9 h»
+ * y proyectaba horas de más. Nunca queda en el futuro. Pura.
+ */
+export function inicioSinLaPausa(inicio: Date | null, pausaMs: number, ahora: Date): Date | null {
+    if (!inicio) return null;
+    return new Date(Math.min(ahora.getTime(), inicio.getTime() + pausaMs));
+}

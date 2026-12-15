@@ -122,11 +122,14 @@ export function resumenDeTexto(text: string): ResumenDeTexto {
  * El patch del cierre. PURO y exportado: la regla «sólo números» se prueba
  * mirando la FORMA de lo que se escribe, que es donde se colaría un texto.
  */
-export function armarCierre(cierre: CierreDeFicha, startedAt: Date | null, ahora: Date): Record<string, unknown> {
+export function armarCierre(cierre: CierreDeFicha, startedAt: Date | null, ahora: Date, pausaMs: unknown = 0): Record<string, unknown> {
+    // Las pausas de una corrida reanudada (`pausaMs`, que suma «Reanudar») no
+    // son trabajo: la duración las descuenta.
+    const pausa = typeof pausaMs === 'number' && Number.isFinite(pausaMs) ? Math.max(0, pausaMs) : 0;
     const patch: Record<string, unknown> = {
         outcome: cierre.outcome,
         finishedAt: ahora,
-        durationMs: startedAt ? Math.max(0, ahora.getTime() - startedAt.getTime()) : null,
+        durationMs: startedAt ? Math.max(0, ahora.getTime() - startedAt.getTime() - pausa) : null,
     };
     if (cierre.extractionVersion) patch.extractionVersion = cierre.extractionVersion;
     if (cierre.model) patch.model = cierre.model;
@@ -234,7 +237,7 @@ export async function cerrarFicha(db: Firestore, runId: string, cierre: CierreDe
         const ref = db.doc(rutaDeFicha(runId));
         const snap = await ref.get();
         const startedAt = aFecha(snap.data()?.startedAt);
-        await ref.set(armarCierre(cierre, startedAt, new Date()), { merge: true });
+        await ref.set(armarCierre(cierre, startedAt, new Date(), snap.data()?.pausaMs), { merge: true });
     } catch (err) {
         console.warn(`[Ficha] no se pudo cerrar la ficha ${runId} (no bloqueante)`, err);
     }
@@ -264,7 +267,7 @@ export async function cerrarFichasAbiertas(
         await Promise.all(
             snap.docs
                 .filter((d) => d.id !== excepto)
-                .map((d) => d.ref.set(armarCierre({ outcome, reason }, aFecha(d.data().startedAt), ahora), { merge: true })),
+                .map((d) => d.ref.set(armarCierre({ outcome, reason }, aFecha(d.data().startedAt), ahora, d.data().pausaMs), { merge: true })),
         );
     } catch (err) {
         console.warn(`[Ficha] no se pudieron cerrar las fichas abiertas de ${resourceId} (no bloqueante)`, err);
