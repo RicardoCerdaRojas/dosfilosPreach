@@ -1,8 +1,8 @@
 # Usabilidad del iPad — lotes 1 a 6
 
-> **Estado (2026-12-07):** lotes 1–5 mergeados y publicados por OTA al canal `preview`
-> (el iPad del fundador). **Lote 6 DIFERIDO por decisión del fundador.** Falta la prueba
-> del fundador en el iPad de cada lote.
+> **Estado (2026-12-15):** lotes 1–5 mergeados, publicados por OTA y vistos por el fundador
+> en el iPad. **Lote 6 retomado el 2026-12-15** a pedido del fundador, con la palma apoyada
+> y el doble toque del Apple Pencil: va en la build nativa 1.0.0 (8). Ver «Lote 6 — hecho».
 
 ## Por qué existe
 
@@ -73,6 +73,39 @@ Conviene juntarlo con la próxima build que se suba a TestFlight, para instalar 
   TestFlight, ambas desde el mismo commit.
 - **Pruebas.** Unidad: mapa de teclas → acción del atril (incluye teclas ignoradas fuera del
   púlpito). Dispositivo: pedal real, rotación con bloqueo, salir del púlpito libera.
+
+## Lote 6 — hecho (2026-12-15)
+
+Decisión del fundador: entran las cinco piezas que pedían build nativa. La palma «por si
+acaso»: no la vio fallar, pero el código del atril ya la marcaba como supuesto.
+
+| Pieza | Cómo | Dónde |
+|---|---|---|
+| Palma apoyada | Parche a RNGH (`patches/react-native-gesture-handler+2.32.0.patch`, `patch-package` en el `postinstall` de mobile): cada toque trae `stylus`. RNGH daba el tipo por evento, sacado de un toque cualquiera (`[[event allTouches] anyObject]`, leído en el código nativo). `stylusTouchAmong` elige el toque del lápiz; sin la marca usa el tipo del evento, como antes. | `inkGeometry.ts`, `InkLayer.tsx` |
+| Pedal o teclado | Módulo local `modules/atril-nativo` (Expo Modules API). Una vista invisible toma el foco del teclado y manda el código HID de cada pulsación (sin repetición). → ↓ espacio Av Pág avanzan; ← ↑ Re Pág retroceden; Mayús + flecha salta de movimiento; Mayús + espacio retrocede; con Cmd/Ctrl/Opción no hace nada. Con una capa abierta no escucha; con la pantalla negra, la tecla sólo la retira. | `atrilTeclas.ts`, `PreachModeScreen.tsx` |
+| Pantalla fija | iPadOS 26: `prefersInterfaceOrientationLocked`, cambiando la implementación de la clase base por nombre de selector (compila y no hace nada antes de iPadOS 26). Opción «Pantalla fija» en los ajustes del atril, prendida por omisión. Apple no garantiza respetarlo (TN3192); en ventana o pantalla dividida puede girar igual. | módulo nativo, `PreachSettingsSheet.tsx` |
+| Doble toque del Pencil | `UIPencilInteraction` en la misma vista. Respeta lo elegido en Ajustes del iPad: «Cambiar a goma» y «Cambiar a la anterior» alternan lápiz y goma; «Ignorar» y la paleta no hacen nada. En el atril y en la Biblia, sólo con el lápiz activo. | `atrilTeclas.ts` |
+| Reporte de fallos | Ya estaba: Crashlytics desde #740 (B5). Nada que agregar. | `crashReporting.ts` |
+
+**Revisión adversarial (2026-12-15), corregido:**
+- en continuo, Mayús + ← desde el primer movimiento volvía a la Lectura sin desplazar el documento (el reloj le cargaba el tiempo con el texto en otro lado);
+- el pedal pasaba la página debajo del menú de marcas y, en lo nativo, debajo de cualquier capa o aviso del sistema (la vista mira si su controlador tiene algo presentado encima);
+- «Pantalla fija» se ofrecía en iPads que no pueden pedirla (antes de iPadOS 26): ahora sale de una constante del módulo;
+- el foco del teclado se revisa cada segundo mientras el atril escucha, y al volver la ventana: si se perdía, el pedal moría en silencio;
+- sólo las 7 teclas de página sin Cmd/Ctrl/Opción son del atril; Tab, Esc y los atajos siguen al sistema;
+- doble toque: un solo aviso desde iPadOS 17.5, y sólo con la tinta a la vista;
+- una recarga de JS ya no deja la app con la pantalla fija;
+- RNGH fijado en `2.32.0` exacto y una prueba que falla si el parche no está puesto.
+
+**Sin cambiar, a propósito:** en continuo, Mayús + ← desde la mitad de un movimiento salta al
+comienzo del anterior (no al del actual), igual que el riel de movimientos.
+
+**Desde el merge, el runtime cambia** (fingerprint: parche, módulo nativo): las OTA ya no llegan
+a la build 1.0.0 (7). Un arreglo urgente para la 7 sale desde un commit anterior al merge.
+
+**Por verificar en el iPad (no se puede en el simulador):** la palma con el Pencil, el doble
+toque y si iPadOS respeta el bloqueo de orientación. El pedal real sigue sin probarse; un
+teclado Bluetooth manda las mismas teclas.
 
 ## Para más adelante (fuera de los lotes, piden decisión)
 
