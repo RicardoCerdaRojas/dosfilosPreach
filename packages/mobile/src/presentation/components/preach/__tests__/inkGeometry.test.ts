@@ -4,7 +4,7 @@ import { toNoteSpace } from '@dosfilos/domain';
 
 import { READING_MODES } from '@/core/theme/readingModes';
 
-import { fingerNavigates, inkColorFor, inkSignature, inkTouchMode, nearestStroke, noteWithStroke, showsBridge, touchWrites, withStrokeRestored, withoutStroke } from '../inkGeometry';
+import { fingerNavigates, inkColorFor, inkSignature, inkTouchMode, nearestStroke, noteWithStroke, showsBridge, stylusTouchAmong, touchWrites, withStrokeRestored, withoutStroke } from '../inkGeometry';
 
 const RECT = { x: 100, y: 200, height: 40 };
 const BODY = 28;
@@ -133,3 +133,25 @@ describe('un dedo sobre la tinta en el sermón continuo', () => {
         expect(fingerNavigates(0, 2)).toBe(false);
     });
 });
+
+describe('el lápiz entre los toques (palma apoyada)', () => {
+    const palma = { id: 0, absoluteX: 500, absoluteY: 900, stylus: false };
+    const lapiz = { id: 1, absoluteX: 300, absoluteY: 400, stylus: true };
+
+    it('con la marca del parche, se elige el toque del lápiz aunque el evento diga «dedo»', () => {
+        expect(stylusTouchAmong([palma, lapiz], false)).toBe(lapiz);
+        expect(stylusTouchAmong([lapiz], false)).toBe(lapiz);
+    });
+
+    it('con la marca, la palma sola no escribe aunque el evento diga «lápiz»', () => {
+        expect(stylusTouchAmong([palma], true)).toBeUndefined();
+    });
+
+    it('sin la marca (build vieja), manda el tipo del evento, como antes', () => {
+        const a = { id: 0, absoluteX: 1, absoluteY: 2 };
+        expect(stylusTouchAmong([a], true)).toBe(a);
+        expect(stylusTouchAmong([a], false)).toBeUndefined();
+        expect(stylusTouchAmong([], true)).toBeUndefined();
+    });
+});
+

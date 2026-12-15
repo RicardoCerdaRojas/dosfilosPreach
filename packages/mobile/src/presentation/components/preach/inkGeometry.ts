@@ -100,6 +100,22 @@ export function showsBridge(bridgeSignature: string | null, current: string): bo
 }
 
 /**
+ * El toque del Apple Pencil entre los que acaban de apoyarse, o `undefined`.
+ *
+ * RNGH da el tipo de puntero por EVENTO y lo toma de un toque cualquiera: con
+ * la palma apoyada, el lápiz podía llegar como dedo y no escribir. El parche
+ * nativo (`patches/react-native-gesture-handler+*.patch`) marca cada toque con
+ * `stylus`. Sin esa marca (Android, donde el parche no toca nada) se usa el
+ * tipo del evento, como antes.
+ */
+export function stylusTouchAmong<T extends object>(touches: readonly T[], eventIsStylus: boolean): T | undefined {
+    // `stylus` no está en los tipos de RNGH: lo agrega el parche.
+    const mark = (t: T) => (t as { stylus?: unknown }).stylus;
+    if (touches.some((t) => typeof mark(t) === 'boolean')) return touches.find((t) => mark(t) === true);
+    return eventIsStylus ? touches[0] : undefined;
+}
+
+/**
  * ¿Este toque escribe? Con «sólo Apple Pencil» (T-9) escribe el lápiz y el
  * dedo sigue navegando; si no, escribe cualquiera.
  */
