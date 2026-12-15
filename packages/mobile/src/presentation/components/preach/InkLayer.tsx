@@ -15,6 +15,7 @@ import {
     inkTouchMode,
     nearestStroke,
     showsBridge,
+    stylusTouchAmong,
     touchWrites,
 } from './inkGeometry';
 
@@ -305,10 +306,13 @@ export function InkLayer<K = number>({
             if (!touch) return;
             if (e.numberOfTouches > 1) multiTouch.current = true;
             if (pencilTouch.current !== null) return;
-            if (touchWrites(e.pointerType === PointerType.STYLUS, true)) {
-                pencilTouch.current = touch.id;
+            // El lápiz se busca toque a toque: con la palma ya apoyada (o
+            // apoyándose en el mismo instante) el evento no dice cuál es cuál.
+            const pencil = stylusTouchAmong(e.changedTouches, e.pointerType === PointerType.STYLUS);
+            if (pencil && touchWrites(true, true)) {
+                pencilTouch.current = pencil.id;
                 manager.activate();
-                beginAt(touch.absoluteX, touch.absoluteY);
+                beginAt(pencil.absoluteX, pencil.absoluteY);
             } else if (fingerStart.current === null) {
                 fingerStart.current = { x: touch.absoluteX, y: touch.absoluteY };
             }
@@ -384,20 +388,19 @@ export function InkLayer<K = number>({
         .onTouchesDown((e, manager) => {
             const touch = e.changedTouches[0];
             if (!touch) return;
-            const stylus = e.pointerType === PointerType.STYLUS;
             // Un trazo de lápiz en curso no lo corta nada: ni la palma ni otro dedo.
             if (drawIsStylus.current) return;
             // El lápiz escribe siempre, aunque haya una palma apoyada desplazando.
-            // OJO: RNGH toma el tipo de un toque CUALQUIERA del evento: con la
-            // palma ya apoyada, el lápiz puede llegar como dedo (supuesto en el
-            // dispositivo; arreglarlo pide parchear código nativo).
-            if (stylus) {
+            // Se busca toque a toque (parche nativo): el tipo del evento sale de
+            // un toque cualquiera y con la palma apoyada el lápiz llegaba como dedo.
+            const pencil = stylusTouchAmong(e.changedTouches, e.pointerType === PointerType.STYLUS);
+            if (pencil) {
                 scroll.current = null;
                 pendingErase.current = null;
-                drawTouch.current = touch.id;
+                drawTouch.current = pencil.id;
                 drawIsStylus.current = true;
                 activate(manager);
-                beginAt(touch.absoluteX, touch.absoluteY);
+                beginAt(pencil.absoluteX, pencil.absoluteY);
                 return;
             }
             if (inkTouchMode(e.numberOfTouches, false, pencilOnly) === 'scroll') {

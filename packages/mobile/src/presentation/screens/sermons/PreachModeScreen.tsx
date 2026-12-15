@@ -75,6 +75,8 @@ import { useUIStore } from '@/presentation/state/ui.store';
 import { createGestureGate, edgeTurnsPage, fingerTapAction, penPressAction, swipeDirection, tapZone } from './preachGestures';
 import { createTapTargets, TapTargetsContext, type TapTarget } from '@/presentation/components/preach/preachTapTargets';
 import { focusOnArrival, isDimmed, stepFocus } from './readingFocus';
+import { AtrilTeclasView, bloquearOrientacion, puedeBloquearOrientacion } from '@/modules/atril-nativo/src';
+import { accionDeTecla, dobleToqueCambiaGoma, movimientoDestino } from '@/presentation/components/preach/atrilTeclas';
 import {
     anchoredStep,
     continuousFocusStep,
@@ -283,6 +285,8 @@ export default function PreachModeScreen({
     const setCollapseQuotes = useReaderSettingsStore((s) => s.setCollapseQuotes);
     const pencilOnly = useReaderSettingsStore((s) => s.pencilOnly);
     const setPencilOnly = useReaderSettingsStore((s) => s.setPencilOnly);
+    const lockOrientation = useReaderSettingsStore((s) => s.lockOrientation);
+    const setLockOrientation = useReaderSettingsStore((s) => s.setLockOrientation);
     const setReadingFocus = useReaderSettingsStore((s) => s.setReadingFocus);
     const [focus, setFocus] = useState<{ index: number | null; arrival: 1 | -1 }>({ index: null, arrival: 1 });
     const [resumeMark, setResumeMark] = useState<string | null>(null);
@@ -925,6 +929,70 @@ export default function PreachModeScreen({
         if (zone === 'back') step(-1);
         else if (zone === 'forward') step(1);
         else setChromeVisible((v) => !v);
+    };
+
+    /**
+     * Pantalla fija (lote 6): en el atril no gira aunque se mueva el iPad. Al
+     * salir vuelve a girar. iPadOS puede no respetarlo (en ventana o en
+     * pantalla dividida): entonces el atril sigue conservando el párrafo al rotar.
+     */
+    useEffect(() => {
+        if (!lockOrientation || !puedeBloquearOrientacion) return;
+        void bloquearOrientacion(true).catch(() => false);
+        return () => {
+            void bloquearOrientacion(false).catch(() => false);
+        };
+    }, [lockOrientation]);
+
+    /** Con una capa abierta, el pedal no pasa la página que está debajo. */
+    const overlayOpen =
+        showSections ||
+        showSettings ||
+        showBible ||
+        citation !== null ||
+        apparatus !== null ||
+        verseRef !== null ||
+        bibleRefs !== null ||
+        showExit ||
+        highlighting.popoverOpen;
+
+    /** Pedal, pasador o teclado (lote 6): lo mismo que tocar los costados. */
+    const handleKey = (codigo: number, mayus: boolean, otroModificador: boolean) => {
+        const action = accionDeTecla(codigo, mayus, otroModificador);
+        if (!action) return;
+        // Con la pantalla negra, la tecla sólo la retira: no pasa la página a ciegas.
+        if (blackout) {
+            setBlackout(false);
+            return;
+        }
+        if (action === 'pagina-siguiente') return step(1);
+        if (action === 'pagina-anterior') return step(-1);
+        ensureClockStarted();
+        const target = movimientoDestino(
+            sectionIndex,
+            sections.length,
+            showReading,
+            passage !== null,
+            action === 'movimiento-siguiente' ? 1 : -1,
+        );
+        if (target === null) return;
+        setFocus({ index: null, arrival: 1 });
+        if (target === 'lectura') {
+            setOnReadingPage(true);
+            preachClock.moveTo(READING_SLUG);
+            // En continuo la Lectura está arriba del documento: hay que ir
+            // hasta allá, o el reloj le carga el tiempo con el texto en otro
+            // lado (revisión adversarial).
+            if (continuousOn) scrollToY(0);
+            return;
+        }
+        if (showReading) setOnReadingPage(false);
+        goTo(target);
+    };
+
+    /** Doble toque del Apple Pencil: alterna lápiz y goma, como en las apps de notas. */
+    const handlePencilDoubleTap = (accion: string) => {
+        if (ink.penActive && dobleToqueCambiaGoma(accion)) ink.setEraser(!ink.eraser);
     };
 
     // Salir pasa por la hoja de salida si hubo predicación: ahí se registra.
@@ -1607,6 +1675,8 @@ export default function PreachModeScreen({
                 setReadingFocus={setReadingFocus}
                 collapseQuotes={collapseQuotes}
                 setCollapseQuotes={setCollapseQuotes}
+                lockOrientation={puedeBloquearOrientacion ? lockOrientation : undefined}
+                setLockOrientation={setLockOrientation}
                 continuousReading={continuousOn}
                 setContinuousReading={changeContinuous}
                 brightness={preachBrightness}
@@ -1769,6 +1839,21 @@ export default function PreachModeScreen({
                     router.back();
                 }}
             />
+
+            {/* Teclas del pedal y doble toque del Pencil (lote 6). Detrás de
+                todo y sin toques: sólo escucha. */}
+            {AtrilTeclasView ? (
+                <AtrilTeclasView
+                    teclas={!overlayOpen}
+                    // Sólo con la tinta a la vista: si no, la goma cambiaba sin
+                    // que se viera y al volver el lápiz borraba.
+                    lapiz={ink.penActive && inkVisible && !outlineOn && !overlayOpen}
+                    onTecla={(e) => handleKey(e.nativeEvent.codigo, e.nativeEvent.mayus, e.nativeEvent.otroModificador)}
+                    onDobleToqueLapiz={(e) => handlePencilDoubleTap(e.nativeEvent.accion)}
+                    pointerEvents="none"
+                    style={{ position: 'absolute', width: 1, height: 1, left: 0, top: 0 }}
+                />
+            ) : null}
 
             {/* Blackout: pantalla negra total; un tap la retira */}
             {blackout && (

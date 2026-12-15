@@ -184,6 +184,9 @@ interface ReaderSettingsState {
     /** Sólo el Apple Pencil escribe en el atril; el dedo sigue pasando página (T-9). */
     pencilOnly: boolean;
     setPencilOnly: (on: boolean) => void;
+    /** En el atril la pantalla no gira aunque se mueva el iPad (lote 6). */
+    lockOrientation: boolean;
+    setLockOrientation: (on: boolean) => void;
     /**
      * El sermón de «este domingo» elegido a mano en el inicio. Manda sobre el
      * plan hasta que se predica o pasan 10 días (`pickNextSermon`).
@@ -291,6 +294,8 @@ export const useReaderSettingsStore = create<ReaderSettingsState>()(
             setContinuousReading: (on: boolean) => set({ continuousReading: on }),
             pencilOnly: false,
             setPencilOnly: (on: boolean) => set({ pencilOnly: on }),
+            lockOrientation: true,
+            setLockOrientation: (on: boolean) => set({ lockOrientation: on }),
             pinnedNext: null,
             setPinnedNext: (pin: PinnedNext | null) => set({ pinnedNext: pin }),
             preachBrightness: null,

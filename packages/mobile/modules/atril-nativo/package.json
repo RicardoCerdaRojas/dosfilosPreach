@@ -1,0 +1,9 @@
+{
+  "name": "atril-nativo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teclas de pedal o teclado, doble toque del Apple Pencil y bloqueo de orientación del atril (iOS).",
+  "main": "src/index.ts",
+  "license": "UNLICENSED",
+  "author": "Dos Filos"
+}

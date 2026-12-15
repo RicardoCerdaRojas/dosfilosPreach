@@ -12,7 +12,11 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const noop = () => undefined;
 
-function render(onClose: () => void = noop, setContinuousReading: (on: boolean) => void = noop) {
+function render(
+    onClose: () => void = noop,
+    setContinuousReading: (on: boolean) => void = noop,
+    extra: { lockOrientation?: boolean; setLockOrientation?: (on: boolean) => void } = {},
+) {
     let r!: ReactTestRenderer;
     act(() => {
         r = create(
@@ -56,6 +60,7 @@ function render(onClose: () => void = noop, setContinuousReading: (on: boolean) 
                 onResetClock={noop}
                 budgets={[]}
                 onSetBudget={noop}
+                {...extra}
             />,
         );
     });
@@ -101,5 +106,35 @@ describe('el cajón de ajustes del atril', () => {
         const r = render(close);
         act(() => r.root.findByProps({ testID: 'settings-backdrop' }).props.onPress());
         expect(close).toHaveBeenCalled();
+    });
+
+    describe('pantalla fija y pedal (lote 6)', () => {
+        const texts = (r: ReactTestRenderer) =>
+            r.root.findAll((n) => typeof n.props.children === 'string').map((n) => n.props.children as string);
+
+        it('sin módulo nativo (Android, web) no se ofrece', () => {
+            const r = render(noop, noop, { setLockOrientation: noop });
+            expect(texts(r)).not.toContain('preach:lock_orientation');
+            expect(texts(r)).not.toContain('preach:pedal_keys');
+        });
+
+        it('con módulo, se ofrece con su estado y se cambia', () => {
+            const set = jest.fn();
+            const r = render(noop, noop, { lockOrientation: true, setLockOrientation: set });
+            expect(texts(r)).toContain('preach:lock_orientation');
+            expect(texts(r)).toContain('preach:pedal_keys_hint');
+            const on = r.root.findByProps({ accessibilityLabel: 'preach:lock_orientation: common:on' });
+            const off = r.root.findByProps({ accessibilityLabel: 'preach:lock_orientation: common:off' });
+            expect(on.props.accessibilityState).toEqual({ selected: true });
+            expect(off.props.accessibilityState).toEqual({ selected: false });
+            act(() => off.props.onPress());
+            expect(set).toHaveBeenCalledWith(false);
+        });
+
+        it('apagada, se ve apagada', () => {
+            const r = render(noop, noop, { lockOrientation: false, setLockOrientation: noop });
+            const off = r.root.findByProps({ accessibilityLabel: 'preach:lock_orientation: common:off' });
+            expect(off.props.accessibilityState).toEqual({ selected: true });
+        });
     });
 });

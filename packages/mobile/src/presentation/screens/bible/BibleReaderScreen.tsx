@@ -21,6 +21,8 @@ import {
 } from '@/presentation/components/bible/SelectableVerses';
 import { InkLayer } from '@/presentation/components/preach/InkLayer';
 import { InkToolbar } from '@/presentation/components/preach/InkToolbar';
+import { dobleToqueCambiaGoma } from '@/presentation/components/preach/atrilTeclas';
+import { AtrilTeclasView } from '@/modules/atril-nativo/src';
 import { MarkPopover } from '@/presentation/components/preach/MarkPopover';
 import { useBibleInk } from '@/presentation/hooks/useBibleInk';
 import Animated, { useAnimatedRef, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -599,6 +601,19 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                 }}
                 onClose={() => setShowSearch(false)}
             />
+
+            {/* Doble toque del Apple Pencil: alterna lápiz y goma (lote 6). */}
+            {AtrilTeclasView ? (
+                <AtrilTeclasView
+                    teclas={false}
+                    lapiz={ink.penActive && inkVisible}
+                    onDobleToqueLapiz={(e) => {
+                        if (ink.penActive && dobleToqueCambiaGoma(e.nativeEvent.accion)) ink.setEraser(!ink.eraser);
+                    }}
+                    pointerEvents="none"
+                    style={{ position: 'absolute', width: 1, height: 1, left: 0, top: 0 }}
+                />
+            ) : null}
         </View>
     );
 }

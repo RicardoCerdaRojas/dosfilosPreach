@@ -1,0 +1,31 @@
+diff --git a/node_modules/react-native-gesture-handler/apple/RNGestureHandlerPointerTracker.m b/node_modules/react-native-gesture-handler/apple/RNGestureHandlerPointerTracker.m
+index 2bef5e5..974055b 100644
+--- a/node_modules/react-native-gesture-handler/apple/RNGestureHandlerPointerTracker.m
++++ b/node_modules/react-native-gesture-handler/apple/RNGestureHandlerPointerTracker.m
+@@ -80,6 +80,7 @@ - (NSDictionary *)extractPointerData:(int)index forTouch:(RNGHUITouch *)touch
+   CGPoint absolutePos = [touch locationInView:_gestureHandler.recognizer.view.window];
+ #endif
+ 
++#if TARGET_OS_OSX
+   return @{
+     @"id" : @(index),
+     @"x" : @(relativePos.x),
+@@ -87,6 +88,18 @@ - (NSDictionary *)extractPointerData:(int)index forTouch:(RNGHUITouch *)touch
+     @"absoluteX" : @(absolutePos.x),
+     @"absoluteY" : @(absolutePos.y)
+   };
++#else
++  // Dos Filos: el tipo de CADA toque. `pointerType` del evento sale de un toque
++  // cualquiera, y con la palma apoyada el Apple Pencil llegaba como dedo.
++  return @{
++    @"id" : @(index),
++    @"x" : @(relativePos.x),
++    @"y" : @(relativePos.y),
++    @"absoluteX" : @(absolutePos.x),
++    @"absoluteY" : @(absolutePos.y),
++    @"stylus" : @(touch.type == UITouchTypePencil)
++  };
++#endif
+ }
+ 
+ - (void)extractAllTouches
