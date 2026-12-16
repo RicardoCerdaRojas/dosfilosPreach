@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { sermonService, exportService } from '@dosfilos/application';
-import { SermonEntity, sermonPrintAuthor, etiquetasVisibles } from '@dosfilos/domain';
+import { SermonEntity, sermonPrintAuthor, etiquetasVisibles, RVR1960_COPYRIGHT, referenciaEnIngles } from '@dosfilos/domain';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileText, Download, BookOpen, Minus, Plus, Type } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { SERMON_REHYPE_PLUGINS, SERMON_REMARK_PLUGINS } from '@/lib/sermonMarkdown';
 import { toast } from 'sonner';
 import { LocalBibleService } from '@/services/LocalBibleService';
+import { SermonAttributionsSection } from '@/components/sermons/SermonAttributionsSection';
 import {
     Dialog,
     DialogContent,
@@ -236,6 +237,10 @@ export function PublicSermonPage() {
                     </ReactMarkdown>
                 </div>
 
+                {/* El aviso de la RVR1960 (y de las fuentes con licencia): el
+                    enlace público también es un medio electrónico. */}
+                <SermonAttributionsSection manifest={sermon.citationManifest} bibleReferences={sermon.bibleReferences} />
+
                 {/* Footer Info */}
                 <div className="pt-12 border-t space-y-8">
                     {(etiquetasVisibles(sermon.tags).length > 0 || sermon.category) && (
@@ -285,6 +290,9 @@ export function PublicSermonPage() {
                         <div className="mt-4 text-xs text-muted-foreground text-right">
                             Fuente: Reina Valera 1960
                         </div>
+                        {selectedReference && !referenciaEnIngles(selectedReference) && (
+                            <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{RVR1960_COPYRIGHT}</p>
+                        )}
                     </div>
                 </DialogContent>
             </Dialog>

@@ -1,5 +1,5 @@
 import { parseSermonDocument, runsText, sermonBibliographyEntries, type InlineRun } from './sermonDocument';
-import { aggregateRequiredAttributions } from '../services/aggregateRequiredAttributions';
+import { sermonAttributions } from '../services/aggregateRequiredAttributions';
 import { rangosConRaya } from '../exegesis/services/rangeDash';
 import type { Sermon } from '../entities/Sermon';
 import type { SermonPrintOptions } from './sermonPrint';
@@ -261,7 +261,7 @@ function fechaDe(sermon: Pick<Sermon, 'scheduledDate' | 'createdAt'>): string | 
  * Las fuentes del sistema de citas (no las que el pastor escribió en el texto)
  * y sus atribuciones, como secciones del documento.
  */
-function aparato(sermon: Pick<Sermon, 'citationManifest' | 'bibliography'>): SermonPrintBlock[] {
+function aparato(sermon: Pick<Sermon, 'citationManifest' | 'bibliography' | 'bibleReferences'>): SermonPrintBlock[] {
     const out: SermonPrintBlock[] = [];
     const fuentes = sermonBibliographyEntries(sermon.citationManifest, sermon.bibliography);
     if (fuentes.length > 0) {
@@ -277,7 +277,7 @@ function aparato(sermon: Pick<Sermon, 'citationManifest' | 'bibliography'>): Ser
             }),
         });
     }
-    const atribuciones = aggregateRequiredAttributions(sermon.citationManifest);
+    const atribuciones = sermonAttributions(sermon);
     if (atribuciones.length > 0) {
         out.push({ kind: 'heading', level: 1, text: 'Atribuciones', runs: [{ text: 'Atribuciones' }] });
         out.push({

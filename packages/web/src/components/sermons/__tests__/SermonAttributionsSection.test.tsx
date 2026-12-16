@@ -71,4 +71,17 @@ describe('SermonAttributionsSection', () => {
         const { container } = render(<SermonAttributionsSection manifest={undefined} />);
         expect(container.firstChild).toBeNull();
     });
+
+    it('renders the RVR1960 notice when the sermon cites Scripture, even without a manifest', () => {
+        render(<SermonAttributionsSection manifest={undefined} bibleReferences={['Juan 3:16']} />);
+        expect(screen.getByText('Reina-Valera 1960')).toBeInTheDocument();
+        expect(
+            screen.getByText(/Reina-Valera 1960™ © Sociedades Bíblicas en América Latina, 1960\. Derechos renovados 1988, Sociedades Bíblicas Unidas\. Utilizado con permiso\./),
+        ).toBeInTheDocument();
+    });
+
+    it('leaves the RVR1960 notice out when the references are blank', () => {
+        const { container } = render(<SermonAttributionsSection manifest={undefined} bibleReferences={['  ']} />);
+        expect(container.firstChild).toBeNull();
+    });
 });
