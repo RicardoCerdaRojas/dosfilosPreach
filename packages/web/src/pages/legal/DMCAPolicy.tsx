@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { SUPPORT_EMAIL } from './LegalText';
 
 /** DRAFT — pending review by legal counsel before production launch. */
 export function DMCAPolicyPage() {
@@ -10,9 +11,9 @@ export function DMCAPolicyPage() {
                 Volver
             </Link>
 
-            <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900 p-4 flex items-start gap-2">
-                <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-                <div className="text-sm text-amber-800 dark:text-amber-300">
+            <div className="mb-6 rounded-md border border-warning/30 bg-warning-subtle p-4 flex items-start gap-2">
+                <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+                <div className="text-sm text-warning-subtle-foreground">
                     <strong>Borrador — pendiente de revisión legal.</strong>
                 </div>
             </div>
@@ -64,7 +65,7 @@ export function DMCAPolicyPage() {
                 </p>
                 <div className="not-prose rounded-md border bg-muted/30 p-4 text-sm">
                     <strong>Agente DMCA de Dos Filos</strong><br />
-                    Correo: <a href="mailto:dmca@dosfilos.app" className="text-indigo-600 hover:underline">dmca@dosfilos.app</a><br />
+                    Correo: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">{SUPPORT_EMAIL}</a><br />
                     <span className="text-muted-foreground">(Dirección postal — a definir con abogado)</span>
                 </div>
 

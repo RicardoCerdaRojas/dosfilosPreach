@@ -8,6 +8,8 @@ import legalEs from '@/i18n/locales/es/legal.json';
 import legalEn from '@/i18n/locales/en/legal.json';
 import { DeleteAccountPage } from '../DeleteAccount';
 import { PrivacyPolicyPage } from '../PrivacyPolicy';
+import { SupportPage } from '../Support';
+import { SUPPORT_EMAIL } from '../LegalText';
 
 // El índice de `@/i18n` arrastra servicios con Firebase; aquí basta el hook.
 vi.mock('@/i18n', async () => {
@@ -50,7 +52,7 @@ describe('páginas legales', () => {
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(legalEs.deleteAccount.title);
         expect(screen.getAllByRole('listitem')).toHaveLength(legalEs.deleteAccount.how.length + legalEs.deleteAccount.after.length);
         expect(screen.getByText('A los 7 días:')).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'privacy@dosfilos.app' }).getAttribute('href')).toBe('mailto:privacy@dosfilos.app');
+        expect(screen.getByRole('link', { name: SUPPORT_EMAIL }).getAttribute('href')).toBe(`mailto:${SUPPORT_EMAIL}`);
         expect(document.body.textContent).not.toMatch(/<\/?(strong|mail|page|code)>/);
     });
 
@@ -63,6 +65,26 @@ describe('páginas legales', () => {
         expect(screen.getByText(/^Cada proveedor tiene/)).toBeTruthy();
         expect(screen.getByRole('link', { name: 'esta página' }).getAttribute('href')).toBe('/delete-account');
         expect(screen.getByText('userId').tagName).toBe('CODE');
+        expect(document.body.textContent).not.toMatch(/<\/?(strong|mail|page|code)>/);
+    });
+
+    it('todo correo escrito en los textos legales es el de soporte, y ese dominio recibe correo', () => {
+        // dosfilos.app no tiene MX: privacy@/legal@/dmca@ rebotaban.
+        const emails = (JSON.stringify(legalEs) + JSON.stringify(legalEn)).match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? [];
+        expect(emails.length).toBeGreaterThan(0);
+        expect(new Set(emails)).toEqual(new Set([SUPPORT_EMAIL]));
+        expect(SUPPORT_EMAIL.endsWith('@dosfilos.com')).toBe(true);
+    });
+
+    it('la página de soporte da el correo como enlace, las preguntas y los enlaces legales', () => {
+        render(<MemoryRouter><SupportPage /></MemoryRouter>);
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(legalEs.support.title);
+        expect(screen.getByRole('link', { name: SUPPORT_EMAIL }).getAttribute('href')).toBe(`mailto:${SUPPORT_EMAIL}`);
+        expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(legalEs.support.faq.map((f) => f.q));
+        expect(screen.getByRole('link', { name: 'esta página' }).getAttribute('href')).toBe('/delete-account');
+        expect(screen.getByRole('link', { name: legalEs.privacy.title }).getAttribute('href')).toBe('/privacy');
+        expect(screen.getByRole('link', { name: legalEs.support.termsLink }).getAttribute('href')).toBe('/terms');
+        expect(screen.getByText(/Reina-Valera 1909/)).toBeTruthy();
         expect(document.body.textContent).not.toMatch(/<\/?(strong|mail|page|code)>/);
     });
 });

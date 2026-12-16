@@ -6,7 +6,7 @@
         "howTitle": "Cómo pedirlo",
         "how": [
             "<strong>Desde la app para tablet:</strong> Perfil → «Eliminar mi cuenta».",
-            "<strong>Por correo:</strong> escribe a <mail>privacy@dosfilos.app</mail> desde el correo de tu cuenta."
+            "<strong>Por correo:</strong> escribe a <mail>soporte@dosfilos.com</mail> desde el correo de tu cuenta."
         ],
         "afterTitle": "Qué pasa después",
         "after": [
@@ -99,8 +99,42 @@
             },
             {
                 "title": "11. Contacto",
-                "intro": "Para consultas sobre privacidad: <mail>privacy@dosfilos.app</mail>"
+                "intro": "Para consultas sobre privacidad: <mail>soporte@dosfilos.com</mail>"
             }
         ]
+    },
+    "support": {
+        "title": "Soporte de Dos Filos Preach",
+        "lead": "¿Algo no funciona o tienes una pregunta sobre la app? Escríbenos.",
+        "contactTitle": "Escríbenos",
+        "contact": [
+            "<strong>Correo:</strong> <mail>soporte@dosfilos.com</mail>",
+            "Cuéntanos qué tablet usas (por ejemplo, «iPad Pro de 13 pulgadas») y qué estabas haciendo cuando pasó. Si puedes, agrega una captura de pantalla."
+        ],
+        "faqTitle": "Preguntas frecuentes",
+        "faq": [
+            {
+                "q": "¿Dónde preparo mis sermones?",
+                "a": "En Preach, desde tu computadora. La app para tablet los muestra en el atril para predicarlos."
+            },
+            {
+                "q": "¿Cómo entro en la app?",
+                "a": "Con la misma cuenta y la misma forma de entrar que usas en Preach en tu computadora."
+            },
+            {
+                "q": "¿Puedo predicar sin conexión?",
+                "a": "Sí. Los sermones que abres con conexión quedan guardados en la tablet, y el domingo puedes predicarlos aunque la iglesia no tenga WiFi."
+            },
+            {
+                "q": "¿Qué Biblia trae la app?",
+                "a": "La Reina-Valera 1909 en español y la American Standard Version en inglés. Las dos son de dominio público."
+            },
+            {
+                "q": "¿Cómo elimino mi cuenta?",
+                "a": "Desde la app (Perfil → «Eliminar mi cuenta») o como explica <page>esta página</page>."
+            }
+        ],
+        "legalTitle": "Privacidad y condiciones",
+        "termsLink": "Términos de servicio"
     }
 }

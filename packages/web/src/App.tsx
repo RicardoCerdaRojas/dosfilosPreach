@@ -27,6 +27,7 @@ import { PricingPage } from '@/pages/public/pricing';
 import { TermsOfServicePage } from '@/pages/legal/TermsOfService';
 import { PrivacyPolicyPage } from '@/pages/legal/PrivacyPolicy';
 import { DeleteAccountPage } from '@/pages/legal/DeleteAccount';
+import { SupportPage } from '@/pages/legal/Support';
 import { DMCAPolicyPage } from '@/pages/legal/DMCAPolicy';
 import { CreditsPage } from '@/pages/legal/Credits';
 
@@ -204,6 +205,8 @@ function App() {
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           {/* Borrar la cuenta: URL pública que pide Google Play (B2). */}
           <Route path="/delete-account" element={<DeleteAccountPage />} />
+          {/* Soporte de la app para tablet: la URL de soporte de App Store Connect. */}
+          <Route path="/support" element={<SupportPage />} />
           {/* Preferencias de correo sin sesión (fase 3 del relanzamiento): el pie de cada correo. */}
           <Route path="/preferencias-de-correo" element={<PreferenciasDeCorreoPage />} />
           <Route path="/dmca" element={<DMCAPolicyPage />} />
