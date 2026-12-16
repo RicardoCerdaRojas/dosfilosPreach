@@ -6,7 +6,7 @@
         "howTitle": "How to request it",
         "how": [
             "<strong>From the tablet app:</strong> Profile → “Delete my account”.",
-            "<strong>By email:</strong> write to <mail>privacy@dosfilos.app</mail> from your account's email address."
+            "<strong>By email:</strong> write to <mail>soporte@dosfilos.com</mail> from your account's email address."
         ],
         "afterTitle": "What happens next",
         "after": [
@@ -99,8 +99,42 @@
             },
             {
                 "title": "11. Contact",
-                "intro": "For privacy questions: <mail>privacy@dosfilos.app</mail>"
+                "intro": "For privacy questions: <mail>soporte@dosfilos.com</mail>"
             }
         ]
+    },
+    "support": {
+        "title": "Dos Filos Preach support",
+        "lead": "Something not working, or a question about the app? Write to us.",
+        "contactTitle": "Write to us",
+        "contact": [
+            "<strong>Email:</strong> <mail>soporte@dosfilos.com</mail>",
+            "Tell us which tablet you use (for example, “13-inch iPad Pro”) and what you were doing when it happened. A screenshot helps if you can add one."
+        ],
+        "faqTitle": "Frequently asked questions",
+        "faq": [
+            {
+                "q": "Where do I prepare my sermons?",
+                "a": "In Preach, on your computer. The tablet app shows them on the lectern so you can preach them."
+            },
+            {
+                "q": "How do I sign in to the app?",
+                "a": "With the same account, and the same way of signing in, that you use for Preach on your computer."
+            },
+            {
+                "q": "Can I preach offline?",
+                "a": "Yes. Sermons you open while online are saved on the tablet, so on Sunday you can preach them even if the church has no WiFi."
+            },
+            {
+                "q": "Which Bible does the app include?",
+                "a": "The Reina-Valera 1909 in Spanish and the American Standard Version in English. Both are in the public domain."
+            },
+            {
+                "q": "How do I delete my account?",
+                "a": "From the app (Profile → “Delete my account”) or as explained on <page>this page</page>."
+            }
+        ],
+        "legalTitle": "Privacy and terms",
+        "termsLink": "Terms of service"
     }
 }

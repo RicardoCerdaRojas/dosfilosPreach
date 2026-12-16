@@ -35,7 +35,7 @@
     "delete_account": "Eliminar mi cuenta",
     "delete_account_working": "Eliminando…",
     "delete_account_title": "¿Eliminar tu cuenta?",
-    "delete_account_body": "Tu cuenta se desactiva ahora y se cancela tu suscripción. En {{days}} días se borran por completo tus sermones, estudios, biblioteca, marcas y todos tus datos, y ya no se pueden recuperar. Si cambias de opinión antes, escribe a privacy@dosfilos.app.",
+    "delete_account_body": "Tu cuenta se desactiva ahora y se cancela tu suscripción. En {{days}} días se borran por completo tus sermones, estudios, biblioteca, marcas y todos tus datos, y ya no se pueden recuperar. Si cambias de opinión antes, escribe a soporte@dosfilos.com.",
     "delete_account_confirm": "Eliminar cuenta",
     "delete_account_done_title": "Cuenta desactivada",
     "delete_account_done_body": "Tus datos se borrarán por completo el {{date}}.",

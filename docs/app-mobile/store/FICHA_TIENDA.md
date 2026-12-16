@@ -33,7 +33,7 @@ La v1 es **sólo tablet** (decisión D1): iPad en App Store y tablets en Play. L
 >
 > **Tus marcas y la Biblia, a mano**
 > • Subraya, resalta y escribe con el lápiz sobre el sermón. Tus marcas se guardan en tu cuenta.
-> • La Biblia (RVR1960 y ASV) dentro del sermón, con búsqueda y texto en paralelo.
+> • La Biblia (Reina-Valera 1909 y ASV) dentro del sermón, con búsqueda y texto en paralelo.
 > • Las citas de tus fuentes, a un toque.
 >
 > **Tus planes de predicación**
@@ -42,7 +42,7 @@ La v1 es **sólo tablet** (decisión D1): iPad en App Store y tablets en Play. L
 > Para usar la app necesitas una cuenta de Preach. Los sermones se preparan en Preach desde tu computadora.
 
 - **Palabras clave (App Store, 100):** sermón,predicar,pastor,púlpito,iglesia,biblia,predicación,homilética,atril,culto
-- **URL de soporte:** https://app.preach.dosfilos.com
+- **URL de soporte:** https://app.preach.dosfilos.com/support (correo soporte@dosfilos.com; el buzón lo crea el fundador)
 - **URL de marketing:** https://preach.dosfilos.com (confirmar)
 - **URL de la política de privacidad:** https://app.preach.dosfilos.com/privacy
 - **URL de borrado de cuenta (Play, «Data safety»):** https://app.preach.dosfilos.com/delete-account
@@ -57,6 +57,17 @@ La v1 es **sólo tablet** (decisión D1): iPad en App Store y tablets en Play. L
 - **Keywords:** sermon,preach,pastor,pulpit,church,bible,preaching,homiletics,lectern,worship
 
 ---
+
+### La Biblia de la app (2026-12-15)
+
+La RVR1960 tiene derechos (© Sociedades Bíblicas Unidas, 1988) y la app traía la Biblia entera adentro. Apple puede pedir prueba de la licencia (regla 5.2.1). Decisión del fundador: la tablet lleva la **Reina-Valera 1909**, de dominio público, hasta tener la licencia de la 1960. La carta para pedirla está en `CARTA_LICENCIA_RVR1960.md`.
+
+- La 1909 tiene la ortografía de su época: «fué», «á su Hijo», «crió». Es así, no es un error.
+- La numeración es la de la RVR1960, la misma que usan los sermones (ver `scripts/generate-rv1909-json.js`).
+- Los títulos de los salmos van dentro del versículo 1 («Salmo de David. Jehová es mi pastor…»), como en la fuente. La RVR1960 de la app no los traía.
+- Las marcas parciales hechas antes sobre la RVR1960 se muestran sobre el versículo entero: las palabras ya no coinciden. La tinta sigue en su versículo, pero puede quedar corrida porque el texto cambió.
+- La web sigue con la RVR1960. No pasa por la revisión de Apple, pero el riesgo de derechos es el mismo y queda abierto.
+- Si llega la licencia: volver a poner `rvr1960.json` en `packages/mobile/assets/bible/` y la versión `RVR1960` en `BibleVersionFactory`. Hace falta una build nueva.
 
 ## 2. Categoría y clasificación
 

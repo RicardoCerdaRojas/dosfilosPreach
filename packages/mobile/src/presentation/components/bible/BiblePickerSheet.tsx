@@ -29,7 +29,7 @@ interface Props {
 }
 
 const VERSIONS = [
-    { id: 'rvr1960', label: 'RVR1960' },
+    { id: 'rv1909', label: 'RV1909' },
     { id: 'asv', label: 'ASV' },
 ];
 

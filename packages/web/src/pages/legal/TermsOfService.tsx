@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { SUPPORT_EMAIL } from './LegalText';
 
 /**
  * DRAFT — pending review by legal counsel before production launch.
@@ -15,9 +16,9 @@ export function TermsOfServicePage() {
                 Volver
             </Link>
 
-            <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900 p-4 flex items-start gap-2">
-                <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-                <div className="text-sm text-amber-800 dark:text-amber-300">
+            <div className="mb-6 rounded-md border border-warning/30 bg-warning-subtle p-4 flex items-start gap-2">
+                <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+                <div className="text-sm text-warning-subtle-foreground">
                     <strong>Borrador — pendiente de revisión legal.</strong> Este texto sirve como
                     referencia y debe ser revisado y aprobado por un abogado antes del lanzamiento
                     público del servicio.
@@ -141,7 +142,7 @@ export function TermsOfServicePage() {
 
                 <h2>12. Contacto</h2>
                 <p>
-                    Para consultas sobre estos términos: <a href="mailto:legal@dosfilos.app">legal@dosfilos.app</a>
+                    Para consultas sobre estos términos: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
                 </p>
             </div>
         </div>

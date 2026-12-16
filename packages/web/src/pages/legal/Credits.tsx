@@ -140,8 +140,12 @@ export function CreditsPage() {
                 </p>
                 <ul>
                     <li>
-                        <strong>Reina-Valera 1960</strong> (RVR1960) para español. Sociedades
-                        Bíblicas Unidas, dominio público en la mayoría de jurisdicciones.
+                        <strong>Reina-Valera 1960</strong> (RVR1960) para español. © Sociedades
+                        Bíblicas en América Latina, 1960; renovado © Sociedades Bíblicas Unidas, 1988.
+                    </li>
+                    <li>
+                        <strong>Reina-Valera 1909</strong> para español en la app para tablet. Dominio
+                        público.
                     </li>
                     <li>
                         <strong>American Standard Version</strong> (ASV) para inglés. Dominio

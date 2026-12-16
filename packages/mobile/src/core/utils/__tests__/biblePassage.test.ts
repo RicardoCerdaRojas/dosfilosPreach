@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { RVR1960Repository } from '@/data/repositories/bible/RVR1960Repository';
+import { RV1909Repository } from '@/data/repositories/bible/RV1909Repository';
 import { ASVRepository } from '@/data/repositories/bible/ASVRepository';
 import {
     passageFromMark,
@@ -111,8 +111,8 @@ describe('resolvePassage — el pedido contra el texto de la versión', () => {
         expect(resolvePassage({ book: 'JOH', chapter: 3, verse: 30, endVerse: 40 }, fake)).toEqual({ bookId: 'jo', chapter: 3, verse: 30 });
     });
 
-    it('contra la RVR real: Salmo 119:105 y Jonás (no Juan)', () => {
-        const repo = new RVR1960Repository();
+    it('contra la Reina-Valera real: Salmo 119:105 y Jonás (no Juan)', () => {
+        const repo = new RV1909Repository();
         const lookup: PassageLookup = {
             bookIdFor: (c) => repo.getBookIdForCanonical(c),
             chapterCount: (b) => repo.getChapterCount(b),
@@ -120,7 +120,7 @@ describe('resolvePassage — el pedido contra el texto de la versión', () => {
         };
         const sal = resolvePassage(readReferenceQuery('Sal 119:105')!.request, lookup);
         expect(sal).toEqual({ bookId: 'ps', chapter: 119, verse: 105 });
-        expect(repo.getChapterContent('ps', 119)?.[104]).toMatch(/Lámpara es a mis pies/);
+        expect(repo.getChapterContent('ps', 119)?.[104]).toMatch(/Lámpara es á mis pies/);
         expect(resolvePassage(readReferenceQuery('Jonás 2:1')!.request, lookup)?.bookId).toBe('jn');
         expect(resolvePassage(readReferenceQuery('Juan 3:16')!.request, lookup)?.bookId).toBe('jo');
     });
