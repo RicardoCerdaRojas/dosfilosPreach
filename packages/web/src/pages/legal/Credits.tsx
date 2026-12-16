@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { RVR1960_COPYRIGHT } from '@dosfilos/domain';
 
 /**
  * Credits / source attributions page. Required by the open-source
@@ -140,8 +141,7 @@ export function CreditsPage() {
                 </p>
                 <ul>
                     <li>
-                        <strong>Reina-Valera 1960</strong> (RVR1960) para español. © Sociedades
-                        Bíblicas en América Latina, 1960; renovado © Sociedades Bíblicas Unidas, 1988.
+                        <strong>Reina-Valera 1960</strong> (RVR1960) para español. {RVR1960_COPYRIGHT}
                     </li>
                     <li>
                         <strong>Reina-Valera 1909</strong> para español en la app para tablet. Dominio

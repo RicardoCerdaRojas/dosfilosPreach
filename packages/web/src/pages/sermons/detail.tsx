@@ -213,7 +213,7 @@ function SermonDetail({ id }: { id: string }) {
           {/* ADR-037 — cómo se armó. No se dibuja para los sermones
               anteriores al taller: sin registro no se dice nada. */}
           <SermonAuthorshipSection snapshot={sermon.authorshipSnapshot} liveElements={sermon.wizardProgress?.sectionElements} />
-          <SermonAttributionsSection manifest={sermon.citationManifest} />
+          <SermonAttributionsSection manifest={sermon.citationManifest} bibleReferences={sermon.bibleReferences} />
           <SermonRepurposeSection sermonId={sermon.id} sermonTitle={sermon.title} sermonStatus={sermon.status} />
         </>
       )}

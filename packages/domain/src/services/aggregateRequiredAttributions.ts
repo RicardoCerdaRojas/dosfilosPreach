@@ -1,4 +1,5 @@
 import type { CitationManifest } from '../entities/SermonGenerator';
+import { BIBLE_CANON, normalizeAlias } from '../bible/canon/BibleCanon';
 
 /**
  * Canonical resource id used by `SBLGNTBibleProvider` for every chunk
@@ -148,4 +149,94 @@ export function aggregateRequiredAttributions(
     }
 
     return blocks;
+}
+
+/** Id lógico de la Reina-Valera 1960 para deduplicar su bloque de atribución. */
+export const RVR1960_SOURCE_ID = 'rvr1960';
+
+/**
+ * El aviso que piden las Sociedades Bíblicas para la RVR1960 en un medio
+ * electrónico, con el texto exacto de sus lineamientos (Sociedad Bíblica
+ * Chilena, «Permiso de uso»). Citar hasta 500 versículos —sin llegar a la
+ * mitad de un libro ni a un cuarto de la obra— no pide permiso escrito, pero
+ * sí este aviso. Va SOLO en el sermón del pastor (pie, PDF/Word, atril): es su
+ * obra y cita pasajes, entra ahí.
+ *
+ * Lo que la PLATAFORMA muestra por su cuenta (lector, ventanas de versículos,
+ * créditos) usa `RVR1960_COPYRIGHT`: es un producto por suscripción, y el uso
+ * comercial pide el permiso escrito que todavía no está
+ * (docs/app-mobile/store/CARTA_LICENCIA_RVR1960.md).
+ */
+export const RVR1960_NOTICE =
+    'Texto bíblico: Reina-Valera 1960™ © Sociedades Bíblicas en América Latina, 1960. ' +
+    'Derechos renovados 1988, Sociedades Bíblicas Unidas. Utilizado con permiso.';
+
+/**
+ * El mismo aviso SIN «Utilizado con permiso», para lo que la plataforma
+ * muestra por su cuenta (el lector de la Biblia entera, las ventanas de
+ * versículos, los créditos): eso es uso comercial y pide un permiso escrito
+ * que todavía no está. Decir que se usa con permiso sería falso; cuando
+ * llegue la licencia, esos lugares pasan a `RVR1960_NOTICE`.
+ */
+export const RVR1960_COPYRIGHT =
+    'Texto bíblico: Reina-Valera 1960™ © Sociedades Bíblicas en América Latina, 1960. ' +
+    'Derechos renovados 1988, Sociedades Bíblicas Unidas.';
+
+export const RVR1960_ATTRIBUTION: AttributionBlock = {
+    sourceId: RVR1960_SOURCE_ID,
+    title: 'Reina-Valera 1960',
+    lines: [RVR1960_NOTICE],
+};
+
+/**
+ * La Biblia que trae la app para tablet: la página de Lectura y las ventanas
+ * de versículos del atril leen la Reina-Valera 1909, no la RVR1960 de las
+ * citas del manuscrito. Sin este bloque, el pie del atril parecería decir que
+ * todo el texto en pantalla es la RVR1960.
+ */
+export const RV1909_ATTRIBUTION: AttributionBlock = {
+    sourceId: 'rv1909',
+    title: 'Reina-Valera 1909',
+    lines: ['Lectura y versículos en la tablet: Reina-Valera 1909, de dominio público.'],
+};
+
+/**
+ * Las atribuciones de un SERMÓN: las de sus fuentes (`aggregateRequiredAttributions`)
+ * y, primero, la de la RVR1960 cuando el sermón predica un pasaje —es la
+ * versión con que se citan las Escrituras en la plataforma—.
+ *
+ * Es una función aparte, y no un cambio en `aggregateRequiredAttributions`,
+ * porque esa también alimenta el control de fidelidad (dormido), que mide
+ * las fuentes del manifiesto y no la Biblia citada.
+ */
+export function sermonAttributions(sermon: {
+    citationManifest?: CitationManifest;
+    bibleReferences?: readonly string[];
+}): AttributionBlock[] {
+    const blocks = aggregateRequiredAttributions(sermon.citationManifest);
+    const citaRvr1960 = (sermon.bibleReferences ?? []).some(
+        (r) => r.trim().length > 0 && !referenciaEnIngles(r),
+    );
+    return citaRvr1960 ? [RVR1960_ATTRIBUTION, ...blocks] : blocks;
+}
+
+/**
+ * Los nombres de libro que SÓLO existen en inglés («John», «Romans»,
+ * «1 Peter»): un sermón con esas referencias se lee en la American Standard
+ * Version, no en la RVR1960. Los nombres iguales en las dos lenguas
+ * («Daniel», «Job») y las abreviaturas cuentan como español: la Biblia
+ * española es la de la plataforma.
+ */
+const LIBROS_SOLO_EN_INGLES: ReadonlySet<string> = (() => {
+    const enEspanol = new Set(BIBLE_CANON.map((b) => normalizeAlias(b.nameEs)));
+    return new Set(
+        BIBLE_CANON.map((b) => normalizeAlias(b.nameEn)).filter((en) => !enEspanol.has(en)),
+    );
+})();
+
+/** ¿La referencia nombra el libro en inglés? «John 3:16» sí; «Juan 3:16», «Jn 3» no. */
+export function referenciaEnIngles(referencia: string): boolean {
+    const texto = referencia.trim();
+    const libro = /^(.+?)\s*\d+(?:\s*[:.,].*)?$/.exec(texto)?.[1] ?? texto;
+    return LIBROS_SOLO_EN_INGLES.has(normalizeAlias(libro));
 }

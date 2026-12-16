@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { LocalBibleService } from '@/services/LocalBibleService';
 import { cn } from '@/lib/utils';
+import { RVR1960_COPYRIGHT } from '@dosfilos/domain';
 
 interface BibleReaderPanelProps {
     /** Passage string used to auto-load + highlight on mount. */
@@ -353,6 +354,10 @@ export function BibleReaderPanel({ passage, onClose }: BibleReaderPanelProps) {
                         </h2>
                         <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-[0.15em]">
                             Reina Valera 1960
+                        </p>
+                        {/* La línea de derechos que piden las Sociedades Bíblicas (ver RVR1960_COPYRIGHT). */}
+                        <p className="text-[11px] leading-snug text-muted-foreground" data-testid="rvr1960-copyright">
+                            {RVR1960_COPYRIGHT}
                         </p>
                     </div>
 

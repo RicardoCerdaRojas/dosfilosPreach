@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Scale } from 'lucide-react';
-import { aggregateRequiredAttributions, type CitationManifest } from '@dosfilos/domain';
+import { sermonAttributions, type CitationManifest } from '@dosfilos/domain';
 
 interface SermonAttributionsSectionProps {
     /**
@@ -9,6 +9,11 @@ interface SermonAttributionsSectionProps {
      * attribution-free manifests render nothing.
      */
     manifest?: CitationManifest;
+    /**
+     * Los pasajes del sermón. Con alguno, la sección abre con el aviso de la
+     * RVR1960 que piden las Sociedades Bíblicas (`sermonAttributions`).
+     */
+    bibleReferences?: readonly string[];
     /** Optional className for the wrapping <section>. */
     className?: string;
 }
@@ -25,9 +30,9 @@ interface SermonAttributionsSectionProps {
  * Returns `null` when there are no attribution blocks so callers can drop it
  * in unconditionally — sermons without licence-bound sources render nothing.
  */
-export function SermonAttributionsSection({ manifest, className }: SermonAttributionsSectionProps) {
+export function SermonAttributionsSection({ manifest, bibleReferences, className }: SermonAttributionsSectionProps) {
     const { t } = useTranslation('sermonDetail');
-    const blocks = aggregateRequiredAttributions(manifest);
+    const blocks = sermonAttributions({ citationManifest: manifest, bibleReferences });
     if (blocks.length === 0) return null;
 
     return (

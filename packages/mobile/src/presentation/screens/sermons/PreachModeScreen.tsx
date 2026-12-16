@@ -20,7 +20,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { StatusBar } from 'expo-status-bar';
 import type { CitationManifestEntry, ReadingBlock, UnitMetric } from '@dosfilos/domain';
 import {
-    aggregateRequiredAttributions,
+    RV1909_ATTRIBUTION,
+    sermonAttributions,
     buildMovementBudgets,
     buildReadingBlocks,
     buildOutline,
@@ -233,7 +234,14 @@ export default function PreachModeScreen({
     const showReading = onReadingPage && passage !== null;
     const section = sections[sectionIndex];
     const manifest = sermon?.citationManifest;
-    const attributions = aggregateRequiredAttributions(manifest);
+    // Las del sermón (con el aviso de la RVR1960 de sus citas) y, si hay
+    // pasaje, la de la RV1909 que leen la página de Lectura y las ventanas
+    // de versículos de la tablet.
+    const tieneLectura = (sermon?.bibleReferences ?? []).some((r) => r.trim().length > 0);
+    const attributions = [
+        ...sermonAttributions({ citationManifest: manifest, bibleReferences: sermon?.bibleReferences }),
+        ...(tieneLectura ? [RV1909_ATTRIBUTION] : []),
+    ];
 
     // Duración: la que el pastor fijó para ESTE sermón, o la del texto.
     const targetMinutes =

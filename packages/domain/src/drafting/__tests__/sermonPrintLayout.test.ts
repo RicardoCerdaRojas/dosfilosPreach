@@ -204,3 +204,20 @@ describe('paginación', () => {
         expect(sermonPagePlan(b)[segunda]!.pageBreakBefore).toBe(true);
     });
 });
+
+describe('atribuciones en el documento impreso', () => {
+    const base = { title: 'T', content: 'Texto.', createdAt: new Date(2026, 10, 26), citationManifest: undefined, bibliography: [] };
+
+    it('un sermón con pasaje cierra con el aviso de la RVR1960 que piden las Sociedades Bíblicas', () => {
+        const d = sermonPrintDocument({ ...base, bibleReferences: ['Jonás 4:5-11'] } as never);
+        const texto = JSON.stringify(d.blocks);
+        expect(texto).toContain('Atribuciones');
+        expect(texto).toContain('Reina-Valera 1960™ © Sociedades Bíblicas en América Latina, 1960');
+        expect(texto).toContain('Utilizado con permiso.');
+    });
+
+    it('sin pasaje, no hay sección de atribuciones', () => {
+        const d = sermonPrintDocument({ ...base, bibleReferences: [] } as never);
+        expect(JSON.stringify(d.blocks)).not.toContain('Atribuciones');
+    });
+});
