@@ -3,6 +3,7 @@ import { BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LocalBibleService } from '@/services/LocalBibleService';
+import { RVR1960_COPYRIGHT } from '@dosfilos/domain';
 
 /**
  * El texto de una referencia bíblica, en un diálogo: el MISMO para el detalle
@@ -57,6 +58,11 @@ export const BibleVerseDialog: React.FC<{ reference: string | null; onClose: () 
                     <div className="mt-4 text-right text-xs text-muted-foreground">
                         {version && t('preachMode.bible.source', { version })}
                     </div>
+                    {/* La línea de derechos de la RVR1960, sin «Utilizado con permiso»: la
+                        plataforma la muestra por su cuenta (ver RVR1960_COPYRIGHT). */}
+                    {/1960/.test(version) && (
+                        <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{RVR1960_COPYRIGHT}</p>
+                    )}
                 </div>
             </DialogContent>
         </Dialog>

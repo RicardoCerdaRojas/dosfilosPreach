@@ -37,6 +37,7 @@ vi.mock('@/services/LocalBibleService', () => ({
     LocalBibleService: {
         parseReference: (ref: string) => ({ raw: ref, book: 'Test', chapter: 1, verseStart: 1, verseEnd: 1 }),
         getVerses: () => ({ verses: [], rawText: '' }),
+        getVersionName: () => 'Reina Valera 1960',
     },
 }));
 

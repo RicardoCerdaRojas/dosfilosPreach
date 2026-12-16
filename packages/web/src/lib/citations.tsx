@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { LocalBibleService } from '@/services/LocalBibleService';
 import { useTranslation } from 'react-i18next';
-import type { SourceReference } from '@dosfilos/domain';
+import { RVR1960_COPYRIGHT, type SourceReference } from '@dosfilos/domain';
 
 // ---------------------------------------------------------------------------
 // Language tagging — auto-wrap Hebrew and Greek runs with proper font/dir/lang
@@ -93,6 +93,9 @@ export function ScriptureRef({ children, ...rest }: ScriptureRefProps) {
 
     const reference = decodeURIComponent(encoded);
     const text = React.useMemo(() => LocalBibleService.getVerses(reference), [reference]);
+    // La versión sale del libro, como en LocalBibleService: «John 3:16» se lee
+    // en la ASV. Sólo la RVR1960 lleva su etiqueta y su línea de derechos.
+    const esRvr1960 = /1960/.test(LocalBibleService.getVersionName(reference));
 
     if (!text) return <span>{children}</span>;
 
@@ -125,13 +128,16 @@ export function ScriptureRef({ children, ...rest }: ScriptureRefProps) {
                         {reference}
                     </div>
                     <span className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-emerald-600/70 dark:text-emerald-400/70">
-                        RVR 1960
+                        {esRvr1960 ? 'RVR 1960' : 'ASV'}
                     </span>
                 </div>
                 <div className="px-4 py-3 max-h-[40vh] overflow-y-auto">
                     <p className="font-reading text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
                         {text}
                     </p>
+                    {esRvr1960 && (
+                        <p className="mt-3 text-[11px] leading-snug text-muted-foreground">{RVR1960_COPYRIGHT}</p>
+                    )}
                 </div>
             </PopoverContent>
         </Popover>

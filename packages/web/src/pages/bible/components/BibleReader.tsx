@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useInView } from 'react-intersection-observer';
 import { Loader2 } from 'lucide-react';
+import { RVR1960_COPYRIGHT } from '@dosfilos/domain';
 
 /**
  * Type guard for the async original-language repos. Lets us call
@@ -484,9 +485,22 @@ export const BibleReader: React.FC<{ className?: string, versionId?: string }> =
                                     </span>
                                 ))}
                             </div>
+                            {/* Aviso de derechos de la RVR1960, como piden las
+                                Sociedades Bíblicas para un medio electrónico, al
+                                pie de CADA capítulo: el lector carga el siguiente
+                                al llegar al final, así que un aviso único al fondo
+                                nunca se alcanzaba. Sin «Utilizado con permiso»: la
+                                Biblia entera pide un permiso escrito que todavía
+                                no está (ver RVR1960_COPYRIGHT). */}
+                            {versionId.toUpperCase() === 'RVR1960' && (
+                                <p className="mt-6 text-center text-xs text-slate-600" data-testid="rvr1960-copyright">
+                                    {RVR1960_COPYRIGHT}
+                                </p>
+                            )}
                         </div>
                     ))}
                 </div>
+
 
                 {/* Bottom Sentinel */}
                 <div ref={bottomRef} className="h-20 w-full flex items-center justify-center text-slate-300 text-sm">
