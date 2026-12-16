@@ -13,6 +13,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { SermonAnnotator } from '@/components/sermons/SermonAnnotator';
 import { StudySessionPanel } from '@/components/sermons/StudySessionPanel';
 import { BibleVerseDialog } from '@/components/sermons/BibleVerseDialog';
+import { SermonAttributionsSection } from '@/components/sermons/SermonAttributionsSection';
 import { HighlightToolbar } from '@/components/preach/HighlightToolbar';
 import { cn } from '@/lib/utils';
 import { PreachingLogDialog } from './components/detail/PreachingLogDialog';
@@ -184,6 +185,8 @@ export function PreachModePage() {
             onOpenReference={setReference}
         />
     );
+    // El aviso de la RVR1960 que el sermón cita, al pie como en el detalle.
+    const pie = <SermonAttributionsSection manifest={sermon.citationManifest} bibleReferences={sermon.bibleReferences} />;
 
     return (
         <div className={cn('flex h-full flex-col bg-background text-foreground', showAnnotations ? 'overflow-hidden' : 'overflow-y-auto')}>
@@ -215,6 +218,7 @@ export function PreachModePage() {
                         <ResizablePanel defaultSize={showAnnotations && showStudyPanel ? 50 : 60} minSize={30}>
                             <div ref={scrollRef} onScroll={onScroll} className="h-full w-full overflow-y-auto p-4 pt-24 focus:outline-none sm:p-6 sm:pt-24" onClick={() => setShowControls((v) => !v)} data-testid="preach-scroll">
                                 {manuscrito}
+                                {pie}
                             </div>
                         </ResizablePanel>
                         {showAnnotations && (
@@ -241,6 +245,7 @@ export function PreachModePage() {
                 ) : (
                     <div ref={scrollRef} onScroll={onScroll} className="mx-auto h-full w-full max-w-4xl overflow-y-auto p-8 pb-32 pt-24 focus:outline-none" onClick={() => setShowControls((v) => !v)} data-testid="preach-scroll">
                         {manuscrito}
+                        {pie}
                     </div>
                 )}
             </div>
