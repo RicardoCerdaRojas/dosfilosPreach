@@ -1,7 +1,9 @@
-import { sermonPointBlocks, type SermonPointShape } from '@dosfilos/domain';
+import { scriptureLookupRef, sermonPointBlocks, type SermonPointShape } from '@dosfilos/domain';
 import { useTranslation } from '@/i18n';
 import { MarkdownRenderer } from '@/components/canvas-chat/MarkdownRenderer';
 import { ScriptureReferenceWithText } from '@/components/bible/ScriptureReferenceWithText';
+import { Rvr1960CopyrightLine } from '@/components/bible/Rvr1960CopyrightLine';
+import { LocalBibleService } from '@/services/LocalBibleService';
 
 interface Props {
     point: SermonPointShape & { point?: string };
@@ -25,6 +27,11 @@ interface Props {
 export function SermonPointBlocksView({ point, renderFallbackReference }: Props) {
     const { t } = useTranslation('generator');
     const bloques = sermonPointBlocks(point);
+    // Las referencias cuyo texto bíblico se muestra: llevan UNA línea de
+    // derechos al pie del punto, no una por cita.
+    const conTexto = bloques
+        .flatMap((b) => (b.kind === 'mainPassage' ? [b.text ?? ''] : b.kind === 'crossReferences' ? (b.items ?? []) : []))
+        .filter((ref) => Boolean(LocalBibleService.getVerses(scriptureLookupRef(ref) ?? '')));
 
     return (
         <div className="space-y-4">
@@ -85,6 +92,8 @@ export function SermonPointBlocksView({ point, renderFallbackReference }: Props)
                     )}
                 </div>
             ))}
+
+            <Rvr1960CopyrightLine references={conTexto} />
         </div>
     );
 }

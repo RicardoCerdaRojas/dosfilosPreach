@@ -2,6 +2,7 @@ import { useTranslation } from '@/i18n';
 import { MarkdownRenderer } from '@/components/canvas-chat/MarkdownRenderer';
 import { scriptureLookupRef, type WalkSection } from '@dosfilos/domain';
 import { LocalBibleService } from '@/services/LocalBibleService';
+import { Rvr1960CopyrightLine } from '@/components/bible/Rvr1960CopyrightLine';
 
 interface Props {
     section: WalkSection;
@@ -34,6 +35,7 @@ export function SectionContextBlocks({ section, pointProposition }: Props) {
                 <cite className="mt-1 block text-xs not-italic text-muted-foreground">
                     {section.scriptureRef}
                 </cite>
+                <Rvr1960CopyrightLine references={section.scriptureRef ? [section.scriptureRef] : []} className="mt-1" />
             </blockquote>
         )}
 

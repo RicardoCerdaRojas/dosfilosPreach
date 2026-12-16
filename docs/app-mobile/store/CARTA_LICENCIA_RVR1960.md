@@ -11,10 +11,10 @@
 **Qué cubre la regla de los 500 versículos y qué no:**
 
 - Las citas dentro de un sermón quedan dentro de la regla: el sermón es obra del pastor. Llevan el aviso completo al pie del sermón en la web, en el enlace público, en el PDF y en el Word, y en el atril de la tablet. Un sermón citado sólo con libros en inglés se lee en la American Standard Version y no lo lleva.
-- Lo que la plataforma muestra por su cuenta es uso comercial: la Biblia completa del lector de la web, el panel de la Biblia del editor, las ventanas de versículos y la página de créditos. Eso necesita el permiso escrito. Mientras no llegue, esos lugares muestran la línea de derechos sin «Utilizado con permiso».
+- Lo que la plataforma muestra por su cuenta es uso comercial: la Biblia completa del lector de la web, el panel de la Biblia del editor, las ventanas de versículos y de pasajes, las referencias con texto del lienzo, el taller de redacción, la vista previa del tutor de griego y la página de créditos. Eso necesita el permiso escrito. Mientras no llegue, esos lugares muestran la línea de derechos sin «Utilizado con permiso».
 - La tablet trae la Reina-Valera 1909, de dominio público, para la página de Lectura y las ventanas de versículos; el pie del atril lo dice.
 - Cuando llegue la licencia, basta cambiar `RVR1960_COPYRIGHT` por `RVR1960_NOTICE` en esos lugares (están en `packages/domain/src/services/aggregateRequiredAttributions.ts`).
-- Todavía sin línea de derechos: el púlpito de la web (`pages/sermons/preach.tsx`, sólo su ventana de versículos la lleva) y visores chicos como `BiblePassageViewer`, `ScriptureReferenceWithText` y la vista previa del tutor de griego.
+- El púlpito de la web cierra con el aviso completo del sermón, como el detalle. Los visores chicos (la ventana de pasajes, la vista previa del pasaje al crear un sermón, el versículo del taller de redacción, las referencias con texto del lienzo y la vista previa del tutor de griego) llevan la línea sin «Utilizado con permiso» (componente `Rvr1960CopyrightLine`).
 
 **Antes de enviar:**
 

@@ -51,6 +51,17 @@ describe('púlpito (fase 5)', () => {
         expect(screen.getByTestId('preach-not-found')).toBeTruthy();
     });
 
+    it('un sermón con pasaje cierra con el aviso de la RVR1960, como en el detalle', () => {
+        m.sermon = SermonEntity.create({ id: 's1', userId: 'u1', title: 'El Dios que persigue', content: '## Intro\n\nTexto.', status: 'published', bibleReferences: ['Jonás 1:1-3'] } as never);
+        abrir();
+        expect(screen.getByText(/Derechos renovados 1988, Sociedades Bíblicas Unidas\. Utilizado con permiso\./)).toBeTruthy();
+    });
+
+    it('sin pasaje no hay aviso', () => {
+        abrir();
+        expect(screen.queryByText(/Reina-Valera 1960™/)).toBeNull();
+    });
+
     it('salir sin haber predicado vuelve al detalle directo', () => {
         abrir();
         fireEvent.click(screen.getByTestId('preach-exit'));

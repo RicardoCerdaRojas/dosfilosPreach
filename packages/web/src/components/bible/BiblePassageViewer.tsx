@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { LocalBibleService } from '@/services/LocalBibleService';
+import { Rvr1960CopyrightLine } from './Rvr1960CopyrightLine';
 
 interface BiblePassageViewerProps {
   reference: string | null;
@@ -17,16 +18,20 @@ interface BiblePassageViewerProps {
 export function BiblePassageViewer({ reference, onClose }: BiblePassageViewerProps) {
   const [bibleText, setBibleText] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Si el texto no se encontró, no hay versión que atribuir.
+  const [resolved, setResolved] = useState(false);
 
   useEffect(() => {
     if (reference) {
       setLoading(true);
       setBibleText(null);
+      setResolved(false);
       
       // Small delay for better UX
       const timer = setTimeout(async () => {
         try {
           const text = LocalBibleService.getVerses(reference);
+          setResolved(Boolean(text));
           if (text) {
             setBibleText(text);
           } else {
@@ -66,9 +71,14 @@ export function BiblePassageViewer({ reference, onClose }: BiblePassageViewerPro
               {bibleText}
             </div>
           )}
-          <div className="mt-4 text-xs text-muted-foreground text-right">
-            Fuente: Reina Valera 1960
-          </div>
+          {resolved && reference && (
+            <>
+              <div className="mt-4 text-xs text-muted-foreground text-right">
+                Fuente: {LocalBibleService.getVersionName(reference)}
+              </div>
+              <Rvr1960CopyrightLine references={[reference]} className="mt-2" />
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>
