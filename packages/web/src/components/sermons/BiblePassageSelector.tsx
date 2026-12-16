@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LocalBibleService } from '@/services/LocalBibleService';
+import { Rvr1960CopyrightLine } from '@/components/bible/Rvr1960CopyrightLine';
 import { BookOpen, Languages, Search, AlertCircle, Loader2, Minus, Plus } from 'lucide-react';
 
 interface BiblePassageSelectorProps {
@@ -170,6 +171,11 @@ export function BiblePassageSelector({
                                             <div className="mt-4 text-right">
                                                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Reina Valera 1960</span>
                                             </div>
+                                            <Rvr1960CopyrightLine
+                                                references={previewText ? [debouncedValue] : []}
+                                                locale={i18n.language || 'es'}
+                                                className="mt-2 text-right"
+                                            />
                                         </div>
                                     </TabsContent>
                                     

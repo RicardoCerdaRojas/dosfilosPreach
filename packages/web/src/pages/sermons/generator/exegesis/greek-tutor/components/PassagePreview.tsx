@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LocalBibleService } from '@/services/LocalBibleService';
+import { Rvr1960CopyrightLine } from '@/components/bible/Rvr1960CopyrightLine';
 import { BibleTextViewer } from '@/components/sermons/BibleTextViewer';
 
 interface PassagePreviewProps {
@@ -50,5 +51,10 @@ export const PassagePreview: React.FC<PassagePreviewProps> = ({ passage }) => {
         );
     }
 
-    return <BibleTextViewer text={text} reference={passage} language={i18n.language} />;
+    return (
+        <>
+            <BibleTextViewer text={text} reference={passage} language={i18n.language} />
+            <Rvr1960CopyrightLine references={[passage]} locale={i18n.language} className="mt-3" />
+        </>
+    );
 };
