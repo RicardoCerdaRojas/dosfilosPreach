@@ -12,7 +12,7 @@ import type { HighlightColor, MarkStyle } from '@dosfilos/domain';
 import { getFirebaseAuth, getFirebaseDb } from '@/data/sources/firebase.source';
 import { reportWriteFailure } from '@/core/errors/writeFailures';
 import type { BibleMark, VerseWordRange } from '@/domain/bible/entities/BibleMark';
-import { verseKey } from '@/domain/bible/entities/BibleMark';
+import { verseKey, wordRangeFor } from '@/domain/bible/entities/BibleMark';
 
 /**
  * Marcas sobre el texto bíblico, por usuario.
@@ -37,18 +37,23 @@ export const useBibleMarks = () => {
             const map = new Map<string, BibleMark>();
             snap.docs.forEach((d) => {
                 const data = d.data() as any;
+                const versionId = String(data.versionId ?? '');
                 const mark: BibleMark = {
                     id: d.id,
-                    versionId: String(data.versionId ?? ''),
+                    versionId,
                     bookId: String(data.bookId ?? ''),
                     chapter: Number(data.chapter ?? 0),
                     verse: Number(data.verse ?? 0),
                     color: data.color,
                     style: data.style ?? 'highlight',
                     // `null` en Firestore y `undefined` acá: sin extremos, la
-                    // marca cubre el versículo entero.
-                    from: typeof data.from === 'number' ? data.from : undefined,
-                    to: typeof data.to === 'number' ? data.to : undefined,
+                    // marca cubre el versículo entero. Las de una versión que
+                    // salió de la app, también (sus índices son de otro texto).
+                    ...wordRangeFor(
+                        versionId,
+                        typeof data.from === 'number' ? data.from : undefined,
+                        typeof data.to === 'number' ? data.to : undefined,
+                    ),
                     createdAt: data.createdAt?.toDate?.() ?? new Date(),
                 };
                 map.set(verseKey(mark.bookId, mark.chapter, mark.verse), mark);

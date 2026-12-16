@@ -74,7 +74,7 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
     // Retoma donde quedó: el estado inicial sale de lo guardado.
     const lastRead = useReaderSettingsStore((s) => s.lastRead);
     const setLastRead = useReaderSettingsStore((s) => s.setLastRead);
-    const [versionId, setVersionId] = useState(lastRead?.versionId ?? 'rvr1960');
+    const [versionId, setVersionId] = useState(lastRead?.versionId ?? 'rv1909');
     const [parallelId, setParallelId] = useState<string | null>(null);
     const [selection, setSelection] = useState<WordSelection | null>(null);
     const [popoverY, setPopoverY] = useState(0);
@@ -338,7 +338,7 @@ export default function BibleReaderScreen({ request = null }: { request?: Passag
                 fullWidth={fullWidth}
                 onToggleFullWidth={() => setFullWidth(!fullWidth)}
                 parallel={!!parallelId}
-                onToggleParallel={() => setParallelId(parallelId ? null : versionId === 'rvr1960' ? 'asv' : 'rvr1960')}
+                onToggleParallel={() => setParallelId(parallelId ? null : versionId === 'rv1909' ? 'asv' : 'rv1909')}
                 onSearch={() => setShowSearch(true)}
                 onSettings={() => setShowSettings(true)}
                 penActive={ink.penActive}

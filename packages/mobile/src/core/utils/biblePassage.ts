@@ -61,7 +61,7 @@ export function readReferenceQuery(text: string): ReferenceQuery | null {
     if (!parts) return null;
     // Un id del dominio que la tabla de la RVR no conozca da un canónico
     // inexistente, y el lector no lo encuentra: no se ofrece un salto roto.
-    const book = getCanonicalId(parts.bookId, 'RVR1960');
+    const book = getCanonicalId(parts.bookId, 'RV1909');
     const verse = parts.verseStart > 0 ? parts.verseStart : undefined;
     const endVerse = verse !== undefined && (parts.verseEnd ?? 0) > verse ? parts.verseEnd : undefined;
     // El ordinal del libro («1 Co») no cuenta como número del pasaje.

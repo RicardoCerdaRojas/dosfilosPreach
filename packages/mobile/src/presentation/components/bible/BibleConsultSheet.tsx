@@ -50,7 +50,7 @@ export function BibleConsultSheet({
     const { data: marks } = useBibleMarks();
 
     const opening = references.map(parseBibleReferenceParts).find((parts) => parts !== null);
-    const [versionId, setVersionId] = useState('rvr1960');
+    const [versionId, setVersionId] = useState('rv1909');
     const [chapter, setChapter] = useState(opening?.chapter ?? 1);
     const [showPicker, setShowPicker] = useState(false);
 

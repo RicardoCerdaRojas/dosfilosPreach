@@ -2,14 +2,20 @@ import { BaseJSONRepository, BibleJSONData } from './BaseJSONRepository';
 import { BibleReference } from '@/domain/bible/entities/BibleEntities';
 
 /**
- * RVR1960 Repository - Adapter for Spanish Reina-Valera 1960 Bible
+ * La Reina-Valera 1909, la Biblia en español de la app.
+ *
+ * Reemplaza a la RVR1960, que tiene derechos (© SBU 1988): la app trae la
+ * Biblia entera adentro y la tienda puede pedir prueba de la licencia. La
+ * 1909 es de dominio público. El JSON sale de `scripts/generate-rv1909-json.js`
+ * con los mismos ids de libro que tenía la RVR1960 (`jn` = Jonás, `jo` =
+ * Juan), así que la tabla de abajo y la de ids canónicos siguen sirviendo.
  */
-export class RVR1960Repository extends BaseJSONRepository {
-    protected readonly versionId = 'RVR1960';
+export class RV1909Repository extends BaseJSONRepository {
+    protected readonly versionId = 'RV1909';
     protected readonly language = 'es';
     protected loadBibleData(): BibleJSONData[] {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
-        return require('../../../../assets/bible/rvr1960.json') as BibleJSONData[];
+        return require('../../../../assets/bible/rv1909.json') as BibleJSONData[];
     }
     protected readonly bookMapping: Record<string, string> = {
         // Antiguo Testamento

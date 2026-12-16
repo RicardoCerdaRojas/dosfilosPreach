@@ -26,16 +26,16 @@
 import fs from 'fs';
 
 /**
- * El mismo archivo vive TRES veces —web, infraestructura y mobile—, cada una
- * cargada por su paquete. Repararlo en una sola las hace divergir, que es
+ * El mismo archivo vive DOS veces —web e infraestructura—, cada una cargada
+ * por su paquete (la tablet lleva la Reina-Valera 1909 desde 2026-12: la
+ * RVR1960 tiene derechos). Repararlo en una sola las hace divergir, que es
  * peor que el defecto original: dos superficies mostrando Biblias distintas
- * sin que nadie lo note. Se reparan las tres de una, y una prueba de paridad
+ * sin que nadie lo note. Se reparan las dos de una, y una prueba de paridad
  * exige que sigan idénticas.
  */
 const RUTAS = [
     'packages/web/src/assets/bible/rvr1960.json',
     'packages/infrastructure/src/bible/data/rvr1960.json',
-    'packages/mobile/assets/bible/rvr1960.json',
 ];
 
 for (const RUTA of RUTAS) repararArchivo(RUTA);

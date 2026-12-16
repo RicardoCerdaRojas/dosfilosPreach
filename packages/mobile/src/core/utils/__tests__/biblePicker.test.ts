@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { RVR1960Repository } from '@/data/repositories/bible/RVR1960Repository';
+import { RV1909Repository } from '@/data/repositories/bible/RV1909Repository';
 import { getBookMetadata } from '@/domain/bible/utils/BibleMetadata';
 import { booksByTestament, gridLayout, numbersUpTo } from '../biblePicker';
 
@@ -17,7 +17,7 @@ describe('booksByTestament — Antiguo y Nuevo, en el orden de llegada', () => {
     });
 
     it('la RVR real: 39 y 27, Jonás (`jn`) en el Antiguo y Juan (`jo`) en el Nuevo', () => {
-        const repo = new RVR1960Repository();
+        const repo = new RV1909Repository();
         const groups = booksByTestament(repo.getBooks(), (id) => getBookMetadata(id, 'RVR1960')?.testament ?? null);
         expect(groups.old).toHaveLength(39);
         expect(groups.new).toHaveLength(27);

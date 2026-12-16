@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * LAS TRES COPIAS TIENEN QUE SER LA MISMA BIBLIA.
+ * LAS COPIAS TIENEN QUE SER LA MISMA BIBLIA.
  *
- * `rvr1960.json` está duplicado tres veces —web, infraestructura y mobile—,
- * una por paquete que lo carga. Es deuda conocida (~10 MB repetidos) y no se
+ * `rvr1960.json` está duplicado —web e infraestructura—, una vez por paquete
+ * que lo carga. (Eran tres: la tablet pasó a la Reina-Valera 1909 en 2026-12,
+ * porque la RVR1960 tiene derechos y la app la llevaba entera adentro.) Es deuda conocida (~10 MB repetidos) y no se
  * resuelve acá; lo que sí se resuelve es su peligro real, que no es el
  * espacio en disco.
  *
@@ -18,7 +19,7 @@ import { resolve } from 'node:path';
  * solo error de por medio. Dos Biblias distintas en el mismo producto es peor
  * que el defecto que se estaba arreglando.
  *
- * Esta prueba compara el CONTENIDO de las tres. Si alguien vuelve a reparar,
+ * Esta prueba compara el CONTENIDO de las copias. Si alguien vuelve a reparar,
  * regenerar o actualizar una sola, falla acá y no en producción.
  */
 
@@ -27,7 +28,6 @@ const RAIZ = resolve(__dirname, '../../../../../../..');
 const COPIAS = {
     web: 'packages/web/src/assets/bible/rvr1960.json',
     infraestructura: 'packages/infrastructure/src/bible/data/rvr1960.json',
-    mobile: 'packages/mobile/assets/bible/rvr1960.json',
 } as const;
 
 /**
@@ -49,8 +49,8 @@ function huella(rutaRelativa: string): { hash: string; versiculos: number } {
     };
 }
 
-describe('paridad entre las tres copias de la RVR', () => {
-    it('las tres tienen exactamente el mismo contenido', () => {
+describe('paridad entre las copias de la RVR', () => {
+    it('tienen exactamente el mismo contenido', () => {
         const [primera, ...resto] = Object.entries(COPIAS).map(
             ([nombre, ruta]) => [nombre, huella(ruta)] as const,
         );
@@ -64,7 +64,7 @@ describe('paridad entre las tres copias de la RVR', () => {
         }
     });
 
-    it('las tres tienen el mismo conteo de versículos', () => {
+    it('tienen el mismo conteo de versículos', () => {
         // Redundante con el hash, pero cuando falla dice CUÁNTO se corrió el
         // conteo, que es la primera pregunta al ver el rojo.
         const conteos = Object.entries(COPIAS).map(

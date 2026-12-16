@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { RVR1960Repository } from '@/data/repositories/bible/RVR1960Repository';
+import { RV1909Repository } from '@/data/repositories/bible/RV1909Repository';
 import { HISTORY_MAX, adjacentChapter, peekJump, popJump, recordJump } from '../bibleNavigation';
 
 const at = (book: string, chapter: number) => ({ book, chapter });
@@ -117,7 +117,7 @@ describe('adjacentChapter — pasar de capítulo cruzando libros', () => {
     });
 
     it('la RVR real: después de Juan 21, Hechos 1; antes de Mateo 1, Malaquías 4', () => {
-        const books = new RVR1960Repository().getBooks();
+        const books = new RV1909Repository().getBooks();
         expect(adjacentChapter(books, 'jo', 21, 1)).toEqual({ bookId: 'act', chapter: 1 });
         expect(adjacentChapter(books, 'mt', 1, -1)).toEqual({ bookId: 'ml', chapter: 4 });
     });

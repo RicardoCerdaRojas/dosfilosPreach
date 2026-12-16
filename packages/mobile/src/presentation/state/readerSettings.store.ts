@@ -315,13 +315,19 @@ export const useReaderSettingsStore = create<ReaderSettingsState>()(
         {
             name: 'reader-settings-storage',
             storage: createJSONStorage(() => AsyncStorage),
-            // El tablero era un booleano y ahora tiene tres estados. Sin migrar,
-            // quien ya lo había apagado se lo encontraría encendido.
-            version: 1,
+            // v1: el tablero era un booleano y ahora tiene tres estados. Sin
+            // migrar, quien ya lo había apagado se lo encontraría encendido.
+            // v2: la RVR1960 salió de la app. El lector compara el id de la
+            // versión guardada con los del selector; con `rvr1960` ninguno
+            // se vería elegido y el paralelo no sabría cuál es la otra.
+            version: 2,
             migrate: (persisted: any, version: number) => {
                 if (version === 0 && persisted && 'instrumentPanel' in persisted) {
                     persisted.panelMode = persisted.instrumentPanel ? 'full' : 'off';
                     delete persisted.instrumentPanel;
+                }
+                if (version < 2 && persisted?.lastRead && String(persisted.lastRead.versionId).toLowerCase() === 'rvr1960') {
+                    persisted.lastRead = { ...persisted.lastRead, versionId: 'rv1909' };
                 }
                 return persisted;
             },

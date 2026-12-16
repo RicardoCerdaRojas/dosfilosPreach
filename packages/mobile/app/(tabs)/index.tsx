@@ -545,7 +545,7 @@ function ContinueReading() {
     const { t } = useTranslation();
     const lastRead = useReaderSettingsStore((s) => s.lastRead);
 
-    const repo = BibleVersionFactory.getByVersion(lastRead?.versionId ?? 'rvr1960');
+    const repo = BibleVersionFactory.getByVersion(lastRead?.versionId ?? 'rv1909');
     const book = lastRead ? repo?.getBooks().find((b) => b.id === lastRead.bookId) : undefined;
 
     return (
@@ -579,7 +579,7 @@ function RecentMarks() {
     const { data: marks } = useBibleMarks();
     const openPassage = useOpenPassage();
 
-    const repo = BibleVersionFactory.getByVersion('rvr1960');
+    const repo = BibleVersionFactory.getByVersion('rv1909');
     const latest = [...(marks?.values() ?? [])]
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .slice(0, 3);

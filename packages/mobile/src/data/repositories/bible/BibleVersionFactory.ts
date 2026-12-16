@@ -1,16 +1,32 @@
 import { parseBibleReferenceParts } from '@dosfilos/domain';
 import { IBibleVersionRepository } from '@/domain/bible/ports/IBibleVersionRepository';
 import type { PassageLookup } from '@/core/utils/biblePassage';
-import { RVR1960Repository } from './RVR1960Repository';
+import { RV1909Repository } from './RV1909Repository';
 import { ASVRepository } from './ASVRepository';
 
 /**
  * Registry of available Bible versions
  */
 const VERSIONS = [
-    { id: 'RVR1960', name: 'Reina Valera 1960', language: 'es', repoClass: RVR1960Repository },
+    { id: 'RV1909', name: 'Reina-Valera 1909', language: 'es', repoClass: RV1909Repository },
     { id: 'ASV', name: 'American Standard Version', language: 'en', repoClass: ASVRepository }
 ];
+
+/**
+ * Ids que ya no están en el catálogo y a qué versión pasan.
+ *
+ * La RVR1960 salió de la app (tiene derechos; la reemplaza la 1909, de
+ * dominio público). Quedan guardados con su id viejo el último lugar de
+ * lectura y las marcas en Firestore: se abren en la 1909, con los mismos ids
+ * de libro.
+ */
+const RETIRED_VERSIONS: Record<string, string> = { RVR1960: 'RV1909' };
+
+/** El id de catálogo de una versión, en MAYÚSCULAS y sin ids retirados. */
+export function catalogVersionId(versionId: string): string {
+    const id = versionId.toUpperCase();
+    return RETIRED_VERSIONS[id] ?? id;
+}
 
 /**
  * Factory for creating Bible version repositories
@@ -34,7 +50,7 @@ export class BibleVersionFactory {
      * paralelo mostraba dos veces el mismo texto: no fallaba, mentía.
      */
     static getByVersion(versionId: string): IBibleVersionRepository {
-        const id = versionId.toUpperCase();
+        const id = catalogVersionId(versionId);
         if (!this.repositories.has(id)) {
             const versionConfig = VERSIONS.find(v => v.id === id) || VERSIONS[0];
             const repo = new versionConfig.repoClass();
@@ -81,10 +97,10 @@ export function passageLookup(versionId: string): PassageLookup {
 
 /**
  * El texto de una referencia escrita en el manuscrito, en la versión del
- * pastor (RVR1960 por defecto). Acepta «.» como separador («Sal 103.8»).
+ * pastor (la Reina-Valera 1909 por defecto). Acepta «.» como separador («Sal 103.8»).
  * `null` si no se puede leer: la capa lo dice en vez de inventar.
  */
-export function verseTextFor(reference: string, versionId = 'rvr1960'): string | null {
+export function verseTextFor(reference: string, versionId = 'rv1909'): string | null {
     const repo = BibleVersionFactory.getByVersion(versionId);
     if (!repo) return null;
     return repo.getVerses(reference) ?? repo.getVerses(reference.replace(/(\d)\.(\d)/, '$1:$2'));
@@ -103,7 +119,7 @@ export interface ReadingPassage {
  * abrir la Biblia y buscarlo con la congregación esperando. Toma la PRIMERA
  * referencia que se pueda leer; sin versículos, el capítulo entero.
  */
-export function readingPassageFor(references: readonly string[], versionId = 'rvr1960'): ReadingPassage | null {
+export function readingPassageFor(references: readonly string[], versionId = 'rv1909'): ReadingPassage | null {
     const repo = BibleVersionFactory.getByVersion(versionId);
     if (!repo) return null;
     for (const reference of references) {

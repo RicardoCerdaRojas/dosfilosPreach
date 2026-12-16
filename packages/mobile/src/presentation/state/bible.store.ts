@@ -24,7 +24,7 @@ interface BibleState {
 export const useBibleStore = create<BibleState>()(
     persist(
         (set, get) => ({
-            versionId: 'RVR1960',
+            versionId: 'RV1909',
             secondaryVersionId: null,
             isParallelMode: false,
             bookId: 'GEN',
@@ -39,7 +39,7 @@ export const useBibleStore = create<BibleState>()(
                 isParallelMode: !state.isParallelMode,
                 // Automatically set a secondary version if none is selected when enabling
                 secondaryVersionId: !state.isParallelMode && !state.secondaryVersionId
-                    ? (state.versionId === 'RVR1960' ? 'ASV' : 'RVR1960')
+                    ? (state.versionId === 'RV1909' ? 'ASV' : 'RV1909')
                     : state.secondaryVersionId
             })),
 

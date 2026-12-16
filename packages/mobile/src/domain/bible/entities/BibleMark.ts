@@ -27,10 +27,29 @@ export interface BibleMark {
      * edita: la palabra 4 de Jonás 1:3 va a seguir siendo la misma palabra
      * dentro de veinte años. Es la misma razón por la que acá no hace falta
      * el reanclado por offsets que sí necesita el sermón.
+     *
+     * Salvo si cambia la VERSIÓN: las marcas hechas sobre la RVR1960, que
+     * salió de la app, contaron palabras de otro texto. Ver `wordRangeFor`.
      */
     from?: number;
     to?: number;
     createdAt: Date;
+}
+
+/** Versiones que ya no están en la app: sus índices de palabra apuntan a otro texto. */
+const RETIRED_TEXTS = new Set(['rvr1960']);
+
+/**
+ * Las palabras que cubre una marca guardada.
+ *
+ * Una marca parcial hecha sobre la RVR1960 se lee ahora sobre la Reina-Valera
+ * 1909: la palabra 4 ya no es la misma («a Jehová su Dios» caería sobre
+ * «desde el vientre del»). Esas marcas se muestran sobre el versículo entero:
+ * el versículo sí es el mismo, las palabras no.
+ */
+export function wordRangeFor(versionId: string, from?: number, to?: number): { from?: number; to?: number } {
+    if (RETIRED_TEXTS.has(versionId.toLowerCase())) return {};
+    return { from, to };
 }
 
 /** Rango de palabras a marcar dentro de un versículo. Sin extremos, entero. */

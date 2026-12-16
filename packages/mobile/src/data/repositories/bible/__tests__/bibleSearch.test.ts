@@ -1,13 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 import { matchRanges } from '@dosfilos/domain';
 
-import { RVR1960Repository } from '../RVR1960Repository';
+import { RV1909Repository } from '../RV1909Repository';
 
 /**
  * La búsqueda con índice (C1) tiene que dar EXACTAMENTE lo mismo que
  * recorrer los versículos uno por uno, que es lo que hacía antes.
  */
-function aMano(repo: RVR1960Repository, query: string, limit: number) {
+function aMano(repo: RV1909Repository, query: string, limit: number) {
     const out: string[] = [];
     for (const book of repo.getBooks()) {
         for (let c = 1; c <= book.chapters; c++) {
@@ -22,7 +22,7 @@ function aMano(repo: RVR1960Repository, query: string, limit: number) {
 }
 
 describe('búsqueda en la Biblia (C1)', () => {
-    const repo = new RVR1960Repository();
+    const repo = new RV1909Repository();
 
     it.each(['ninive', 'Jonás Nínive', 'misericordia', 'calabacera', 'xyzq', 'amor de Dios'])(
         'el índice da lo mismo que recorrer todo: «%s»',
@@ -95,7 +95,7 @@ describe('la página de Lectura (C7)', () => {
         const p = readingPassageFor(['Jonás 4:5-11']);
         expect(p.title).toBe('Jonás 4:5-11');
         expect(p.verses.map((v: { number: number }) => v.number)).toEqual([5, 6, 7, 8, 9, 10, 11]);
-        expect(p.verses[0].text).toMatch(/^Y salió Jonás/);
+        expect(p.verses[0].text).toMatch(/^Y salióse Jonás/);
     });
 
     it('salta las referencias que no se leen y toma la primera que sí', () => {

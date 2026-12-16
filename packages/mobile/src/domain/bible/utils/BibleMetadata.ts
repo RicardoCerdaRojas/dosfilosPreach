@@ -91,10 +91,16 @@ export const BOOK_METADATA: Record<string, BookMetadata> = {
 /**
  * Maps version-specific IDs to canonical 3-letter IDs
  */
-export const getCanonicalId = (id: string, versionId: string): string => {
+export const getCanonicalId = (id: string, rawVersionId: string): string => {
     const normalized = id.toLowerCase();
+    // El lector pasa el id en minúsculas (`rv1909`, `asv`). Con la comparación
+    // exacta, `jn` daba `JN` y no `JON`: los filtros de búsqueda por testamento
+    // o autor sólo encontraban los libros cuyo id coincidía por casualidad.
+    const versionId = rawVersionId.toUpperCase();
 
-    if (versionId === 'RVR1960') {
+    // La RV1909 de la app usa los mismos ids que tenía la RVR1960, y las marcas
+    // viejas en Firestore siguen diciendo RVR1960.
+    if (versionId === 'RV1909' || versionId === 'RVR1960') {
         const rvrMap: Record<string, string> = {
             'gn': 'GEN', 'ex': 'EXO', 'lv': 'LEV', 'nm': 'NUM', 'dt': 'DEU',
             'js': 'JOS', 'jud': 'JDG', 'rt': 'RUT', '1sm': '1SA', '2sm': '2SA',
