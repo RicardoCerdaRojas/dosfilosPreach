@@ -485,17 +485,9 @@ export const BibleReader: React.FC<{ className?: string, versionId?: string }> =
                                     </span>
                                 ))}
                             </div>
-                            {/* Aviso de derechos de la RVR1960, como piden las
-                                Sociedades Bíblicas para un medio electrónico, al
-                                pie de CADA capítulo: el lector carga el siguiente
-                                al llegar al final, así que un aviso único al fondo
-                                nunca se alcanzaba. Sin «Utilizado con permiso»: la
-                                Biblia entera pide un permiso escrito que todavía
-                                no está (ver RVR1960_COPYRIGHT). */}
+                            {/* Derechos de la RVR1960 por capítulo: al fondo nunca se ve (carga el siguiente). */}
                             {versionId.toUpperCase() === 'RVR1960' && (
-                                <p className="mt-6 text-center text-xs text-slate-600" data-testid="rvr1960-copyright">
-                                    {RVR1960_COPYRIGHT}
-                                </p>
+                                <p className="mt-6 text-center text-xs text-slate-600" data-testid="rvr1960-copyright">{RVR1960_COPYRIGHT}</p>
                             )}
                         </div>
                     ))}
