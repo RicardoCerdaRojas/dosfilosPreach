@@ -1,10 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { consumeRateLimitToken } from '../../functions/src/shared/rateLimit';
 import { auditar } from './auditoria';
+import { atenderCatalogo } from './catalogo/servidor';
 import { herramientasPara } from './herramientas/registro';
 import { atender, type Mensaje } from './mcp/protocolo';
 import { canjearCodigo, cliente, crearSolicitud, refrescar, registrarCliente, revocarToken, validarAcceso } from './oauth/almacen';
-import { ALCANCES_SOPORTADOS, alcancesPedidos, uriDeRetornoValida } from './oauth/configuracion';
+import { ALCANCES_SOPORTADOS, IGLESIA_FIEL, alcancesPedidos, uriDeRetornoValida } from './oauth/configuracion';
 import { challengeValido } from './oauth/cripto';
 
 /** Lo mínimo de una petición y una respuesta HTTP (Express, en Cloud Functions). */
@@ -96,6 +97,7 @@ export async function manejar(req: Peticion, res: Respuesta, cfg: Configuracion)
         return;
     }
     if (ruta === '/mcp') return mcp(req, res, cfg, origen);
+    if (ruta.startsWith('/catalog/v1/')) return atenderCatalogo(req, res, cfg.db, ruta);
     res.status(404).json({ error: 'not_found' });
 }
 
@@ -143,13 +145,16 @@ async function autorizar(req: Peticion, res: Respuesta, cfg: Configuracion, orig
     };
     if (q.response_type !== 'code') return volver('unsupported_response_type');
     if (q.code_challenge_method !== 'S256' || !challengeValido(q.code_challenge)) return volver('invalid_request');
-    const alcances = alcancesPedidos(q.scope);
+    const alcances = alcancesPedidos(q.scope, c.client_id);
     if (!alcances) return volver('invalid_scope');
     const recurso = str(q.resource);
     if (recurso && recurso !== `${origen}/mcp`) return volver('invalid_target');
+    const cuentaId = str(q.account), cuentaNombre = str(q.account_label);
+    if (c.client_id === IGLESIA_FIEL.client_id && (!cuentaId || !/^[A-Za-z0-9_-]{1,64}$/.test(cuentaId))) return volver('invalid_request');
+    const cuenta = c.client_id === IGLESIA_FIEL.client_id ? { id: cuentaId!, nombre: (cuentaNombre ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 120) } : null;
     // Cada autorización escribe un documento: tope por cliente.
     if (!(await consumeRateLimitToken(cfg.db, { bucket: 'mcp_authorize', key: c.client_id, windowMs: 60 * 60 * 1000, max: 60 }))) return volver('temporarily_unavailable');
-    const id = await crearSolicitud(cfg.db, { clienteId: c.client_id, uriDeRetorno: uri, state, challenge: q.code_challenge, alcances, recurso });
+    const id = await crearSolicitud(cfg.db, { clienteId: c.client_id, uriDeRetorno: uri, state, challenge: q.code_challenge, alcances, recurso, cuenta });
     res.redirect(302, `${cfg.origenDeConsentimiento}/conectar?solicitud=${encodeURIComponent(id)}`);
 }
 

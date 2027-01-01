@@ -21,6 +21,13 @@
                     }
                 },
                 {
+                    "source": "/catalog/**",
+                    "run": {
+                        "serviceId": "mcpgateway",
+                        "region": "us-central1"
+                    }
+                },
+                {
                     "source": "/oauth/**",
                     "run": {
                         "serviceId": "mcpgateway",

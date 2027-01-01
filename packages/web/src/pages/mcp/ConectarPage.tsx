@@ -53,7 +53,8 @@ export function ConectarPage() {
     }
     if (datos.isError || !datos.data) return <AuthLayout title={t('mcp.consent.expired')}>{null}</AuthLayout>;
 
-    const { cliente, destino } = datos.data;
+    const { cliente, destino, alcances, cuenta } = datos.data;
+    const sermones = alcances.includes('sermons:read');
     if (volviendo) {
         return (
             <AuthLayout title={t('mcp.consent.returning', { destino })}>
@@ -61,13 +62,16 @@ export function ConectarPage() {
             </AuthLayout>
         );
     }
-    const permisos = [
+    const permisos = sermones ? [
+        { icono: Search, texto: t('mcp.consent.sermons.permList') },
+        { icono: FileText, texto: t('mcp.consent.sermons.permText') },
+    ] : [
         { icono: Search, texto: t('mcp.consent.permSearch') },
         { icono: BookOpen, texto: t('mcp.consent.permRead') },
         { icono: FileText, texto: t('mcp.consent.permWorks') },
     ];
     return (
-        <AuthLayout title={t('mcp.consent.title', { cliente })} subtitle={t('mcp.consent.subtitle', { cliente })}>
+        <AuthLayout title={t('mcp.consent.title', { cliente })} subtitle={sermones ? t('mcp.consent.sermons.subtitle', { cuenta: cuenta || cliente }) : t('mcp.consent.subtitle', { cliente })}>
             <div className="space-y-6">
                 {/* Quién recibe el acceso, antes que nada: un tercero puede registrarse con el nombre «Claude», no con su sitio. */}
                 <div className="rounded-md border border-warning/40 bg-warning-subtle px-3 py-2.5 text-sm text-warning-subtle-foreground">
@@ -84,7 +88,7 @@ export function ConectarPage() {
                             </li>
                         ))}
                     </ul>
-                    <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{t('mcp.consent.cannot')}</p>
+                    <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{t(sermones ? 'mcp.consent.sermons.cannot' : 'mcp.consent.cannot')}</p>
                 </div>
                 {resolver.isError && <p role="alert" className="text-sm text-destructive">{t('mcp.consent.failed')}</p>}
                 <div className="flex flex-col gap-2 sm:flex-row-reverse">

@@ -1,6 +1,6 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
 import { huella, pkceValido, secreto } from './cripto';
-import { VIGENCIA } from './configuracion';
+import { IGLESIA_FIEL, MARGEN_DE_REFRESCO_MS, VIGENCIA } from './configuracion';
 
 /**
  * Lo que guarda el servidor de autorización (diseño §8.1). Todo en colecciones
@@ -11,6 +11,7 @@ import { VIGENCIA } from './configuracion';
  *   mcp_auth_requests/{id}        una autorización pedida, hasta que el usuario decide
  *   mcp_codes/{huella}            código de un solo uso (5 min), atado a PKCE
  *   mcp_grants/{uid_clientId}     la conexión que el usuario ve y revoca en la web
+ *                                 (con `_cuenta` si el cliente distingue cuentas)
  *   mcp_tokens/{huella}           tokens de acceso (1 h) y de refresco (30 días)
  *
  * Cada aprobación sube la GENERACIÓN de la conexión, y un token solo vale para
@@ -56,6 +57,7 @@ export async function registrarCliente(db: Firestore, datos: { nombre: string; u
 }
 
 export async function cliente(db: Firestore, id: string): Promise<Cliente | null> {
+    if (id === IGLESIA_FIEL.client_id) return IGLESIA_FIEL;
     if (!/^mcp_[A-Za-z0-9_-]{8,40}$/.test(id)) return null;
     const snap = await db.collection('mcp_clients').doc(id).get();
     return snap.exists ? (snap.data() as Cliente) : null;
@@ -63,6 +65,8 @@ export async function cliente(db: Firestore, id: string): Promise<Cliente | null
 
 export async function crearSolicitud(db: Firestore, s: {
     clienteId: string; uriDeRetorno: string; state: string | null; challenge: string; alcances: string[]; recurso: string | null;
+    /** La cuenta del cliente que pide (una iglesia). Separa conexiones del mismo usuario. */
+    cuenta?: { id: string; nombre: string } | null;
 }): Promise<string> {
     const id = secreto(24);
     const vence = ahora() + VIGENCIA.solicitudMs;
@@ -71,13 +75,13 @@ export async function crearSolicitud(db: Firestore, s: {
 }
 
 /** Lo que la página de consentimiento muestra; null si venció, se usó o no existe. */
-export async function verSolicitud(db: Firestore, id: string): Promise<{ cliente: string; destino: string; alcances: string[] } | null> {
+export async function verSolicitud(db: Firestore, id: string): Promise<{ cliente: string; destino: string; alcances: string[]; cuenta: string | null } | null> {
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(id)) return null;
     const s = (await db.collection('mcp_auth_requests').doc(id).get()).data();
     if (!s || s.usada || s.vence < ahora()) return null;
     const c = await cliente(db, s.clienteId);
     if (!c) return null;
-    return { cliente: c.client_name, destino: new URL(s.uriDeRetorno).host, alcances: s.alcances };
+    return { cliente: c.client_name, destino: new URL(s.uriDeRetorno).host, alcances: s.alcances, cuenta: s.cuenta?.nombre ?? null };
 }
 
 function conParametros(uri: string, params: Record<string, string | null>): string {
@@ -98,7 +102,7 @@ export async function resolverSolicitud(db: Firestore, uid: string, id: string, 
         const s = (await tx.get(ref)).data();
         if (!s || s.usada || s.vence < ahora()) return null;
         const c = await cliente(db, s.clienteId);
-        const grantId = `${uid}_${s.clienteId}`;
+        const grantId = [uid, s.clienteId, ...(s.cuenta ? [s.cuenta.id] : [])].join('_');
         const grantRef = db.collection('mcp_grants').doc(grantId);
         const previa = (await tx.get(grantRef)).data();
         tx.update(ref, { usada: true });
@@ -108,6 +112,7 @@ export async function resolverSolicitud(db: Firestore, uid: string, id: string, 
         tx.set(grantRef, {
             uid, clienteId: s.clienteId, cliente: c.client_name, destino: new URL(s.uriDeRetorno).host,
             alcances: s.alcances, generacion, creado: ahora(), revocado: null,
+            ...(s.cuenta ? { cuenta: s.cuenta.nombre } : {}),
         });
         const codigo = secreto();
         const vence = ahora() + VIGENCIA.codigoMs;
@@ -166,13 +171,14 @@ export async function refrescar(db: Firestore, p: { refresco: string; clienteId:
         const t = (await tx.get(ref)).data();
         if (!t || t.tipo !== 'refresco' || t.clienteId !== p.clienteId) return null;
         const conexion = await conexionViva(tx, db, t.grantId, t.generacion);
-        if (t.revocado) {
+        const recienRotado = t.clienteId === IGLESIA_FIEL.client_id && typeof t.rotado === 'number' && ahora() - t.rotado < MARGEN_DE_REFRESCO_MS;
+        if (t.revocado && !recienRotado) {
             // Un refresco ya rotado que vuelve: alguien más lo tiene. Se corta la conexión.
             if (conexion.viva) tx.update(conexion.ref, { revocado: ahora() });
             return null;
         }
         if (t.vence < ahora() || !conexion.viva) return null;
-        tx.update(ref, { revocado: true });
+        tx.update(ref, { revocado: true, rotado: t.rotado ?? ahora() });
         return emitir(tx, db, t as Concesion);
     });
 }
@@ -195,12 +201,12 @@ export async function validarAcceso(db: Firestore, token: string): Promise<Acces
 }
 
 /** Las conexiones del usuario, para verlas y revocarlas en la web. */
-export async function conexiones(db: Firestore, uid: string): Promise<Array<{ id: string; cliente: string; destino: string | null; alcances: string[]; creado: number }>> {
+export async function conexiones(db: Firestore, uid: string): Promise<Array<{ id: string; cliente: string; destino: string | null; alcances: string[]; creado: number; cuenta: string | null }>> {
     const snap = await db.collection('mcp_grants').where('uid', '==', uid).get();
     return snap.docs
-        .map(d => ({ id: d.id, ...(d.data() as { cliente: string; destino?: string; alcances: string[]; creado: number; revocado: number | null }) }))
+        .map(d => ({ id: d.id, ...(d.data() as { cliente: string; destino?: string; alcances: string[]; creado: number; revocado: number | null; cuenta?: string }) }))
         .filter(g => !g.revocado)
-        .map(({ id, cliente: c, destino, alcances, creado }) => ({ id, cliente: c, destino: destino ?? null, alcances, creado }));
+        .map(({ id, cliente: c, destino, alcances, creado, cuenta }) => ({ id, cliente: c, destino: destino ?? null, alcances, creado, cuenta: cuenta ?? null }));
 }
 
 /** Revocar una conexión propia: corta todos sus tokens de inmediato. */

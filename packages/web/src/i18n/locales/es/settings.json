@@ -58,11 +58,17 @@
             "expired": "Esta solicitud venció o ya se usó. Vuelve a conectar desde la aplicación.",
             "missing": "Falta la solicitud de conexión. Vuelve a conectar desde la aplicación.",
             "loginTitle": "Inicia sesión para conectar",
-            "loginBody": "Una aplicación quiere leer tu biblioteca. Inicia sesión y vuelves aquí para decidir.",
+            "loginBody": "Una aplicación quiere leer contenido de tu cuenta. Inicia sesión y vuelves aquí para decidir.",
             "login": "Iniciar sesión",
             "failed": "No se pudo completar. Intenta de nuevo.",
             "loading": "Cargando la solicitud…",
-            "warning": "Aprueba solo si acabas de conectar {{cliente}} tú mismo y {{destino}} es el sitio de esa aplicación. Si no reconoces este pedido, no lo permitas."
+            "warning": "Aprueba solo si acabas de conectar {{cliente}} tú mismo y {{destino}} es el sitio de esa aplicación. Si no reconoces este pedido, no lo permitas.",
+            "sermons": {
+                "subtitle": "{{cuenta}} quiere ver tus sermones publicados para preparar sus devocionales.",
+                "permList": "Ver la lista de tus sermones publicados: título, pasaje, fecha y serie.",
+                "permText": "Copiar el texto de un sermón publicado cuando alguien de esa iglesia lo elija. Otras personas de la iglesia podrán leerlo.",
+                "cannot": "No verá borradores, estudios, notas ni tu biblioteca, y no podrá cambiar nada. Puedes desconectarla cuando quieras en Configuración › Integraciones."
+            }
         },
         "connections": {
             "title": "Aplicaciones conectadas",
@@ -77,7 +83,9 @@
             "revokeConfirm": "Dejará de poder leer tu biblioteca de inmediato.",
             "revoked": "Desconectada.",
             "revokeFailed": "No se pudo desconectar.",
-            "loadFailed": "No se pudieron cargar las conexiones."
+            "loadFailed": "No se pudieron cargar las conexiones.",
+            "sermonsOnly": "Solo sermones publicados",
+            "revokeSermons": "Dejará de poder ver tus sermones de inmediato. En Iglesia Fiel se borran la lista y los textos copiados la próxima vez que intente leerlos."
         }
     },
     "preferenciasDeCorreo": {
