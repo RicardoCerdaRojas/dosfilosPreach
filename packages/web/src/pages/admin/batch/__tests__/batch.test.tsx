@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ordenarCandidatos, type CandidatoCrudo } from '@/lib/loteReport';
 
@@ -18,6 +18,8 @@ const crudo = (id: string, extra: Partial<CandidatoCrudo> = {}): CandidatoCrudo 
     paginasFaltantes: null, textoEstructuradoVacio: false, extractionVersion: '6.0-gemini-cola', extractionModel: 'gemini-3.8-flash',
     textExtractionStatus: 'ready', reprocesadoEnLote: null, ...extra,
 });
+
+afterEach(() => { vi.useRealTimers(); });
 
 describe('panel del lote (PR 1)', () => {
     it('«Elegir los recomendados» y la casilla de un excluido deshabilitada', () => {
@@ -71,6 +73,8 @@ describe('panel del lote (PR 2)', () => {
     });
 
     it('la tarjeta del lote: costo real, libro saltado y sólo los botones que valen', () => {
+        // Antes de la suba de precio (`SUBA_DE_PRECIO`, 2027-01-01): el monto depende del día.
+        vi.setSystemTime(new Date('2026-12-15T12:00:00Z'));
         const reintentar = vi.fn();
         render(<BatchJobCard lote={resumen()} onReintentar={reintentar} onCancelar={vi.fn()} ocupado={false} />);
         const tarjeta = screen.getByTestId('lote-b6');
