@@ -137,7 +137,7 @@ describe('servidor de autorización OAuth 2.1 y MCP (A9)', () => {
         const aut = await pedir(db, 'GET', '/oauth/authorize', { query: { response_type: 'code', client_id: (reg.cuerpo as any).client_id, redirect_uri: RETORNO, code_challenge: challenge, code_challenge_method: 'S256', state: 's1' } });
         const solicitud = new URL(aut.destino!).searchParams.get('solicitud')!;
         expect(aut.destino!.startsWith(`${CONSENTIMIENTO}/conectar?`)).toBe(true);
-        expect(await verSolicitudMcp(db, 'yo', { solicitud })).toEqual({ cliente: 'Claude', destino: 'claude.ai', alcances: ['corpus:read'] });
+        expect(await verSolicitudMcp(db, 'yo', { solicitud })).toEqual({ cliente: 'Claude', destino: 'claude.ai', alcances: ['corpus:read'], cuenta: null });
         const { destino } = await resolverSolicitudMcp(db, 'yo', { solicitud, aprobar: false });
         expect(new URL(destino).searchParams.get('error')).toBe('access_denied');
         expect(new URL(destino).searchParams.get('state')).toBe('s1');

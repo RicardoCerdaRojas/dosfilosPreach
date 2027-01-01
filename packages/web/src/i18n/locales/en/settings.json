@@ -58,15 +58,21 @@
             "expired": "This request expired or was already used. Connect again from the app.",
             "missing": "The connection request is missing. Connect again from the app.",
             "loginTitle": "Sign in to connect",
-            "loginBody": "An app wants to read your library. Sign in and you'll come back here to decide.",
+            "loginBody": "An application wants to read content from your account. Sign in and you'll come back here to decide.",
             "login": "Sign in",
             "failed": "It could not be completed. Try again.",
             "loading": "Loading the request…",
-            "warning": "Approve only if you just connected {{cliente}} yourself and {{destino}} is that app's site. If you don't recognize this request, don't allow it."
+            "warning": "Approve only if you just connected {{cliente}} yourself and {{destino}} is that app's site. If you don't recognize this request, don't allow it.",
+            "sermons": {
+                "subtitle": "{{cuenta}} wants to see your published sermons to prepare its devotionals.",
+                "permList": "See the list of your published sermons: title, passage, date and series.",
+                "permText": "Copy the text of a published sermon when someone at that church chooses it. Other people at the church will be able to read it.",
+                "cannot": "It won't see drafts, studies, your preparation notes or your library, and it can't change anything. Anything you wrote inside the text of a published sermon may be included. You can disconnect it at any time in Settings › Integrations."
+            }
         },
         "connections": {
             "title": "Connected apps",
-            "description": "Apps like Claude that can read your library and your papers, read-only. To connect one, add this server in it:",
+            "description": "Apps you allowed to read content from your account, without changing anything. To connect one like Claude, add this server in it:",
             "copy": "Copy address",
             "copied": "Address copied",
             "empty": "No apps connected.",
@@ -77,7 +83,9 @@
             "revokeConfirm": "It will stop being able to read your library immediately.",
             "revoked": "Disconnected.",
             "revokeFailed": "It could not be disconnected.",
-            "loadFailed": "The connections could not be loaded."
+            "loadFailed": "The connections could not be loaded.",
+            "sermonsOnly": "Published sermons only",
+            "revokeSermons": "It will stop seeing your sermons right away. In Iglesia Fiel the list and the copied texts are deleted the next time it tries to read them."
         }
     },
     "preferenciasDeCorreo": {

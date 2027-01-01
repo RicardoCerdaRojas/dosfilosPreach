@@ -32,13 +32,13 @@ const id = (v: unknown, campo: string): string => {
 export async function verSolicitudMcp(db: Firestore, uid: string, data: { solicitud?: unknown }) {
     void uid;
     const s = await verSolicitud(db, id(data.solicitud, 'solicitud'));
-    if (!s) throw new HttpsError('not-found', 'La solicitud venció o ya se usó. Vuelve a conectar desde Claude.');
+    if (!s) throw new HttpsError('not-found', 'La solicitud venció o ya se usó. Vuelve a conectar desde la aplicación.');
     return s;
 }
 
 export async function resolverSolicitudMcp(db: Firestore, uid: string, data: { solicitud?: unknown; aprobar?: unknown }) {
     const destino = await resolverSolicitud(db, uid, id(data.solicitud, 'solicitud'), data.aprobar === true);
-    if (!destino) throw new HttpsError('not-found', 'La solicitud venció o ya se usó. Vuelve a conectar desde Claude.');
+    if (!destino) throw new HttpsError('not-found', 'La solicitud venció o ya se usó. Vuelve a conectar desde la aplicación.');
     return { destino };
 }
 

@@ -23,8 +23,8 @@ export function AplicacionesConectadas() {
     const copiar = async () => {
         try { await navigator.clipboard.writeText(DIRECCION_DEL_SERVIDOR_MCP); toast.success(t('mcp.connections.copied')); } catch { /* sin portapapeles: la dirección está a la vista */ }
     };
-    const desconectar = async (id: string, cliente: string) => {
-        if (!await confirm({ title: t('mcp.connections.revokeTitle', { cliente }), body: t('mcp.connections.revokeConfirm'), confirmLabel: t('mcp.connections.revoke'), destructive: true })) return;
+    const desconectar = async (id: string, cliente: string, sermones: boolean) => {
+        if (!await confirm({ title: t('mcp.connections.revokeTitle', { cliente }), body: t(sermones ? 'mcp.connections.revokeSermons' : 'mcp.connections.revokeConfirm'), confirmLabel: t('mcp.connections.revoke'), destructive: true })) return;
         try {
             await revocar.mutateAsync(id);
             toast.success(t('mcp.connections.revoked'));
@@ -63,10 +63,10 @@ export function AplicacionesConectadas() {
                         {conexiones.data.map(c => (
                             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                                 <div className="min-w-0">
-                                    <p className="text-sm font-medium text-foreground">{c.cliente}{c.destino ? <span className="font-normal text-muted-foreground"> · {c.destino}</span> : null}</p>
-                                    <p className="text-xs text-muted-foreground">{t('mcp.connections.since', { fecha: fecha(c.creado) })} · {t('mcp.connections.readOnly')}</p>
+                                    <p className="text-sm font-medium text-foreground">{c.cliente}{c.cuenta || c.destino ? <span className="font-normal text-muted-foreground"> · {c.cuenta || c.destino}</span> : null}</p>
+                                    <p className="text-xs text-muted-foreground">{t('mcp.connections.since', { fecha: fecha(c.creado) })} · {t(c.alcances.includes('sermons:read') ? 'mcp.connections.sermonsOnly' : 'mcp.connections.readOnly')}</p>
                                 </div>
-                                <Button variant="outline" size="sm" onClick={() => void desconectar(c.id, c.cliente)} disabled={revocar.isPending}>
+                                <Button variant="outline" size="sm" onClick={() => void desconectar(c.id, c.cuenta ? `${c.cliente} · ${c.cuenta}` : c.cliente, c.alcances.includes('sermons:read'))} disabled={revocar.isPending}>
                                     {t('mcp.connections.revoke')}
                                 </Button>
                             </li>

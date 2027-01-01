@@ -13,6 +13,8 @@ export interface SolicitudDeConexion {
     /** El sitio al que vuelve («claude.ai»). */
     destino: string;
     alcances: string[];
+    /** La cuenta que pide (una iglesia), como la nombra la aplicación. */
+    cuenta?: string | null;
 }
 
 export interface ConexionMcp {
@@ -20,6 +22,8 @@ export interface ConexionMcp {
     cliente: string;
     /** El sitio al que vuelve el cliente («claude.ai»): distingue dos clientes con el mismo nombre. */
     destino: string | null;
+    /** La cuenta de la aplicación que lee (una iglesia), si distingue más de una. */
+    cuenta?: string | null;
     alcances: string[];
     /** Milisegundos desde 1970. */
     creado: number;

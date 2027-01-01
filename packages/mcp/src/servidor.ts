@@ -1,10 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { consumeRateLimitToken } from '../../functions/src/shared/rateLimit';
 import { auditar } from './auditoria';
+import { atenderCatalogo } from './catalogo/servidor';
 import { herramientasPara } from './herramientas/registro';
 import { atender, type Mensaje } from './mcp/protocolo';
 import { canjearCodigo, cliente, crearSolicitud, refrescar, registrarCliente, revocarToken, validarAcceso } from './oauth/almacen';
-import { ALCANCES_SOPORTADOS, alcancesPedidos, uriDeRetornoValida } from './oauth/configuracion';
+import { ALCANCES_SOPORTADOS, IGLESIA_FIEL, alcancesPedidos, nombreReservado, uriDeRetornoValida } from './oauth/configuracion';
 import { challengeValido } from './oauth/cripto';
 
 /** Lo mínimo de una petición y una respuesta HTTP (Express, en Cloud Functions). */
@@ -96,6 +97,7 @@ export async function manejar(req: Peticion, res: Respuesta, cfg: Configuracion)
         return;
     }
     if (ruta === '/mcp') return mcp(req, res, cfg, origen);
+    if (ruta.startsWith('/catalog/v1/')) return atenderCatalogo(req, res, cfg.db, ruta);
     res.status(404).json({ error: 'not_found' });
 }
 
@@ -114,7 +116,8 @@ async function registrar(req: Peticion, res: Respuesta, cfg: Configuracion): Pro
     }
     const auth = str(b.token_endpoint_auth_method);
     if (auth && auth !== 'none') { res.status(400).json({ error: 'invalid_client_metadata', error_description: 'Solo clientes públicos (token_endpoint_auth_method: none).' }); return; }
-    const nombre = (str(b.client_name) ?? 'Cliente MCP').replace(/[\u0000-\u001f<>]/g, '').slice(0, 80);
+    const pedido = (str(b.client_name) ?? 'Cliente MCP').replace(/[\u0000-\u001f<>]/g, '').slice(0, 80);
+    const nombre = nombreReservado(pedido) ? 'Cliente MCP' : pedido;
     const c = await registrarCliente(cfg.db, { nombre, uris: uris as string[] });
     res.status(201).json({
         ...c,
@@ -143,13 +146,23 @@ async function autorizar(req: Peticion, res: Respuesta, cfg: Configuracion, orig
     };
     if (q.response_type !== 'code') return volver('unsupported_response_type');
     if (q.code_challenge_method !== 'S256' || !challengeValido(q.code_challenge)) return volver('invalid_request');
-    const alcances = alcancesPedidos(q.scope);
+    const alcances = alcancesPedidos(q.scope, c.client_id);
     if (!alcances) return volver('invalid_scope');
     const recurso = str(q.resource);
     if (recurso && recurso !== `${origen}/mcp`) return volver('invalid_target');
-    // Cada autorización escribe un documento: tope por cliente.
-    if (!(await consumeRateLimitToken(cfg.db, { bucket: 'mcp_authorize', key: c.client_id, windowMs: 60 * 60 * 1000, max: 60 }))) return volver('temporarily_unavailable');
-    const id = await crearSolicitud(cfg.db, { clienteId: c.client_id, uriDeRetorno: uri, state, challenge: q.code_challenge, alcances, recurso });
+    const cuentaId = str(q.account), cuentaNombre = str(q.account_label);
+    const esIglesiaFiel = c.client_id === IGLESIA_FIEL.client_id;
+    if (esIglesiaFiel && (!cuentaId || !/^[A-Za-z0-9_-]{1,64}$/.test(cuentaId))) return volver('invalid_request');
+    // El nombre lo escribe quien pide: sin controles ni marcas invisibles (un «derecha a izquierda» lo disfrazaría).
+    const cuenta = esIglesiaFiel ? { id: cuentaId!, nombre: (cuentaNombre ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 120) } : null;
+    // Cada autorización escribe un documento: tope por cliente. Iglesia Fiel es
+    // UN cliente para todas las iglesias: con el tope de los demás, 60 pedidos
+    // de cualquiera (esta ruta no pide sesión) dejaban a todas sin conectarse.
+    const topes = esIglesiaFiel ? [{ key: `${c.client_id}:${cuentaId}`, max: 30 }, { key: c.client_id, max: 1000 }] : [{ key: c.client_id, max: 60 }];
+    for (const tope of topes) {
+        if (!(await consumeRateLimitToken(cfg.db, { bucket: 'mcp_authorize', windowMs: 60 * 60 * 1000, ...tope }))) return volver('temporarily_unavailable');
+    }
+    const id = await crearSolicitud(cfg.db, { clienteId: c.client_id, uriDeRetorno: uri, state, challenge: q.code_challenge, alcances, recurso, cuenta });
     res.redirect(302, `${cfg.origenDeConsentimiento}/conectar?solicitud=${encodeURIComponent(id)}`);
 }
 

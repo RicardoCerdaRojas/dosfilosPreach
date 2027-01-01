@@ -1,8 +1,16 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** Un secreto aleatorio en base64url (códigos, tokens, ids de solicitud). */
 export function secreto(bytes = 32): string {
     return randomBytes(bytes).toString('base64url');
+}
+
+/**
+ * Un secreto que sale de otro y de una sal: con los dos se vuelve a calcular.
+ * La base guarda la sal y la huella del otro, y con eso no alcanza.
+ */
+export function secretoDerivado(de: string, sal: string): string {
+    return createHmac('sha256', sal).update(de).digest('base64url');
 }
 
 /** Lo que se guarda de un secreto: su huella, nunca el secreto. */
