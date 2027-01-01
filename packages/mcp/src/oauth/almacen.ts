@@ -1,5 +1,5 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
-import { huella, pkceValido, secreto } from './cripto';
+import { huella, pkceValido, secreto, secretoDerivado } from './cripto';
 import { IGLESIA_FIEL, MARGEN_DE_REFRESCO_MS, VIGENCIA } from './configuracion';
 
 /**
@@ -124,9 +124,8 @@ export async function resolverSolicitud(db: Firestore, uid: string, id: string, 
     });
 }
 
-function emitir(tx: Transaction, db: Firestore, g: Concesion): Tokens {
+function emitir(tx: Transaction, db: Firestore, g: Concesion, refresco = secreto()): Tokens {
     const acceso = secreto();
-    const refresco = secreto();
     const base = { uid: g.uid, clienteId: g.clienteId, grantId: g.grantId, generacion: g.generacion, alcances: g.alcances, revocado: false };
     const venceAcceso = ahora() + VIGENCIA.accesoS * 1000;
     const venceRefresco = ahora() + VIGENCIA.refrescoMs;
@@ -164,30 +163,53 @@ export async function canjearCodigo(db: Firestore, p: { codigo: string; verifier
     });
 }
 
-/** refresh_token, con rotación: el refresco usado queda revocado. */
+/**
+ * refresh_token, con rotación: el refresco usado queda revocado.
+ *
+ * Con el margen de Iglesia Fiel, repetir uno recién usado devuelve EL MISMO
+ * sucesor, derivado del usado y de una sal: hay una sola cadena, y da igual en
+ * qué orden lleguen el pedido que se dio por perdido y su reintento. Si el
+ * sucesor ya se usó o se revocó, hay dos manos con la misma credencial y se
+ * corta la conexión, igual que fuera del margen.
+ */
 export async function refrescar(db: Firestore, p: { refresco: string; clienteId: string }): Promise<Tokens | null> {
     const ref = db.collection('mcp_tokens').doc(huella(p.refresco));
     return db.runTransaction(async tx => {
         const t = (await tx.get(ref)).data();
         if (!t || t.tipo !== 'refresco' || t.clienteId !== p.clienteId) return null;
         const conexion = await conexionViva(tx, db, t.grantId, t.generacion);
-        const recienRotado = t.clienteId === IGLESIA_FIEL.client_id && typeof t.rotado === 'number' && ahora() - t.rotado < MARGEN_DE_REFRESCO_MS;
-        if (t.revocado && !recienRotado) {
+        const conMargen = t.clienteId === IGLESIA_FIEL.client_id;
+        const sal: string = t.sal ?? secreto();
+        const sucesor = conMargen ? secretoDerivado(p.refresco, sal) : secreto();
+        const recienRotado = conMargen && typeof t.rotado === 'number' && ahora() - t.rotado < MARGEN_DE_REFRESCO_MS;
+        const repetible = recienRotado && (await tx.get(db.collection('mcp_tokens').doc(huella(sucesor)))).data()?.revocado === false;
+        if (t.revocado && !repetible) {
             // Un refresco ya rotado que vuelve: alguien más lo tiene. Se corta la conexión.
             if (conexion.viva) tx.update(conexion.ref, { revocado: ahora() });
             return null;
         }
         if (t.vence < ahora() || !conexion.viva) return null;
-        tx.update(ref, { revocado: true, rotado: t.rotado ?? ahora() });
-        return emitir(tx, db, t as Concesion);
+        tx.update(ref, { revocado: true, ...(conMargen ? { rotado: t.rotado ?? ahora(), sal } : {}) });
+        return emitir(tx, db, t as Concesion, sucesor);
     });
 }
 
-/** RFC 7009: revocar un token (de acceso o de refresco). Desconocido: no pasa nada. */
+/**
+ * RFC 7009: revocar un token (de acceso o de refresco). Desconocido: no pasa nada.
+ * Iglesia Fiel revoca su refresco cuando la iglesia se desconecta: ahí termina la
+ * conexión entera, y el pastor deja de verla en Integraciones. También con uno
+ * ya rotado: si se perdió la última respuesta, es el único que tiene.
+ */
 export async function revocarToken(db: Firestore, token: string): Promise<void> {
     const ref = db.collection('mcp_tokens').doc(huella(token));
-    const snap = await ref.get();
-    if (snap.exists) await ref.update({ revocado: true });
+    await db.runTransaction(async tx => {
+        const t = (await tx.get(ref)).data();
+        if (!t) return;
+        const termina = t.clienteId === IGLESIA_FIEL.client_id && t.tipo === 'refresco';
+        const conexion = termina ? await conexionViva(tx, db, t.grantId, t.generacion) : null;
+        tx.update(ref, { revocado: true });
+        if (conexion?.viva) tx.update(conexion.ref, { revocado: ahora() });
+    });
 }
 
 /** El acceso de un token de portador, o null (vencido, revocado, de refresco o de una conexión revocada). */

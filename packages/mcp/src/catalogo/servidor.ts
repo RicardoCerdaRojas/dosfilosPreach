@@ -7,7 +7,7 @@ import type { Peticion, Respuesta } from '../servidor';
 import { VERSION_DEL_CONTRATO, duenoPara, leerSermon, listarSermones } from './sermones';
 
 /**
- * Lectura de sermones publicados (ADR-048), contrato v1:
+ * Lectura de sermones publicados (ADR-054), contrato v1:
  *
  *   GET /catalog/v1/sermons        la lista, sin texto
  *   GET /catalog/v1/sermons/{id}   el texto limpio de uno
@@ -20,7 +20,8 @@ export async function atenderCatalogo(req: Peticion, res: Respuesta, db: Firesto
     const acceso = await validarAcceso(db, /^Bearer\s+(.+)$/i.exec(req.get('authorization') ?? '')?.[1]?.trim() ?? '');
     if (!acceso) { res.status(401).set('WWW-Authenticate', 'Bearer').json({ error: 'invalid_token' }); return; }
     if (!acceso.alcances.includes(ALCANCE_SERMONES)) { res.status(403).json({ error: 'insufficient_scope' }); return; }
-    if (!(await consumeRateLimitToken(db, { bucket: 'catalogo', key: acceso.uid, windowMs: 60 * 60 * 1000, max: 120 }))) {
+    // Por conexión: una iglesia que lee mucho no deja sin leer a la otra del mismo pastor.
+    if (!(await consumeRateLimitToken(db, { bucket: 'catalogo', key: acceso.grantId, windowMs: 60 * 60 * 1000, max: 120 }))) {
         res.status(429).json({ error: 'too_many_requests' });
         return;
     }

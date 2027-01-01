@@ -67,12 +67,12 @@
                 "subtitle": "{{cuenta}} quiere ver tus sermones publicados para preparar sus devocionales.",
                 "permList": "Ver la lista de tus sermones publicados: título, pasaje, fecha y serie.",
                 "permText": "Copiar el texto de un sermón publicado cuando alguien de esa iglesia lo elija. Otras personas de la iglesia podrán leerlo.",
-                "cannot": "No verá borradores, estudios, notas ni tu biblioteca, y no podrá cambiar nada. Puedes desconectarla cuando quieras en Configuración › Integraciones."
+                "cannot": "No verá borradores, estudios, tus notas de preparación ni tu biblioteca, y no podrá cambiar nada. Lo que hayas escrito dentro del texto de un sermón publicado sí puede salir. Puedes desconectarla cuando quieras en Configuración › Integraciones."
             }
         },
         "connections": {
             "title": "Aplicaciones conectadas",
-            "description": "Aplicaciones como Claude que pueden leer tu biblioteca y tus trabajos, solo lectura. Para conectar una, agrega en ella este servidor:",
+            "description": "Aplicaciones a las que diste permiso para leer contenido de tu cuenta, sin cambiar nada. Para conectar una como Claude, agrega en ella este servidor:",
             "copy": "Copiar dirección",
             "copied": "Dirección copiada",
             "empty": "No hay aplicaciones conectadas.",

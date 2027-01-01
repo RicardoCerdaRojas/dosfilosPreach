@@ -43,7 +43,12 @@ vi.mock('firebase-admin', () => {
             : { exists: !!cuenta, data: () => cuenta }),
     });
     const db = {
-        collection: () => ({ doc }),
+        collection: (nombre: string) => ({
+            doc,
+            where: (_campo: string, _op: string, uid: string) => ({
+                get: async () => ({ docs: [{ data: () => ({ revocado: null }), ref: { update: async () => { borrados.push(`corta:${nombre}:${uid}`); } } }] }),
+            }),
+        }),
         recursiveDelete: async (ref: { id: string }) => { borrados.push(`firestore:${ref.id}`); },
     };
     return {
@@ -152,7 +157,7 @@ describe('deleteUser (el flujo completo)', () => {
         cuenta = { email: 'p@x.org', subscription: { stripeCustomerId: 'cus_A', stripeSubscriptionId: 'sub_A', planId: 'pro' } };
         await borrar('u1');
         expect(llamadas).toEqual(['retrieve:sub_A', 'cancel:sub_A', 'del:cus_A']);
-        expect(borrados).toEqual(['firestore:u1', 'auth:u1']);
+        expect(borrados).toEqual(['corta:mcp_grants:u1', 'firestore:u1', 'auth:u1']);
         expect(auditorias[0]!.details).toMatchObject({ hadStripeCustomer: true, stripeCustomersDeleted: ['cus_A'], canceledSubscriptions: ['sub_A'] });
     });
 

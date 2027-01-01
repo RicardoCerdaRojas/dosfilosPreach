@@ -15,6 +15,14 @@
 
 /** Colecciones donde un campo nombra al dueño. */
 export const OWNED_BY_FIELD: ReadonlyArray<{ collection: string; field: string }> = [
+    // Las aplicaciones conectadas (packages/mcp), primero: sin la conexión,
+    // Iglesia Fiel recibe «sin permiso» y borra lo que copió (ADR-054). Con
+    // ella viva recibía una lista vacía y se quedaba con los textos.
+    { collection: 'mcp_grants', field: 'uid' },
+    { collection: 'mcp_tokens', field: 'uid' },
+    { collection: 'mcp_codes', field: 'uid' },
+    { collection: 'corpus_quota', field: 'uid' },
+    { collection: 'corpus_audit_log', field: 'uid' },
     // userId
     { collection: 'sermons', field: 'userId' },
     { collection: 'library_consultations', field: 'userId' },
@@ -146,6 +154,8 @@ export const NOT_PERSONAL: Readonly<Record<string, string>> = {
     plans: 'catálogo de planes de pago',
     plan_translations: 'catálogo de planes de pago',
     llamaparseAccounts: 'cuentas del sistema',
+    mcp_clients: 'aplicaciones registradas, sin usuario',
+    mcp_auth_requests: 'pedidos de conexión de diez minutos, sin usuario; caducan solos',
     rate_limits: 'contadores por IP, caducan solos',
     daily_metrics: 'métricas agregadas, sin datos personales',
     metricas_cobro_exegesis: 'conteo diario de llamadas por etiqueta, sin usuario',

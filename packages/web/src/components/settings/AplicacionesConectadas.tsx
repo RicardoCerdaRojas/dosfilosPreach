@@ -66,7 +66,7 @@ export function AplicacionesConectadas() {
                                     <p className="text-sm font-medium text-foreground">{c.cliente}{c.cuenta || c.destino ? <span className="font-normal text-muted-foreground"> · {c.cuenta || c.destino}</span> : null}</p>
                                     <p className="text-xs text-muted-foreground">{t('mcp.connections.since', { fecha: fecha(c.creado) })} · {t(c.alcances.includes('sermons:read') ? 'mcp.connections.sermonsOnly' : 'mcp.connections.readOnly')}</p>
                                 </div>
-                                <Button variant="outline" size="sm" onClick={() => void desconectar(c.id, c.cliente, c.alcances.includes('sermons:read'))} disabled={revocar.isPending}>
+                                <Button variant="outline" size="sm" onClick={() => void desconectar(c.id, c.cuenta ? `${c.cliente} · ${c.cuenta}` : c.cliente, c.alcances.includes('sermons:read'))} disabled={revocar.isPending}>
                                     {t('mcp.connections.revoke')}
                                 </Button>
                             </li>

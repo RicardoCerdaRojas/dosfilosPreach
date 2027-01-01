@@ -60,7 +60,7 @@ const clasificadas = new Set<string>([
 /** Toda colección que el código nombra en `collection('x')` / `.collection('x')`. */
 function coleccionesDelCodigo(): Map<string, string> {
     const PACKAGES = join(__dirname, '../../../../');
-    const raices = ['functions/src', 'infrastructure/src', 'application/src', 'web/src', 'mobile/src', 'mobile/app'];
+    const raices = ['functions/src', 'infrastructure/src', 'application/src', 'web/src', 'mobile/src', 'mobile/app', 'mcp/src'];
     // Primer argumento opcional: un identificador o una llamada sin
     // argumentos (`db`, `getFirebaseDb()`); si no, se cuela el `'in'` de un
     // `.where(campo, 'in', …)` que venga después.

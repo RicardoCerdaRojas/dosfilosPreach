@@ -3,6 +3,7 @@ import * as admin from 'firebase-admin';
 import { stripe } from '../config/stripe';
 import { writeAuditLog } from './auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { cortarConexiones } from '../account/cortarConexiones';
 import { TERMINADAS, noExiste, stripeGuardadoDe } from './stripeDeLaCuenta';
 
 export { stripeGuardadoDe };
@@ -97,6 +98,9 @@ export const deleteUser = onCall(
         // 4. Stripe primero: si falla, no se borra nada (ver cerrarStripeDeLaCuenta).
         const stripeCerrado = await cerrarStripeDeLaCuenta(userData);
         console.log(`Stripe cerrado para ${userId}: ${JSON.stringify(stripeCerrado)}`);
+
+        // Las aplicaciones conectadas leen con credenciales propias: sobrevivían a la cuenta.
+        await cortarConexiones(db, userId);
 
         // 5. Recursive Delete Subcollections (Sermons, Activity, etc.)
         // Using Firestore's recursive delete

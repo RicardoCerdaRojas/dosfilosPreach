@@ -50,6 +50,16 @@ describe('Conectar una aplicación por MCP (A9)', () => {
         asignar.mockRestore();
     });
 
+    it('Iglesia Fiel pide sermones: dice qué iglesia y qué sale, no los permisos de la biblioteca (ADR-054)', () => {
+        usuario = { uid: 'yo' };
+        solicitud = { isLoading: false, isError: false, data: { cliente: 'Iglesia Fiel', destino: 'laiglesiafiel.com', alcances: ['sermons:read'], cuenta: 'Iglesia de Prueba' } };
+        pantalla();
+        expect(screen.getByText('mcp.consent.sermons.subtitle {"cuenta":"Iglesia de Prueba"}')).toBeTruthy();
+        for (const k of ['permList', 'permText', 'cannot']) expect(screen.getByText(`mcp.consent.sermons.${k}`)).toBeTruthy();
+        expect(screen.queryByText('mcp.consent.permRead')).toBeNull();
+        expect(screen.getByText('mcp.consent.returnsTo {"destino":"laiglesiafiel.com"}')).toBeTruthy();
+    });
+
     it('una solicitud vencida lo dice; sin solicitud, también', () => {
         usuario = { uid: 'yo' };
         solicitud = { isLoading: false, isError: true };

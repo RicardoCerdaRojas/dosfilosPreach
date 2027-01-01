@@ -4,6 +4,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { stripe } from '../config/stripe';
 import { writeAuditLog } from '../admin/auditLog';
 import { appCheckCallableOptions } from '../config/appCheckOptions';
+import { cortarConexiones } from './cortarConexiones';
 import { BILLING_STATUSES, stripeRefsOf } from './deletionState';
 
 /**
@@ -48,6 +49,13 @@ export const requestAccountDeletion = onCall(
         // 1. Nadie entra más.
         await admin.auth().updateUser(uid, { disabled: true });
         await admin.auth().revokeRefreshTokens(uid);
+        // Ni las aplicaciones conectadas. Si falla no bloquea el pedido (la
+        // cuenta ya está desactivada, no podría repetirlo): la purga las borra.
+        try {
+            await cortarConexiones(db, uid);
+        } catch (error) {
+            console.error(`[requestAccountDeletion] conexiones ${uid}:`, error);
+        }
 
         // 2. Nada se cobra más: la suscripción conocida y cualquier otra del
         //    cliente que siga facturando. El cliente se borra con la purga.

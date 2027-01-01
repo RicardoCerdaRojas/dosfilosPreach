@@ -5,7 +5,7 @@ import { atenderCatalogo } from './catalogo/servidor';
 import { herramientasPara } from './herramientas/registro';
 import { atender, type Mensaje } from './mcp/protocolo';
 import { canjearCodigo, cliente, crearSolicitud, refrescar, registrarCliente, revocarToken, validarAcceso } from './oauth/almacen';
-import { ALCANCES_SOPORTADOS, IGLESIA_FIEL, alcancesPedidos, uriDeRetornoValida } from './oauth/configuracion';
+import { ALCANCES_SOPORTADOS, IGLESIA_FIEL, alcancesPedidos, nombreReservado, uriDeRetornoValida } from './oauth/configuracion';
 import { challengeValido } from './oauth/cripto';
 
 /** Lo mínimo de una petición y una respuesta HTTP (Express, en Cloud Functions). */
@@ -116,7 +116,8 @@ async function registrar(req: Peticion, res: Respuesta, cfg: Configuracion): Pro
     }
     const auth = str(b.token_endpoint_auth_method);
     if (auth && auth !== 'none') { res.status(400).json({ error: 'invalid_client_metadata', error_description: 'Solo clientes públicos (token_endpoint_auth_method: none).' }); return; }
-    const nombre = (str(b.client_name) ?? 'Cliente MCP').replace(/[\u0000-\u001f<>]/g, '').slice(0, 80);
+    const pedido = (str(b.client_name) ?? 'Cliente MCP').replace(/[\u0000-\u001f<>]/g, '').slice(0, 80);
+    const nombre = nombreReservado(pedido) ? 'Cliente MCP' : pedido;
     const c = await registrarCliente(cfg.db, { nombre, uris: uris as string[] });
     res.status(201).json({
         ...c,
@@ -150,10 +151,17 @@ async function autorizar(req: Peticion, res: Respuesta, cfg: Configuracion, orig
     const recurso = str(q.resource);
     if (recurso && recurso !== `${origen}/mcp`) return volver('invalid_target');
     const cuentaId = str(q.account), cuentaNombre = str(q.account_label);
-    if (c.client_id === IGLESIA_FIEL.client_id && (!cuentaId || !/^[A-Za-z0-9_-]{1,64}$/.test(cuentaId))) return volver('invalid_request');
-    const cuenta = c.client_id === IGLESIA_FIEL.client_id ? { id: cuentaId!, nombre: (cuentaNombre ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 120) } : null;
-    // Cada autorización escribe un documento: tope por cliente.
-    if (!(await consumeRateLimitToken(cfg.db, { bucket: 'mcp_authorize', key: c.client_id, windowMs: 60 * 60 * 1000, max: 60 }))) return volver('temporarily_unavailable');
+    const esIglesiaFiel = c.client_id === IGLESIA_FIEL.client_id;
+    if (esIglesiaFiel && (!cuentaId || !/^[A-Za-z0-9_-]{1,64}$/.test(cuentaId))) return volver('invalid_request');
+    // El nombre lo escribe quien pide: sin controles ni marcas invisibles (un «derecha a izquierda» lo disfrazaría).
+    const cuenta = esIglesiaFiel ? { id: cuentaId!, nombre: (cuentaNombre ?? '').replace(/[\p{C}<>]/gu, '').trim().slice(0, 120) } : null;
+    // Cada autorización escribe un documento: tope por cliente. Iglesia Fiel es
+    // UN cliente para todas las iglesias: con el tope de los demás, 60 pedidos
+    // de cualquiera (esta ruta no pide sesión) dejaban a todas sin conectarse.
+    const topes = esIglesiaFiel ? [{ key: `${c.client_id}:${cuentaId}`, max: 30 }, { key: c.client_id, max: 1000 }] : [{ key: c.client_id, max: 60 }];
+    for (const tope of topes) {
+        if (!(await consumeRateLimitToken(cfg.db, { bucket: 'mcp_authorize', windowMs: 60 * 60 * 1000, ...tope }))) return volver('temporarily_unavailable');
+    }
     const id = await crearSolicitud(cfg.db, { clienteId: c.client_id, uriDeRetorno: uri, state, challenge: q.code_challenge, alcances, recurso, cuenta });
     res.redirect(302, `${cfg.origenDeConsentimiento}/conectar?solicitud=${encodeURIComponent(id)}`);
 }

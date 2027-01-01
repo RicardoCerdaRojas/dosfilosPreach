@@ -1,4 +1,4 @@
-# ADR-048 — Iglesia Fiel puede leer los sermones publicados de un pastor, con su permiso
+# ADR-054 — Iglesia Fiel puede leer los sermones publicados de un pastor, con su permiso
 
 ## Estado
 
@@ -21,8 +21,10 @@ Ya existe un servidor de autorización (OAuth 2.1, `packages/mcp/src/oauth/`), c
 3. Sale lo que se predica: título, pasajes, fechas, serie y texto limpio. No salen exégesis, notas del predicador, lugares, informes de fidelidad, autoría ni el identificador interno del usuario.
 4. La fecha se dice como es: predicado, programado o publicado. No se deduce una de otra.
 5. Una conexión por iglesia. Un pastor que sirve en dos puede desconectar una sin cortar la otra.
-6. El refresco recién usado vale otra vez durante 60 segundos, solo para este cliente. Un servidor puede perder la respuesta, y sin margen el reintento cortaba la conexión. Pasado el minuto, la regla de siempre: reusarlo corta la conexión.
+6. El refresco recién usado vale otra vez durante 60 segundos, solo para este cliente. Un servidor puede perder la respuesta, y sin margen el reintento cortaba la conexión. Repetirlo devuelve **el mismo** refresco nuevo: hay una sola cadena, sin importar en qué orden lleguen el pedido y su reintento. Si ese refresco nuevo ya se usó, o pasado el minuto, rige la regla de siempre: se corta la conexión.
 7. Cada lectura queda en `corpus_audit_log`.
+8. Cuando la iglesia se desconecta, Iglesia Fiel revoca su refresco y termina la conexión entera: el pastor deja de verla en Integraciones.
+9. Cerrar la cuenta de Preach corta sus conexiones en el momento, la cierre el pastor o un administrador. Iglesia Fiel recibe «sin permiso» y borra lo copiado la próxima vez que intente leer.
 
 ## Alternativas consideradas
 
@@ -44,7 +46,11 @@ Ya existe un servidor de autorización (OAuth 2.1, `packages/mcp/src/oauth/`), c
 
 - El texto elegido se copia fuera de Preach. Iglesia Fiel se compromete a borrarlo a los 90 días o al desconectar; Preach no puede comprobarlo.
 - Leer la lista recorre el contenido de todos los publicados para calcular su huella. Con cientos de sermones es aceptable; con miles habría que guardarla.
-- El margen de 60 segundos debilita un poco la detección de un refresco robado, solo para este cliente.
+- Dentro del margen, un refresco robado puede servir hasta que Iglesia Fiel renueve (una hora como máximo mientras lea); cuando los dos usan el siguiente, se detecta y se corta.
+- Las notas que el pastor escribió DENTRO del texto del sermón se reconocen por el título de su sección («Notas del predicador», «Notas personales», «Bibliografía» y similares, en español e inglés). Con otro título, salen; la pantalla de permiso lo advierte. Al revés, lo que se predique bajo un título como «Notas» no sale, y un sermón entero bajo ese título no aparece en la lista.
+- Aprobar de nuevo para la misma iglesia invalida la conexión anterior aunque nadie termine la nueva (así funciona ya el servidor con todos los clientes).
+- Pedir la conexión no exige sesión y tiene topes por hora (30 por iglesia, 1.000 en total): alguien con ganas de molestar puede agotarlos. No obtiene nada, pero retrasa conexiones nuevas; las existentes no se afectan.
+- El nombre de la iglesia en la pantalla de permiso lo escribe quien arma el pedido. Lo que se garantiza es el destino, que es siempre Iglesia Fiel.
 
 ## Impacto
 
@@ -55,3 +61,4 @@ Ya existe un servidor de autorización (OAuth 2.1, `packages/mcp/src/oauth/`), c
 ## Referencias
 
 - Servidor de autorización: `packages/mcp/src/oauth/almacen.ts`
+- Número: nació como ADR-048; ese número y los siguientes, hasta el 053, los usa la fase «Estudio activo», todavía sin publicar.

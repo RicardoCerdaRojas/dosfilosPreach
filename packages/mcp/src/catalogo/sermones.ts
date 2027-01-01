@@ -5,7 +5,7 @@ import { diaDeHoy } from '../cupo';
 
 /**
  * Los sermones publicados de un usuario, para una aplicación a la que él dio
- * permiso (ADR-048). Sale lo que se predica: título, pasajes, fechas y el texto
+ * permiso (ADR-054). Sale lo que se predica: título, pasajes, fechas y el texto
  * limpio. No salen exégesis, notas, lugares, informes ni autoría.
  */
 export const VERSION_DEL_CONTRATO = 1;
@@ -14,8 +14,45 @@ const TOPE = 500;
 export interface Bloque { id: string; kind: 'heading' | 'paragraph' | 'quote' | 'list'; text: string }
 type Datos = Record<string, any>;
 
-/** Secciones que no se predican: de su título al siguiente título de igual o mayor nivel. */
-const SECCION_DE_TRABAJO = /^(notas?( (del|para el|al) (predicador|pastor))?|notas personales|bibliograf[ií]a|fuentes( consultadas)?)\s*:?$/i;
+/**
+ * Títulos de secciones que no se predican, en los dos idiomas de la app. Los
+ * inequívocos valen también con algo detrás («Notas del predicador (no leer)»);
+ * los cortos solo solos: «Fuentes: el agua viva» se predica.
+ */
+const INEQUIVOCOS = [
+    'notas? (del|para el|al) (predicador|pastor)', 'mis notas', 'notas (personales|privadas|exeg[eé]ticas|de preparaci[oó]n|de trabajo|para m[ií])',
+    "((preacher|pastor|speaker)(['’]?s)?|my|personal|private|exegetical) notes",
+    'bibliograf[ií]a', 'bibliography', 'fuentes consultadas', 'sources consulted', 'consulted sources', 'works cited', 'referencias bibliogr[aá]ficas',
+].join('|');
+const SECCION_DE_TRABAJO = new RegExp(`^(?:(?:${INEQUIVOCOS})(?![\\p{L}]).*|notas?|notes?|fuentes|sources|referencias|references)$`, 'iu');
+
+/** Un título para comparar: sin formato, entidades, emoji, número (arábigo o romano) ni signos al borde. */
+const tituloPelado = (t: string): string => limpio(t.replace(/&nbsp;|&#160;|&#xa0;/gi, ' ')).normalize('NFKC').replace(/[*_`\\]/g, '').replace(/\s+/g, ' ')
+    .replace(/^[^\p{L}]*(?:[ivxlc]+[.)]\s+)?[^\p{L}]*|[^\p{L}]+$/giu, '');
+
+/**
+ * Saca esas secciones, de su título al siguiente de igual o mayor nivel. Sobre
+ * el markdown y no sobre los bloques: `parseSermonDocument` junta en el nivel 3
+ * todo lo más hondo, y un `####` dentro de unas notas `###` las daba por
+ * terminadas (salía lo privado). Una línea entera en negrita cuenta como el
+ * título más hondo. También salen las notas al pie. Ante la duda, no sale.
+ */
+function sinSeccionesDeTrabajo(contenido: string): string {
+    let saltando: number | null = null;
+    return contenido.replace(/\r\n?/g, '\n').replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<h([1-6])\b[^>]*>([^\n]*?)<\/h\1>/gi, (_t, n: string, titulo: string) => `\n${'#'.repeat(Number(n))} ${titulo}\n`)
+        .split('\n').filter(linea => {
+            if (/^\s*\[\^[^\]]+\]:/.test(linea)) return false;
+            const h = /^\s*(#{1,6})\s+(.*)$/.exec(linea);
+            const negrita = h ? null : /^\s*(?:\*\*|__)([^*_]+)(?:\*\*|__)\s*:?\s*$/.exec(linea);
+            if (h || negrita) {
+                const nivel = h ? h[1]!.length : 7;
+                if (saltando !== null && nivel <= saltando) saltando = null;
+                if (saltando === null && SECCION_DE_TRABAJO.test(tituloPelado(h ? h[2]! : negrita![1]!))) saltando = nivel;
+            }
+            return saltando === null;
+        }).join('\n').replace(/\[\^[^\]]+\]/g, '');
+}
 
 function limpio(texto: string): string {
     return texto
@@ -30,17 +67,8 @@ function limpio(texto: string): string {
 
 export function bloquesDelSermon(contenido: string): Bloque[] {
     const bloques: Omit<Bloque, 'id'>[] = [];
-    let saltando: number | null = null;
-    for (const b of parseSermonDocument(contenido.replace(/<!--[\s\S]*?-->/g, ''))) {
-        if (b.kind === 'heading') {
-            const titulo = limpio(runsText(b.runs));
-            if (saltando !== null && b.level <= saltando) saltando = null;
-            if (saltando === null && SECCION_DE_TRABAJO.test(titulo)) saltando = b.level;
-            if (saltando === null && titulo) bloques.push({ kind: 'heading', text: titulo });
-            continue;
-        }
-        if (saltando !== null) continue;
-        const text = b.kind === 'paragraph' ? runsText(b.runs)
+    for (const b of parseSermonDocument(sinSeccionesDeTrabajo(contenido.replace(/<!--[\s\S]*?(?:-->|$)/g, '')))) {
+        const text = b.kind === 'heading' || b.kind === 'paragraph' ? runsText(b.runs)
             : b.kind === 'quote' ? b.paragraphs.map(runsText).join('\n')
                 : b.items.map(i => `- ${runsText(i)}`).join('\n');
         if (limpio(text)) bloques.push({ kind: b.kind, text: limpio(text) });

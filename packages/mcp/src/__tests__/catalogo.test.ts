@@ -2,7 +2,14 @@ import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { firestoreFalso } from './firestoreFalso';
 
-vi.mock('../../../functions/src/shared/rateLimit', () => ({ consumeRateLimitToken: async () => true }));
+const gastos = vi.hoisted(() => ({ porClave: new Map<string, number>() }));
+vi.mock('../../../functions/src/shared/rateLimit', () => ({
+    consumeRateLimitToken: async (_db: unknown, o: { bucket: string; key: string; max: number }) => {
+        const clave = `${o.bucket}:${o.key}`, n = (gastos.porClave.get(clave) ?? 0) + 1;
+        gastos.porClave.set(clave, n);
+        return n <= o.max;
+    },
+}));
 vi.mock('../../../functions/src/library/consulta/recuperarFragmentos', () => ({ buscarPertinentes: async () => ({ reordenado: true, fragmentos: [] }) }));
 const { manejar } = await import('../servidor');
 const { resolverSolicitudMcp, verSolicitudMcp, conexionesMcp, revocarConexionMcp } = await import('../consentimiento');
@@ -44,6 +51,7 @@ const sermon = (userId: string, over: object = {}) => ({
 let fs: ReturnType<typeof firestoreFalso>;
 beforeEach(() => {
     vi.useRealTimers();
+    gastos.porClave.clear();
     fs = firestoreFalso({
         users: { yo: { displayName: 'Pr. Ejemplo' } },
         series: { j: { userId: 'yo', title: 'Jonás' } },
@@ -56,7 +64,7 @@ beforeEach(() => {
     });
 });
 
-describe('permiso de leer sermones (ADR-048)', () => {
+describe('permiso de leer sermones (ADR-054)', () => {
     it('solo Iglesia Fiel lo puede pedir, y solo ese', async () => {
         expect(new URL((await autorizar(fs.db, { scope: 'corpus:read' })).destino).searchParams.get('error')).toBe('invalid_scope');
         const reg = await pedir(fs.db, 'POST', '/oauth/register', { body: { client_name: 'Iglesia Fiel', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] } });
@@ -93,6 +101,114 @@ describe('permiso de leer sermones (ADR-048)', () => {
     });
 });
 
+describe('refresco repetido: nunca dos cadenas vivas', () => {
+    const lista = (t: string) => pedir(fs.db, 'GET', '/catalog/v1/sermons', { auth: t });
+
+    it('si el sucesor ya se usó, la respuesta había llegado: repetir el viejo corta aun dentro del minuto', async () => {
+        const a = await conectar(fs.db);
+        const b = (await refrescar(fs.db, a.refresh_token)).cuerpo;
+        const c = (await refrescar(fs.db, b.refresh_token)).cuerpo;
+        expect((await refrescar(fs.db, a.refresh_token)).cuerpo).toEqual({ error: 'invalid_grant' });
+        expect((await lista(c.access_token)).codigo).toBe(401);
+    });
+
+    it('repetir devuelve el mismo refresco: no importa cuál de las dos respuestas llegó', async () => {
+        const a = await conectar(fs.db);
+        const perdida = (await refrescar(fs.db, a.refresh_token)).cuerpo;
+        const buena = (await refrescar(fs.db, a.refresh_token)).cuerpo;
+        expect(buena.refresh_token).toBe(perdida.refresh_token);
+        expect(buena.access_token).not.toBe(perdida.access_token);
+        // Lo que guarda la base no alcanza para calcularlo.
+        expect(JSON.stringify(fs.store.mcp_tokens)).not.toContain(a.refresh_token);
+        expect(JSON.stringify(fs.store.mcp_tokens)).not.toContain(buena.refresh_token);
+    });
+
+    it('el margen se cuenta desde el primer uso: a los 59 s sirve, y repetir no lo alarga', async () => {
+        const t0 = Date.now();
+        const a = await conectar(fs.db);
+        vi.useFakeTimers({ now: t0 }); await refrescar(fs.db, a.refresh_token);
+        vi.setSystemTime(t0 + 59_000); expect((await refrescar(fs.db, a.refresh_token)).codigo).toBe(200);
+        vi.setSystemTime(t0 + 61_000); expect((await refrescar(fs.db, a.refresh_token)).codigo).toBe(400);
+    });
+
+    it('desconectar con un refresco ya rotado (la última respuesta se perdió) también termina la conexión', async () => {
+        const a = await conectar(fs.db);
+        const perdida = (await refrescar(fs.db, a.refresh_token)).cuerpo;
+        await pedir(fs.db, 'POST', '/oauth/revoke', { body: { token: a.refresh_token } });
+        expect((await conexionesMcp(fs.db, 'yo')).conexiones).toEqual([]);
+        expect((await lista(perdida.access_token)).codigo).toBe(401);
+        expect((await refrescar(fs.db, perdida.refresh_token)).codigo).toBe(400);
+    });
+
+    it('en Claude, revocar un refresco no corta la conexión: sigue como estaba', async () => {
+        const a = await conectar(fs.db);
+        for (const t of Object.values(fs.store.mcp_tokens!)) t.clienteId = 'mcp_otrocliente';
+        await pedir(fs.db, 'POST', '/oauth/revoke', { body: { token: a.refresh_token } });
+        expect((await conexionesMcp(fs.db, 'yo')).conexiones).toHaveLength(1);
+    });
+
+    it('la cadena que siguió después de repetir se renueva con normalidad', async () => {
+        const a = await conectar(fs.db);
+        await refrescar(fs.db, a.refresh_token);
+        const buena = (await refrescar(fs.db, a.refresh_token)).cuerpo;
+        const siguiente = await refrescar(fs.db, buena.refresh_token);
+        expect(siguiente.codigo).toBe(200);
+        expect((await lista(siguiente.cuerpo.access_token)).codigo).toBe(200);
+    });
+
+    it('cuando la iglesia se desconecta, el pastor deja de verla y el margen no la revive', async () => {
+        const a = await conectar(fs.db);
+        const b = (await refrescar(fs.db, a.refresh_token)).cuerpo;
+        for (const t of [b.access_token, b.refresh_token]) await pedir(fs.db, 'POST', '/oauth/revoke', { body: { token: t, client_id: CLIENTE } });
+        expect((await conexionesMcp(fs.db, 'yo')).conexiones).toEqual([]);
+        expect((await refrescar(fs.db, a.refresh_token)).cuerpo).toEqual({ error: 'invalid_grant' });
+    });
+
+    it('avisar tarde con una credencial de la conexión anterior no corta la nueva', async () => {
+        const vieja = await conectar(fs.db);
+        const nueva = await conectar(fs.db);
+        await pedir(fs.db, 'POST', '/oauth/revoke', { body: { token: vieja.refresh_token } });
+        expect((await lista(nueva.access_token)).codigo).toBe(200);
+    });
+});
+
+describe('pedir la conexión', () => {
+    it('agotar los pedidos de una iglesia no deja a las demás sin conectarse', async () => {
+        for (let i = 0; i < 100; i++) await autorizar(fs.db, { account: 'iglesia-1' });
+        expect(new URL((await autorizar(fs.db, { account: 'iglesia-1' })).destino).searchParams.get('error')).toBe('temporarily_unavailable');
+        expect(solicitudDe(await autorizar(fs.db, { account: 'iglesia-2' }))).toBeTruthy();
+        // Cien pedidos repartidos: el cliente es uno solo, y el tope de los demás (60) los cortaría.
+        for (let i = 0; i < 100; i++) await autorizar(fs.db, { account: `otra-${i % 5}` });
+        expect(solicitudDe(await autorizar(fs.db, { account: 'iglesia-3' }))).toBeTruthy();
+    });
+
+    it('hay un tope para todos los pedidos juntos', async () => {
+        gastos.porClave.set(`mcp_authorize:${CLIENTE}`, 1000);
+        expect(new URL((await autorizar(fs.db)).destino).searchParams.get('error')).toBe('temporarily_unavailable');
+    });
+
+    it('otra aplicación no se puede registrar con su nombre', async () => {
+        for (const client_name of ['Iglesia Fiel', 'IGLESIA-FIEL app', 'Ｉglesia Fiel']) {
+            const r = await pedir(fs.db, 'POST', '/oauth/register', { body: { client_name, redirect_uris: ['https://claude.ai/api/mcp/auth_callback'] } });
+            expect([r.codigo, r.cuerpo.client_name]).toEqual([201, 'Cliente MCP']);
+        }
+    });
+
+    it('el nombre de la iglesia llega sin marcas invisibles', async () => {
+        const s = await verSolicitudMcp(fs.db, 'yo', { solicitud: solicitudDe(await autorizar(fs.db, { account_label: ' Iglesia\u202e de\u200b <b>Prueba\n' })) });
+        expect(s.cuenta).toBe('Iglesia de bPrueba');
+    });
+
+    it('las direcciones de retorno son exactas', async () => {
+        for (const redirect_uri of [`${RETORNO}/`, `${RETORNO}?x=1`, RETORNO.replace('https', 'http'), 'https://otra.laiglesiafiel.com/app/preach/conectado', 'http://localhost:5173/app/preach/conectado']) {
+            expect((await autorizar(fs.db, { redirect_uri })).codigo).toBe(400);
+        }
+        for (const scope of ['', 'sermons:read corpus:read', ['sermons:read']]) {
+            expect(new URL((await autorizar(fs.db, { scope })).destino).searchParams.get('error')).toBe('invalid_scope');
+        }
+    });
+});
+
 describe('catálogo de sermones', () => {
     it('da los publicados propios, con la fecha que se sabe y nada de lo interno', async () => {
         const { access_token: auth } = await conectar(fs.db);
@@ -118,6 +234,14 @@ describe('catálogo de sermones', () => {
         expect(fs.agregados.filter(a => a.coleccion === 'corpus_audit_log').length).toBeGreaterThan(0);
     });
 
+    it('el tope de lecturas es de cada conexión', async () => {
+        const a = await conectar(fs.db, 'yo', 'iglesia-1'), b = await conectar(fs.db, 'yo', 'iglesia-2');
+        const leer = (t: string) => pedir(fs.db, 'GET', '/catalog/v1/sermons/mio', { auth: t });
+        for (let i = 0; i < 120; i++) await leer(a.access_token);
+        expect((await leer(a.access_token)).codigo).toBe(429);
+        expect((await leer(b.access_token)).codigo).toBe(200);
+    });
+
     it('sin credencial o con la de Claude no se lee nada, y esta tampoco abre el MCP', async () => {
         expect((await pedir(fs.db, 'GET', '/catalog/v1/sermons')).codigo).toBe(401);
         const { access_token: auth } = await conectar(fs.db);
@@ -132,6 +256,31 @@ describe('texto limpio', () => {
     it('quita marcas, enlaces y las secciones que no se predican', () => {
         const b = bloquesDelSermon('# Título\n\nVer [Jonás 3](#x) y la fuente [2, 5].\n\n## Notas del predicador\n\nRecordar a la familia.\n\n## Cierre\n\n* uno\n* dos\n\n<div>fin</div>\n\n## Bibliografía\n\nLibro');
         expect(b.map(x => x.text)).toEqual(['Título', 'Ver Jonás 3 y la fuente.', 'Cierre', '- uno\n- dos', 'fin']);
+    });
+    it.each([
+        ['un subtítulo más hondo dentro de las notas', '# T\n\nDicho.\n\n### Notas del predicador\n\na\n\n#### Familia\n\nPRIVADO\n\n## Cierre'],
+        ['emoji y negrita', '# T\n\nDicho.\n\n## 📝 **Notas del predicador**:\n\nPRIVADO\n\n## Cierre'],
+        ['un número', '# T\n\nDicho.\n\n## 5. Notas personales\n\nPRIVADO\n\n## Cierre'],
+        ['en inglés', "# T\n\nDicho.\n\n## Preacher's notes\n\nPRIVADO\n\n## Sources\n\nPRIVADO\n\n## Cierre"],
+        ['espacio duro', '# T\n\nDicho.\n\n## Notas\u00a0del&nbsp;predicador\n\nPRIVADO\n\n## Cierre'],
+        ['tilde descompuesta', '# T\n\nDicho.\n\n## Bibliografi\u0301a\n\nPRIVADO\n\n## Cierre'],
+        ['aclaración detrás', '# T\n\nDicho.\n\n## Notas del predicador (no leer)\n\nPRIVADO\n\n## Notas personales — domingo\n\nPRIVADO\n\n## Cierre'],
+        ['número romano', '# T\n\nDicho.\n\n## II. Notas del predicador\n\nPRIVADO\n\n## Cierre'],
+        ['línea en negrita', '# T\n\nDicho.\n\n**Notas del predicador:**\n\nPRIVADO\n\n## Cierre'],
+        ['título HTML', '# T\n\nDicho.\n\n<h2 class="x">Mis notas</h2>\n\nPRIVADO\n\n## Cierre'],
+        ['nota al pie', '# T\n\nDicho[^1].\n\n[^1]: PRIVADO\n\n## Cierre'],
+        ['tras un salto HTML', '# T\n\nDicho.<br>## Notas del predicador\n\nPRIVADO\n\n## Cierre'],
+    ])('las notas no salen: %s', (_caso, md) => {
+        expect(bloquesDelSermon(md).map(x => x.text)).toEqual(['T', 'Dicho.', 'Cierre']);
+    });
+    it('un comentario sin cerrar no sale', () => {
+        expect(bloquesDelSermon('Dicho.\n\n<!-- PRIVADO').map(x => x.text)).toEqual(['Dicho.']);
+    });
+    it('una línea en negrita cualquiera se predica, y termina unas notas en negrita', () => {
+        expect(bloquesDelSermon('**Idea central**\n\nDicho.\n\n**Mis notas**\n\nPRIVADO\n\n**Aplicación**\n\nHaz.').map(x => x.text)).toEqual(['Idea central', 'Dicho.', 'Aplicación', 'Haz.']);
+    });
+    it('un título que solo empieza como esas secciones sí se predica', () => {
+        expect(bloquesDelSermon('## Fuentes: el agua viva\n\nDicho.\n\n## Notas de gracia\n\n## Civil o santo').map(x => x.text)).toEqual(['Fuentes: el agua viva', 'Dicho.', 'Notas de gracia', 'Civil o santo']);
     });
     it('la huella cambia con las palabras, no con el formato', () => {
         const h = (s: string) => huellaDelTexto(bloquesDelSermon(s));

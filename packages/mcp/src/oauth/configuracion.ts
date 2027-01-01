@@ -35,7 +35,7 @@ export function uriDeRetornoValida(uri: unknown): uri is string {
 }
 
 /**
- * Iglesia Fiel, el único cliente propio (ADR-048): fijo en el código y no por
+ * Iglesia Fiel, el único cliente propio (ADR-054): fijo en el código y no por
  * registro dinámico, para que nadie más pueda pedir la lectura de sermones ni
  * presentarse con su nombre. Solo puede pedir ese permiso, y solo él.
  */
@@ -48,6 +48,8 @@ export const IGLESIA_FIEL = {
         'https://iglesiafiel-df68a.web.app/app/preach/conectado',
     ],
 };
+/** Un nombre de registro dinámico que se haría pasar por el cliente propio. */
+export const nombreReservado = (nombre: string): boolean => nombre.normalize('NFKC').toLowerCase().replace(/[^a-z]/g, '').includes('iglesiafiel');
 export const ALCANCE_SERMONES = 'sermons:read';
 
 /**

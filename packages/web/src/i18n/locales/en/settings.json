@@ -67,12 +67,12 @@
                 "subtitle": "{{cuenta}} wants to see your published sermons to prepare its devotionals.",
                 "permList": "See the list of your published sermons: title, passage, date and series.",
                 "permText": "Copy the text of a published sermon when someone at that church chooses it. Other people at the church will be able to read it.",
-                "cannot": "It won't see drafts, studies, notes or your library, and it can't change anything. You can disconnect it at any time in Settings › Integrations."
+                "cannot": "It won't see drafts, studies, your preparation notes or your library, and it can't change anything. Anything you wrote inside the text of a published sermon may be included. You can disconnect it at any time in Settings › Integrations."
             }
         },
         "connections": {
             "title": "Connected apps",
-            "description": "Apps like Claude that can read your library and your papers, read-only. To connect one, add this server in it:",
+            "description": "Apps you allowed to read content from your account, without changing anything. To connect one like Claude, add this server in it:",
             "copy": "Copy address",
             "copied": "Address copied",
             "empty": "No apps connected.",
